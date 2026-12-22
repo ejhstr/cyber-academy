@@ -1,0 +1,14 @@
+# REPERTO - caso INC-2026-1207: timer systemd della persistenza.
+# Fa ripartire l'impianto ogni 5 minuti (300s): e questo che genera il beacon
+# periodico visibile nel log del proxy. EVIDENCE ONLY - inert: NON e avviato.
+[Unit]
+Description=Run System Sync Telemetry Agent every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=300
+Unit=sync-telemetry.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

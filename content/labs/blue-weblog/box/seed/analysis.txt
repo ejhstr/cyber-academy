@@ -1,0 +1,41 @@
+# REPERTO / EVIDENCE - caso INC-2026-1308: nota di analisi / analysis note.
+# Triage dell'access log del web server web-shop (borin-forniture.example).
+# EVIDENCE ONLY / solo prova - inert: qui non gira nulla, il sito non e' attivo.
+
+ATTACCANTE / ATTACKER
+  IP sorgente / source IP : 198.51.100.23
+  User-Agent              : Mozilla/5.0 (compatible; Nikto/2.5.0)   (scanner, non un browser / not a browser)
+  Finestra / window       : 2026-12-16  03:10 -> 03:16 UTC (di notte / overnight)
+  Un solo IP domina i conteggi ed e' responsabile della quasi totalita' dei 404.
+  A single IP dominates the counts and accounts for almost all the 404s.
+
+TECNICA / TECHNIQUE
+  Path traversal / Directory traversal -> Local File Inclusion (LFI)   (CWE-22)
+  Fase 1: scansione di percorsi (/admin, /.git/config, /.env, /backup.sql, ...)
+          -> raffica di 404 (il contenuto non esiste) / burst of 404s.
+  Fase 2: abuso della funzione di download con sequenze "../" per uscire dalla
+          cartella dei file e leggere file di sistema / abuse of the download
+          feature with "../" sequences to escape the files directory.
+
+ENDPOINT / PARAMETRO ABUSATO / ABUSED ENDPOINT / PARAMETER
+  GET /download?file=../../../../etc/passwd    (parametro vulnerabile: file=)
+  baseline benigna / benign baseline: /download?file=brochure.pdf -> 200 (legittimo)
+  i tentativi con profondita' sbagliata tornano 404; quello con la profondita'
+  giusta torna 200 / wrong-depth attempts return 404, the right depth returns 200.
+
+PROVA DEL SUCCESSO / PROOF OF SUCCESS
+  HTTP 200 dopo decine di 404 / HTTP 200 after dozens of 404s, su file= con "../".
+  Letture riuscite / successful reads (dalla stessa sorgente / same source):
+    /download?file=../../../../etc/passwd                      200   1401
+    /download?file=../../../../var/www/html/config.php         200   2048
+    /download?file=../../../../var/www/private/customers.sql   200 284516  <- ESFILTRAZIONE
+  La riga chiave e' l'ultima: un dump del DB clienti (~278 KB) estratto via la
+  stessa falla / the key line is the last: a ~278 KB customer DB dump exfiltrated.
+  /etc/shadow -> 403 (il server non ha potuto leggerlo / the server could not read it).
+
+REPERTI / EVIDENCE TOKENS (in questa cartella / in this folder)
+  attacker-ip.txt    = IP dell'attaccante confermato / confirmed attacker IP -> flag "attacker" (sudo cat)
+  exfil-proof.txt    = token della prova di esfiltrazione / exfiltration-proof token -> flag "exfil" (sudo cat)
+
+LOG (in /var/log/incident/)
+  access.log         - access log del web server / web server access log (combined)

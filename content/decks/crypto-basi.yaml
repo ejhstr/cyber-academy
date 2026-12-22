@@ -1,0 +1,181 @@
+id: crypto-basi
+kind: learn
+area: network
+level: medio
+order: 31
+minutes: 6
+title: {it: "Crittografia: le basi", en: "Cryptography basics"}
+summary:
+  it: "Codifica, hash e cifratura non sono la stessa cosa. Chiavi simmetriche e asimmetriche, e come TLS le combina per proteggere il web."
+  en: "Encoding, hashing and encryption are not the same thing. Symmetric and asymmetric keys, and how TLS combines them to protect the web."
+
+slides:
+  - type: concept
+    title: {it: "Tre cose diverse", en: "Three different things"}
+    text:
+      it: "Codifica (Base64): cambia forma, chiunque la inverte. Hash (SHA-256): impronta a senso unico, non si torna indietro. Cifratura (AES): si inverte solo con la chiave."
+      en: "Encoding (Base64): changes the form, anyone can reverse it. Hash (SHA-256): a one-way fingerprint, no going back. Encryption (AES): reversible only with the key."
+
+  - type: diagram
+    title: {it: "Codificato non vuol dire protetto", en: "Encoded doesn't mean protected"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Base64", en: "Base64"}
+        icon: file
+        tone: bad
+        code: |
+          cGFzc3dvcmQ=
+        text: {it: "Si decodifica in un attimo: qui c'è scritto password.", en: "Decodes in a second: it says password."}
+      right:
+        label: {it: "AES", en: "AES"}
+        icon: key
+        tone: ok
+        code: |
+          9f2c41d7...e81a
+        text: {it: "Senza la chiave resta illeggibile.", en: "Without the key it stays unreadable."}
+
+  - type: concept
+    title: {it: "Simmetrica", en: "Symmetric"}
+    text:
+      it: "Una sola chiave per cifrare e decifrare (es. AES). Velocissima, adatta a grandi quantità di dati. Il problema: far arrivare la chiave all'altro in modo sicuro."
+      en: "One key to encrypt and decrypt (e.g. AES). Very fast, fit for large amounts of data. The problem: getting the key to the other side safely."
+
+  - type: concept
+    title: {it: "Asimmetrica", en: "Asymmetric"}
+    text:
+      it: "Due chiavi legate: una pubblica, da dare a tutti, e una privata, da custodire. Ciò che cifri con la pubblica lo apre solo la privata. Con la privata si firma, con la pubblica si verifica (RSA, ECC)."
+      en: "Two linked keys: a public one, given to everyone, and a private one, kept safe. What you encrypt with the public key only the private key opens. You sign with the private key and verify with the public one (RSA, ECC)."
+
+  - type: diagram
+    title: {it: "Come TLS le combina", en: "How TLS combines them"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Il browser si collega", en: "The browser connects"}
+          note: {it: "chiede una connessione sicura", en: "asks for a secure connection"}
+          icon: browser
+        - label: {it: "Il server mostra il certificato", en: "The server shows its certificate"}
+          note: {it: "chiave pubblica firmata da una CA", en: "a public key signed by a CA"}
+          icon: server
+        - label: {it: "Si concorda una chiave di sessione", en: "A session key is agreed"}
+          note: {it: "scambio Diffie-Hellman (ECDHE)", en: "Diffie-Hellman exchange (ECDHE)"}
+          icon: key
+        - label: {it: "I dati viaggiano cifrati", en: "Data travels encrypted"}
+          note: {it: "con AES: veloce e simmetrico", en: "with AES: fast and symmetric"}
+          icon: lock
+          tone: ok
+
+  - type: concept
+    title: {it: "Il certificato", en: "The certificate"}
+    text:
+      it: "Lega un dominio a una chiave pubblica ed è firmato da un'autorità (CA) di cui il browser si fida. Se il dominio non corrisponde o è scaduto, il browser avvisa: non ignorarlo."
+      en: "It binds a domain to a public key and is signed by an authority (CA) the browser trusts. If the domain doesn't match or it has expired, the browser warns you: don't ignore it."
+
+  - type: concept
+    title: {it: "Errori classici", en: "Classic mistakes"}
+    text:
+      it: "Inventarsi un algoritmo, riusare la stessa chiave ovunque, lasciare chiavi nel codice, usare MD5 o SHA-1 per firme e password. La regola: algoritmi standard e librerie note."
+      en: "Inventing your own algorithm, reusing one key everywhere, leaving keys in code, using MD5 or SHA-1 for signatures and passwords. The rule: standard algorithms and well-known libraries."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Base64 protegge una password?", en: "Does Base64 protect a password?"}
+    answer: {it: "No: è una codifica, non una cifratura. Chiunque la decodifica senza chiave.", en: "No: it's an encoding, not encryption. Anyone decodes it without a key."}
+
+quiz:
+  - id: b64
+    kind: identify
+    prompt: {it: "Trovi questo in un file di configurazione. Cos'è?", en: "You find this in a config file. What is it?"}
+    output: |
+      db_pass = cGFzc3dvcmQ=
+    options:
+      - {it: "Un hash SHA-256", en: "A SHA-256 hash"}
+      - {it: "Testo codificato in Base64", en: "Base64-encoded text"}
+      - {it: "Cifratura AES", en: "AES encryption"}
+      - {it: "Una chiave privata", en: "A private key"}
+      - {it: "Un hash bcrypt", en: "A bcrypt hash"}
+    correct: 1
+    why: {it: "L'alfabeto A-Z a-z 0-9 + / e l'uguale finale sono tipici di Base64. Si decodifica senza chiave: c'è scritto password. Non è una protezione.", en: "The A-Z a-z 0-9 + / alphabet and the trailing equals sign are typical of Base64. It decodes without a key: it says password. It's no protection."}
+
+  - id: hash-vs-enc
+    kind: identify
+    prompt: {it: "Qual è la differenza chiave tra hash e cifratura?", en: "What's the key difference between hashing and encryption?"}
+    options:
+      - {it: "Nessuna, sono sinonimi", en: "None, they're synonyms"}
+      - {it: "L'hash è sempre più lento", en: "Hashing is always slower"}
+      - {it: "La cifratura non usa chiavi", en: "Encryption uses no keys"}
+      - {it: "L'hash è a senso unico, la cifratura si inverte con la chiave", en: "A hash is one-way, encryption reverses with the key"}
+      - {it: "L'hash si usa solo per le immagini", en: "Hashing is only for images"}
+    correct: 3
+    why: {it: "Da un hash non si torna al dato originale: si può solo confrontare. La cifratura invece è fatta per essere invertita da chi ha la chiave.", en: "From a hash you can't get back to the original: you can only compare. Encryption is made to be reversed by whoever holds the key."}
+
+  - id: symmetric
+    kind: approach
+    prompt: {it: "Due server devono cifrare tanti dati e in fretta. Che tipo di cifratura usi?", en: "Two servers must encrypt lots of data, fast. Which kind of encryption?"}
+    options:
+      - {it: "Simmetrica, per esempio AES", en: "Symmetric, for example AES"}
+      - {it: "Base64", en: "Base64"}
+      - {it: "Solo RSA, per tutti i dati", en: "Only RSA, for all the data"}
+      - {it: "MD5", en: "MD5"}
+      - {it: "Nessuna, basta HTTP", en: "None, HTTP is enough"}
+    correct: 0
+    why: {it: "AES è velocissimo e fatto per i grandi volumi. RSA è lento: si usa per scambiare chiavi e firmare. Base64 e MD5 non cifrano.", en: "AES is very fast and built for large volumes. RSA is slow: it's used to exchange keys and sign. Base64 and MD5 don't encrypt."}
+
+  - id: public-key
+    kind: approach
+    prompt: {it: "Vuoi mandare un segreto ad Anna. Con quale chiave lo cifri?", en: "You want to send Anna a secret. Which key do you encrypt it with?"}
+    options:
+      - {it: "La tua chiave privata", en: "Your private key"}
+      - {it: "La chiave privata di Anna", en: "Anna's private key"}
+      - {it: "La chiave pubblica di Anna", en: "Anna's public key"}
+      - {it: "La tua chiave pubblica", en: "Your public key"}
+      - {it: "Nessuna chiave", en: "No key"}
+    correct: 2
+    why: {it: "Cifri con la chiave pubblica di Anna: solo la sua privata può aprirlo. La privata di Anna non dovresti averla mai.", en: "You encrypt with Anna's public key: only her private key can open it. You should never have Anna's private key."}
+
+  - id: cert-warning
+    kind: approach
+    prompt: {it: "Il browser avvisa: il certificato non corrisponde al dominio. Cosa fai?", en: "The browser warns: the certificate doesn't match the domain. What do you do?"}
+    options:
+      - {it: "Clicco continua, è solo un avviso", en: "Click continue, it's only a warning"}
+      - {it: "Disattivo HTTPS", en: "Turn HTTPS off"}
+      - {it: "Ricarico finché sparisce", en: "Reload until it goes away"}
+      - {it: "Uso un altro browser", en: "Use another browser"}
+      - {it: "Mi fermo: qualcuno potrebbe essersi messo in mezzo", en: "Stop: someone may be in the middle"}
+    correct: 4
+    why: {it: "Un certificato sbagliato può indicare un attacco man-in-the-middle. Non inserire credenziali e verifica con chi gestisce il sito.", en: "A wrong certificate can mean a man-in-the-middle attack. Don't enter credentials, and check with whoever runs the site."}
+
+  - id: cert-role
+    kind: identify
+    prompt: {it: "In TLS, a cosa serve il certificato del server?", en: "In TLS, what is the server's certificate for?"}
+    options:
+      - {it: "A comprimere i dati", en: "Compressing the data"}
+      - {it: "A dimostrare l'identità del server", en: "Proving the server's identity"}
+      - {it: "A velocizzare la pagina", en: "Speeding up the page"}
+      - {it: "A nascondere l'indirizzo IP", en: "Hiding the IP address"}
+      - {it: "A salvare i cookie", en: "Storing cookies"}
+    correct: 1
+    why: {it: "Il certificato, firmato da una CA fidata, dimostra che stai parlando proprio con quel dominio. Senza questa prova, la cifratura potrebbe essere con un impostore.", en: "The certificate, signed by a trusted CA, proves you're talking to that very domain. Without that proof, you could be encrypting to an impostor."}
+
+concepts:
+  - id: net.crypto.three
+    name: {it: "Hash, codifica, cifratura", en: "Hash, encoding, encryption"}
+    desc: {it: "Tre cose diverse: l'hash e' a senso unico, la codifica (base64) non protegge, la cifratura richiede una chiave.", en: "Three different things: a hash is one-way, encoding (base64) protects nothing, encryption needs a key."}
+    links: [net.crypto.hashvsenc, net.crypto.symmetric, net.crypto.asymmetric]
+  - id: net.crypto.hashvsenc
+    name: {it: "Hash non e' cifratura", en: "Hashing is not encryption"}
+    desc: {it: "Un hash non si 'decifra': serve a verificare, non a nascondere dati da recuperare.", en: "A hash cannot be 'decrypted': it verifies, it does not hide data meant to be recovered."}
+    links: [linux.hash.what]
+  - id: net.crypto.symmetric
+    name: {it: "Cifratura simmetrica", en: "Symmetric encryption"}
+    desc: {it: "Stessa chiave per cifrare e decifrare: veloce, ma la chiave va scambiata in sicurezza.", en: "Same key to encrypt and decrypt: fast, but the key must be exchanged securely."}
+    links: [net.crypto.asymmetric]
+  - id: net.crypto.asymmetric
+    name: {it: "Chiave pubblica", en: "Public key"}
+    desc: {it: "Una coppia di chiavi: cio' che una cifra solo l'altra decifra. Risolve lo scambio e permette le firme.", en: "A key pair: what one encrypts only the other decrypts. It solves key exchange and enables signatures."}
+    links: [net.crypto.cert]
+  - id: net.crypto.cert
+    name: {it: "Certificati e TLS", en: "Certificates and TLS"}
+    desc: {it: "Il certificato lega una chiave pubblica a un sito; un avviso del browser non va mai ignorato.", en: "The certificate binds a public key to a site; a browser warning must never be ignored."}
+    links: []

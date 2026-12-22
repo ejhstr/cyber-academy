@@ -1,0 +1,204 @@
+id: ad-asrep
+kind: learn
+area: ad
+level: medio
+order: 55
+minutes: 5
+title: {it: "AS-REP Roasting", en: "AS-REP Roasting"}
+summary:
+  it: "Se un account ha la pre-autenticazione Kerberos disattivata, chiunque può chiedere il suo AS-REP e craccarne la password offline. Senza alcuna credenziale, basta un username."
+  en: "If an account has Kerberos pre-authentication disabled, anyone can request its AS-REP and crack the password offline. With no credentials at all, just a username."
+
+slides:
+  - type: concept
+    title: {it: "La pre-autenticazione", en: "Pre-authentication"}
+    text:
+      it: "Normalmente, per iniziare il login Kerberos, devi provare di conoscere la password: è la pre-autenticazione. Alcuni account hanno il flag 'Do not require Kerberos preauthentication'. Per loro il DC risponde senza chiedere nulla prima."
+      en: "Normally, to begin a Kerberos login, you must prove you know the password: that is pre-authentication. Some accounts have the flag 'Do not require Kerberos preauthentication'. For them the DC replies without asking anything first."
+
+  - type: concept
+    title: {it: "L'AS-REP craccabile", en: "The crackable AS-REP"}
+    text:
+      it: "Senza pre-auth, chiedi al KDC un AS-REP per quell'utente. Una parte è cifrata con l'hash della password dell'utente stesso. La porti via e la cracchi offline, come nel Kerberoasting ma su un biglietto diverso."
+      en: "Without pre-auth, you ask the KDC for an AS-REP for that user. Part of it is encrypted with the user's own password hash. You take it away and crack it offline, like in Kerberoasting but on a different ticket."
+
+  - type: concept
+    title: {it: "Senza credenziali", en: "No credentials"}
+    text:
+      it: "La differenza chiave: non ti serve alcun account valido. Ti basta un elenco di username e poter raggiungere il DC. Puoi anche enumerare quali account hanno la pre-auth disattivata e colpire solo quelli."
+      en: "The key difference: you need no valid account at all. You just need a list of usernames and to reach the DC. You can even enumerate which accounts have pre-auth disabled and hit only those."
+
+  - type: diagram
+    title: {it: "AS-REP contro Kerberoast", en: "AS-REP versus Kerberoast"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "AS-REP roasting", en: "AS-REP roasting"}
+        tone: bad
+        code: "hashcat -m 18200"
+        text: {it: "Nessuna credenziale, solo un username. Colpisce account con pre-auth disattivata. Cracchi la password di quell'utente.", en: "No credentials, just a username. Hits accounts with pre-auth disabled. You crack that user's password."}
+      right:
+        label: {it: "Kerberoasting", en: "Kerberoasting"}
+        tone: warn
+        code: "hashcat -m 13100"
+        text: {it: "Serve un account di dominio valido. Colpisce account di servizio con SPN. Cracchi la password del servizio.", en: "Needs a valid domain account. Hits service accounts with an SPN. You crack the service password."}
+
+  - type: code
+    title: {it: "Chiedi e cracca", en: "Request and crack"}
+    code: |
+      # nessuna password: -no-pass
+      GetNPUsers.py example.com/ -no-pass \
+        -usersfile users.txt -dc-ip 192.0.2.10
+      # cracca l'AS-REP offline
+      hashcat -m 18200 asrep.txt rockyou.txt
+    caption:
+      it: "GetNPUsers chiede gli AS-REP senza password. Gli account senza pre-auth rispondono con un hash craccabile."
+      en: "GetNPUsers requests AS-REPs with no password. Accounts without pre-auth reply with a crackable hash."
+
+  - type: concept
+    title: {it: "Difesa", en: "Defence"}
+    text:
+      it: "La difesa è semplice: richiedi sempre la pre-autenticazione (non impostare quel flag). Dai agli account password forti. Monitora gli AS-REQ senza pre-auth (evento 4768) e preferisci AES a RC4."
+      en: "The defence is simple: always require pre-authentication (do not set that flag). Give accounts strong passwords. Monitor AS-REQs without pre-auth (event 4768) and prefer AES over RC4."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Nell'AS-REP roasting servono credenziali valide? E di chi è la password che cracchi?", en: "Does AS-REP roasting need valid credentials? And whose password do you crack?"}
+    answer: {it: "No credenziali: basta un username. Cracchi la password dell'account con pre-auth disattivata.", en: "No credentials: a username is enough. You crack the password of the account with pre-auth disabled."}
+
+quiz:
+  - id: preauth
+    kind: identify
+    prompt: {it: "Quale impostazione rende un account vulnerabile all'AS-REP roasting?", en: "Which setting makes an account vulnerable to AS-REP roasting?"}
+    options:
+      - {it: "Un SPN impostato sull'account", en: "An SPN set on the account"}
+      - {it: "La pre-autenticazione Kerberos disattivata", en: "Kerberos pre-authentication disabled"}
+      - {it: "L'account è in Domain Admins", en: "The account is in Domain Admins"}
+      - {it: "La password è scaduta", en: "The password has expired"}
+      - {it: "L'account è disabilitato", en: "The account is disabled"}
+    correct: 1
+    why: {it: "Il flag 'Do not require Kerberos preauthentication' lascia che il DC emetta un AS-REP craccabile senza prova della password. L'SPN invece abilita il Kerberoasting.", en: "The 'Do not require Kerberos preauthentication' flag lets the DC issue a crackable AS-REP with no proof of the password. An SPN instead enables Kerberoasting."}
+    why_opt:
+      - {it: "L'SPN abilita il Kerberoasting, non l'AS-REP roasting.", en: "An SPN enables Kerberoasting, not AS-REP roasting."}
+      - {it: "Giusto: senza pre-auth l'AS-REP è craccabile.", en: "Correct: without pre-auth the AS-REP is crackable."}
+      - {it: "L'appartenenza a un gruppo non c'entra qui.", en: "Group membership is irrelevant here."}
+      - {it: "Una password scaduta non apre l'AS-REP.", en: "An expired password does not expose the AS-REP."}
+      - {it: "Un account disabilitato non risponde.", en: "A disabled account does not reply."}
+
+  - id: nocreds
+    kind: approach
+    prompt: {it: "Cosa ti serve, come minimo, per tentare un AS-REP roasting?", en: "What do you need, at minimum, to attempt AS-REP roasting?"}
+    options:
+      - {it: "Un account di dominio valido", en: "A valid domain account"}
+      - {it: "Solo un username e l'accesso al DC", en: "Just a username and access to the DC"}
+      - {it: "I privilegi di Domain Admin", en: "Domain Admin privileges"}
+      - {it: "L'hash NTLM dell'utente", en: "The user's NTLM hash"}
+      - {it: "Un SPN valido", en: "A valid SPN"}
+    correct: 1
+    why: {it: "L'AS-REP roasting non richiede credenziali: basta un username (che puoi anche enumerare) e poter parlare col DC. È questa la differenza col Kerberoasting.", en: "AS-REP roasting needs no credentials: just a username (which you can even enumerate) and the ability to talk to the DC. That is the difference from Kerberoasting."}
+    why_opt:
+      - {it: "Un account valido serve al Kerberoasting, non qui.", en: "A valid account is for Kerberoasting, not here."}
+      - {it: "Giusto: un username più l'accesso al DC, niente credenziali.", en: "Correct: a username plus DC access, no credentials."}
+      - {it: "Non servono privilegi elevati.", en: "No elevated privileges are needed."}
+      - {it: "L'hash è il risultato, non il prerequisito.", en: "The hash is the result, not the prerequisite."}
+      - {it: "L'SPN riguarda il Kerberoasting.", en: "The SPN concerns Kerberoasting."}
+
+  - id: mode18200
+    kind: command
+    prompt: {it: "Quale modalità hashcat cracca un AS-REP?", en: "Which hashcat mode cracks an AS-REP?"}
+    output: |
+      hashcat -m ????? asrep.txt rockyou.txt
+    options:
+      - {it: "-m 13100 (Kerberos TGS-REP)", en: "-m 13100 (Kerberos TGS-REP)"}
+      - {it: "-m 18200 (Kerberos AS-REP)", en: "-m 18200 (Kerberos AS-REP)"}
+      - {it: "-m 1000 (NTLM)", en: "-m 1000 (NTLM)"}
+      - {it: "-m 500 (md5crypt)", en: "-m 500 (md5crypt)"}
+      - {it: "-m 22000 (WPA)", en: "-m 22000 (WPA)"}
+    correct: 1
+    why: {it: "L'AS-REP roasting usa la modalità 18200. La 13100 è il TGS-REP del Kerberoasting: biglietto e attacco diversi.", en: "AS-REP roasting uses mode 18200. 13100 is the Kerberoasting TGS-REP: a different ticket and attack."}
+    why_opt:
+      - {it: "13100 è il Kerberoasting, non l'AS-REP.", en: "13100 is Kerberoasting, not AS-REP."}
+      - {it: "Giusto: 18200 = AS-REP di Kerberos.", en: "Correct: 18200 = Kerberos AS-REP."}
+      - {it: "1000 è NTLM, non un ticket.", en: "1000 is NTLM, not a ticket."}
+      - {it: "500 è md5crypt di Linux.", en: "500 is Linux md5crypt."}
+      - {it: "22000 è il Wi-Fi WPA.", en: "22000 is Wi-Fi WPA."}
+
+  - id: whosepw
+    kind: identify
+    prompt: {it: "Craccando l'AS-REP, di chi recuperi la password?", en: "By cracking the AS-REP, whose password do you recover?"}
+    options:
+      - {it: "Di un account di servizio con SPN", en: "A service account with an SPN"}
+      - {it: "Dell'utente senza pre-autenticazione", en: "The user without pre-authentication"}
+      - {it: "Del krbtgt", en: "The krbtgt account"}
+      - {it: "Del Domain Controller", en: "The Domain Controller"}
+      - {it: "Del tuo stesso account", en: "Your own account"}
+    correct: 1
+    why: {it: "L'AS-REP è cifrato con l'hash della password dell'utente bersaglio, quello con pre-auth disattivata. Craccandolo ottieni la password di quell'utente. Il servizio con SPN riguarda il Kerberoasting.", en: "The AS-REP is encrypted with the password hash of the target user, the one with pre-auth disabled. Cracking it yields that user's password. The SPN service concerns Kerberoasting."}
+    why_opt:
+      - {it: "Il service account con SPN è il Kerberoasting.", en: "The SPN service account is Kerberoasting."}
+      - {it: "Giusto: cade la password dell'utente senza pre-auth.", en: "Correct: the pre-auth-less user's password falls."}
+      - {it: "Il krbtgt cade col DCSync.", en: "krbtgt falls via DCSync."}
+      - {it: "Il DC non è il bersaglio dell'AS-REP.", en: "The DC is not the AS-REP target."}
+      - {it: "Non è il tuo account: non ti serve nemmeno.", en: "Not your account: you do not even need one."}
+
+  - id: diff
+    kind: approach
+    prompt: {it: "Qual è la differenza corretta tra AS-REP roasting e Kerberoasting?", en: "What is the correct difference between AS-REP roasting and Kerberoasting?"}
+    options:
+      - {it: "Sono lo stesso attacco con nomi diversi", en: "They are the same attack under two names"}
+      - {it: "AS-REP non richiede credenziali; Kerberoast sì", en: "AS-REP needs no credentials; Kerberoast does"}
+      - {it: "AS-REP colpisce gli SPN; Kerberoast la pre-auth", en: "AS-REP hits SPNs; Kerberoast hits pre-auth"}
+      - {it: "AS-REP è online, Kerberoast è offline", en: "AS-REP is online, Kerberoast is offline"}
+      - {it: "AS-REP serve solo contro Linux", en: "AS-REP only works against Linux"}
+    correct: 1
+    why: {it: "AS-REP roasting non richiede credenziali e colpisce account senza pre-auth (18200). Il Kerberoasting richiede un account di dominio e colpisce gli SPN dei service account (13100). Entrambi craccano offline.", en: "AS-REP roasting needs no credentials and hits accounts without pre-auth (18200). Kerberoasting needs a domain account and hits service account SPNs (13100). Both crack offline."}
+    why_opt:
+      - {it: "No: bersagli, prerequisiti e modalità sono diversi.", en: "No: targets, prerequisites and modes differ."}
+      - {it: "Giusto: cambia il prerequisito e il bersaglio.", en: "Correct: the prerequisite and the target differ."}
+      - {it: "Invertito: SPN è Kerberoast, pre-auth è AS-REP.", en: "Swapped: SPN is Kerberoast, pre-auth is AS-REP."}
+      - {it: "Entrambi craccano offline, non è questa la differenza.", en: "Both crack offline, that is not the difference."}
+      - {it: "Nessuno dei due è specifico di Linux.", en: "Neither is specific to Linux."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Come difendi gli account dall'AS-REP roasting?", en: "How do you defend accounts against AS-REP roasting?"}
+    options:
+      - {it: "Richiedi la pre-auth e usa password forti", en: "Require pre-auth and use strong passwords"}
+      - {it: "Disattiva la pre-auth per tutti", en: "Disable pre-auth for everyone"}
+      - {it: "Rimuovi tutti gli SPN", en: "Remove all SPNs"}
+      - {it: "Spegni Kerberos sul dominio", en: "Turn off Kerberos on the domain"}
+      - {it: "Rinomina gli account a rischio", en: "Rename the at-risk accounts"}
+    correct: 0
+    why: {it: "Richiedere la pre-autenticazione toglie l'AS-REP gratuito. Password forti rendono inutile il crack anche se un AS-REP sfugge. Monitorare gli AS-REQ senza pre-auth completa la difesa.", en: "Requiring pre-authentication removes the free AS-REP. Strong passwords make cracking useless even if an AS-REP leaks. Monitoring AS-REQs without pre-auth rounds out the defence."}
+    why_opt:
+      - {it: "Giusto: pre-auth obbligatoria più password forti.", en: "Correct: mandatory pre-auth plus strong passwords."}
+      - {it: "Disattivarla per tutti peggiora enormemente le cose.", en: "Disabling it for everyone makes things far worse."}
+      - {it: "Gli SPN riguardano il Kerberoasting, non questo.", en: "SPNs concern Kerberoasting, not this."}
+      - {it: "Spegnere Kerberos non è realistico né mirato.", en: "Turning off Kerberos is neither realistic nor targeted."}
+      - {it: "Rinominare non cambia il flag né la password.", en: "Renaming changes neither the flag nor the password."}
+
+concepts:
+  - id: adx.asrep.preauth
+    name: {it: "Pre-auth disattivata", en: "Pre-auth disabled"}
+    desc: {it: "Il flag che non richiede la pre-autenticazione Kerberos apre la porta all'attacco.", en: "The flag that does not require Kerberos pre-authentication opens the door to the attack."}
+    links: [adx.asrep.hash, ad.basics.kerberos]
+  - id: adx.asrep.nocreds
+    name: {it: "Nessuna credenziale", en: "No credentials"}
+    desc: {it: "Basta un username e l'accesso al DC: non serve alcun account valido.", en: "A username and access to the DC are enough: no valid account is needed."}
+    links: [adx.asrep.preauth, ad.basics.dc]
+  - id: adx.asrep.hash
+    name: {it: "AS-REP craccabile", en: "Crackable AS-REP"}
+    desc: {it: "L'AS-REP è cifrato con l'hash dell'utente e si cracca offline (hashcat 18200).", en: "The AS-REP is encrypted with the user's hash and is cracked offline (hashcat 18200)."}
+    links: [adx.asrep.offline, linux.hash.crack]
+  - id: adx.asrep.offline
+    name: {it: "Cracking offline", en: "Offline cracking"}
+    desc: {it: "Il crack avviene fuori dal dominio: nessun blocco e nessun allarme di login.", en: "Cracking happens off the domain: no lockout and no logon alerts."}
+    links: []
+  - id: adx.asrep.contrast
+    name: {it: "AS-REP contro Kerberoast", en: "AS-REP versus Kerberoast"}
+    desc: {it: "L'AS-REP non vuole credenziali e colpisce la pre-auth; il Kerberoasting vuole un foothold e colpisce gli SPN.", en: "AS-REP wants no credentials and targets pre-auth; Kerberoasting wants a foothold and targets SPNs."}
+    links: [adx.asrep.nocreds, ad.attack.kerberoast]
+  - id: adx.asrep.defense
+    name: {it: "Difesa: pre-auth e password", en: "Defence: pre-auth and passwords"}
+    desc: {it: "Richiedi sempre la pre-autenticazione, usa password forti e monitora gli AS-REQ.", en: "Always require pre-authentication, use strong passwords and monitor AS-REQs."}
+    links: [adx.asrep.preauth]

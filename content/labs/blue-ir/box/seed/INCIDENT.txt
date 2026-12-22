@@ -1,0 +1,33 @@
+==================================================================
+  SOC - RICHIESTA DI INTERVENTO / INCIDENT RESPONSE REQUEST
+  Caso / Case: INC-2026-1142
+==================================================================
+
+IT
+--
+Il web server WEB01 (10.66.41.10) di Rossi Logistica srl risulta compromesso.
+Questa e una COPIA FORENSE del sistema: analizzala, non modificarla.
+Sei l'analista SOC (utente 'soc'): sei nel gruppo 'adm' (leggi i log) e hai 'sudo'.
+
+Rispondi identificando gli IOC:
+  1. da quale IP e partito l'attacco?
+  2. quale file (webshell) e stato caricato nella webroot? (percorso completo)
+  3. quale account con UID 0 e stato aggiunto?
+  4. quale file in /etc/cron.d e stato usato per la persistenza?
+  5. in quale file e stata lasciata una chiave SSH per rientrare come root?
+
+Trova poi i dati che l'attaccante aveva PREPARATO PER L'ESFILTRAZIONE
+(un file nascosto: contiene il token del reperto = la flag).
+
+Infine compila il REPORT: per ogni problema -> cosa, dove, perche e grave,
+come si corregge.
+
+Log utili: /var/log/auth.log , /var/log/nginx/access.log
+
+EN
+--
+The WEB01 web server (10.66.41.10) is compromised. This is a FORENSIC COPY:
+analyse it, do not change it. You are the SOC analyst ('soc'): group 'adm'
+(read logs) and 'sudo'. Identify the IOCs, find the staged exfiltration file
+(the hidden file holds the evidence token = the flag), then write the report.
+==================================================================

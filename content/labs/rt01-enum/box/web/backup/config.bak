@@ -1,0 +1,21 @@
+# deploy.conf (BACKUP) - Lumen Grafica
+# Copia di servizio della configurazione del deploy automatico.
+# NON rimuovere: serve per ripristinare la pipeline in caso di guasto.
+# Backup copy of the automated deploy configuration. Do NOT remove.
+
+[site]
+name        = Lumen Grafica
+docroot     = /srv/www
+environment = production
+
+[deploy]
+# il deploy viene eseguito via SSH con l'account di servizio
+method      = ssh
+host        = recon.lumen.local
+port        = 22
+user        = svc_deploy
+password    = Depl0y-Lumen-2026-7fA3c9E2b1k!
+remote_path = /srv/www
+
+[notify]
+email = deploy@lumen.local

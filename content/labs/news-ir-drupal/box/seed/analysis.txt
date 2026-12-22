@@ -1,0 +1,38 @@
+# REPERTO / EVIDENCE - caso INC-2026-1251: nota di analisi / analysis note.
+# Esito del triage sull'incidente del web server Drupal web-edge (portale-valmarina.example).
+# EVIDENCE ONLY / solo prova - inert: qui non gira nulla, il sito non e' attivo.
+
+CAUSA PRINCIPALE / ROOT CAUSE
+  CVE-2026-132165   (CVSS 9.8 CRITICAL - CWE-306, Missing Authentication for Critical Function)
+  Advisory Drupal   : SA-CORE-2026-017
+  Stato / status    : CISA KEV - sfruttata in-the-wild / exploited in the wild
+  Drupal core: una funzione CRITICA (creazione di utenti) era raggiungibile SENZA
+  autenticazione a causa di un controllo di accesso configurato male sul percorso
+  user.admin_create (admin/people/create). Il permesso 'administer users' non veniva
+  applicato, quindi un anonimo poteva creare un utente e assegnargli il ruolo administrator.
+  Drupal core: a CRITICAL function (user creation) was reachable WITHOUT authentication
+  because of an incorrectly configured access control on route user.admin_create
+  (admin/people/create). The 'administer users' permission was not enforced, so an
+  anonymous request could create a user and grant it the administrator role.
+
+ATTACCANTE / ATTACKER
+  IP sorgente / source IP : 203.0.113.66
+  User-Agent              : python-requests/2.31.0
+  Finestra / window       : 2026-12-16  02:11 -> 02:17 UTC
+
+ENDPOINT ABUSATO / ABUSED ENDPOINT
+  GET/POST  /admin/people/create    -> HTTP 200 da anonimo (dovrebbe essere 403 / should be 403)
+  confronto / baseline: /admin/config e /admin/people da anonimo -> 403 (corretti / correct)
+
+POST-EXPLOITATION
+  Account admin abusivo / rogue admin : cms_support  (uid 7, ruolo administrator)
+  Esportazione configurazione scaricata / config export downloaded:
+    admin/config/development/configuration/full/export-download
+
+REPERTI / EVIDENCE TOKENS (in questa cartella / in this folder)
+  ioc.txt        = indicatore chiave recuperato / recovered key indicator -> flag "indicator" (sudo cat)
+  rootcause.txt  = token legato all'analisi della CVE / CVE root-cause token -> flag "rootcause" (sudo cat)
+
+LOG / LOGS (in /var/log/incident/)
+  access.log     - log degli accessi in stile nginx / nginx-style access log
+  watchdog.log   - registro eventi Drupal (dblog) / Drupal event log (dblog)

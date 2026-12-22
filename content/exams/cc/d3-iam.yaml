@@ -1,0 +1,1092 @@
+# ISC2 CC Domain 3 - Identity and Access Management (IAM) Concepts (20%). Original questions
+# mapped to the public objective codes 3.1-3.2; no real exam item is reproduced. English only.
+questions:
+  # ---- 3.1 Identity life cycle management ----
+  - id: c3-001
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What is the first stage of the identity life cycle when a new employee joins?
+    options:
+      - Provisioning their account and access
+      - Reviewing the access that the person already has
+      - Recertifying the access of their whole team
+      - Archiving their account for legal retention
+    correct: 0
+    why: The life cycle begins with provisioning, which creates the identity and grants the access the role needs. Deprovisioning and deletion come at the end.
+    why_opt:
+      - Correct - provisioning creates the identity and grants access.
+      - Reviews come later, once access exists.
+      - Recertification is a periodic check of existing access.
+      - This is an end-of-life step.
+
+  - id: c3-002
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Why is prompt deprovisioning important when an employee leaves the organization?
+    options:
+      - It removes access so an unused account cannot be abused
+      - It frees a software license for the next employee
+      - It resets the password so that a colleague can use the account
+      - It keeps the user's files from being deleted by mistake
+    correct: 0
+    why: Leftover (orphaned) accounts are a common attack path; disabling access at departure stops both the former worker and any attacker from using it.
+    why_opt:
+      - Correct - timely deprovisioning closes an abusable account.
+      - Useful for cost, but not the security reason.
+      - Handing over an account breaks accountability.
+      - File retention is handled separately.
+
+  - id: c3-003
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What is an "orphaned account"?
+    options:
+      - An active account with no valid owner or purpose
+      - A brand-new account awaiting its first login
+      - A shared account used by a whole team
+      - A locked account after too many bad passwords
+    correct: 0
+    why: An orphaned account belongs to no current, valid user (for example after someone leaves) yet remains enabled, making it a prime target for misuse.
+    why_opt:
+      - Correct - it is an active account with no legitimate owner.
+      - A new account has a valid owner, so it is not orphaned.
+      - A shared team account still has a defined purpose.
+      - A locked account still has an owner; it is just locked.
+
+  - id: c3-004
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What is the purpose of a periodic access review (recertification)?
+    options:
+      - To confirm each user still needs the access they hold
+      - To make all users change their passwords at the same time
+      - To check that new accounts were created on time
+      - To confirm that login servers respond fast enough
+    correct: 0
+    why: Access reviews check that permissions still match each person's current role, catching privilege creep and access that should have been removed.
+    why_opt:
+      - Correct - a review confirms access still matches the role.
+      - This is a password reset, a different control.
+      - This measures provisioning speed, not current need.
+      - This is performance monitoring.
+
+  - id: c3-005
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What problem does "privilege creep" describe?
+    options:
+      - A user accumulates access over time that they no longer need
+      - A password slowly becomes weaker as it ages
+      - A manager approves access without really checking the request
+      - An attacker exploits a flaw to become administrator
+    correct: 0
+    why: Privilege creep happens as people change roles but keep old permissions, ending with far more access than their job requires; reviews catch it.
+    why_opt:
+      - Correct - it is the build-up of no-longer-needed access.
+      - Passwords do not weaken on their own with age.
+      - This is a weak approval process, not the build-up itself.
+      - That is privilege escalation, a sudden attack.
+
+  - id: c3-006
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: In identity management, what is the difference between an identity and an account?
+    options:
+      - An identity is the person; an account is their system access
+      - They are two words for exactly the same thing
+      - An identity is the username; an account is the password
+      - An identity is only temporary, while an account is permanent
+    correct: 0
+    why: An identity represents the real person or entity; an account is a specific system credential or object through which that identity gains access.
+    why_opt:
+      - Correct - identity is the person, the account is the access mechanism.
+      - They are related but not identical concepts.
+      - Both are parts of the account.
+      - Accounts come and go, while the person remains the same.
+
+  - id: c3-007
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What does "identity proofing" mean during account provisioning?
+    options:
+      - Verifying a person is who they claim before issuing access
+      - Asking the user to type the same password a second time
+      - Checking that the new username is not already in use
+      - Confirming that the new account works on the first day of work
+    correct: 0
+    why: Identity proofing confirms the applicant's real-world identity (for example with documents) before an account is created, so access is tied to a verified person.
+    why_opt:
+      - Correct - it verifies the real-world identity before issuing access.
+      - Repeating a factor proves nothing about who the person is.
+      - This avoids conflicts, not impersonation.
+      - This tests the account, not the person.
+
+  - id: c3-008
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: A role definition in IAM is best described as what?
+    options:
+      - A named set of access rights tied to a job function
+      - A list of the employees who work in one office
+      - A record of every login made by a single user
+      - A job title shown in the company's staff directory
+    correct: 0
+    why: A role groups the permissions a job function needs, so access can be granted and reviewed by role rather than one permission at a time.
+    why_opt:
+      - Correct - a role bundles the rights a job function needs.
+      - Location does not define what access is needed.
+      - This is an activity log.
+      - A title is a label and grants nothing by itself.
+
+  - id: c3-009
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: When an employee transfers to a new department, what should happen to their access?
+    options:
+      - Old access is removed and new access granted for the new role
+      - All of their old access is kept while new access is simply added
+      - Their account is deleted and never recreated
+      - Nothing changes until their next performance review
+    correct: 0
+    why: A role change (the "mover" event) should re-baseline access to the new role; keeping old rights on top is exactly how privilege creep begins.
+    why_opt:
+      - Correct - re-baseline access to the new role on transfer.
+      - Keeping old access and adding more causes privilege creep.
+      - Deleting the account entirely is wrong for a transfer.
+      - Waiting for a review leaves excess access in place too long.
+
+  - id: c3-010
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What is a benefit of an automated IAM provisioning system over manual account creation?
+    options:
+      - Consistent, auditable access that follows defined rules
+      - It removes the need to define any roles at all
+      - It lets new employees choose their own access rights
+      - It makes periodic reviews of existing access unnecessary
+    correct: 0
+    why: Automation applies role rules consistently, logs each change for audit and speeds joiner/mover/leaver events, reducing human error and orphaned access.
+    why_opt:
+      - Correct - automation gives consistent, auditable, rule-based access.
+      - Automation relies on roles; it does not remove them.
+      - Access must be approved, not self-selected.
+      - Reviews still catch wrong roles and exceptions.
+
+  - id: c3-011
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Why are shared accounts discouraged in identity management?
+    options:
+      - Actions cannot be traced back to one responsible person
+      - They cannot be protected with a strong password
+      - They stop working when two people log in at the same time
+      - They use more licenses than individual accounts
+    correct: 0
+    why: With a shared account, several people use one login, so logs cannot attribute an action to an individual, breaking accountability and non-repudiation.
+    why_opt:
+      - Correct - shared logins destroy individual accountability.
+      - They can, but this does not restore accountability.
+      - Most systems allow parallel sessions.
+      - They use fewer, which is why they are tempting.
+
+  - id: c3-012
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What is single sign-on (SSO)?
+    options:
+      - One login that grants access to many connected systems
+      - One password that is reused by hand on many separate systems
+      - One account shared by everyone in a department
+      - One login factor instead of two or more
+    correct: 0
+    why: SSO lets a user authenticate once and then reach multiple trusting applications without logging in again, improving usability and central control.
+    why_opt:
+      - Correct - one sign-in grants access to many linked systems.
+      - This is password reuse, with no trust between the systems.
+      - This is a shared account.
+      - This is single-factor authentication.
+
+  - id: c3-013
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: If SSO gives access to many systems, why is protecting the SSO login especially important?
+    options:
+      - Compromising it can unlock every connected system at once
+      - It must be changed on every connected system separately
+      - It is visible to the administrators of each system
+      - It stops working when any one of the connected systems is off
+    correct: 0
+    why: SSO concentrates access, so a stolen SSO credential is a skeleton key; this is why SSO logins are usually protected with strong MFA.
+    why_opt:
+      - Correct - one compromised SSO login can open everything.
+      - SSO removes this need.
+      - Connected systems receive a token, not the password.
+      - The other systems remain available.
+
+  - id: c3-014
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: The help desk sets a first password for a new employee. What should happen at the first login?
+    options:
+      - The employee must replace it with their own
+      - The help desk must keep a copy for emergencies
+      - The manager must receive a copy of the password
+      - The password must stay the same for thirty days
+    correct: 0
+    why: An initial password is known to at least two people. A forced change at first login restores accountability, and the temporary password should expire quickly.
+    why_opt:
+      - Correct - Only the user should know the final password.
+      - Nobody else should know a user's password.
+      - The manager could then act as the employee.
+      - A password known to others should be changed at once.
+
+  # ---- 3.2 Logical access controls: PoLP, SoD, access control models ----
+  - id: c3-015
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does the Principle of Least Privilege (PoLP) require?
+    options:
+      - Giving each subject only the access its task requires
+      - Giving every user administrator rights for flexibility
+      - Giving all staff identical access to keep things simple
+      - Giving access based only on how long someone has worked
+    correct: 0
+    why: Least privilege limits each user, process or service to the minimum access needed, shrinking the damage a compromised or misused account can cause.
+    why_opt:
+      - Correct - grant only the access the task actually needs.
+      - Default admin rights are the opposite of least privilege.
+      - Identical access for everyone ignores what each role needs.
+      - Tenure does not determine what access a task requires.
+
+  - id: c3-016
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What is the goal of Separation of Duties (SoD)?
+    options:
+      - To split a sensitive task so no one person controls it all
+      - To give one trusted admin control over every system
+      - To let a second person repeat each task to check its accuracy
+      - To move staff between different jobs every few months
+    correct: 0
+    why: Separation of duties divides a critical process among people so that fraud or error needs collusion, not a single actor; it is a key anti-fraud control.
+    why_opt:
+      - Correct - no single person can complete a sensitive task alone.
+      - Concentrating control in one admin is the opposite of SoD.
+      - Double checking helps, but each person could still do everything.
+      - This is job rotation.
+
+  - id: c3-017
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Requiring two different people to approve a large payment is an example of which control?
+    options:
+      - Separation of duties
+      - Least privilege
+      - Mandatory job rotation
+      - Need to know
+    correct: 0
+    why: Splitting an action so it needs two approvers is classic separation of duties, preventing one person from both initiating and approving a payment.
+    why_opt:
+      - Correct - two-person approval is separation of duties.
+      - Least privilege limits access scope, not approval steps.
+      - This moves people between roles over time.
+      - This limits which data a person may see.
+
+  - id: c3-018
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: In an access control model, what is the "subject"?
+    options:
+      - The active entity (such as a user) requesting access
+      - The passive resource (such as a file) being accessed
+      - The written policy describing who may do what
+      - The encryption key that protects stored data
+    correct: 0
+    why: A subject is the active entity (user, process) that requests access; the object is the passive resource it wants to act on.
+    why_opt:
+      - Correct - the subject is the active entity requesting access.
+      - The passive resource being accessed is the object.
+      - A policy is a rule set, not the subject itself.
+      - A key protects data; it is not the acting subject.
+
+  - id: c3-019
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: In an access control model, what is the "object"?
+    options:
+      - The passive resource being accessed, such as a file
+      - The active user making the access request
+      - The administrator who writes the access policy
+      - The badge reader that is mounted on the server-room door
+    correct: 0
+    why: The object is the resource (file, database, device) that a subject acts upon; access control decides which subjects may act on which objects.
+    why_opt:
+      - Correct - the object is the passive resource being accessed.
+      - The active requester is the subject, not the object.
+      - The policy author is a person, not the object.
+      - A badge reader is a physical control, not a logical object here.
+
+  - id: c3-020
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Under Role-Based Access Control (RBAC), access is granted based on what?
+    options:
+      - The role a user holds in the organization
+      - The time of day at which the user logs in
+      - The decision of each file's owner
+      - The label placed on each document
+    correct: 0
+    why: RBAC assigns permissions to roles and users to roles, so access follows the job function and is easy to manage and review at scale.
+    why_opt:
+      - Correct - RBAC grants access according to the user's role.
+      - Time conditions belong to rule-based or attribute-based control.
+      - Owner decisions describe discretionary control.
+      - Labels and clearances describe mandatory control.
+
+  - id: c3-021
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Under Mandatory Access Control (MAC), who ultimately decides access?
+    options:
+      - The system enforces labels set by a central authority
+      - Each file's owner decides who may read it
+      - Any logged-in user can grant access to others
+      - Each department head approves the access requests by email
+    correct: 0
+    why: In MAC, a central policy assigns security labels (such as classifications) and the system enforces them; owners cannot override the mandatory rules.
+    why_opt:
+      - Correct - MAC enforces central labels, not owner choice.
+      - Owner-decided access describes discretionary control (DAC).
+      - Users granting access freely describes DAC, not MAC.
+      - This is a manual approval process, not MAC.
+
+  - id: c3-022
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Under Discretionary Access Control (DAC), who decides who may access a resource?
+    options:
+      - The owner of the resource
+      - The administrator of the whole network
+      - The role assigned to each employee
+      - The security label on the resource
+    correct: 0
+    why: In DAC the resource owner grants or revokes access at their discretion (as with file permissions you set on your own files); it is flexible but easy to misconfigure.
+    why_opt:
+      - Correct - the resource owner decides access under DAC.
+      - Central decisions describe mandatory control, not DAC.
+      - Role-based decisions describe RBAC.
+      - Labels describe mandatory access control.
+
+  - id: c3-023
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Attribute-Based Access Control (ABAC) makes decisions using what?
+    options:
+      - Attributes of the user, resource and context
+      - Only the role that is assigned to the user
+      - Only the clearance level of the user
+      - Only the wishes of the resource's owner
+    correct: 0
+    why: ABAC evaluates multiple attributes (user department, resource sensitivity, device, time, location) against policy, allowing fine-grained, dynamic decisions.
+    why_opt:
+      - Correct - ABAC combines user, resource and context attributes.
+      - Role alone describes RBAC.
+      - Clearance and labels describe MAC.
+      - Owner decisions describe DAC.
+
+  - id: c3-024
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A firewall rule that allows web traffic only between 9 a.m. and 5 p.m. is an example of which model?
+    options:
+      - Rule-based access control
+      - Role-based access control
+      - Discretionary access control
+      - Mandatory access control
+    correct: 0
+    why: Rule-based access control applies the same conditions (such as time or source) to everyone through predefined rules, as a firewall schedule does.
+    why_opt:
+      - Correct - a blanket time condition is rule-based control.
+      - Role-based control keys off a user's job role, not a clock.
+      - Discretionary control is owner-decided per resource.
+      - Mandatory control uses central security labels.
+
+  - id: c3-025
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What is "need to know" in access control?
+    options:
+      - Access to specific data only if the job truly requires it
+      - Access to all data that matches the person's clearance level
+      - A rule that managers may read all of their subordinates' email
+      - A policy that all data must be public by default
+    correct: 0
+    why: Need to know restricts access to the specific information a task requires, even among people with the same clearance; it complements least privilege.
+    why_opt:
+      - Correct - access only to data the job genuinely requires.
+      - Clearance alone is not enough; the task must require the data.
+      - Managers reading all subordinate email is not need to know.
+      - Defaulting data to public contradicts need to know.
+
+  - id: c3-026
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does an "implicit deny" (default deny) rule mean?
+    options:
+      - Anything not explicitly allowed is blocked
+      - Anything not explicitly blocked is allowed
+      - Rules are checked from the last one to the first
+      - Blocked traffic is always reported to the sender
+    correct: 0
+    why: Default deny blocks everything except what policy explicitly permits, a safer baseline than allowing all and blocking exceptions.
+    why_opt:
+      - Correct - only explicitly allowed actions pass; the rest are denied.
+      - That reversed rule (default allow) is the unsafe option.
+      - Most firewalls read their rules from the top.
+      - Many firewalls drop it silently.
+
+  - id: c3-027
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Why should administrators use a normal account for daily work and a separate privileged account only when needed?
+    options:
+      - It limits the damage if the everyday account is compromised
+      - It lets two administrators share the privileged account
+      - It allows the privileged account to work without a second factor
+      - It removes the need to patch their workstation
+    correct: 0
+    why: Separating admin rights from everyday activity means a phished or malware-hit daily account does not hand the attacker full administrative control.
+    why_opt:
+      - Correct - everyday compromise does not expose admin rights.
+      - Shared use would hide who did what.
+      - Privileged accounts need MFA more than any other.
+      - Separate accounts do not remove the need to patch.
+
+  - id: c3-028
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What is the difference between a logical and a physical access control?
+    options:
+      - Logical controls guard systems; physical controls guard spaces
+      - Logical controls are always much weaker than physical controls
+      - Logical controls are written rules; physical ones are software
+      - Logical controls detect events; physical controls prevent them
+    correct: 0
+    why: Logical (technical) controls manage access to systems and data; physical controls restrict entry to buildings and rooms. Both are needed in defense in depth.
+    why_opt:
+      - Correct - logical governs systems, physical guards spaces.
+      - Neither type is inherently weaker than the other.
+      - Written rules are administrative, and software is logical.
+      - Both kinds can detect or prevent.
+
+  - id: c3-029
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Privileged Access Management (PAM) is mainly used to do what?
+    options:
+      - Control and monitor accounts with elevated rights
+      - Give each employee one login for all systems
+      - Classify documents according to their sensitivity
+      - Create accounts for new employees automatically
+    correct: 0
+    why: PAM tightly governs high-powered accounts (admin, root, service) with checkout, session recording and least privilege, since they are prime attack targets.
+    why_opt:
+      - Correct - PAM controls and monitors elevated accounts.
+      - This is single sign-on.
+      - This is data classification.
+      - This is provisioning.
+
+  - id: c3-030
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Which approach scales best for granting consistent access to hundreds of users with similar jobs?
+    options:
+      - Assigning permissions through roles (RBAC)
+      - Setting each permission on each user by hand
+      - Copying the access of the most senior colleague
+      - Letting each file owner decide case by case
+    correct: 0
+    why: Role-based access lets you manage one role instead of hundreds of individual accounts, keeping access consistent and reviews manageable at scale.
+    why_opt:
+      - Correct - roles scale far better than per-user grants.
+      - Per-user manual grants do not scale and drift apart.
+      - This spreads rights that many people do not need.
+      - Owner decisions become inconsistent at this scale.
+
+  - id: c3-031
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: How do least privilege and separation of duties work together?
+    options:
+      - Least privilege limits each role; SoD splits sensitive tasks
+      - Least privilege splits tasks; SoD limits what each role can do
+      - Least privilege replaces SoD when a company is very small
+      - SoD applies to employees; least privilege applies to servers
+    correct: 0
+    why: Least privilege keeps each role minimal, and separation of duties ensures a single risky process spans more than one role; together they reduce fraud and error.
+    why_opt:
+      - Correct - one minimizes each role, the other splits key tasks.
+      - This swaps the two definitions.
+      - They solve different problems, so neither replaces the other.
+      - Both apply to people, and least privilege also covers systems.
+
+  - id: c3-032
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Why should a service account be blocked from logging in at a keyboard like a person?
+    options:
+      - A thief could not use it as a normal login
+      - The service would otherwise stop after every restart
+      - The account would otherwise appear in the staff directory
+      - The password would otherwise have to be longer
+    correct: 0
+    why: Service accounts often have wide rights and passwords that rarely change. Denying interactive logon, limiting rights and watching for unusual use reduce the damage if one is stolen.
+    why_opt:
+      - Correct - It limits the account to the job it was created for.
+      - Services start with the account whether or not people can use it.
+      - Being listed is not the security problem.
+      - Length does not depend on how the account is used.
+
+  - id: c3-033
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Under the principle of least privilege, what access should a new service account for a backup job receive?
+    options:
+      - Only the rights needed to read and store the backups
+      - Full domain administrator rights to be safe
+      - The same access as the administrator who installed it
+      - Access to every file share in the company
+    correct: 0
+    why: A service account should get exactly the permissions its job needs and no more, so a compromise of that account cannot be used to roam the environment.
+    why_opt:
+      - Correct - only the rights the backup task requires.
+      - Domain admin rights for a backup job is dangerous over-provisioning.
+      - Copying a person's rights ignores what the job needs.
+      - Access to every share far exceeds the job's needs.
+
+  - id: c3-034
+    domain: "3.0"
+    objective: "3.2"
+    type: multi
+    prompt: Which TWO are logical access controls? (Choose TWO.)
+    options:
+      - File permissions on a server
+      - A password-protected user account
+      - A chain-link fence around the yard
+      - A security guard at the lobby desk
+    correct: [0, 1]
+    why: File permissions and account passwords control access within systems (logical). A fence and a guard are physical controls that protect spaces.
+    why_opt:
+      - Correct - file permissions are a logical access control.
+      - Correct - a password-protected account is a logical control.
+      - A fence is a physical control, not logical.
+      - A guard is a physical control, not logical.
+
+  - id: c3-035
+    domain: "3.0"
+    objective: "3.1"
+    type: multi
+    prompt: Which TWO events are part of the identity life cycle? (Choose TWO.)
+    options:
+      - Provisioning a new hire's access
+      - Deprovisioning a leaver's access
+      - Encrypting the company's backups
+      - Updating the antivirus signatures
+    correct: [0, 1]
+    why: Provisioning (joiner) and deprovisioning (leaver) are core identity life cycle events, along with role changes and periodic review. The others protect data and devices.
+    why_opt:
+      - Correct - provisioning is the joiner stage.
+      - Correct - deprovisioning is the leaver stage.
+      - This protects data and does not manage identities.
+      - This maintains a security tool, not an identity.
+
+  - id: c3-036
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A login from a new country triggers an extra verification step, while normal logins do not. What is this called?
+    options:
+      - Adaptive (risk-based) authentication
+      - Mandatory access control with security labels
+      - Identity federation
+      - Privileged access management
+    correct: 0
+    why: The system weighs signals such as location, device and time. Unusual ones trigger another factor or a block, while normal logins stay quick.
+    why_opt:
+      - Correct - The system asks for more proof when the risk looks higher.
+      - This compares labels and clearances, not login risk.
+      - This lets one organization accept logins from another.
+      - This controls accounts with elevated rights.
+
+  - id: c3-037
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: An employee leaves today, but the manager may need files from the account. What is the best immediate action?
+    options:
+      - Disable the account and keep its data
+      - Delete the account and all of its data
+      - Leave it active until the files are copied
+      - Give the manager the employee's password
+    correct: 0
+    why: Disabling stops access right away and is reversible. Deletion follows later, once data and retention needs are settled.
+    why_opt:
+      - Correct - Access ends at once while the files stay available.
+      - This may destroy records that are still needed.
+      - The former employee could still log in.
+      - Shared credentials break accountability.
+
+  - id: c3-038
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Which source should normally trigger the creation and removal of employee accounts?
+    options:
+      - The human resources system
+      - The email server
+      - The network firewall
+      - Requests from each new employee
+    correct: 0
+    why: HR is the authoritative source for employment status. Linking identity management to it avoids forgotten accounts.
+    why_opt:
+      - Correct - HR knows first who joins, moves and leaves.
+      - It uses accounts but does not know employment status.
+      - It filters traffic and has no staff records.
+      - Users should not approve their own access.
+
+  - id: c3-039
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: A consultant needs access for exactly 60 days. What is the best way to set up the account?
+    options:
+      - Set an expiry date when creating it
+      - Create it and plan to delete it later
+      - Lend them an employee's account
+      - Give permanent access and review yearly
+    correct: 0
+    why: Time-limited accounts fail safe. If the contract is extended, someone must actively renew the access.
+    why_opt:
+      - Correct - Access ends by itself, even if nobody remembers.
+      - Manual reminders are easily forgotten.
+      - Shared use hides who did what.
+      - Access would stay open long after the work ends.
+
+  - id: c3-040
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: A review finds accounts nobody has used for 120 days. What should be done with them?
+    options:
+      - Confirm with the owners, then disable them
+      - Leave them, since unused means harmless
+      - Reset the passwords and keep them active
+      - Merge them into one shared account
+    correct: 0
+    why: Dormant accounts are attractive because misuse goes unnoticed. Checking first avoids breaking a rare but valid use, such as a yearly task.
+    why_opt:
+      - Correct - Unused accounts add risk without any benefit.
+      - Attackers like accounts nobody is watching.
+      - They would still be available to abuse.
+      - Shared accounts remove accountability.
+
+  - id: c3-041
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: A user signs in at their company, and a partner's website accepts that login. Which party is the identity provider?
+    options:
+      - The user's company
+      - The partner's website
+      - The user's web browser
+      - The internet provider
+    correct: 0
+    why: In federation the identity provider authenticates the user and sends an assertion. The service provider trusts it instead of keeping its own password.
+    why_opt:
+      - Correct - It authenticates the user and vouches for them.
+      - It relies on the login, so it is the service provider.
+      - It only carries the messages between the two.
+      - It transports traffic and plays no identity role.
+
+  - id: c3-042
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: According to current NIST guidance, which password rule helps most?
+    options:
+      - Allow long passphrases and block breached ones
+      - Force a change every 30 days
+      - Limit passwords to eight characters
+      - Require hints to help people remember
+    correct: 0
+    why: NIST SP 800-63B favors length, screening against known breached passwords, and changing a password when there is evidence of compromise.
+    why_opt:
+      - Correct - Length and breach checks stop most guessing.
+      - Forced changes lead to small, predictable edits.
+      - Short passwords are easy to crack.
+      - Hints give attackers clues.
+
+  - id: c3-043
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: An account locks for 15 minutes after five wrong passwords. Which attack does this slow down most?
+    options:
+      - Online brute force on one account
+      - Offline cracking of stolen hashes
+      - Theft of a session cookie
+      - Shoulder surfing
+    correct: 0
+    why: Lockout works only when guesses pass through the login page. Offline cracking has to be slowed by strong, salted password hashing.
+    why_opt:
+      - Correct - Lockout limits how many guesses can be tried.
+      - Offline guesses never reach the login system.
+      - A stolen session needs no password.
+      - The attacker sees the right password the first time.
+
+  - id: c3-044
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Which second factor resists phishing best?
+    options:
+      - A hardware security key (FIDO2)
+      - A code sent by text message
+      - A code from an authenticator app
+      - A code sent by email
+    correct: 0
+    why: FIDO2 keys bind the login to the genuine web address, so a lookalike site gets nothing useful. Typed codes can be relayed by an attacker.
+    why_opt:
+      - Correct - It signs only for the real site's address.
+      - The user can be tricked into typing it on a fake site.
+      - Better than SMS, but it can still be relayed.
+      - It can be phished, and the mailbox may be compromised.
+
+  - id: c3-045
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: A user gets dozens of login approval prompts at night and finally taps "Approve". Which attack is this?
+    options:
+      - MFA fatigue
+      - Credential stuffing
+      - Shoulder surfing
+      - Privilege creep
+    correct: 0
+    why: The attacker already has the password and only needs the approval. Number matching and reporting unexpected prompts stop it.
+    why_opt:
+      - Correct - The attacker floods prompts until the user gives in.
+      - This tries leaked passwords on other sites.
+      - This means watching someone enter a secret.
+      - This is slowly collecting access over time.
+
+  - id: c3-046
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Why is a stolen fingerprint template harder to recover from than a stolen password?
+    options:
+      - A person cannot change their fingerprint
+      - Fingerprints are shared by many people
+      - Templates never leave the reader
+      - Biometric data cannot be encrypted
+    correct: 0
+    why: Biometrics are permanent, so templates need strong protection and should be combined with another factor.
+    why_opt:
+      - Correct - A password can be replaced in seconds.
+      - They are distinctive to each person.
+      - The question describes one that was stolen.
+      - Templates can and should be encrypted.
+
+  - id: c3-047
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Under mandatory access control, a user with Secret clearance opens a Top Secret file. What happens?
+    options:
+      - Access is denied by comparing the labels
+      - Access is allowed if the file owner agrees
+      - Access is allowed but written to a log
+      - Access depends on the user's department
+    correct: 0
+    why: Under MAC the system compares the subject's clearance with the object's label. Neither the user nor the owner can override it.
+    why_opt:
+      - Correct - The clearance is lower than the classification.
+      - Owner choice is discretionary access control.
+      - The system enforces the rule, it does not just record it.
+      - That would be a role or attribute decision.
+
+  - id: c3-048
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What is the main security weakness of discretionary access control?
+    options:
+      - Owners can share data too widely
+      - Nobody is able to change permissions
+      - It works only with classified data
+      - It requires a role for every file
+    correct: 0
+    why: DAC is flexible and common on desktops and file shares, but security depends on every owner making good decisions.
+    why_opt:
+      - Correct - Each owner's choice may ignore the organization's needs.
+      - Owners can change them freely, which is the issue.
+      - Labels and classification belong to MAC.
+      - Roles belong to RBAC.
+
+  - id: c3-049
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A rule allows payroll access only from a managed laptop, in office hours, for HR staff. Which model does it use?
+    options:
+      - Attribute-based access control
+      - Discretionary access control
+      - Mandatory access control
+      - Role-based access control
+    correct: 0
+    why: ABAC evaluates several attributes of the user, device and context together. RBAC would look only at the HR role.
+    why_opt:
+      - Correct - It combines device, time and department.
+      - No owner is choosing who gets in.
+      - No labels or clearances are compared.
+      - Role alone would ignore device and time.
+
+  - id: c3-050
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A Linux file shows the permissions below. What can a user do who is not anna and not in the group hr?
+    output: |
+      -rw-r----- 1 anna hr 2048 salaries.csv
+    options:
+      - Nothing, others have no permission
+      - Read the file but not change it
+      - Read and change the file
+      - Run the file as a program
+    correct: 0
+    why: The string has three parts, for owner, group and others. Here the owner has rw, the group has r and others have nothing.
+    why_opt:
+      - Correct - The last three characters are all dashes.
+      - Read is granted only to the group hr.
+      - Only the owner, anna, has rw.
+      - No execute bit is set for anyone.
+    refs: [deck:linux-permessi, concept:linux.perm.model]
+
+  - id: c3-051
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does an access control list (ACL) on a file contain?
+    options:
+      - Which subjects may do what to that file
+      - Every file that one user has opened
+      - The passwords needed to open the file
+      - The encryption keys used for the file
+    correct: 0
+    why: An ACL belongs to the object and lists subjects with their permissions. A capability list takes the opposite view, listing what one subject can reach.
+    why_opt:
+      - Correct - Each entry pairs a user or group with permissions.
+      - That would be an activity log.
+      - ACLs do not store passwords.
+      - Keys are kept in a key store.
+
+  - id: c3-052
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Opening a vault needs two employees turning their keys at the same moment. What is this called?
+    options:
+      - Dual control
+      - Job rotation
+      - Least privilege
+      - Single sign-on
+    correct: 0
+    why: Dual control needs people acting together. Separation of duties splits a process into steps done by different people.
+    why_opt:
+      - Correct - Two people must act together to finish one action.
+      - Job rotation moves people between roles over time.
+      - This limits the rights given to one person.
+      - This is one login for several systems.
+
+  - id: c3-053
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A bank requires every employee to take two weeks of leave in a row each year. What is the security benefit?
+    options:
+      - A replacement may notice hidden fraud
+      - Passwords are reset during the break
+      - Fewer accounts are needed overall
+      - Unused accounts are found and removed
+    correct: 0
+    why: Mandatory vacation is a detective control. While someone else does the job, irregularities the person was hiding become visible.
+    why_opt:
+      - Correct - Fraud that needs daily cover-up tends to surface.
+      - Leave does not reset any credentials.
+      - The number of accounts stays the same.
+      - This is the aim of an access review.
+
+  - id: c3-054
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: An emergency administrator account is kept sealed and used only if normal login fails. What must go with it?
+    options:
+      - An alert and a review after every use
+      - Daily use, to check that it still works
+      - A password shared with the whole IT team
+      - An exemption from all logging
+    correct: 0
+    why: These "break-glass" accounts avoid lockouts, but they bypass normal controls. Every use must raise an alert and be justified.
+    why_opt:
+      - Correct - Any use should be rare, visible and explained.
+      - Regular use defeats its purpose.
+      - Wide knowledge removes control and traceability.
+      - This account needs more logging, not less.
+
+  - id: c3-055
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Administrators use sudo with their own accounts instead of logging in as root. What is the main advantage?
+    options:
+      - Each command is tied to a named person
+      - Commands no longer need to be logged
+      - The root account stops existing
+      - Passwords are no longer needed
+    correct: 0
+    why: Shared root logins hide who acted. sudo keeps accountability and can limit each person to specific commands.
+    why_opt:
+      - Correct - Logs show who ran what.
+      - Logging each command is part of the benefit.
+      - Root still exists, it is just not shared.
+      - sudo normally asks for the user's own password.
+    refs: [deck:pe-sudo, concept:pe.sudo.what]
+
+  - id: c3-056
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does a screen that locks after five idle minutes protect against?
+    options:
+      - Someone using an unattended session
+      - Someone guessing the login password
+      - Someone sniffing the network traffic
+      - Someone stealing the whole computer
+    correct: 0
+    why: Without a lock, anyone who walks by acts as the logged-in user, and the logs blame the wrong person.
+    why_opt:
+      - Correct - The next person must authenticate again.
+      - Lockout and MFA address guessing.
+      - Encryption protects traffic.
+      - Disk encryption and locks address theft.
+
+  - id: c3-057
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: One person creates suppliers in the payment system and also approves payments to them. What is the risk?
+    options:
+      - They could pay a fake supplier unnoticed
+      - Payments would take longer to approve
+      - Suppliers could see each other's prices
+      - Payment records would not be encrypted
+    correct: 0
+    why: This is a separation of duties conflict. Splitting the two steps means fraud would need two people working together.
+    why_opt:
+      - Correct - One person controls the whole process.
+      - Combining the steps makes them faster.
+      - These two rights give suppliers no access.
+      - Encryption does not depend on who approves.
+
+  - id: c3-058
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A user is in two groups. One allows reading a folder and the other explicitly denies it. What usually happens on Windows?
+    options:
+      - Access is denied
+      - Access is allowed
+      - The user is asked to choose
+      - The newest group membership wins
+    correct: 0
+    why: Explicit deny entries are evaluated before allow entries at the same level, so use them carefully and rely on not granting access instead.
+    why_opt:
+      - Correct - An explicit deny takes priority over an allow.
+      - The allow would win only without the deny.
+      - Permissions are evaluated automatically.
+      - Membership order does not matter.
+
+  - id: c3-059
+    domain: "3.0"
+    objective: "3.1"
+    type: multi
+    prompt: Which TWO actions belong in an employee's exit process? (Choose TWO.)
+    options:
+      - Revoke remote access and active sessions
+      - Collect badges, tokens and laptops
+      - Raise the account's privileges
+      - Share the password with the successor
+      - Delete the audit logs of the account
+    correct: [0, 1]
+    why: Offboarding covers logical and physical access together. A disabled account with a working badge or an open session is still a gap.
+    why_opt:
+      - Correct - Open sessions can outlive a disabled password.
+      - Correct - Physical items also give access.
+      - Leaving never justifies more access.
+      - The successor needs their own account.
+      - Logs must be kept for investigation.
+
+  - id: c3-060
+    domain: "3.0"
+    objective: "3.2"
+    type: multi
+    prompt: Which TWO reduce the risk from privileged accounts? (Choose TWO.)
+    options:
+      - Grant admin rights only for a limited time
+      - Record and review privileged sessions
+      - Use the admin account for email
+      - Give every IT employee admin rights
+      - Store admin passwords in a shared file
+    correct: [0, 1]
+    why: Privileged access should be rare, temporary and visible. Standing rights and everyday use of admin accounts are what attackers hope for.
+    why_opt:
+      - Correct - Just-in-time access leaves nothing standing to steal.
+      - Correct - Misuse is discouraged and can be investigated.
+      - This exposes it to phishing.
+      - More admins means a larger attack surface.
+      - Anyone who reads the file becomes an admin.

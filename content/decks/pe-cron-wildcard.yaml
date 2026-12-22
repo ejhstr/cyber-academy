@@ -1,0 +1,169 @@
+id: pe-cron-wildcard
+kind: learn
+area: privesc
+level: medio
+order: 52
+minutes: 5
+title: {it: "Cron e wildcard injection", en: "Cron and wildcard injection"}
+summary:
+  it: "Un cron di root che usa * in una cartella scrivibile: crei file chiamati come opzioni e tar esegue il tuo comando come root."
+  en: "A root cron job using * in a writable directory: you create files named like options and tar runs your command as root."
+
+slides:
+  - type: concept
+    title: {it: "Cron e root", en: "Cron and root"}
+    text:
+      it: "Cron esegue comandi a orari fissi, spesso come root. Se trovi un job di root che puoi influenzare, fai eseguire codice tuo coi suoi privilegi. Basta aspettare lo scatto dell'orologio."
+      en: "Cron runs commands at fixed times, often as root. If you find a root job you can influence, you get your own code run with its privileges. You just wait for the clock to tick."
+
+  - type: code
+    title: {it: "Trovare i cron", en: "Finding cron jobs"}
+    code: |
+      cat /etc/crontab
+      ls -la /etc/cron.d /etc/cron.daily
+    caption:
+      it: "Leggi i cron di sistema. Cerca job di root che richiamano uno script o usano un jolly in una cartella scrivibile."
+      en: "Read the system cron jobs. Look for root jobs that call a script or use a wildcard in a writable directory."
+
+  - type: concept
+    title: {it: "Il jolly pericoloso", en: "The dangerous wildcard"}
+    text:
+      it: "Un job di root esegue tar czf backup.tar.gz * in una cartella dove puoi scrivere. La shell espande * nella lista dei file. Se un file si chiama come un'opzione di tar, arriva come argomento, non come dato."
+      en: "A root job runs tar czf backup.tar.gz * in a directory where you can write. The shell expands * into the file list. If a file is named like a tar option, it arrives as an argument, not as data."
+
+  - type: diagram
+    title: {it: "La catena", en: "The chain"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Trovi il cron di root", en: "Find the root cron"}
+          note: {it: "usa tar con *", en: "uses tar with *"}
+          icon: terminal
+        - label: {it: "Cartella scrivibile", en: "Writable directory"}
+          note: {it: "puoi creare file", en: "you can create files"}
+          tone: warn
+          icon: file
+        - label: {it: "Crei i file-opzione", en: "Drop the option-files"}
+          note: {it: "--checkpoint-action", en: "--checkpoint-action"}
+          tone: bad
+          icon: file
+        - label: {it: "tar esegue il tuo comando", en: "tar runs your command"}
+          note: {it: "come root, allo scatto", en: "as root, on the tick"}
+          tone: bad
+          icon: lock
+
+  - type: code
+    title: {it: "L'iniezione", en: "The injection"}
+    code: |
+      echo 'id>/tmp/pwn' > r.sh
+      touch ./--checkpoint=1
+      touch './--checkpoint-action=exec=sh r.sh'
+    caption:
+      it: "I file --checkpoint=1 e --checkpoint-action arrivano a tar come opzioni. Allo scatto del cron, tar esegue r.sh come root."
+      en: "The files --checkpoint=1 and --checkpoint-action reach tar as options. When cron fires, tar runs r.sh as root."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Perché il * nel comando tar è pericoloso?", en: "Why is the * in the tar command dangerous?"}
+    answer: {it: "La shell lo espande nei nomi dei file. Un file chiamato come un'opzione di tar diventa un argomento ed esegue comandi.", en: "The shell expands it into filenames. A file named like a tar option becomes an argument and runs commands."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Non usare jolly nei comandi dei cron di root. Metti percorsi assoluti e passa i file con ./ davanti o con -- per fermare le opzioni. Nessuno script di cron deve stare in una cartella scrivibile da altri."
+      en: "Do not use wildcards in root cron commands. Use absolute paths and pass files with ./ in front or with -- to stop option parsing. No cron script should sit in a directory others can write."
+
+quiz:
+  - id: why-star
+    kind: identify
+    prompt: {it: "In tar czf out.tar.gz * in una cartella scrivibile, cosa rende possibile l'attacco?", en: "In tar czf out.tar.gz * in a writable directory, what makes the attack possible?"}
+    options:
+      - {it: "La shell espande * includendo file chiamati come opzioni", en: "The shell expands * including files named like options"}
+      - {it: "tar cripta i file con una chiave debole", en: "tar encrypts files with a weak key"}
+      - {it: "Il cron gira troppo spesso", en: "The cron runs too often"}
+      - {it: "tar comprime male", en: "tar compresses badly"}
+    correct: 0
+    why: {it: "* diventa la lista dei file. Un file chiamato --checkpoint-action entra in tar come opzione ed esegue un comando.", en: "* becomes the file list. A file named --checkpoint-action enters tar as an option and runs a command."}
+
+  - id: find-cron
+    kind: command
+    prompt: {it: "Dove cerchi i job cron di sistema?", en: "Where do you look for system cron jobs?"}
+    options:
+      - {it: "/etc/crontab e /etc/cron.d", en: "/etc/crontab and /etc/cron.d"}
+      - {it: "solo /var/log/syslog", en: "/var/log/syslog only"}
+      - {it: "/home/*/.bashrc", en: "/home/*/.bashrc"}
+      - {it: "/proc/cron", en: "/proc/cron"}
+    correct: 0
+    why: {it: "I cron di sistema stanno in /etc/crontab, /etc/cron.d e nelle cartelle come /etc/cron.daily.", en: "System cron jobs live in /etc/crontab, /etc/cron.d and folders like /etc/cron.daily."}
+
+  - id: inject-names
+    kind: command
+    prompt: {it: "Quali nomi di file crei per dirottare tar?", en: "Which filenames do you create to hijack tar?"}
+    options:
+      - {it: "--checkpoint=1 e --checkpoint-action=exec=sh r.sh", en: "--checkpoint=1 and --checkpoint-action=exec=sh r.sh"}
+      - {it: "backup.tar.gz e out.log", en: "backup.tar.gz and out.log"}
+      - {it: "root.txt e flag.txt", en: "root.txt and flag.txt"}
+      - {it: ".bashrc e .profile", en: ".bashrc and .profile"}
+    correct: 0
+    why: {it: "Questi due nomi arrivano a tar come opzioni: la prima attiva i checkpoint, la seconda esegue lo script a ogni checkpoint.", en: "These two names reach tar as options: the first enables checkpoints, the second runs the script on each checkpoint."}
+
+  - id: what-triggers
+    kind: approach
+    prompt: {it: "Dopo aver creato i file, cosa esegue il tuo comando come root?", en: "After creating the files, what runs your command as root?"}
+    options:
+      - {it: "Il cron di root quando scatta ed esegue tar", en: "The root cron when it fires and runs tar"}
+      - {it: "Un riavvio del sistema", en: "A system reboot"}
+      - {it: "L'apertura di una shell SSH", en: "Opening an SSH shell"}
+      - {it: "Il comando ls della vittima", en: "The victim's ls command"}
+    correct: 0
+    why: {it: "Lo scatto schedulato lancia tar nella cartella: solo allora le opzioni iniettate partono, coi privilegi di root.", en: "The scheduled tick launches tar in the directory: only then do the injected options fire, with root privileges."}
+
+  - id: read-crontab
+    kind: output
+    prompt: {it: "Leggi questa riga di /etc/crontab. Si può sfruttare?", en: "Read this /etc/crontab line. Can it be abused?"}
+    output: |
+      * * * * * root cd /opt/bk && tar czf b.gz *
+    options:
+      - {it: "Sì, se /opt/bk è scrivibile: wildcard injection", en: "Yes, if /opt/bk is writable: wildcard injection"}
+      - {it: "No, cron non esegue mai come root", en: "No, cron never runs as root"}
+      - {it: "No, tar è immune agli attacchi", en: "No, tar is immune to attacks"}
+      - {it: "Sì, ma solo con la password di root", en: "Yes, but only with the root password"}
+    correct: 0
+    why: {it: "Gira come root e usa tar con * in /opt/bk. Se quella cartella è scrivibile, droppi i file-opzione e ottieni root.", en: "It runs as root and uses tar with * in /opt/bk. If that directory is writable, you drop the option-files and get root."}
+
+  - id: cron-defense
+    kind: approach
+    prompt: {it: "Come blocchi la wildcard injection in un cron?", en: "How do you block wildcard injection in a cron?"}
+    options:
+      - {it: "Percorsi assoluti e file passati con ./ o --", en: "Absolute paths and files passed with ./ or --"}
+      - {it: "Eseguire il cron più spesso", en: "Run the cron more often"}
+      - {it: "Comprimere con zip invece di tar", en: "Compress with zip instead of tar"}
+      - {it: "Rendere la cartella scrivibile a tutti", en: "Make the directory writable by everyone"}
+    correct: 0
+    why: {it: "Con ./ o -- davanti ai file, tar non li legge come opzioni. Percorsi assoluti e cartelle non scrivibili tolgono il controllo all'attaccante.", en: "With ./ or -- before the files, tar does not read them as options. Absolute paths and non-writable directories take control away from the attacker."}
+
+concepts:
+  - id: pe.cron.what
+    name: {it: "Cron gira come root", en: "Cron runs as root"}
+    desc: {it: "Cron esegue comandi a orari fissi, spesso come root. Un job influenzabile fa eseguire codice tuo coi suoi privilegi.", en: "Cron runs commands at fixed times, often as root. An influenceable job gets your code run with its privileges."}
+    links: [pe.cron.find, pe.cron.wildcard, privesc.linux.cronvec]
+  - id: pe.cron.find
+    name: {it: "Scoprire i cron", en: "Discovering cron"}
+    desc: {it: "Leggi /etc/crontab, /etc/cron.d e le cartelle cron per trovare job di root e script che puoi modificare.", en: "Read /etc/crontab, /etc/cron.d and the cron folders to find root jobs and scripts you can modify."}
+    links: [pe.cron.writable]
+  - id: pe.cron.writable
+    name: {it: "Cartella scrivibile", en: "Writable directory"}
+    desc: {it: "L'attacco richiede che il job operi in una cartella dove puoi creare file, così da piazzare i nomi-opzione.", en: "The attack needs the job to work in a directory where you can create files, so you can plant the option-names."}
+    links: [pe.cron.inject, linux.perm.danger]
+  - id: pe.cron.wildcard
+    name: {it: "Il jolly come argomento", en: "The wildcard as argument"}
+    desc: {it: "La shell espande * nei nomi dei file. Un nome che somiglia a un'opzione viene passato al comando come argomento.", en: "The shell expands * into filenames. A name that looks like an option is passed to the command as an argument."}
+    links: [pe.cron.inject]
+  - id: pe.cron.inject
+    name: {it: "Iniezione via tar", en: "Injection via tar"}
+    desc: {it: "File chiamati --checkpoint=1 e --checkpoint-action=exec fanno eseguire a tar un comando tuo come root.", en: "Files named --checkpoint=1 and --checkpoint-action=exec make tar run a command of yours as root."}
+    links: [pe.cron.defense]
+  - id: pe.cron.defense
+    name: {it: "Difesa: niente jolly", en: "Defence: no wildcards"}
+    desc: {it: "Percorsi assoluti, file passati con ./ o --, nessuno script di cron in cartelle scrivibili da altri.", en: "Absolute paths, files passed with ./ or --, no cron script in directories others can write."}
+    links: [blue.harden.cron]

@@ -1,0 +1,323 @@
+id: blue-hunt
+path: blue
+area: blue
+level: medio
+score: 6
+order: 2
+tags: [threat-hunting, blue-team, ioc, c2, beaconing, persistence, exfiltration]
+guides: [linux-base, metodo, report]
+cwes: [307, 506, 912, 200]
+title: {it: "BLUE02 · Caccia alla minaccia: il server che telefona a casa", en: "BLUE02 · Threat hunting: the server that phones home"}
+summary:
+  it: "Un host web sembra 'telefonare a casa' a orari regolari. Niente attacchi: segui i log in uscita, conferma il beacon C2, risali all'impianto e alla persistenza, trova i dati pronti per l'esfiltrazione e scrivi il report con le correzioni."
+  en: "A web host seems to 'phone home' at regular times. No attacks: follow the outbound logs, confirm the C2 beacon, trace the implant and the persistence, find the data staged for exfiltration and write the report with the fixes."
+lesson:
+  it: |
+    ## La caccia parte da un'ipotesi
+    Nel **threat hunting** non aspetti un allarme: parti da un'**ipotesi** ("questo host sta
+    comunicando con un C2") e vai a cercarne le prove nei dati che hai — soprattutto nei **log**. Qui
+    l'ipotesi te la dà il NOC: traffico in uscita *a orologeria*. Il tuo lavoro è **confermarlo** e
+    ricostruire la catena: *come sono entrati, come restano, cosa si sono portati via*.
+
+    ## Guarda il traffico in USCITA
+    Molte indagini guardano solo chi entra. Il **beacon** C2 invece si vede in **uscita**: un log di
+    proxy/firewall che registra le connessioni verso Internet. Un host che, da solo, contatta sempre
+    lo **stesso** host esterno è sospetto.
+    ```
+    grep cdn /var/log/proxy/access.log
+    awk '{print $5,$7}' /var/log/proxy/access.log | sort | uniq -c | sort -rn   # destinazioni piu frequenti
+    ```
+
+    ## Beaconing: è il *ritmo* a tradirlo
+    Un impianto C2 "chiama casa" a **intervalli regolari** (ogni 5, 10, 60 minuti). Anche con un po' di
+    *jitter*, la regolarità salta all'occhio: guarda i **timestamp** delle chiamate verso lo stesso host.
+    ```
+    grep checkin /var/log/proxy/access.log | awk -F'[:/ ]' '{print $4":"$5}'   # ora:minuto di ogni check-in
+    ```
+    Intervalli costanti = **beaconing** (MITRE ATT&CK **T1071**, *Application Layer Protocol* / C2).
+
+    ## Dove restano: la persistenza
+    L'impianto deve sopravvivere ai riavvii. I posti classici su Linux:
+    ```
+    ls -la /etc/cron.d /etc/cron.*/                 # cron
+    ls -la /etc/systemd/system/*.timer *.service    # unita' e TIMER systemd
+    cat /root/.ssh/authorized_keys ~/.ssh/authorized_keys   # chiavi SSH
+    ```
+    Un **timer systemd** che rilancia uno script ogni N minuti è esattamente ciò che genera il beacon.
+
+    ## Staging ed esfiltrazione
+    Prima di esfiltrare, l'attaccante **raccoglie** i dati in una cartella (spesso nascosta, in
+    `/tmp`, `/var/tmp`, `/dev/shm`). Poi li manda fuori, spesso **sullo stesso canale C2**. La
+    **bash history** degli account racconta i passaggi.
+    ```
+    find /var/tmp /tmp /dev/shm -name '.*' -o -type d 2>/dev/null
+    sudo cat /home/*/.bash_history
+    ```
+
+    ## IOC e ATT&CK
+    Ogni traccia utile — l'IP di partenza, il **dominio/IP del C2**, l'intervallo, il nome dell'unità,
+    il percorso di staging — è un **IOC**. Mapparli sulle tecniche **MITRE ATT&CK** rende il report
+    leggibile da tutti. La guida *Report* ti dà la struttura.
+  en: |
+    ## The hunt starts from a hypothesis
+    In **threat hunting** you don't wait for an alert: you start from a **hypothesis** ("this host is
+    talking to a C2") and go looking for the evidence in the data you have — above all the **logs**.
+    Here the NOC gives you the hypothesis: *clockwork* outbound traffic. Your job is to **confirm it**
+    and reconstruct the chain: *how they got in, how they stay, what they took*.
+
+    ## Look at OUTBOUND traffic
+    Many investigations only look at who comes in. A C2 **beacon**, instead, shows up on the way **out**:
+    a proxy/firewall log of connections to the Internet. A host that, on its own, keeps contacting the
+    **same** external host is suspicious.
+    ```
+    grep cdn /var/log/proxy/access.log
+    awk '{print $5,$7}' /var/log/proxy/access.log | sort | uniq -c | sort -rn   # most frequent destinations
+    ```
+
+    ## Beaconing: the *rhythm* gives it away
+    A C2 implant "calls home" at **regular intervals** (every 5, 10, 60 minutes). Even with some *jitter*,
+    the regularity stands out: look at the **timestamps** of the calls to the same host.
+    ```
+    grep checkin /var/log/proxy/access.log | awk -F'[:/ ]' '{print $4":"$5}'   # hour:minute of each check-in
+    ```
+    Constant intervals = **beaconing** (MITRE ATT&CK **T1071**, *Application Layer Protocol* / C2).
+
+    ## Where they stay: persistence
+    The implant has to survive reboots. The classic spots on Linux:
+    ```
+    ls -la /etc/cron.d /etc/cron.*/                 # cron
+    ls -la /etc/systemd/system/*.timer *.service    # systemd units and TIMERS
+    cat /root/.ssh/authorized_keys ~/.ssh/authorized_keys   # SSH keys
+    ```
+    A **systemd timer** that re-launches a script every N minutes is exactly what generates the beacon.
+
+    ## Staging and exfiltration
+    Before exfiltrating, the attacker **collects** the data in a folder (often hidden, under `/tmp`,
+    `/var/tmp`, `/dev/shm`). Then they send it out, often **over the same C2 channel**. The accounts'
+    **bash history** tells the steps.
+    ```
+    find /var/tmp /tmp /dev/shm -name '.*' -o -type d 2>/dev/null
+    sudo cat /home/*/.bash_history
+    ```
+
+    ## IOCs and ATT&CK
+    Every useful trace — the source IP, the **C2 domain/IP**, the interval, the unit name, the staging
+    path — is an **IOC**. Mapping them to **MITRE ATT&CK** techniques makes the report readable by
+    everyone. The *Report* guide gives you the structure.
+briefing:
+  it: |
+    **Caso INC-2026-1207 — incarico di threat hunting.** L'host *shop01* (**10.66.42.10**), il web
+    server e-commerce di *Nuvola Retail srl*, è sotto esame. Il NOC ha notato **traffico in uscita a
+    orari regolari** verso un host esterno sconosciuto, anche di notte: sospetto **beacon C2**.
+
+    Hai una **copia forense**: accedi via SSH con **hunter / hunter**. Sei nel gruppo `adm` (leggi i
+    log) e hai `sudo`. Nessun servizio è attivo (né web, né cron, né systemd): l'impianto e il suo
+    timer **non girano** — sono **reperti inerti**.
+
+    **Ipotesi:** shop01 ha un impianto C2 che fa beaconing. Confermala e ricostruisci la catena.
+
+    Rispondi alle domande identificando gli **IOC** (IP di partenza, intervallo del beacon, unità di
+    persistenza, cartella di staging, tecnica MITRE), poi:
+    1. recupera il **token dell'agente** dell'impianto seguendo il beacon fino al programma che lo
+       genera (flag `beacon`);
+    2. trova i dati **preparati per l'esfiltrazione** nella cartella di staging (flag `exfil`);
+    3. compila il **report**: per ogni problema — cosa, dove, perché è grave, **come si corregge**.
+
+    Log utili: `/var/log/auth.log`, `/var/log/nginx/access.log`, `/var/log/proxy/access.log` (uscita).
+  en: |
+    **Case INC-2026-1207 — threat-hunting tasking.** The host *shop01* (**10.66.42.10**), the
+    e-commerce web server of *Nuvola Retail srl*, is under examination. The NOC noticed **clockwork
+    outbound traffic** to an unknown external host, day and night: a suspected **C2 beacon**.
+
+    You have a **forensic copy**: log in over SSH with **hunter / hunter**. You are in the `adm` group
+    (you can read logs) and you have `sudo`. Nothing is running (no web, no cron, no systemd): the
+    implant and its timer **do not run** — they are **inert evidence**.
+
+    **Hypothesis:** shop01 has a C2 implant that is beaconing. Confirm it and reconstruct the chain.
+
+    Answer the questions by identifying the **IOCs** (source IP, beacon interval, persistence unit,
+    staging folder, MITRE technique), then:
+    1. recover the implant's **agent token** by following the beacon to the program that generates it
+       (flag `beacon`);
+    2. find the data **staged for exfiltration** in the staging folder (flag `exfil`);
+    3. fill in the **report**: for each issue — what, where, why it matters, **how to fix it**.
+
+    Useful logs: `/var/log/auth.log`, `/var/log/nginx/access.log`, `/var/log/proxy/access.log` (outbound).
+networks:
+  - {name: lan, subnet: 10.66.42.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: shop01, ips: {lan: 10.66.42.10}, mem_mb: 80, cpus: 0.5}
+flags:
+  - {id: beacon, title: {it: "Token dell'agente dell'impianto C2", en: "C2 implant agent token"}, points: 30, host: box, path: /etc/sync-telemetry/agent.key, owner: "root:root", mode: "0600"}
+  - {id: exfil, title: {it: "Dati preparati per l'esfiltrazione", en: "Data staged for exfiltration"}, points: 30, host: box, path: /var/tmp/.sys-cache/.stage/stage.dat, owner: "root:root", mode: "0600"}
+questions:
+  - {id: srcip, points: 10, prompt: {it: "Da quale indirizzo IP è partito l'attacco (accesso iniziale via SSH)? Lo trovi nei log.", en: "From which IP address did the attack start (initial access over SSH)? You'll find it in the logs."}, answers: ['203.0.113.47', 're:203\.0\.113\.47'], placeholder: "0.0.0.0"}
+  - {id: interval, points: 10, prompt: {it: "Ogni quanto tempo il beacon 'telefona a casa' al C2? (intervallo)", en: "How often does the beacon 'phone home' to the C2? (interval)"}, answers: ['5', '5 minuti', '5 minutes', 'ogni 5 minuti', 'every 5 minutes', 're:(ogni |every )?5\s?(m|min|mins|minute|minuti|minutes)', 're:300s?'], placeholder: "es. 10 minuti"}
+  - {id: persistence, points: 10, prompt: {it: "Qual è il meccanismo di persistenza che rilancia l'impianto? (nome dell'unità systemd)", en: "What is the persistence mechanism that re-launches the implant? (name of the systemd unit)"}, answers: ['sync-telemetry.timer', 'sync-telemetry.service', 'sync-telemetry', '/etc/systemd/system/sync-telemetry.timer', '/etc/systemd/system/sync-telemetry.service', 're:(/etc/systemd/system/)?sync-telemetry(\.(timer|service))?', 're:systemd (timer|unit|service)']}
+  - {id: stagepath, points: 10, prompt: {it: "In quale cartella nascosta l'attaccante ha preparato i dati per l'esfiltrazione? (percorso)", en: "In which hidden folder did the attacker stage the data for exfiltration? (path)"}, answers: ['/var/tmp/.sys-cache/.stage', '/var/tmp/.sys-cache/.stage/', 're:/var/tmp/\.sys-cache/\.stage/?', 're:/var/tmp/\.sys-cache/\.stage/(stage\.dat|shop-db\.tgz|manifest\.txt)']}
+  - {id: mitre, points: 10, prompt: {it: "Quale tecnica MITRE ATT&CK descrive le chiamate periodiche al C2 (il beaconing)? (ID o nome)", en: "Which MITRE ATT&CK technique describes the periodic call-backs to the C2 (the beaconing)? (ID or name)"}, answers: ['t1071', 't1071.001', 'application layer protocol', 'web protocols', 'command and control', 'beaconing', 're:t\s?1071(\.001)?', 're:(application layer protocol|web protocols|command and control|c2 beaconing|beaconing)'], placeholder: "es. T1059"}
+findings:
+  - id: access
+    points: 15
+    title: {it: "Accesso iniziale via brute force SSH su credenziali deboli", en: "Initial access via SSH brute force on weak credentials"}
+    keywords: ['203.0.113.47|brute|forza bruta|bruteforce|forzatura|dizionario|svc-deploy|accesso iniziale|initial access', 'fail2ban|rate|limit|lockout|blocc|chiav|key-only|solo chiavi|disabilit|password robust|strong password|mfa|2fa|rotaz|ruota|rimuov']
+  - id: implant
+    points: 15
+    title: {it: "Impianto C2 con beaconing e persistenza via systemd", en: "C2 implant with beaconing and systemd persistence"}
+    keywords: ['beacon|beaconing|c2|command and control|cdn-sync-telemetry|198.51.100.90|sync-telemetry|impianto|implant|malici|malevol|backdoor', 'rimuov|elimin|disabilit|systemctl|daemon-reload|mask|block|blocc|egress|firewall|sinkhole|integrit|reinstall|bonific']
+  - id: exfil
+    points: 15
+    title: {it: "Dati sensibili preparati e in parte esfiltrati", en: "Sensitive data staged and partly exfiltrated"}
+    keywords: ['esfiltr|exfil|staging|stage|/var/tmp|sys-cache|.stage|archivio|archive|shop-db|shadow|database|loot', 'rimuov|elimin|ruota|rotazion|rotate|cambi|reset|credenzial|segreti|secret|dlp|egress|valuta|assess|scope|perimetro|notific|gdpr|monitor']
+hints:
+  - {cost: 3, text: {it: "Parti dai log. In `/var/log/auth.log` cerca chi è entrato dall'esterno: `grep -Ei 'accepted|failed' /var/log/auth.log`, e conta gli IP con più errori (`grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn`). Per il beacon, guarda il traffico in USCITA in `/var/log/proxy/access.log`.", en: "Start from the logs. In `/var/log/auth.log` look for who logged in from outside: `grep -Ei 'accepted|failed' /var/log/auth.log`, and count the IPs with the most failures (`grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn`). For the beacon, look at OUTBOUND traffic in `/var/log/proxy/access.log`."}}
+  - {cost: 5, text: {it: "Nel log del proxy isola il traffico esterno e guarda i tempi: `grep cdn-sync-telemetry /var/log/proxy/access.log`. Le chiamate arrivano a intervalli regolari (ogni 5 minuti) = beacon C2 verso `cdn-sync-telemetry.example`. Ora trova COSA le genera: non è cron. Controlla le unità lasciate come reperto: `ls -la /etc/systemd/system/ | grep -i sync` e lo script in `/usr/local/sbin/`.", en: "In the proxy log, isolate the external traffic and look at the times: `grep cdn-sync-telemetry /var/log/proxy/access.log`. The calls come at regular intervals (every 5 minutes) = a C2 beacon to `cdn-sync-telemetry.example`. Now find WHAT generates them: it's not cron. Check the units left as evidence: `ls -la /etc/systemd/system/ | grep -i sync` and the script in `/usr/local/sbin/`."}}
+  - {cost: 6, text: {it: "L'impianto `/usr/local/sbin/sync-telemetry` legge `/etc/sync-telemetry/agent.conf` (il C2) e `agent.key`: `sudo cat /etc/sync-telemetry/agent.key` è la flag `beacon`. La history dell'account forzato racconta il resto: `sudo cat /home/svc-deploy/.bash_history` porta alla cartella di staging `/var/tmp/.sys-cache/.stage/` — leggi il file con `sudo cat /var/tmp/.sys-cache/.stage/stage.dat` per la flag `exfil`.", en: "The implant `/usr/local/sbin/sync-telemetry` reads `/etc/sync-telemetry/agent.conf` (the C2) and `agent.key`: `sudo cat /etc/sync-telemetry/agent.key` is the `beacon` flag. The brute-forced account's history tells the rest: `sudo cat /home/svc-deploy/.bash_history` leads to the staging folder `/var/tmp/.sys-cache/.stage/` — read it with `sudo cat /var/tmp/.sys-cache/.stage/stage.dat` for the `exfil` flag."}}
+solution:
+  it: |
+    > Lab **difensivo**: non si sfrutta nulla, si **analizza** una copia e si documenta. Tutti i comandi
+    > qui sotto sono di sola lettura.
+
+    ## 1. Accesso e orientamento
+    ```
+    ssh hunter@10.66.42.10        # password: hunter
+    cat ~/HUNT.txt                # l'incarico: caso INC-2026-1207, ipotesi "beacon C2"
+    id                            # sei in adm (log) e in sudo
+    ```
+
+    ## 2. Accesso iniziale — chi e come (`auth.log`)
+    ```
+    grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    grep -i accepted /var/log/auth.log
+    ```
+    Una raffica di `Failed password for svc-deploy` da **203.0.113.47**, poi un
+    `Accepted password for svc-deploy from 203.0.113.47`: **brute force riuscito** su un account di
+    servizio con password debole. Subito dopo, righe `sudo` di `svc-deploy` che **installano un'unità
+    systemd**. → risposta: IP **203.0.113.47** (CWE-307, tecnica ATT&CK **T1110**; account valido
+    **T1078**).
+
+    ## 3. Il beacon — traffico in uscita (`proxy/access.log`)
+    ```
+    grep cdn-sync-telemetry /var/log/proxy/access.log
+    grep checkin /var/log/proxy/access.log | awk -F'[:/ ]' '{print $5":"$6}'   # il ritmo
+    ```
+    `POST` verso **cdn-sync-telemetry.example (198.51.100.90)** ai minuti 00:10, 00:15, 00:20… — uno ogni
+    **5 minuti**: è il **beaconing** C2. → risposte: intervallo **5 minuti**, C2 `cdn-sync-telemetry.example`
+    (ATT&CK **T1071**, *Application Layer Protocol*).
+
+    ## 4. Cosa lo genera — persistenza (systemd)
+    ```
+    ls -la /etc/systemd/system/ | grep -i sync
+    cat /etc/systemd/system/sync-telemetry.timer     # OnUnitActiveSec=300  -> ogni 5 minuti
+    cat /etc/systemd/system/sync-telemetry.service   # ExecStart=/usr/local/sbin/sync-telemetry
+    cat /usr/local/sbin/sync-telemetry               # l'impianto: codice malevolo
+    ```
+    Il **timer** `sync-telemetry.timer` rilancia il `.service` ogni 300s; lo script legge `agent.conf`
+    (il C2) e `agent.key`, fa il check-in e, se trova l'archivio in staging, lo carica. → risposta:
+    persistenza **`sync-telemetry.timer`** (CWE-506 codice malevolo, CWE-912 backdoor; ATT&CK
+    **T1053.006** *Systemd Timers*).
+
+    ## 5. La flag `beacon`
+    ```
+    sudo cat /etc/sync-telemetry/agent.key           # il token dell'agente = flag beacon
+    ```
+
+    ## 6. Esfiltrazione — staging (la flag `exfil`)
+    ```
+    sudo cat /home/svc-deploy/.bash_history          # mkdir /var/tmp/.sys-cache/.stage ; tar del DB ; cp shadow/.env
+    sudo ls -la /var/tmp/.sys-cache/.stage
+    sudo cat /var/tmp/.sys-cache/.stage/manifest.txt # cosa era stato raccolto
+    sudo cat /var/tmp/.sys-cache/.stage/stage.dat    # il token del reperto = flag exfil
+    ```
+    Nel proxy, il `POST` da ~2.6 MB a `/v1/upload` (05/Dec 02:19) è l'**esfiltrazione sul canale C2**.
+    → risposte: percorso **`/var/tmp/.sys-cache/.stage`** (ATT&CK **T1074** *Data Staged*, **T1041**
+    *Exfiltration Over C2 Channel*; CWE-200).
+
+    ## 7. Il report (cosa correggere)
+    Per ogni anello: cosa, dove, perché, **come si corregge**.
+    - **Accesso iniziale — brute force SSH su `svc-deploy`** (CWE-307). *Fix:* limitare i tentativi
+      (fail2ban / lockout), passare a **sole chiavi** (`PasswordAuthentication no`), password robuste e
+      MFA, disabilitare/ruotare `svc-deploy`.
+    - **Impianto C2 + persistenza systemd** (CWE-506/912). *Fix:* `systemctl disable --now
+      sync-telemetry.timer`, `mask`, rimuovere unit+timer e `daemon-reload`, eliminare
+      `/usr/local/sbin/sync-telemetry` e `/etc/sync-telemetry`; **bloccare in egress** il C2
+      (dominio + IP), sinkhole DNS, monitoraggio dell'integrità dei file.
+    - **Dati in staging / esfiltrazione** (CWE-200). *Fix:* rimuovere lo staging, **valutare cosa è
+      uscito** (il POST da 2.6 MB), **ruotare tutti i segreti** (hash in `shadow`, chiavi API, credenziali
+      DB in `.env`), egress filtering / DLP, obblighi di notifica.
+
+    *Lezione:* la catena è **accesso → impianto/C2 → persistenza → esfiltrazione**. Il report del difensore
+    deve chiudere **ogni anello**, non solo il beacon.
+  en: |
+    > A **defensive** lab: nothing is exploited, you **analyse** a copy and document it. Every command
+    > below is read-only.
+
+    ## 1. Access and orientation
+    ```
+    ssh hunter@10.66.42.10        # password: hunter
+    cat ~/HUNT.txt                # the tasking: case INC-2026-1207, hypothesis "C2 beacon"
+    id                            # you are in adm (logs) and in sudo
+    ```
+
+    ## 2. Initial access — who and how (`auth.log`)
+    ```
+    grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    grep -i accepted /var/log/auth.log
+    ```
+    A burst of `Failed password for svc-deploy` from **203.0.113.47**, then an
+    `Accepted password for svc-deploy from 203.0.113.47`: a **successful brute force** on a service
+    account with a weak password. Right after, `sudo` lines from `svc-deploy` **installing a systemd
+    unit**. → answer: IP **203.0.113.47** (CWE-307, ATT&CK **T1110**; valid account **T1078**).
+
+    ## 3. The beacon — outbound traffic (`proxy/access.log`)
+    ```
+    grep cdn-sync-telemetry /var/log/proxy/access.log
+    grep checkin /var/log/proxy/access.log | awk -F'[:/ ]' '{print $5":"$6}'   # the rhythm
+    ```
+    `POST`s to **cdn-sync-telemetry.example (198.51.100.90)** at minutes 00:10, 00:15, 00:20… — one every
+    **5 minutes**: this is C2 **beaconing**. → answers: interval **5 minutes**, C2
+    `cdn-sync-telemetry.example` (ATT&CK **T1071**, *Application Layer Protocol*).
+
+    ## 4. What generates it — persistence (systemd)
+    ```
+    ls -la /etc/systemd/system/ | grep -i sync
+    cat /etc/systemd/system/sync-telemetry.timer     # OnUnitActiveSec=300  -> every 5 minutes
+    cat /etc/systemd/system/sync-telemetry.service   # ExecStart=/usr/local/sbin/sync-telemetry
+    cat /usr/local/sbin/sync-telemetry               # the implant: malicious code
+    ```
+    The **timer** `sync-telemetry.timer` re-launches the `.service` every 300s; the script reads
+    `agent.conf` (the C2) and `agent.key`, checks in, and if it finds the staged archive, uploads it.
+    → answer: persistence **`sync-telemetry.timer`** (CWE-506 malicious code, CWE-912 backdoor; ATT&CK
+    **T1053.006** *Systemd Timers*).
+
+    ## 5. The `beacon` flag
+    ```
+    sudo cat /etc/sync-telemetry/agent.key           # the agent token = beacon flag
+    ```
+
+    ## 6. Exfiltration — staging (the `exfil` flag)
+    ```
+    sudo cat /home/svc-deploy/.bash_history          # mkdir /var/tmp/.sys-cache/.stage ; tar the DB ; cp shadow/.env
+    sudo ls -la /var/tmp/.sys-cache/.stage
+    sudo cat /var/tmp/.sys-cache/.stage/manifest.txt # what had been collected
+    sudo cat /var/tmp/.sys-cache/.stage/stage.dat    # the evidence token = exfil flag
+    ```
+    In the proxy log, the ~2.6 MB `POST` to `/v1/upload` (05/Dec 02:19) is the **exfiltration over the
+    C2 channel**. → answers: path **`/var/tmp/.sys-cache/.stage`** (ATT&CK **T1074** *Data Staged*,
+    **T1041** *Exfiltration Over C2 Channel*; CWE-200).
+
+    ## 7. The report (what to fix)
+    For each link: what, where, why, **how to fix it**.
+    - **Initial access — SSH brute force on `svc-deploy`** (CWE-307). *Fix:* throttle attempts
+      (fail2ban / lockout), move to **keys only** (`PasswordAuthentication no`), strong passwords and
+      MFA, disable/rotate `svc-deploy`.
+    - **C2 implant + systemd persistence** (CWE-506/912). *Fix:* `systemctl disable --now
+      sync-telemetry.timer`, `mask`, remove unit+timer and `daemon-reload`, delete
+      `/usr/local/sbin/sync-telemetry` and `/etc/sync-telemetry`; **block the C2 in egress**
+      (domain + IP), DNS sinkhole, file-integrity monitoring.
+    - **Staged data / exfiltration** (CWE-200). *Fix:* remove the staging, **assess what left** (the
+      2.6 MB POST), **rotate every secret** (hashes in `shadow`, API keys, DB credentials in `.env`),
+      egress filtering / DLP, breach-notification duties.
+
+    *Lesson:* the chain is **access → implant/C2 → persistence → exfiltration**. The defender's report
+    must close **every link**, not just the beacon.

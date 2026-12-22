@@ -1,0 +1,149 @@
+id: linux-servizi
+kind: learn
+area: linux
+level: medio
+order: 59
+minutes: 5
+title: {it: "Servizi e porte in ascolto", en: "Services and listening ports"}
+summary:
+  it: "Cosa gira su una macchina Linux, come trovarlo con systemctl e ss, e perche un servizio legato a 127.0.0.1 non si raggiunge da fuori."
+  en: "What runs on a Linux host, how to find it with systemctl and ss, and why a service bound to 127.0.0.1 is not reachable from outside."
+
+slides:
+  - type: concept
+    title: {it: "Servizi e demoni", en: "Services and daemons"}
+    text:
+      it: "Un servizio e un programma che gira in sottofondo e spesso resta in ascolto su una porta per rispondere alle richieste."
+      en: "A service is a program that runs in the background and often listens on a port to answer requests."
+
+  - type: concept
+    title: {it: "systemd li governa", en: "systemd runs them"}
+    text:
+      it: "Su gran parte dei Linux e systemd a gestirli. Attivo (enabled) significa che parte al boot; in esecuzione (running) significa che gira ora."
+      en: "On most Linux it is systemd that manages them. Enabled means it starts at boot; running means it is up now."
+
+  - type: code
+    title: {it: "Chi e in ascolto", en: "Who is listening"}
+    code: |
+      systemctl status nginx
+      ss -tlnp
+      systemctl list-units --type=service
+    caption:
+      it: "ss -tlnp elenca le porte TCP in ascolto e il processo che le tiene."
+      en: "ss -tlnp lists the listening TCP ports and the process holding them."
+
+  - type: diagram
+    title: {it: "Dove e legato il servizio", en: "Where the service is bound"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "127.0.0.1:5432", en: "127.0.0.1:5432"}
+        tone: ok
+        text: {it: "Solo locale: raggiungibile dall'host o via tunnel.", en: "Local only: reachable from the host or via a tunnel."}
+      right:
+        label: {it: "0.0.0.0:5432", en: "0.0.0.0:5432"}
+        tone: bad
+        text: {it: "Su tutte le interfacce: esposto in rete a chiunque.", en: "On all interfaces: exposed on the network to anyone."}
+
+  - type: concept
+    title: {it: "Superficie d'attacco", en: "Attack surface"}
+    text:
+      it: "Ogni servizio in ascolto e una porta d'ingresso in piu. Servizi vecchi o inutili allargano la superficie e vanno spenti."
+      en: "Every listening service is one more way in. Old or useless services widen the surface and should be turned off."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Un database e in ascolto su 127.0.0.1. Un attaccante in rete lo raggiunge direttamente?", en: "A database listens on 127.0.0.1. Does a remote attacker reach it directly?"}
+    answer: {it: "No: 127.0.0.1 e solo locale. Serve prima un accesso all'host o un tunnel che ci arrivi.", en: "No: 127.0.0.1 is local only. It first needs a foothold on the host or a tunnel that reaches it."}
+
+quiz:
+  - id: listen
+    kind: command
+    prompt: {it: "Quale comando elenca le porte TCP in ascolto e il processo?", en: "Which command lists listening TCP ports and the process?"}
+    options:
+      - {it: "ss -tlnp", en: "ss -tlnp"}
+      - {it: "ls -la", en: "ls -la"}
+      - {it: "df -h", en: "df -h"}
+      - {it: "uptime", en: "uptime"}
+    correct: 0
+    why: {it: "ss -tlnp: t=TCP, l=in ascolto, n=numerico, p=processo. Mostra porta e programma che la tiene.", en: "ss -tlnp: t=TCP, l=listening, n=numeric, p=process. It shows the port and the program holding it."}
+
+  - id: read-ss
+    kind: output
+    prompt: {it: "Quale servizio NON e raggiungibile dalla rete?", en: "Which service is NOT reachable from the network?"}
+    output: |
+      Local Address:Port
+      0.0.0.0:80
+      127.0.0.1:5432
+      0.0.0.0:22
+    options:
+      - {it: "80 (web)", en: "80 (web)"}
+      - {it: "5432 (database)", en: "5432 (database)"}
+      - {it: "22 (ssh)", en: "22 (ssh)"}
+      - {it: "Tutti sono raggiungibili", en: "All are reachable"}
+    correct: 1
+    why: {it: "5432 e legato a 127.0.0.1: solo locale. 80 e 22 sono su 0.0.0.0, cioe tutte le interfacce.", en: "5432 is bound to 127.0.0.1: local only. 80 and 22 are on 0.0.0.0, i.e. all interfaces."}
+    why_opt:
+      - {it: "80 e su 0.0.0.0: esposto.", en: "80 is on 0.0.0.0: exposed."}
+      - {it: "Giusto: 127.0.0.1 e solo locale.", en: "Right: 127.0.0.1 is local only."}
+      - {it: "22 e su 0.0.0.0: esposto.", en: "22 is on 0.0.0.0: exposed."}
+      - {it: "No: il database e solo locale.", en: "No: the database is local only."}
+
+  - id: enabled
+    kind: approach
+    prompt: {it: "Un servizio e 'enabled' ma 'inactive (dead)'. Cosa significa?", en: "A service is 'enabled' but 'inactive (dead)'. What does it mean?"}
+    options:
+      - {it: "Partira al prossimo boot ma ora non gira", en: "It will start at next boot but is not running now"}
+      - {it: "Sta girando normalmente", en: "It is running normally"}
+      - {it: "E stato disinstallato", en: "It has been uninstalled"}
+      - {it: "E in errore permanente", en: "It is permanently failed"}
+    correct: 0
+    why: {it: "enabled riguarda l'avvio al boot; inactive dice che adesso non e in esecuzione. Sono due stati distinti.", en: "enabled is about starting at boot; inactive says it is not running now. They are two separate states."}
+
+  - id: reach-local
+    kind: approach
+    prompt: {it: "Hai una shell sull'host e vuoi parlare col database su 127.0.0.1:5432 da fuori. Come?", en: "You have a shell on the host and want to reach the database on 127.0.0.1:5432 from outside. How?"}
+    options:
+      - {it: "Non e possibile in alcun modo", en: "It is not possible at all"}
+      - {it: "Con un tunnel SSH che inoltra la porta locale", en: "With an SSH tunnel forwarding the local port"}
+      - {it: "Cambiando la password di root", en: "By changing the root password"}
+      - {it: "Riavviando la rete", en: "By restarting the network"}
+    correct: 1
+    why: {it: "Un servizio locale si raggiunge da remoto inoltrando la porta attraverso un tunnel (es. ssh -L) dall'host stesso.", en: "A local service is reached remotely by forwarding its port through a tunnel (e.g. ssh -L) from the host itself."}
+
+  - id: surface
+    kind: approach
+    prompt: {it: "Come si riduce la superficie d'attacco dei servizi?", en: "How do you reduce the services' attack surface?"}
+    options:
+      - {it: "Spegnere i servizi inutili, legare gli interni al localhost", en: "Disable useless services and bind internal ones to localhost"}
+      - {it: "Aprire tutte le porte sul firewall", en: "Open every port on the firewall"}
+      - {it: "Dare a tutti i servizi i permessi di root", en: "Give every service root privileges"}
+      - {it: "Rinominare i servizi", en: "Rename the services"}
+    correct: 0
+    why: {it: "Meno servizi esposti, meno vie d'ingresso. Cio che e solo per uso interno va legato a 127.0.0.1.", en: "Fewer exposed services, fewer ways in. What is for internal use only should be bound to 127.0.0.1."}
+
+concepts:
+  - id: lx.svc.what
+    name: {it: "Servizi in ascolto", en: "Listening services"}
+    desc: {it: "Programmi in sottofondo che restano su una porta per rispondere alle richieste.", en: "Background programs that sit on a port to answer requests."}
+    links: [lx.svc.systemd, lx.svc.listen]
+  - id: lx.svc.systemd
+    name: {it: "Gestione con systemd", en: "systemd management"}
+    desc: {it: "enabled = parte al boot; running = gira adesso. Due stati distinti controllati con systemctl.", en: "enabled = starts at boot; running = up now. Two separate states controlled with systemctl."}
+    links: []
+  - id: lx.svc.listen
+    name: {it: "Trovare chi ascolta", en: "Finding who listens"}
+    desc: {it: "ss -tlnp elenca porte TCP in ascolto e il processo che le tiene.", en: "ss -tlnp lists listening TCP ports and the process holding them."}
+    links: [lx.svc.localonly, net.ports.read]
+  - id: lx.svc.localonly
+    name: {it: "Legato al localhost", en: "Bound to localhost"}
+    desc: {it: "Un bind su 127.0.0.1 e solo locale: da remoto serve prima un accesso o un tunnel.", en: "A 127.0.0.1 bind is local only: from remote you first need a foothold or a tunnel."}
+    links: [net.ports.expose]
+  - id: lx.svc.surface
+    name: {it: "Superficie d'attacco", en: "Attack surface"}
+    desc: {it: "Ogni servizio esposto e una via d'ingresso: i servizi inutili vanno spenti.", en: "Every exposed service is a way in: useless services should be turned off."}
+    links: [lx.svc.defense, privesc.triage.method]
+  - id: lx.svc.defense
+    name: {it: "Difesa: ridurre e legare", en: "Defence: reduce and bind"}
+    desc: {it: "Disabilitare i servizi non necessari e legare quelli interni a 127.0.0.1.", en: "Disable unnecessary services and bind internal ones to 127.0.0.1."}
+    links: [net.fw.policy]

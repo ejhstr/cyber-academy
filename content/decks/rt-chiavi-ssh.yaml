@@ -1,0 +1,162 @@
+id: rt-chiavi-ssh
+kind: learn
+area: redteam
+level: facile
+order: 47
+minutes: 4
+title: {it: "Chiavi SSH esposte", en: "Exposed SSH keys"}
+summary:
+  it: "Una chiave privata id_rsa dimenticata in un backup pubblico, senza passphrase, vale un accesso immediato: chi la trova entra come l'utente la cui chiave pubblica sta in authorized_keys. Vediamo le basi, i permessi del file e la difesa."
+  en: "A forgotten id_rsa private key in a public backup, with no passphrase, is worth instant access: whoever finds it logs in as the user whose public key sits in authorized_keys. We cover the basics, file permissions and the defence."
+
+slides:
+  - type: concept
+    title: {it: "Come funziona una coppia di chiavi", en: "How a key pair works"}
+    text:
+      it: "SSH a chiave usa due parti. La chiave pubblica sta sul server, in ~/.ssh/authorized_keys. La chiave privata, id_rsa, resta solo da te. Chi possiede la privata dimostra l'identità senza password. La privata non va mai condivisa."
+      en: "Key-based SSH uses two halves. The public key sits on the server, in ~/.ssh/authorized_keys. The private key, id_rsa, stays only with you. Whoever holds the private one proves their identity with no password. The private key is never shared."
+
+  - type: concept
+    title: {it: "Una chiave privata esposta", en: "An exposed private key"}
+    text:
+      it: "Se id_rsa finisce in un backup pubblico o in un repository, chiunque la scarichi può entrare come il suo proprietario. Non serve forzare nulla: la chiave È la credenziale. Senza passphrase, è un accesso istantaneo."
+      en: "If id_rsa ends up in a public backup or a repository, anyone who downloads it can log in as its owner. Nothing to crack: the key IS the credential. With no passphrase, it is instant access."
+
+  - type: code
+    title: {it: "Usare la chiave trovata", en: "Using the found key"}
+    code: |
+      $ chmod 600 id_rsa
+      $ ssh -i id_rsa deploy@203.0.113.30
+      deploy@host:~$ id
+      uid=1001(deploy)
+    caption:
+      it: "chmod 600 perché SSH rifiuta una chiave leggibile da altri. Poi -i la indica, e sei dentro come deploy."
+      en: "chmod 600 because SSH refuses a key readable by others. Then -i points to it, and you are in as deploy."
+
+  - type: concept
+    title: {it: "Con o senza passphrase", en: "With or without a passphrase"}
+    text:
+      it: "Una chiave può essere protetta da una passphrase: anche rubata, resta inutile senza quella parola. Troppo spesso le chiavi sono senza passphrase per comodità. Comoda per il proprietario, comoda anche per chi la ruba."
+      en: "A key can be protected by a passphrase: even stolen, it is useless without that word. Too often keys have no passphrase for convenience. Convenient for the owner, convenient for the thief too."
+
+  - type: recall
+    title: {it: "Permessi della chiave", en: "Key permissions"}
+    prompt:
+      it: "Provi a usare id_rsa e SSH risponde: 'Permissions 0644 are too open'. Perché e come lo risolvi?"
+      en: "You try to use id_rsa and SSH says: 'Permissions 0644 are too open'. Why, and how do you fix it?"
+    answer:
+      it: "SSH rifiuta una chiave privata leggibile da altri utenti, per proteggerla. Si imposta chmod 600 id_rsa: lettura e scrittura solo al proprietario."
+      en: "SSH refuses a private key readable by other users, to protect it. Set chmod 600 id_rsa: read and write for the owner only."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Non mettere mai una chiave privata in un backup, in un repository o in una cartella web. Proteggi ogni chiave con una passphrase robusta. Se una chiave si espone, revocala dagli authorized_keys e generane una nuova. Ruota le chiavi periodicamente."
+      en: "Never put a private key in a backup, a repository or a web folder. Protect every key with a strong passphrase. If a key is exposed, revoke it from authorized_keys and generate a new one. Rotate keys regularly."
+
+quiz:
+  - id: danger
+    kind: approach
+    prompt: {it: "Trovi id_rsa senza passphrase in un backup pubblico. Perché è grave?", en: "You find id_rsa with no passphrase in a public backup. Why is it serious?"}
+    options:
+      - {it: "È solo la chiave pubblica, innocua", en: "It is just the public key, harmless"}
+      - {it: "Permette il login come il proprietario, subito", en: "It allows login as the owner, immediately"}
+      - {it: "Serve comunque la password dell'utente", en: "You still need the user's password"}
+      - {it: "Va prima decifrata con hashcat", en: "It must first be cracked with hashcat"}
+    correct: 1
+    why: {it: "La chiave privata è la credenziale. Senza passphrase non c'è nulla da forzare: basta usarla con ssh -i per entrare come il proprietario.", en: "The private key is the credential. With no passphrase there is nothing to crack: just use it with ssh -i to log in as the owner."}
+    why_opt:
+      - {it: "id_rsa è la chiave privata, non quella pubblica.", en: "id_rsa is the private key, not the public one."}
+      - {it: "Giusto: la chiave basta da sola, subito.", en: "Correct: the key alone is enough, at once."}
+      - {it: "La chiave sostituisce la password, non la richiede.", en: "The key replaces the password, it does not need it."}
+      - {it: "Senza passphrase non c'è nulla da craccare.", en: "With no passphrase there is nothing to crack."}
+
+  - id: login
+    kind: command
+    prompt: {it: "Come usi la chiave privata deploy per accedere all'host?", en: "How do you use the deploy private key to log in to the host?"}
+    options:
+      - {it: "ssh -i id_rsa deploy@203.0.113.30", en: "ssh -i id_rsa deploy@203.0.113.30"}
+      - {it: "ssh -p id_rsa deploy@203.0.113.30", en: "ssh -p id_rsa deploy@203.0.113.30"}
+      - {it: "scp id_rsa deploy@203.0.113.30", en: "scp id_rsa deploy@203.0.113.30"}
+      - {it: "ssh-keygen -i id_rsa deploy", en: "ssh-keygen -i id_rsa deploy"}
+    correct: 0
+    why: {it: "-i indica il file di chiave da usare per l'autenticazione. SSH presenta la chiave e il server, trovando la pubblica in authorized_keys, apre la sessione.", en: "-i points to the identity key file to authenticate with. SSH presents the key and the server, finding the public half in authorized_keys, opens the session."}
+    why_opt:
+      - {it: "Giusto: -i indica la chiave, poi utente e host.", en: "Correct: -i points to the key, then user and host."}
+      - {it: "-p indica la porta, non un file di chiave.", en: "-p sets the port, not a key file."}
+      - {it: "scp copia file, non apre una shell.", en: "scp copies files, it does not open a shell."}
+      - {it: "ssh-keygen genera o gestisce chiavi, non fa login.", en: "ssh-keygen makes or manages keys, not logins."}
+
+  - id: perms
+    kind: output
+    prompt: {it: "SSH rifiuta la chiave con questo errore. Cosa fai?", en: "SSH rejects the key with this error. What do you do?"}
+    output: |
+      Permissions 0644 for 'id_rsa' are
+      too open. This private key will be
+      ignored.
+    options:
+      - {it: "chmod 600 id_rsa, poi riprovi", en: "chmod 600 id_rsa, then retry"}
+      - {it: "chmod 777 id_rsa per sbloccarla", en: "chmod 777 id_rsa to unlock it"}
+      - {it: "Rigenerare la chiave da zero", en: "Regenerate the key from scratch"}
+      - {it: "Serve la password di root", en: "You need the root password"}
+    correct: 0
+    why: {it: "SSH ignora una chiave privata leggibile da altri. Si restringono i permessi a 600, solo il proprietario, e la chiave viene accettata.", en: "SSH ignores a private key readable by others. Tighten the permissions to 600, owner only, and the key is accepted."}
+    why_opt:
+      - {it: "Giusto: 600 lascia l'accesso al solo proprietario.", en: "Correct: 600 leaves access to the owner only."}
+      - {it: "777 la rende ancora più aperta: SSH la rifiuta.", en: "777 makes it even more open: SSH refuses it."}
+      - {it: "La chiave è valida: non serve rigenerarla.", en: "The key is valid: no need to regenerate it."}
+      - {it: "Il problema sono i permessi, non una password.", en: "The issue is permissions, not a password."}
+
+  - id: which-half
+    kind: identify
+    prompt: {it: "Quale metà della coppia va messa nel file authorized_keys del server?", en: "Which half of the pair goes in the server's authorized_keys file?"}
+    options:
+      - {it: "La chiave pubblica", en: "The public key"}
+      - {it: "La chiave privata id_rsa", en: "The private key id_rsa"}
+      - {it: "Entrambe, in copia", en: "Both, as a copy"}
+      - {it: "La passphrase", en: "The passphrase"}
+    correct: 0
+    why: {it: "Nel server va solo la chiave pubblica. La privata resta dal client e non lascia mai la tua macchina: se ci finisce, è già un problema.", en: "Only the public key goes on the server. The private one stays with the client and never leaves your machine: if it ends up there, that is already a problem."}
+    why_opt:
+      - {it: "Giusto: authorized_keys contiene chiavi pubbliche.", en: "Correct: authorized_keys holds public keys."}
+      - {it: "La privata non va mai copiata sul server.", en: "The private key is never copied to the server."}
+      - {it: "La privata non va condivisa con nessuno.", en: "The private key is shared with no one."}
+      - {it: "La passphrase non si scrive in un file sul server.", en: "The passphrase is not written to a server file."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Una chiave privata è stata esposta in un repository. Cosa fai da difensore?", en: "A private key was exposed in a repository. What do you do as a defender?"}
+    options:
+      - {it: "Aggiungere una passphrase alla chiave esposta", en: "Add a passphrase to the exposed key"}
+      - {it: "Revocarla dagli authorized_keys e generarne una nuova", en: "Revoke it from authorized_keys and make a new one"}
+      - {it: "Spostare il repository in privato e basta", en: "Just move the repo to private"}
+      - {it: "Cambiare la porta di SSH", en: "Change the SSH port"}
+    correct: 1
+    why: {it: "Una chiave esposta va considerata compromessa per sempre. Si toglie la pubblica corrispondente da authorized_keys e si genera una nuova coppia. Aggiungere una passphrase dopo non serve: la copia è già in giro.", en: "An exposed key must be treated as compromised forever. Remove its matching public half from authorized_keys and generate a new pair. Adding a passphrase afterwards is useless: the copy is already out there."}
+    why_opt:
+      - {it: "La copia esposta resta senza passphrase: inutile.", en: "The exposed copy stays passphrase-free: useless."}
+      - {it: "Giusto: revoca la pubblica e rigenera la coppia.", en: "Correct: revoke the public half and regenerate."}
+      - {it: "Il repo privato non recupera la copia già scaricata.", en: "A private repo does not recall the downloaded copy."}
+      - {it: "Un'altra porta non invalida la chiave rubata.", en: "Another port does not invalidate the stolen key."}
+
+concepts:
+  - id: rt.key.pair
+    name: {it: "Coppia di chiavi SSH", en: "SSH key pair"}
+    desc: {it: "La chiave pubblica sta sul server in authorized_keys, la privata id_rsa resta dal client e prova l'identità.", en: "The public key sits on the server in authorized_keys, the private id_rsa stays with the client and proves identity."}
+    links: [rt.key.exposed, net.crypto.asymmetric]
+  - id: rt.key.exposed
+    name: {it: "Chiave privata esposta", en: "Exposed private key"}
+    desc: {it: "Una id_rsa in un backup, repo o cartella web è una credenziale regalata: senza passphrase, accesso immediato.", en: "An id_rsa in a backup, repo or web folder is a credential given away: with no passphrase, instant access."}
+    links: [rt.key.perms, rt.key.passphrase, linux.perm.sshkey]
+  - id: rt.key.perms
+    name: {it: "Permessi della chiave", en: "Key permissions"}
+    desc: {it: "SSH rifiuta una chiave privata leggibile da altri: va impostata a chmod 600, solo il proprietario.", en: "SSH refuses a private key readable by others: set it to chmod 600, owner only."}
+    links: [linux.perm.sshkey]
+  - id: rt.key.passphrase
+    name: {it: "Passphrase sulla chiave", en: "Passphrase on the key"}
+    desc: {it: "Una passphrase cifra la chiave privata: anche rubata resta inutile senza quella parola.", en: "A passphrase encrypts the private key: even stolen it is useless without that word."}
+    links: [rt.key.defense]
+  - id: rt.key.defense
+    name: {it: "Proteggere le chiavi", en: "Protecting keys"}
+    desc: {it: "Mai esporre la privata, usare passphrase robuste, revocare e rigenerare le chiavi compromesse, ruotarle nel tempo.", en: "Never expose the private key, use strong passphrases, revoke and regenerate compromised keys, rotate them over time."}
+    links: [rt.key.exposed, blue.harden.ssh]

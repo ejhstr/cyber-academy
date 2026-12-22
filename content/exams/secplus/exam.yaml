@@ -1,0 +1,34 @@
+# CompTIA Security+ (SY0-801, V8). Original practice questions written for the
+# academy and mapped to the public exam objectives; no real exam item is reproduced.
+# Test content is English only, like the real exam.
+id: secplus
+code: SY0-801
+name: CompTIA Security+
+vendor: CompTIA
+kind: theory
+order: 1
+summary:
+  it: "La certificazione di sicurezza più diffusa: concetti, minacce, architettura, operazioni e governance. Domande originali mappate sugli obiettivi ufficiali SY0-801."
+  en: "The most widely held security certification: concepts, threats, architecture, operations and governance. Original questions mapped to the official SY0-801 objectives."
+practice_size: 10
+simulation:
+  questions: 90
+  minutes: 90
+  ready_pct: 85
+  ready_domain_pct: 75
+  score_note:
+    it: "Non è il punteggio ufficiale: l'esame vero usa una scala da 100 a 900 (si passa con 750) e CompTIA non pubblica come converte le risposte in punti. Qui vedi la percentuale di risposte giuste."
+    en: "Not the official score: the real exam uses a 100-900 scale (750 to pass) and CompTIA does not publish how answers are converted. Here you see the percentage of correct answers."
+links:
+  - label: { it: "Obiettivi ufficiali SY0-801 (PDF)", en: "Official SY0-801 objectives (PDF)" }
+    url: https://lecbyo.files.cmp.optimizely.com/download/77f3bd3223ac11f180820e495f189928
+  - label: { it: "Domande di esempio ufficiali", en: "Official sample questions" }
+    url: https://www.comptia.org/en-us/certifications/security/v8/practice-questions/
+  - label: { it: "Pagina della certificazione", en: "Certification page" }
+    url: https://www.comptia.org/en-us/certifications/security/v8/
+domains:
+  - { id: "1.0", name: "General Security Concepts", weight: 16 }
+  - { id: "2.0", name: "Threats, Vulnerabilities, and Attacks", weight: 24 }
+  - { id: "3.0", name: "Security Architecture", weight: 19 }
+  - { id: "4.0", name: "Security Operations", weight: 27 }
+  - { id: "5.0", name: "Security Program Management and Oversight", weight: 14 }

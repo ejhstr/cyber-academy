@@ -1,0 +1,132 @@
+id: f03-servizi
+path: fondamenti
+area: network
+level: facile
+score: 4
+order: 3
+tags: [ftp, smb, enumerazione, credenziali]
+guides: [nmap, metodo]
+cwes: [284, 552, 522, 1392]
+title: {it: "F03 · Enumerazione dei servizi", en: "F03 · Service enumeration"}
+summary:
+  it: "FTP anonimo e condivisioni SMB aperte: come un'informazione banale porta al primo accesso."
+  en: "Anonymous FTP and open SMB shares: how a trivial piece of information leads to first access."
+lesson:
+  it: |
+    ## Enumerare = chiedere tutto quello che il servizio è disposto a dire
+    Trovata una porta, il passo successivo è capire **cosa si può fare senza credenziali**.
+
+    ### FTP (21)
+    Molti server accettano l'utente `anonymous` (password vuota o qualsiasi). Prova:
+    `ftp 10.66.13.10` → utente `anonymous`. Comandi: `ls -la`, `cd`, `get file`.
+    In alternativa `wget -r ftp://anonymous:@10.66.13.10/` scarica tutto.
+
+    ### SMB (139/445)
+    Le condivisioni di file Windows (e Samba su Linux) spesso permettono una **sessione nulla o ospite**.
+    - `smbclient -N -L //10.66.13.10` elenca le condivisioni senza password.
+    - `smbclient -N //10.66.13.10/nome` apre una condivisione; dentro usi `ls` e `get`.
+    - `enum4linux-ng 10.66.13.10` raccoglie in un colpo utenti, gruppi e condivisioni.
+
+    ### Perché funziona nel mondo reale
+    Configurazioni "temporanee" lasciate aperte, documenti di onboarding con password iniziali mai
+    cambiate, file di prova dimenticati: sono tra le cause più comuni delle intrusioni (CWE-552, CWE-1392).
+  en: |
+    ## Enumerating = asking for everything the service will tell you
+    Once you find a port, the next step is understanding **what you can do without credentials**.
+
+    ### FTP (21)
+    Many servers accept the `anonymous` user (empty or any password). Try:
+    `ftp 10.66.13.10` → user `anonymous`. Commands: `ls -la`, `cd`, `get file`.
+    Or `wget -r ftp://anonymous:@10.66.13.10/` downloads everything.
+
+    ### SMB (139/445)
+    Windows file shares (and Samba on Linux) often allow a **null or guest session**.
+    - `smbclient -N -L //10.66.13.10` lists shares with no password.
+    - `smbclient -N //10.66.13.10/name` opens a share; inside use `ls` and `get`.
+    - `enum4linux-ng 10.66.13.10` gathers users, groups and shares in one go.
+
+    ### Why it works in the real world
+    "Temporary" settings left open, onboarding documents with initial passwords nobody changed,
+    forgotten test files: these are among the most common causes of breaches (CWE-552, CWE-1392).
+briefing:
+  it: |
+    Il file server di *Lumen Grafica* è **10.66.13.10**. Nessuno ti ha dato credenziali.
+    Scopri cosa espone, raccogli le informazioni che lascia trapelare e usale per entrare via SSH.
+  en: |
+    *Lumen Grafica*'s file server is **10.66.13.10**. Nobody gave you credentials.
+    Find out what it exposes, collect what it leaks and use it to get in over SSH.
+networks:
+  - {name: lan, subnet: 10.66.13.0/24, attacker: true}
+hosts:
+  - {name: files, build: files, hostname: fileserver, ips: {lan: 10.66.13.10}, mem_mb: 96, cpus: 0.5}
+flags:
+  - {id: ftp, title: {it: "FTP anonimo", en: "Anonymous FTP"}, points: 15, host: files, path: /srv/ftp/pub/flag.txt, mode: "0644"}
+  - {id: smb, title: {it: "Condivisione aperta", en: "Open share"}, points: 15, host: files, path: /srv/smb/flag.txt, mode: "0644"}
+  - {id: user, title: {it: "Accesso SSH", en: "SSH access"}, points: 30, host: files, path: /home/giulia/user.txt, owner: "giulia:giulia", mode: "0600"}
+questions:
+  - {id: ftpsw, points: 5, prompt: {it: "Quale software FTP gira sul server?", en: "Which FTP software runs on the server?"}, answers: ["vsftpd", "re:vsftpd.*"]}
+  - {id: share, points: 5, prompt: {it: "Come si chiama la condivisione SMB accessibile come ospite?", en: "What is the name of the SMB share open to guests?"}, answers: ["onboarding"]}
+hints:
+  - {cost: 3, text: {it: "Prova `anonymous` sull'FTP: leggi tutto quello che trovi.", en: "Try `anonymous` on FTP: read everything you find."}}
+  - {cost: 5, text: {it: "`smbclient -N -L //10.66.13.10` e poi apri la condivisione che non è di sistema.", en: "`smbclient -N -L //10.66.13.10` then open the non-system share."}}
+  - {cost: 10, text: {it: "Soluzione: il documento nella condivisione `onboarding` contiene la password iniziale di giulia, mai cambiata.", en: "Solution: the document in the `onboarding` share holds giulia's initial password, never changed."}}
+
+solution:
+  it: |
+    ## 1. Ricognizione
+    ```
+    nmap -sV 10.66.13.10
+    ```
+    Porte 21 (FTP, **vsftpd**), 22 (SSH), 139/445 (SMB, Samba).
+
+    ## 2. FTP anonimo
+    ```
+    ftp 10.66.13.10
+    ```
+    Utente `anonymous`, password vuota. Poi `cd pub`, `ls`, `get flag.txt`, `get LEGGIMI.txt`, `bye`.
+    Il `LEGGIMI.txt` dice che i materiali per i nuovi assunti sono sulla condivisione **onboarding**, con accesso ospite.
+
+    ## 3. SMB come ospite
+    ```
+    smbclient -N -L //10.66.13.10
+    smbclient -N //10.66.13.10/onboarding
+    ```
+    (`-N` = nessuna password.) Dentro: `ls`, `get flag.txt`, `get Benvenuta_Giulia.txt`, `exit`.
+    Il documento di benvenuto contiene la password iniziale di **giulia**: `LumenStart!24`.
+
+    ## 4. SSH
+    ```
+    ssh giulia@10.66.13.10
+    cat ~/user.txt
+    ```
+    La password iniziale non è mai stata cambiata.
+    *Lezione:* ogni servizio da solo sembra poco grave. Messi in fila (FTP → indizio → SMB → password → SSH) danno l'accesso al server.
+  en: |
+    ## 1. Recon
+    ```
+    nmap -sV 10.66.13.10
+    ```
+    Ports 21 (FTP, **vsftpd**), 22 (SSH), 139/445 (SMB, Samba).
+
+    ## 2. Anonymous FTP
+    ```
+    ftp 10.66.13.10
+    ```
+    User `anonymous`, empty password. Then `cd pub`, `ls`, `get flag.txt`, `get LEGGIMI.txt`, `bye`.
+    `LEGGIMI.txt` says new-hire material moved to the **onboarding** share, with guest access.
+
+    ## 3. SMB as guest
+    ```
+    smbclient -N -L //10.66.13.10
+    smbclient -N //10.66.13.10/onboarding
+    ```
+    (`-N` = no password.) Inside: `ls`, `get flag.txt`, `get Benvenuta_Giulia.txt`, `exit`.
+    The welcome document holds **giulia**'s initial password: `LumenStart!24`.
+
+    ## 4. SSH
+    ```
+    ssh giulia@10.66.13.10
+    cat ~/user.txt
+    ```
+    The initial password was never changed.
+    *Lesson:* each service alone looks minor. Chained (FTP → clue → SMB → password → SSH) they give access to the server.

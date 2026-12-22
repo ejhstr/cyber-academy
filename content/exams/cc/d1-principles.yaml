@@ -1,0 +1,1312 @@
+# ISC2 CC Domain 1 - Security Principles (24%). Original questions mapped to the public
+# objective codes 1.1-1.5; no real exam item is reproduced. English only.
+questions:
+  # ---- 1.1 Information assurance: CIA, authentication, non-repudiation, privacy ----
+  - id: c1-001
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which part of the CIA triad is protected by encrypting data so that only authorized parties can read it?
+    options:
+      - Confidentiality
+      - Integrity
+      - Availability
+      - Authentication
+    correct: 0
+    why: Confidentiality keeps information from being disclosed to unauthorized parties; encryption is the classic way to enforce it.
+    why_opt:
+      - Correct - confidentiality is about limiting disclosure to authorized parties.
+      - Integrity is about preventing unauthorized change, not disclosure.
+      - Availability is about keeping systems and data reachable when needed.
+      - Authentication proves identity; it is not one of the three CIA properties.
+    refs: [deck:crypto-basi, concept:net.crypto.hashvsenc]
+
+  - id: c1-002
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A file is altered in transit without authorization. Which security property has been broken?
+    options:
+      - Integrity
+      - Confidentiality
+      - Availability
+      - Non-repudiation
+    correct: 0
+    why: Integrity means data is not changed by unauthorized parties; an unauthorized alteration is an integrity failure.
+    why_opt:
+      - Correct - integrity concerns unauthorized modification of data.
+      - Confidentiality would be broken by disclosure, not by a change.
+      - Availability would be broken by loss of access, not by a change.
+      - Non-repudiation is about proof of an action, not the alteration itself.
+    refs: [deck:crypto-basi, concept:net.crypto.three]
+
+  - id: c1-003
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A ransomware attack encrypts a hospital's files so staff cannot open them. Which part of the CIA triad is most directly affected?
+    options:
+      - Availability
+      - Confidentiality
+      - Integrity
+      - Authenticity
+    correct: 0
+    why: When legitimate users can no longer reach the data they need, availability is the property that has been lost.
+    why_opt:
+      - Correct - the data exists but is unreachable, which is an availability loss.
+      - Confidentiality would be the concern if the data were stolen and disclosed.
+      - Integrity would be the concern if the data were silently altered.
+      - Authenticity is about proving origin, not about access.
+
+  - id: c1-004
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which of these is an example of the authentication factor "something you are"?
+    options:
+      - A fingerprint scan
+      - A password
+      - A hardware token
+      - A PIN
+    correct: 0
+    why: Biometrics such as a fingerprint are the "something you are" factor; passwords and PINs are "something you know", and a token is "something you have".
+    why_opt:
+      - Correct - a fingerprint is a biometric, the "something you are" factor.
+      - A password is "something you know".
+      - A hardware token is "something you have".
+      - A PIN is "something you know".
+
+  - id: c1-005
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A login requires a password and a code from a phone app. Why is this stronger than a password alone?
+    options:
+      - It combines two different authentication factors
+      - It uses two passwords instead of one
+      - It makes the password longer
+      - It encrypts the password in transit
+    correct: 0
+    why: Multi-factor authentication combines factors of different types (know, have, are), so stealing just one does not grant access.
+    why_opt:
+      - Correct - a password plus an app code mixes "something you know" and "something you have".
+      - A code from an app is not a second password; it is a different factor.
+      - The password itself is unchanged in length.
+      - Encryption of the password is a separate control, not what MFA provides.
+
+  - id: c1-006
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which property ensures that someone cannot later deny having performed an action, such as sending a message?
+    options:
+      - Non-repudiation
+      - Confidentiality
+      - Availability
+      - Redundancy
+    correct: 0
+    why: Non-repudiation provides proof of origin and action, often with digital signatures, so the actor cannot credibly deny it.
+    why_opt:
+      - Correct - non-repudiation prevents a valid denial of an action.
+      - Confidentiality limits disclosure, not denial of actions.
+      - Availability keeps systems reachable.
+      - Redundancy supports availability; it says nothing about proof of actions.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: c1-007
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: In access terms, what does "authorization" determine?
+    options:
+      - What an authenticated subject is allowed to do
+      - Whether a subject's claimed identity is genuine
+      - Which password policy applies to an account
+      - How long a session token stays valid
+    correct: 0
+    why: Authentication proves who you are; authorization decides what that proven identity may access or do.
+    why_opt:
+      - Correct - authorization is the permissions granted after identity is proven.
+      - Verifying the claimed identity is authentication, a separate step.
+      - Password policy is part of credential management, not authorization itself.
+      - Token lifetime is a session setting, not the definition of authorization.
+
+  - id: c1-008
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which term best describes protecting personal information and giving people control over how it is collected and used?
+    options:
+      - Privacy
+      - Integrity
+      - Availability
+      - Confidentiality
+    correct: 0
+    why: Privacy concerns the proper handling of personal data and individuals' rights over it; it overlaps with but is distinct from confidentiality.
+    why_opt:
+      - Correct - privacy is about the appropriate handling of personal information.
+      - Integrity is about unauthorized change of data.
+      - Availability is about access to systems and data.
+      - Confidentiality limits disclosure of any data, but gives people no control over its use.
+
+  - id: c1-009
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A message is signed so the recipient can verify both who sent it and that it was not changed. Which two properties does the signature provide?
+    options:
+      - Integrity and non-repudiation
+      - Availability and redundancy
+      - Confidentiality and privacy
+      - Authentication and availability
+    correct: 0
+    why: A digital signature detects tampering (integrity) and binds the message to the signer (non-repudiation); it does not hide the content.
+    why_opt:
+      - Correct - a signature gives integrity and non-repudiation, not secrecy.
+      - A signature has nothing to do with redundancy or uptime.
+      - A signature does not encrypt, so it does not provide confidentiality.
+      - It supports authentication but not availability.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: c1-010
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which scenario is primarily a confidentiality breach rather than an integrity or availability problem?
+    options:
+      - A stolen laptop's unencrypted records are published online
+      - A database table is overwritten with wrong values
+      - A web server is knocked offline by a flood of junk traffic
+      - A backup job fails so last night's data is missing
+    correct: 0
+    why: Disclosure of information to unauthorized parties is a confidentiality breach; the other cases are integrity or availability issues.
+    why_opt:
+      - Correct - stolen records that are disclosed is a confidentiality loss.
+      - Overwriting with wrong values is an integrity problem.
+      - Taking a server offline is an availability problem.
+      - A failed backup is an availability and recovery problem.
+
+  # ---- 1.2 Risk management process ----
+  - id: c1-011
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: In risk terms, what is a "vulnerability"?
+    options:
+      - A weakness that a threat could exploit
+      - A person or event that could cause harm
+      - The likelihood that an event occurs
+      - The money lost when an incident happens
+    correct: 0
+    why: A vulnerability is a weakness in a system or process; a threat is what might exploit it, and impact is the resulting harm.
+    why_opt:
+      - Correct - a vulnerability is an exploitable weakness.
+      - A source that could cause harm is a threat, not a vulnerability.
+      - The chance of occurrence is likelihood, part of risk, not the weakness.
+      - The loss from an incident is impact.
+
+  - id: c1-012
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Which pair of factors is most commonly combined to estimate the level of a risk?
+    options:
+      - Likelihood and impact
+      - Threat and control
+      - Policy and standard
+      - Asset and owner
+    correct: 0
+    why: Risk is usually expressed as a function of how likely an event is and how damaging it would be.
+    why_opt:
+      - Correct - likelihood times impact estimates the level of a risk.
+      - A control reduces risk; it is not how the risk level is measured.
+      - Policies and standards are governance documents, not risk factors.
+      - Naming an asset and its owner does not by itself measure risk.
+
+  - id: c1-013
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: A company buys cyber-insurance so a third party covers part of the loss from a breach. Which risk treatment is this?
+    options:
+      - Risk transfer
+      - Risk avoidance
+      - Risk acceptance
+      - Risk mitigation
+    correct: 0
+    why: Shifting the financial consequence to another party, such as an insurer, is risk transfer.
+    why_opt:
+      - Correct - insurance moves part of the loss to a third party, which is transfer.
+      - Avoidance would mean not doing the risky activity at all.
+      - Acceptance would mean taking no action and absorbing the loss.
+      - Mitigation would mean adding controls to reduce the risk.
+
+  - id: c1-014
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Management decides a low-level risk is not worth spending money on and chooses to live with it, documenting the decision. Which treatment is this?
+    options:
+      - Risk acceptance
+      - Risk transfer
+      - Risk avoidance
+      - Risk mitigation
+    correct: 0
+    why: Deciding to tolerate a risk without further controls, within the organization's risk tolerance, is acceptance.
+    why_opt:
+      - Correct - knowingly tolerating the risk is acceptance.
+      - Transfer would involve shifting the loss to another party.
+      - Avoidance would remove the activity that creates the risk.
+      - Mitigation would add controls to lower the risk.
+
+  - id: c1-015
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: A firm stops offering a feature entirely because the security risk is too high. Which treatment is this?
+    options:
+      - Risk avoidance
+      - Risk acceptance
+      - Risk transfer
+      - Risk mitigation
+    correct: 0
+    why: Removing the activity so the risk can no longer occur is avoidance.
+    why_opt:
+      - Correct - dropping the activity altogether is avoidance.
+      - Acceptance would keep the feature and tolerate the risk.
+      - Transfer would keep it and shift the loss elsewhere.
+      - Mitigation would keep it and add controls.
+
+  - id: c1-016
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Adding multi-factor authentication to reduce the chance of account takeover is an example of which risk treatment?
+    options:
+      - Risk mitigation
+      - Risk transfer
+      - Risk acceptance
+      - Risk avoidance
+    correct: 0
+    why: Applying a control to lower the likelihood or impact of a risk is mitigation (also called reduction).
+    why_opt:
+      - Correct - adding a control to lower the risk is mitigation.
+      - Transfer shifts the loss to a third party instead.
+      - Acceptance adds no control.
+      - Avoidance removes the activity entirely.
+
+  - id: c1-017
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: What does an organization's "risk tolerance" describe?
+    options:
+      - The amount of risk it is willing to accept
+      - The list of every known vulnerability it has
+      - The maximum fine a regulator can impose
+      - The number of controls it has deployed
+    correct: 0
+    why: Risk tolerance (or appetite) is how much risk leadership is willing to accept; it guides which risks are treated and which are accepted.
+    why_opt:
+      - Correct - risk tolerance is the level of risk the organization accepts.
+      - A list of weaknesses is a vulnerability inventory, not tolerance.
+      - A regulatory fine is a possible impact, not tolerance.
+      - The count of controls does not define how much risk is acceptable.
+
+  - id: c1-018
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Which step comes first in a basic risk management process?
+    options:
+      - Identify assets and the risks to them
+      - Transfer the risk to an external insurance provider
+      - Deploy security controls
+      - Accept the residual risk
+    correct: 0
+    why: You cannot assess or treat a risk you have not identified; identification of assets and risks comes before analysis and treatment.
+    why_opt:
+      - Correct - identifying assets and risks is the starting point.
+      - Transfer is one possible treatment, which comes after assessment.
+      - Deploying controls is treatment, after risks are known and assessed.
+      - Accepting residual risk happens at the end, not the start.
+
+  - id: c1-019
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: After controls are applied, some risk still remains. What is this remaining risk called?
+    options:
+      - Residual risk
+      - Inherent risk
+      - Total risk
+      - Transferred risk
+    correct: 0
+    why: Residual risk is what is left after controls; inherent risk is the risk before any controls are applied.
+    why_opt:
+      - Correct - the risk left after treatment is residual risk.
+      - Inherent risk is the risk before controls.
+      - Total risk is not the standard term for post-control risk.
+      - Transferred risk is the portion moved to a third party, not what remains overall.
+
+  - id: c1-020
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Which of the following is best described as a threat, not a vulnerability?
+    options:
+      - A flood that could damage the data center
+      - An unpatched network service running on a public server
+      - A weak, reused password
+      - A door that does not lock properly
+    correct: 0
+    why: A threat is a potential cause of harm (natural, human or technical); the others are weaknesses (vulnerabilities) that a threat could exploit.
+    why_opt:
+      - Correct - a flood is a natural threat that could cause harm.
+      - An unpatched service is a vulnerability.
+      - A weak password is a vulnerability.
+      - A faulty lock is a physical vulnerability.
+
+  # ---- 1.3 Security controls ----
+  - id: c1-021
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: A security awareness training program is an example of which category of control?
+    options:
+      - Administrative
+      - Technical
+      - Physical
+      - Compensating
+    correct: 0
+    why: Administrative (managerial) controls are policies, procedures and training that guide how people behave; technical controls are enforced by technology and physical controls protect facilities.
+    why_opt:
+      - Correct - training is an administrative control.
+      - Technical controls are enforced by hardware or software.
+      - Physical controls protect physical access to facilities.
+      - Compensating is a role a control plays, not a category like this.
+
+  - id: c1-022
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: A firewall that filters traffic is which category of control?
+    options:
+      - Technical
+      - Administrative
+      - Physical
+      - Deterrent
+    correct: 0
+    why: Technical (logical) controls are implemented in hardware or software, such as firewalls, encryption and access control lists.
+    why_opt:
+      - Correct - a firewall is a technical control.
+      - Administrative controls are policies and procedures.
+      - Physical controls guard physical spaces.
+      - Deterrent is a functional type, not one of the three categories.
+
+  - id: c1-023
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: A locked door with a badge reader on the server room is which category of control?
+    options:
+      - Physical
+      - Technical
+      - Administrative
+      - Corrective
+    correct: 0
+    why: Physical controls restrict physical access to systems and facilities, such as locks, fences, guards and badge readers.
+    why_opt:
+      - Correct - a locked, badge-controlled door is a physical control.
+      - Technical controls act in software or hardware logic.
+      - Administrative controls are policies and procedures.
+      - Corrective is a functional type, not a category.
+
+  - id: c1-024
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Which functional type of control is designed to stop an incident before it happens, such as a lock or access control list?
+    options:
+      - Preventive
+      - Detective
+      - Corrective
+      - Deterrent
+    correct: 0
+    why: Preventive controls aim to stop unwanted events; detective controls find them, and corrective controls restore after them.
+    why_opt:
+      - Correct - a lock or ACL is meant to prevent the event.
+      - Detective controls discover events that have occurred.
+      - Corrective controls fix or restore after an event.
+      - Deterrent controls discourage an actor but do not themselves block access.
+
+  - id: c1-025
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Security camera footage that lets investigators see who entered a room is which functional type of control?
+    options:
+      - Detective
+      - Preventive
+      - Corrective
+      - Compensating
+    correct: 0
+    why: Detective controls identify and record that an event happened; a camera recording is a classic example.
+    why_opt:
+      - Correct - a camera detects and records events.
+      - Preventive controls stop the event; a recording does not.
+      - Corrective controls restore after an event.
+      - Compensating controls stand in for a missing primary control.
+
+  - id: c1-026
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Restoring systems from backup after an incident is which functional type of control?
+    options:
+      - Corrective
+      - Detective
+      - Deterrent
+      - Preventive
+    correct: 0
+    why: Corrective controls act after an event to limit damage and restore normal operation, such as restoring from backup.
+    why_opt:
+      - Correct - restoring from backup corrects the situation after the event.
+      - Detective controls find the event; they do not restore.
+      - Deterrent controls discourage the actor beforehand.
+      - Preventive controls try to stop the event happening.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: c1-027
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: A warning sign reading "Area under 24-hour surveillance" is best classified as which functional type?
+    options:
+      - Deterrent
+      - Preventive
+      - Corrective
+      - Detective
+    correct: 0
+    why: Deterrent controls discourage a would-be attacker by raising the perceived risk or effort, without physically stopping them.
+    why_opt:
+      - Correct - a warning sign discourages but does not block or detect.
+      - A preventive control would actually stop entry.
+      - A corrective control would restore after an event.
+      - A detective control would record the event.
+
+  - id: c1-028
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: A primary control cannot be used, so the team adds an alternative that provides similar protection. What is the alternative called?
+    options:
+      - A compensating control
+      - A preventive control
+      - A deterrent control
+      - An administrative control
+    correct: 0
+    why: A compensating control is an alternative that meets the intent of a control that cannot be implemented as designed.
+    why_opt:
+      - Correct - a stand-in that provides similar protection is compensating.
+      - Preventive describes purpose, not that it is a substitute.
+      - Deterrent describes purpose, not that it is a substitute.
+      - Administrative is a category, not the idea of a substitute control.
+
+  - id: c1-029
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Which is the best example of combining categories of controls (defense in depth) to protect a server room?
+    options:
+      - A badge lock, a network firewall, and an access policy
+      - Three different firewalls in a row
+      - A door lock, a fence, and a security guard
+      - A password policy, a training course, and a procedure
+    correct: 0
+    why: Defense in depth layers different kinds of controls (physical, technical, administrative) so one failure does not expose everything.
+    why_opt:
+      - Correct - a lock, a firewall and a policy layer physical, technical and administrative controls.
+      - Three firewalls are all the same technical control, not layered categories.
+      - All three are physical controls, so only one category is used.
+      - All three are administrative controls, so only one category is used.
+
+  - id: c1-030
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Which single control can deter, detect and prevent an intrusion at the same time?
+    options:
+      - A security guard at the main entrance
+      - Full disk encryption on a server
+      - A nightly backup of the file server
+      - A written password policy for all staff
+    correct: 0
+    why: Functional types describe what a control does, so one control can have several. A guard is visible, watches the area and can refuse entry.
+    why_opt:
+      - Correct - A guard discourages, notices and physically stops people.
+      - It protects confidentiality but does not detect or deter intruders.
+      - A backup supports recovery after the event.
+      - It directs behavior, but it does not notice or stop an intruder.
+
+  # ---- 1.4 ISC2 Code of Ethics ----
+  - id: c1-031
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: The ISC2 Code of Ethics is built around how many canons?
+    options:
+      - Four
+      - Two
+      - Six
+      - Ten
+    correct: 0
+    why: The ISC2 Code of Ethics has a preamble and four canons that members agree to uphold.
+    why_opt:
+      - Correct - there are four canons.
+      - Two is too few.
+      - Six is not the number of canons.
+      - Ten is not the number of canons.
+
+  - id: c1-032
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: Which of these is one of the four canons of the ISC2 Code of Ethics?
+    options:
+      - Act honorably, honestly, justly, responsibly, and legally
+      - Disclose every vulnerability publicly within 24 hours
+      - Place the interests of the employer above those of society
+      - Refuse any work for a competitor of a former employer
+    correct: 0
+    why: The canon 'Act honorably, honestly, justly, responsibly, and legally' is one of the four; the others concern society, principals (clients and employers) and the profession.
+    why_opt:
+      - Correct - this is one of the four canons.
+      - Immediate public disclosure is not a canon and can cause harm.
+      - Society comes first, so this reverses the order of the canons.
+      - This may be a contract clause, but it is not a canon.
+
+  - id: c1-033
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: Under the ISC2 Code of Ethics, which canon speaks to "protect society, the common good, necessary public trust and confidence, and the infrastructure"?
+    options:
+      - The first canon
+      - The second canon
+      - The third canon
+      - The fourth canon
+    correct: 0
+    why: The order matters. Society and the infrastructure come first, then honorable conduct, then service to principals, and finally the profession.
+    why_opt:
+      - Correct - protecting society and the common good is the first canon.
+      - The second is to act honorably, honestly, justly, responsibly and legally.
+      - The third is to provide diligent and competent service to principals.
+      - The fourth is to advance and protect the profession.
+
+  - id: c1-034
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: A certified professional discovers a colleague falsifying security test results. Which action best reflects the Code of Ethics?
+    options:
+      - Report the misconduct through the proper channels
+      - Ignore it to avoid conflict
+      - Quietly fix the results and say nothing
+      - Share the falsified results publicly on social media
+    correct: 0
+    why: Acting honestly and protecting the profession and principals means addressing misconduct through appropriate, responsible channels.
+    why_opt:
+      - Correct - responsible reporting upholds honesty and protects the profession.
+      - Ignoring misconduct conflicts with acting honorably and responsibly.
+      - Silently altering records is itself dishonest.
+      - A public post can cause harm and breach duties to principals.
+
+  - id: c1-035
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: When two canons of the Code of Ethics seem to conflict, how does ISC2 say they should be applied?
+    options:
+      - In the order presented, earlier canons take precedence
+      - Whichever canon benefits the employer most takes precedence
+      - A vote of the local ISC2 chapter decides each case
+      - The canon with the stricter wording takes precedence
+    correct: 0
+    why: ISC2 guidance applies the canons in order, so earlier canons (such as protecting society) take precedence when they appear to conflict.
+    why_opt:
+      - Correct - the canons are applied in the order presented.
+      - Employer benefit is not the tie-breaker.
+      - Chapters do not vote on how the canons apply.
+      - Wording is not the rule, the order is.
+
+  # ---- 1.5 Governance: policies, procedures, standards, regulations, laws ----
+  - id: c1-036
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: Which governance document is a high-level statement of management intent, such as "all data must be classified and protected"?
+    options:
+      - A policy
+      - A procedure
+      - A standard
+      - A guideline
+    correct: 0
+    why: A policy is a high-level statement of intent and direction from management; procedures, standards and guidelines sit below it with more detail.
+    why_opt:
+      - Correct - a policy states high-level management intent.
+      - A procedure gives step-by-step instructions.
+      - A standard specifies mandatory, specific requirements.
+      - A guideline offers recommended, non-mandatory advice.
+
+  - id: c1-037
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: A document gives the exact, ordered steps to follow when onboarding a new employee's accounts. What is it?
+    options:
+      - A procedure
+      - A policy
+      - A regulation
+      - A standard
+    correct: 0
+    why: A procedure is a detailed, step-by-step set of instructions for carrying out a task.
+    why_opt:
+      - Correct - step-by-step task instructions are a procedure.
+      - A policy states intent, not detailed steps.
+      - A regulation is a rule imposed by an external authority.
+      - A standard sets mandatory requirements but not the ordered steps to act.
+
+  - id: c1-038
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: Which term describes a mandatory requirement that specifies, for example, that passwords must be at least 14 characters?
+    options:
+      - A standard
+      - A guideline
+      - A policy
+      - A procedure
+    correct: 0
+    why: A standard specifies mandatory, uniform requirements that support a policy; a guideline would be only a recommendation.
+    why_opt:
+      - Correct - a specific mandatory requirement is a standard.
+      - A guideline is advisory, not mandatory.
+      - A policy sets intent, not the specific number.
+      - A procedure lists steps, not the requirement itself.
+
+  - id: c1-039
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: Which document type is a recommended but non-mandatory suggestion that helps people follow a standard?
+    options:
+      - A guideline
+      - A standard
+      - A policy
+      - A regulation
+    correct: 0
+    why: Guidelines are advisory recommendations; standards and policies are mandatory, and regulations are externally imposed.
+    why_opt:
+      - Correct - a guideline is a non-mandatory recommendation.
+      - A standard is mandatory.
+      - A policy is mandatory direction from management.
+      - A regulation is a mandatory external rule.
+
+  - id: c1-040
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: What makes a regulation different from an internal policy?
+    options:
+      - An external authority imposes it
+      - It is a recommendation without penalties
+      - It applies only to the IT department
+      - It is written by the company's management
+    correct: 0
+    why: Regulations and laws are imposed by external authorities and carry legal force; internal policies are set by the organization itself.
+    why_opt:
+      - Correct - Regulations come from outside, for example from a government.
+      - Regulations are binding, and breaking them has consequences.
+      - A regulation can bind the whole organization.
+      - That describes an internal policy.
+
+  - id: c1-041
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: Two privacy laws apply to the same customer data, and one is stricter. What is the simplest way to comply with both?
+    options:
+      - Design the controls to meet the stricter law
+      - Follow the law of the country hosting the server
+      - Follow whichever law was approved more recently
+      - Follow neither law until a court has decided
+    correct: 0
+    why: Organizations often work under several laws at once. Building to the strictest applicable requirement avoids separate processes, though real conflicts still need legal advice.
+    why_opt:
+      - Correct - Meeting the higher bar normally satisfies the lower one too.
+      - Server location alone does not cancel the other law.
+      - Age does not decide which law applies.
+      - Both laws apply now, and waiting is non-compliance.
+
+  - id: c1-042
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: Put these in order from the most general to the most specific governance document.
+    options:
+      - Policy, standard, procedure
+      - Procedure, standard, policy
+      - Standard, policy, procedure
+      - Procedure, policy, standard
+    correct: 0
+    why: A policy states broad intent, a standard sets mandatory specifics, and a procedure gives the detailed steps, so the order is policy to standard to procedure.
+    why_opt:
+      - Correct - policy (general) to standard to procedure (most specific).
+      - This reverses the order.
+      - A standard does not sit above a policy.
+      - A procedure is the most specific, not the first.
+
+  # ---- mixed single-answer reinforcement ----
+  - id: c1-043
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which goal of security is supported by keeping redundant servers and reliable backups?
+    options:
+      - Availability
+      - Confidentiality
+      - Non-repudiation
+      - Privacy
+    correct: 0
+    why: Redundancy and backups keep systems and data reachable despite failures, which supports availability.
+    why_opt:
+      - Correct - redundancy and backups protect availability.
+      - Confidentiality is about limiting disclosure.
+      - Non-repudiation is about proof of actions.
+      - Privacy is about handling personal data.
+
+  - id: c1-044
+    domain: "1.0"
+    objective: "1.2"
+    type: multi
+    prompt: Which TWO are valid ways to treat an identified risk? (Choose TWO.)
+    options:
+      - Mitigate it with controls
+      - Transfer it to a third party
+      - Record it in the risk register
+      - Calculate its expected yearly loss
+    correct: [0, 1]
+    why: The recognized treatments are mitigate, transfer, avoid and accept. Recording and calculating are useful steps, but they leave the risk as it is.
+    why_opt:
+      - Correct - mitigation reduces the risk with controls.
+      - Correct - transfer shifts the loss to a third party.
+      - Recording documents the risk, but does not change it.
+      - This is analysis, which comes before treatment.
+
+  - id: c1-045
+    domain: "1.0"
+    objective: "1.4"
+    type: multi
+    prompt: Which TWO are administrative controls? (Choose TWO.)
+    options:
+      - A written acceptable-use policy
+      - Mandatory security awareness training
+      - A network firewall
+      - A door badge reader
+    correct: [0, 1]
+    why: Administrative controls are policies, procedures and training. A firewall is technical and a badge reader is physical.
+    why_opt:
+      - Correct - an acceptable-use policy is an administrative control.
+      - Correct - awareness training is an administrative control.
+      - A firewall is a technical control.
+      - A badge reader is a physical control.
+
+  - id: c1-046
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A VPN server records who connected, for how long, and how much data they moved. Which part of AAA is this?
+    options:
+      - Accounting
+      - Authentication
+      - Authorization
+      - Availability
+    correct: 0
+    why: AAA stands for authentication, authorization and accounting. Session length and data volume are usage records, which is accounting.
+    why_opt:
+      - Correct - Accounting records what an identity did and for how long.
+      - Authentication only proves who the user is.
+      - Authorization decides what the user may access.
+      - Availability is a CIA property, not part of AAA.
+
+  - id: c1-047
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A login asks for a password and then a secret PIN. Why is this NOT multi-factor authentication?
+    options:
+      - Both are something you know
+      - A PIN is always shorter than a password
+      - Neither one is encrypted when typed
+      - MFA always requires a biometric
+    correct: 0
+    why: MFA needs factors from different categories, such as something you know plus something you have. A password and a PIN are both knowledge.
+    why_opt:
+      - Correct - Two secrets of the same type count as one factor.
+      - Length does not decide whether factors differ.
+      - Encryption in transit is a separate concern.
+      - A password plus a token is MFA without any biometric.
+
+  - id: c1-048
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A user types a username, then a password. Which step is the username alone?
+    options:
+      - Identification
+      - Authentication
+      - Authorization
+      - Accounting
+    correct: 0
+    why: Identification is claiming an identity, authentication is proving it, and authorization is deciding what it may do.
+    why_opt:
+      - Correct - A username is a claim of identity that is not yet proven.
+      - The password is what proves the claim.
+      - Permissions are decided only after the claim is proven.
+      - Accounting records activity after access begins.
+
+  - id: c1-049
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A fingerprint reader unlocks the door for a person who was never enrolled. What is this error called?
+    options:
+      - False acceptance
+      - False rejection
+      - Failure to enroll
+      - Crossover error
+    correct: 0
+    why: False acceptance lets the wrong person in, so it is usually the more serious biometric error for security. False rejection mainly costs convenience.
+    why_opt:
+      - Correct - An unauthorized person was wrongly accepted.
+      - This is when an authorized person is wrongly refused.
+      - This is when a trait cannot be registered at all.
+      - The crossover rate is where the two error rates are equal.
+
+  - id: c1-050
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A vendor publishes a SHA-256 value next to a download. What can a user confirm by recomputing it?
+    options:
+      - The file matches the one the vendor hashed
+      - The file contains no malware
+      - The file was encrypted in transit
+      - The vendor's website is not compromised
+    correct: 0
+    why: Comparing hashes is an integrity check. It proves the content is the same, not that it is safe or that the publisher is trustworthy.
+    why_opt:
+      - Correct - Equal hashes mean the content is unchanged.
+      - A hash says nothing about whether content is malicious.
+      - Hashing does not provide confidentiality.
+      - An attacker on the site could replace both file and hash.
+    refs: [deck:hashes, concept:linux.hash.what]
+
+  - id: c1-051
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: Which item is protected health information (PHI)?
+    options:
+      - A blood test result linked to a patient's name
+      - A hospital's published visiting hours
+      - A count of flu cases in the country
+      - A supplier's price list for bandages
+    correct: 0
+    why: PHI combines health information with something that identifies the individual. Aggregated or non-personal data does not meet that test.
+    why_opt:
+      - Correct - It is health data tied to an identifiable person.
+      - This is public and describes no patient.
+      - Aggregated data does not identify anyone.
+      - This is business data, not health data about a person.
+
+  - id: c1-052
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A newsletter form asks for date of birth and home address, which are never used. Which privacy principle is ignored?
+    options:
+      - Data minimization
+      - Data portability
+      - Right to erasure
+      - Accuracy
+    correct: 0
+    why: Data minimization means collecting only what the purpose requires. Data that was never collected cannot be leaked.
+    why_opt:
+      - Correct - Collect only what the stated purpose needs.
+      - Portability is about moving your data to another provider.
+      - Erasure is about deleting data on request.
+      - Accuracy is about keeping personal data correct.
+
+  - id: c1-053
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: A clerk mistypes an amount and the system stores the wrong balance. No attacker is involved. Which property is affected?
+    options:
+      - Integrity
+      - Confidentiality
+      - Availability
+      - Non-repudiation
+    correct: 0
+    why: Integrity means data is accurate and complete. Errors break it as well as attacks, which is why input validation is an integrity control.
+    why_opt:
+      - Correct - Accidental changes damage integrity just as malicious ones do.
+      - Nobody unauthorized saw the data.
+      - The record can still be reached.
+      - Nobody is denying an action.
+
+  - id: c1-054
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: An incident would cost 20,000 dollars and is expected once every four years. What is the annualized loss expectancy?
+    options:
+      - 5,000 dollars
+      - 20,000 dollars
+      - 80,000 dollars
+      - 24,000 dollars
+    correct: 0
+    why: ALE = single loss expectancy x annual rate of occurrence. Once every four years is a rate of 0.25.
+    why_opt:
+      - Correct - 20,000 x 0.25 = 5,000 per year.
+      - This is the loss from a single event.
+      - This multiplies by four instead of dividing.
+      - Adding the two numbers has no meaning here.
+
+  - id: c1-055
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: A team rates each risk as low, medium or high from expert opinion. Which kind of analysis is this?
+    options:
+      - Qualitative
+      - Quantitative
+      - Penetration
+      - Differential
+    correct: 0
+    why: Qualitative analysis is fast and uses judgement. Quantitative analysis assigns numeric values, which needs more data.
+    why_opt:
+      - Correct - It uses descriptive ratings rather than money or percentages.
+      - Quantitative analysis uses numbers such as cost and frequency.
+      - Penetration testing finds exploitable flaws, not risk ratings.
+      - This is a type of backup.
+
+  - id: c1-056
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Where does an organization record its identified risks, their owners and the chosen treatment?
+    options:
+      - In the risk register
+      - In the asset inventory
+      - In the change log
+      - In the business impact analysis
+    correct: 0
+    why: A risk register is the living list of risks with owner, rating and treatment, so nothing is agreed once and then forgotten.
+    why_opt:
+      - Correct - The register tracks each risk, owner, rating and response.
+      - The inventory lists what the organization owns.
+      - This records modifications made to systems.
+      - The BIA ranks critical functions, not treatments.
+
+  - id: c1-057
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Attackers reach a company through a malicious email attachment. In risk terms, what is the email?
+    options:
+      - The threat vector
+      - The threat actor
+      - The vulnerability
+      - The impact
+    correct: 0
+    why: The actor is who attacks, the vector is how they get in, the vulnerability is what they exploit and the impact is the damage.
+    why_opt:
+      - Correct - It is the path used to reach the target.
+      - The actor is the person or group behind it.
+      - The weakness is, for example, unpatched software.
+      - The impact is the harm that results.
+
+  - id: c1-058
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: What is the level of risk before any control has been applied called?
+    options:
+      - Inherent risk
+      - Residual risk
+      - Accepted risk
+      - Transferred risk
+    correct: 0
+    why: Inherent risk minus the effect of controls leaves residual risk. Comparing the two shows how much the controls achieve.
+    why_opt:
+      - Correct - It is the raw risk, with no controls considered.
+      - This is what remains after controls.
+      - Acceptance is a decision, not a starting level.
+      - Transfer moves part of the loss to a third party.
+
+  - id: c1-059
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: Four risks are plotted on a matrix. Which should normally be treated first?
+    options:
+      - Likely to happen, with severe impact
+      - Rare, with severe impact
+      - Likely to happen, with minor impact
+      - Rare, with minor impact
+    correct: 0
+    why: A risk matrix combines likelihood and impact. The corner where both are high gets attention first.
+    why_opt:
+      - Correct - Both factors are high, so the risk is highest.
+      - Serious, but less urgent than a likely one.
+      - Frequent but cheap events rank lower.
+      - This is the lowest risk of the four.
+
+  - id: c1-060
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: A control would cost 50,000 dollars a year to prevent an expected loss of 3,000 dollars a year. What is the sensible conclusion?
+    options:
+      - The control is not justified by cost
+      - The control must be bought anyway
+      - The risk should be left undocumented
+      - The asset has no value
+    correct: 0
+    why: A safeguard should not cost more than the loss it reduces, unless law or human safety requires it. A cheaper control or documented acceptance fits better.
+    why_opt:
+      - Correct - It costs far more than the loss it prevents.
+      - Risk decisions weigh cost against benefit.
+      - Even an accepted risk must be recorded.
+      - The loss is small, but the asset still has value.
+
+  - id: c1-061
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: A shop outside the European Union sells to customers living in the EU. Does the GDPR apply to their data?
+    options:
+      - Yes, because it targets people in the EU
+      - No, only EU-based companies are covered
+      - Only if the servers are inside the EU
+      - Only if the shop has over 250 employees
+    correct: 0
+    why: The GDPR applies to organizations anywhere that offer goods or services to people in the EU or monitor their behavior.
+    why_opt:
+      - Correct - The GDPR follows the data subject, not only the company's location.
+      - Its scope reaches beyond EU borders.
+      - Server location alone does not decide it.
+      - Size changes some duties, not whether the law applies.
+
+  - id: c1-062
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: PCI DSS is mandatory for businesses that accept payment cards. What kind of requirement is it?
+    options:
+      - An industry standard enforced by contract
+      - A privacy law that covers payment card data
+      - A voluntary guideline with no penalty
+      - An internal procedure of each shop
+    correct: 0
+    why: PCI DSS comes from the card industry, not from a government. It binds merchants because their contracts demand it.
+    why_opt:
+      - Correct - Card brands require it through agreements.
+      - It is written by the card industry, not by a government.
+      - Non-compliance can bring fines and loss of card processing.
+      - It is written by an external council.
+
+  - id: c1-063
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: New employees sign a document stating how they may use company email, internet and laptops. Which document is this?
+    options:
+      - Acceptable use policy
+      - Service level agreement
+      - Business continuity plan
+      - Data retention schedule
+    correct: 0
+    why: The acceptable use policy defines allowed and forbidden use. A signature shows the employee was informed.
+    why_opt:
+      - Correct - The AUP sets the rules for using company resources.
+      - An SLA sets service targets with a provider.
+      - A BCP keeps critical functions running.
+      - This says how long records are kept.
+
+  - id: c1-064
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: An internal policy says to delete logs after 30 days, but a law requires keeping them for a year. What should happen?
+    options:
+      - The policy is changed to meet the law
+      - The policy wins because it is more specific
+      - Each department chooses which to follow
+      - Logs are deleted and the reason documented
+    correct: 0
+    why: Laws and regulations sit above internal documents. When they conflict, the organization updates its policy.
+    why_opt:
+      - Correct - External law overrides internal policy.
+      - Internal rules cannot override the law.
+      - Compliance is not optional by department.
+      - Documenting a violation does not make it legal.
+
+  - id: c1-065
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: The HR department checks a candidate's work history and criminal record before hiring. Which control is this?
+    options:
+      - Administrative and preventive
+      - Technical and detective
+      - Physical and corrective
+      - Technical and compensating
+    correct: 0
+    why: Categories say what a control is made of and types say when it acts. A background check is a process, applied before access is given.
+    why_opt:
+      - Correct - It is a people process that acts before harm occurs.
+      - No system is detecting an event here.
+      - Nothing physical is involved and nothing is being repaired.
+      - It does not replace another control.
+
+  - id: c1-066
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: An intrusion prevention system drops a malicious packet. How is this control classified?
+    options:
+      - Technical and preventive
+      - Technical and corrective
+      - Administrative and preventive
+      - Physical and deterrent
+    correct: 0
+    why: The device enforces the rule in technology, so it is technical. It stops the packet instead of only reporting it, so it is preventive.
+    why_opt:
+      - Correct - Software blocks the attack before it lands.
+      - Corrective controls repair damage afterwards.
+      - It is a system, not a policy or process.
+      - It is not a barrier or a warning people see.
+
+  - id: c1-067
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Which physical control best stops a vehicle from being driven into a building entrance?
+    options:
+      - Bollards
+      - Security cameras
+      - Badge readers
+      - Warning signs
+    correct: 0
+    why: Bollards are strong posts that block vehicles. The other controls detect, deter or manage people instead.
+    why_opt:
+      - Correct - Fixed posts block vehicles while people can walk through.
+      - Cameras record the event but do not stop it.
+      - Readers control people at a door, not vehicles.
+      - Signs discourage but cannot stop a vehicle.
+
+  - id: c1-068
+    domain: "1.0"
+    objective: "1.4"
+    type: single
+    prompt: Two weeks after a break-in, a company adds a rule that all visitors must be escorted. Which category of control is the rule?
+    options:
+      - Administrative
+      - Technical
+      - Physical
+      - Recovery
+    correct: 0
+    why: Policies, rules and procedures are administrative controls, even when they concern movement in a building.
+    why_opt:
+      - Correct - It is a procedure that people must follow.
+      - No hardware or software enforces it.
+      - The rule is not a barrier, lock or fence.
+      - Recovery restores operations, it is not a category here.
+
+  - id: c1-069
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: Before signing with a cloud provider, a company reviews its audits, finances and past breaches. What is this an example of?
+    options:
+      - Due diligence
+      - Due process
+      - Non-repudiation
+      - Risk transfer
+    correct: 0
+    why: Due diligence is researching and verifying. Due care is then acting responsibly on what was learned.
+    why_opt:
+      - Correct - It investigates the facts before a decision.
+      - This is a legal right to fair treatment.
+      - This is proof that someone performed an action.
+      - Nothing has been moved to the provider yet.
+
+  - id: c1-070
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: A client offers a certified professional a job that needs skills they do not have. What fits the ISC2 Code of Ethics?
+    options:
+      - Tell the client and decline or bring in an expert
+      - Accept and learn while billing the client
+      - Accept and mention the gap only if it fails
+      - Accept because certification proves the skill
+    correct: 0
+    why: The third canon asks for diligent and competent service to principals. Being open about your limits is part of that.
+    why_opt:
+      - Correct - Competent service means being honest about limits.
+      - This misleads the client about competence.
+      - Hiding the gap is not honest.
+      - A certification does not cover every skill.
+
+  - id: c1-071
+    domain: "1.0"
+    objective: "1.5"
+    type: single
+    prompt: A manager asks a security officer to hide a breach that the law requires them to report. What should come first?
+    options:
+      - Legal duty and protection of the public
+      - Loyalty to the manager who asked
+      - The company's reputation this quarter
+      - The officer's own job security
+    correct: 0
+    why: The canons are applied in order, and protecting society comes first. The officer should refuse and escalate through proper channels.
+    why_opt:
+      - Correct - Society and lawful conduct come before the employer.
+      - Duty to an employer ranks below society and the law.
+      - Reputation does not justify breaking the law.
+      - Personal interest is not a canon.
+
+  - id: c1-072
+    domain: "1.0"
+    objective: "1.1"
+    type: multi
+    prompt: Which TWO logins use true multi-factor authentication? (Choose TWO.)
+    options:
+      - A smart card and its PIN
+      - A password and a fingerprint
+      - A password and a security question
+      - A face scan and a fingerprint
+      - Two different passwords in a row
+    correct: [0, 1]
+    why: The factors must come from different categories. Two secrets, or two biometrics, are still a single factor.
+    why_opt:
+      - Correct - Something you have plus something you know.
+      - Correct - Something you know plus something you are.
+      - Both are something you know.
+      - Both are something you are.
+      - Both are something you know.

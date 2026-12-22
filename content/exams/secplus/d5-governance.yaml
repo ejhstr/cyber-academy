@@ -1,0 +1,898 @@
+# Domain 5.0 Security Program Management and Oversight (14%)
+# 5.1 governance artifacts, 5.2 risk management, 5.3 third-party risk,
+# 5.4 compliance, 5.5 audits and assessments, 5.6 security awareness
+questions:
+  # ---- 5.1 governance, risk and compliance artifacts ----
+  - id: s5-002
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      New employees must sign a document that lists what they may and may not
+      do with company computers, email and internet access. What is this
+      document?
+    options:
+      - Acceptable use policy
+      - Data retention policy
+      - Service-level agreement
+      - Business continuity plan
+    correct: 0
+    why: >-
+      An AUP sets the rules for using the organization's systems and makes
+      users accountable for following them.
+    why_opt:
+      - Right. It defines acceptable use of company resources.
+      - Wrong. A retention policy says how long data is kept.
+      - Wrong. An SLA sets service levels with a provider.
+      - Wrong. A BCP keeps the business running during disruptions.
+
+  - id: s5-003
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      A document states that every company laptop must use AES-256 full-disk
+      encryption. What kind of document is this?
+    options:
+      - Standard
+      - Policy
+      - Guideline
+      - Procedure
+    correct: 0
+    why: >-
+      A policy states high-level goals, such as protecting data on laptops. A
+      standard sets the mandatory, specific way to meet them.
+    why_opt:
+      - Right. It is a mandatory, specific requirement.
+      - Wrong. A policy states intent without naming the technology.
+      - Wrong. A guideline is a recommendation, not mandatory.
+      - Wrong. A procedure gives step-by-step instructions.
+
+  - id: s5-004
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      The help desk follows a numbered list of steps to verify a caller's
+      identity and unlock their account. What is this document?
+    options:
+      - Standard operating procedure
+      - Policy
+      - Guideline
+      - Baseline
+    correct: 0
+    why: >-
+      An SOP gives step-by-step instructions for a routine task, so everyone
+      performs it the same, secure way.
+    why_opt:
+      - Right. It is a step-by-step routine.
+      - Wrong. A policy states goals, not steps.
+      - Wrong. A guideline offers advice that is optional.
+      - Wrong. A baseline is a minimum secure configuration.
+
+  - id: s5-005
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      The security team publishes tips for staff travelling abroad, such as
+      using a privacy screen. Staff are encouraged but not required to follow
+      them. What kind of document is this?
+    options:
+      - Guideline
+      - Standard
+      - Policy
+      - Procedure
+    correct: 0
+    why: >-
+      Guidelines are recommendations. They help people make good choices where
+      a mandatory rule would be too rigid.
+    why_opt:
+      - Right. It is advice, not a requirement.
+      - Wrong. Standards are mandatory.
+      - Wrong. Policies are mandatory statements of intent.
+      - Wrong. Procedures are mandatory steps for a task.
+
+  - id: s5-006
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      Employees must lock their screens when they step away and may not leave
+      printed customer data on their desks at the end of the day. Which policy
+      is this?
+    options:
+      - Clean desk policy
+      - Bring your own device policy
+      - Data disposal policy
+      - Vulnerability disclosure policy
+    correct: 0
+    why: >-
+      A clean desk policy reduces exposure of sensitive information to
+      visitors, cleaners and anyone passing by.
+    why_opt:
+      - Right. Desks and screens must not expose information.
+      - Wrong. A BYOD policy covers personal devices.
+      - Wrong. A disposal policy covers destroying data and media.
+      - Wrong. A disclosure policy covers reports from researchers.
+
+  - id: s5-007
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      Which policy defines the security requirements for staff who want to
+      read work email on their own personal phones?
+    options:
+      - Bring your own device (BYOD)
+      - Clean desk
+      - Data disposal
+      - Change management
+    correct: 0
+    why: >-
+      A BYOD policy sets the rules for personal devices, such as screen locks,
+      device management and what the company may wipe.
+    why_opt:
+      - Right. It covers personal devices used for work.
+      - Wrong. A clean desk policy covers desks and screens.
+      - Wrong. A disposal policy covers destroying data.
+      - Wrong. Change management covers changes to systems.
+
+  - id: s5-008
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: >-
+      Which plan describes how essential business functions keep running during
+      a major disruption, including manual workarounds while systems are down?
+    options:
+      - Business continuity plan
+      - Disaster recovery plan
+      - Incident response plan
+      - Change management plan
+    correct: 0
+    why: >-
+      A BCP keeps the business operating. A DRP focuses on restoring IT
+      systems and is one part of continuity.
+    why_opt:
+      - Right. It keeps critical functions going.
+      - Wrong. A DRP restores IT systems after a disaster.
+      - Wrong. An IR plan handles security incidents.
+      - Wrong. Change management controls planned changes.
+
+  # ---- 5.2 risk management ----
+  - id: s5-001
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      A server is valued at $40,000. A flood would destroy 25% of its value, and
+      floods are expected once every 10 years. What is the annualized loss
+      expectancy (ALE)?
+    options:
+      - "$1,000"
+      - "$2,500"
+      - "$4,000"
+      - "$10,000"
+    correct: 0
+    why: >-
+      SLE = asset value x exposure factor = 40,000 x 0.25 = 10,000.
+      ARO = 1 flood / 10 years = 0.1. ALE = SLE x ARO = 10,000 x 0.1 = 1,000.
+    why_opt:
+      - Right. SLE 10,000 times ARO 0.1 gives 1,000 per year.
+      - Wrong. This applies the 25% exposure factor to the SLE a second time.
+      - Wrong. This multiplies the full asset value by the ARO and skips the exposure factor.
+      - Wrong. That is the single loss expectancy, the loss from one flood.
+
+  - id: s5-009
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      A company buys a cyber insurance policy that covers the costs of a data
+      breach. Which risk treatment is this?
+    options:
+      - Transfer
+      - Avoidance
+      - Acceptance
+      - Mitigation
+    correct: 0
+    why: >-
+      Insurance moves the financial impact to another party. The risk of a
+      breach itself still exists.
+    why_opt:
+      - Right. The financial impact is shifted to the insurer.
+      - Wrong. Avoidance stops the risky activity.
+      - Wrong. Acceptance means living with the risk as it is.
+      - Wrong. Mitigation adds controls to reduce the risk.
+
+  - id: s5-010
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      A company decides to stop storing customers' card numbers at all and
+      uses an outside payment page instead. Which risk treatment is this?
+    options:
+      - Avoidance
+      - Transfer
+      - Acceptance
+      - Deterrence
+    correct: 0
+    why: >-
+      Avoidance removes the activity that creates the risk. With no card data
+      stored, there is nothing to steal.
+    why_opt:
+      - Right. The risky activity is stopped.
+      - Wrong. Transfer shifts the impact to another party.
+      - Wrong. Acceptance keeps the risk as it is.
+      - Wrong. Deterrence is a control type, not a risk treatment.
+
+  - id: s5-011
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      Fixing a low-impact risk would cost far more than the loss it could
+      cause. Management signs off on leaving it as it is. Which risk treatment
+      is this?
+    options:
+      - Acceptance
+      - Avoidance
+      - Transfer
+      - Mitigation
+    correct: 0
+    why: >-
+      Acceptance is a documented decision to live with a risk, usually when
+      it is within the risk appetite or controls would cost too much.
+    why_opt:
+      - Right. The risk is knowingly accepted.
+      - Wrong. Avoidance would stop the activity.
+      - Wrong. Transfer would shift the impact elsewhere.
+      - Wrong. Mitigation would add controls.
+
+  - id: s5-012
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      After installing a firewall, MFA and backups, the company still faces
+      some risk of a data breach. What is this remaining risk called?
+    options:
+      - Residual risk
+      - Inherent risk
+      - Risk appetite
+      - Risk transfer
+    correct: 0
+    why: >-
+      Residual risk is what is left after controls are applied. Inherent risk
+      is the level before any controls.
+    why_opt:
+      - Right. It remains after the controls.
+      - Wrong. Inherent risk is measured before controls.
+      - Wrong. Appetite is how much risk the business is willing to take.
+      - Wrong. Transfer is a treatment, not a level of risk.
+
+  - id: s5-013
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      The board states that the company will take on moderate risk to launch
+      products quickly, but no risk at all with regulatory compliance. What
+      does this statement define?
+    options:
+      - Risk appetite
+      - Residual risk
+      - Exposure factor
+      - Single loss expectancy
+    correct: 0
+    why: >-
+      Risk appetite is the amount and type of risk an organization is willing
+      to pursue to reach its goals.
+    why_opt:
+      - Right. It sets how much risk the business will take.
+      - Wrong. Residual risk is what remains after controls.
+      - Wrong. Exposure factor is the share of an asset lost in one event.
+      - Wrong. SLE is the money lost in one event.
+
+  - id: s5-014
+    domain: "5.0"
+    objective: "5.2"
+    type: multi
+    prompt: >-
+      Which two are quantitative risk measures?
+    options:
+      - Single loss expectancy (SLE)
+      - Annualized loss expectancy (ALE)
+      - A high, medium or low rating
+      - A red, amber or green heat map
+      - The risk owner's opinion
+    correct: [0, 1]
+    why: >-
+      Quantitative analysis uses numbers such as money and frequency.
+      Ratings, colors and opinions are qualitative.
+    why_opt:
+      - Right. SLE is a money value for one event.
+      - Right. ALE is a money value per year.
+      - Wrong. Ratings are qualitative.
+      - Wrong. Heat map colors are qualitative.
+      - Wrong. An opinion is not a numeric measure.
+
+  - id: s5-015
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      Which analysis identifies the organization's critical functions and how
+      much damage each hour of downtime would cause, which then sets the RTO
+      and RPO?
+    options:
+      - Business impact analysis
+      - Gap analysis
+      - Root cause analysis
+      - Penetration test
+    correct: 0
+    why: >-
+      A BIA measures how outages affect the business. Its results drive
+      recovery targets and continuity planning.
+    why_opt:
+      - Right. It measures the impact of losing each function.
+      - Wrong. A gap analysis compares controls with a standard.
+      - Wrong. Root cause analysis explains why an incident happened.
+      - Wrong. A pentest looks for exploitable flaws.
+
+  - id: s5-016
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      Which document lists the organization's identified risks together with
+      their scores, owners, chosen treatments and review dates?
+    options:
+      - Risk register
+      - Asset inventory
+      - Incident report
+      - Acceptable use policy
+    correct: 0
+    why: >-
+      The risk register tracks each risk through its life and supports
+      communication and regular reviews.
+    why_opt:
+      - Right. It records risks, owners and treatments.
+      - Wrong. An inventory lists assets, not risks.
+      - Wrong. An incident report describes one event.
+      - Wrong. An AUP sets rules for users.
+
+  - id: s5-039
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: >-
+      A warehouse is valued at $50,000. A fire would destroy 40% of its value.
+      What is the single loss expectancy (SLE) for a fire?
+    options:
+      - "$20,000"
+      - "$50,000"
+      - "$2,000"
+      - "$125,000"
+    correct: 0
+    why: >-
+      SLE = asset value x exposure factor = 50,000 x 0.40 = 20,000. It is the
+      expected loss from one occurrence.
+    why_opt:
+      - Right. 50,000 times 0.40 is 20,000.
+      - Wrong. That is the full asset value, ignoring the exposure factor.
+      - Wrong. This uses 4% instead of 40%.
+      - Wrong. This divides by the exposure factor instead of multiplying.
+
+  # ---- 5.3 third-party risk ----
+  - id: s5-017
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: >-
+      A hosting provider's contract guarantees 99.9% monthly uptime and gives
+      service credits if it falls short. Which agreement is this?
+    options:
+      - Service-level agreement (SLA)
+      - Memorandum of understanding (MOU)
+      - Non-disclosure agreement (NDA)
+      - Statement of work (SOW)
+    correct: 0
+    why: >-
+      An SLA defines measurable service levels and what happens when they are
+      missed.
+    why_opt:
+      - Right. It sets service levels and penalties.
+      - Wrong. An MOU expresses shared intent and is usually not binding.
+      - Wrong. An NDA protects confidential information.
+      - Wrong. A SOW defines the work and deliverables of a project.
+
+  - id: s5-018
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: >-
+      Before showing a consultant its network diagrams, a company wants a
+      legal promise that the consultant will keep them secret. Which agreement
+      is needed?
+    options:
+      - Non-disclosure agreement (NDA)
+      - Service-level agreement (SLA)
+      - Master services agreement (MSA)
+      - Memorandum of agreement (MOA)
+    correct: 0
+    why: >-
+      An NDA binds the parties to keep shared information confidential.
+    why_opt:
+      - Right. It legally protects confidential information.
+      - Wrong. An SLA sets service levels.
+      - Wrong. An MSA sets general terms for future work.
+      - Wrong. An MOA sets cooperation terms between parties.
+
+  - id: s5-019
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: >-
+      Under an existing master agreement, a company and a vendor sign a
+      document listing the tasks, deliverables and deadlines for a new
+      firewall migration. What is this document?
+    options:
+      - Statement of work (SOW)
+      - Non-disclosure agreement (NDA)
+      - Memorandum of understanding (MOU)
+      - Service-level objective (SLO)
+    correct: 0
+    why: >-
+      A SOW describes the specific work of one project. The MSA holds the
+      general terms that every SOW uses.
+    why_opt:
+      - Right. It defines what will be delivered and when.
+      - Wrong. An NDA protects confidential information.
+      - Wrong. An MOU expresses intent and is usually not binding.
+      - Wrong. An SLO is a target for a service level.
+
+  - id: s5-020
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: >-
+      Two universities sign a short document stating that they intend to share
+      threat information with each other. It sets no penalties and is not
+      legally binding. What is it?
+    options:
+      - Memorandum of understanding (MOU)
+      - Service-level agreement (SLA)
+      - Statement of work (SOW)
+      - Master services agreement (MSA)
+    correct: 0
+    why: >-
+      An MOU records a shared intention between parties. It is less formal
+      than a contract.
+    why_opt:
+      - Right. It states intent without binding terms.
+      - Wrong. An SLA sets measurable service levels.
+      - Wrong. A SOW defines paid work and deliverables.
+      - Wrong. An MSA is a binding contract with general terms.
+
+  - id: s5-021
+    domain: "5.0"
+    objective: "5.3"
+    type: multi
+    prompt: >-
+      Which two give a company ongoing assurance about a cloud vendor's
+      security after the contract is signed?
+    options:
+      - A right-to-audit clause
+      - Independent compliance reports from the vendor
+      - A request for quote (RFQ)
+      - An expression of interest (EOI)
+      - A memorandum of understanding
+    correct: [0, 1]
+    why: >-
+      A right to audit lets the customer check controls directly, and
+      independent attestation reports show the vendor's controls were tested.
+    why_opt:
+      - Right. The customer may inspect the vendor's controls.
+      - Right. Third-party reports confirm controls over time.
+      - Wrong. An RFQ asks for prices before selection.
+      - Wrong. An EOI is an early step before selection.
+      - Wrong. An MOU states intent and gives no assurance.
+
+  - id: s5-022
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: >-
+      Before signing with a new payroll provider, the company reviews its
+      security certifications, past breaches, finances and references. What
+      is this process called?
+    options:
+      - Due diligence
+      - Risk transfer
+      - Change management
+      - Legal hold
+    correct: 0
+    why: >-
+      Due diligence is the careful review of a vendor before entering an
+      agreement, so the company knows the risks it is taking on.
+    why_opt:
+      - Right. The vendor is checked before signing.
+      - Wrong. Transfer is a risk treatment.
+      - Wrong. Change management controls system changes.
+      - Wrong. A legal hold preserves data for litigation.
+
+  - id: s5-023
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: >-
+      Before a penetration test starts, which document defines the systems in
+      scope, the allowed testing hours, emergency contacts and forbidden
+      techniques?
+    options:
+      - Rules of engagement
+      - Service-level agreement
+      - Acceptable use policy
+      - Data retention policy
+    correct: 0
+    why: >-
+      Rules of engagement set the limits of the test, so testers stay legal
+      and the business knows what to expect.
+    why_opt:
+      - Right. It sets scope, timing and limits of the test.
+      - Wrong. An SLA sets service levels.
+      - Wrong. An AUP sets rules for employees.
+      - Wrong. A retention policy says how long data is kept.
+    refs: [deck:attack-phases]
+
+  # ---- 5.4 security compliance ----
+  - id: s5-024
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: >-
+      A former customer asks an online shop to delete all the personal data it
+      holds about them. Which privacy right is the customer using?
+    options:
+      - Right to be forgotten
+      - Right to audit
+      - Legal hold
+      - Opt-in consent
+    correct: 0
+    why: >-
+      The right to be forgotten, or right to erasure, lets people ask for
+      their personal data to be deleted when there is no reason to keep it.
+    why_opt:
+      - Right. The person asks for their data to be erased.
+      - Wrong. Right to audit is a contract clause with vendors.
+      - Wrong. A legal hold stops deletion.
+      - Wrong. Opt-in is consent before processing starts.
+
+  - id: s5-025
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: >-
+      The legal team tells IT to suspend the automatic deletion of all email
+      from one department because of an upcoming lawsuit. What is this
+      called?
+    options:
+      - Legal hold
+      - Right to be forgotten
+      - Data masking
+      - Opt-out
+    correct: 0
+    why: >-
+      A legal hold preserves information that may be relevant to litigation,
+      overriding normal retention and deletion rules.
+    why_opt:
+      - Right. Relevant data must be preserved.
+      - Wrong. The right to be forgotten is about deleting data.
+      - Wrong. Masking hides parts of values.
+      - Wrong. Opt-out is a consent choice by individuals.
+
+  - id: s5-026
+    domain: "5.0"
+    objective: "5.4"
+    type: multi
+    prompt: >-
+      A bank fails to meet a mandatory data protection regulation. Which two
+      are likely consequences?
+    options:
+      - Financial penalties
+      - Loss of an operating license
+      - An automatic insurance payout
+      - Exemption from future audits
+      - Liability moving to its vendors
+    correct: [0, 1]
+    why: >-
+      Non-compliance can bring fines, sanctions, loss of license, contract
+      problems and reputational damage.
+    why_opt:
+      - Right. Regulators can impose fines.
+      - Right. Regulators can suspend or revoke licenses.
+      - Wrong. Insurers often exclude non-compliance.
+      - Wrong. Failures bring more audits, not fewer.
+      - Wrong. The bank remains responsible.
+
+  - id: s5-027
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: >-
+      Each year, every employee confirms in the training portal that they have
+      read the security policy and will follow it. What is this confirmation?
+    options:
+      - Acknowledgement
+      - Attestation by an auditor
+      - Legal hold
+      - Opt-out
+    correct: 0
+    why: >-
+      An acknowledgement records that a person received and accepted a
+      policy. It supports accountability in compliance monitoring.
+    why_opt:
+      - Right. Each employee confirms the policy.
+      - Wrong. An auditor's attestation is a formal statement about controls.
+      - Wrong. A legal hold preserves data for litigation.
+      - Wrong. Opt-out is a consent choice.
+
+  - id: s5-028
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: >-
+      A newsletter is sent only to customers who ticked an unticked box saying
+      they want to receive it. Which consent model is this?
+    options:
+      - Opt-in
+      - Opt-out
+      - Legal hold
+      - Implied consent
+    correct: 0
+    why: >-
+      Opt-in requires an explicit action before processing starts. Opt-out
+      assumes consent until the person refuses.
+    why_opt:
+      - Right. Customers must actively agree first.
+      - Wrong. Opt-out would include them until they refuse.
+      - Wrong. A legal hold preserves data.
+      - Wrong. Ticking a box is explicit, not implied, consent.
+
+  # ---- 5.5 audits and assessments ----
+  - id: s5-029
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: >-
+      Penetration testers receive network diagrams, source code and test
+      accounts before they begin. Which type of test is this?
+    options:
+      - Known environment
+      - Unknown environment
+      - Partially known environment
+      - Passive reconnaissance
+    correct: 0
+    why: >-
+      In a known environment test, testers get full information, which allows
+      deep coverage in less time.
+    why_opt:
+      - Right. Testers know everything up front.
+      - Wrong. An unknown environment test starts with no information.
+      - Wrong. A partially known test gives only some information.
+      - Wrong. Passive recon is a phase, not a test type.
+
+  - id: s5-030
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: >-
+      Testers are given only the company's name and must find everything else
+      themselves, as an outside attacker would. Which type of test is this?
+    options:
+      - Unknown environment
+      - Known environment
+      - Partially known environment
+      - Integrated test
+    correct: 0
+    why: >-
+      An unknown environment test simulates an outside attacker with no inside
+      knowledge.
+    why_opt:
+      - Right. Testers start with no information.
+      - Wrong. A known environment test gives full details.
+      - Wrong. A partially known test gives some details.
+      - Wrong. An integrated test combines offensive and defensive teams.
+    refs: [deck:attack-phases]
+
+  - id: s5-031
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: >-
+      During reconnaissance, a tester reads public DNS records, job adverts and
+      employee profiles, without sending any traffic to the target's systems.
+      What kind of reconnaissance is this?
+    options:
+      - Passive
+      - Active
+      - Physical
+      - Defensive
+    correct: 0
+    why: >-
+      Passive reconnaissance uses public information without touching the
+      target, so it cannot be detected by the target's systems.
+    why_opt:
+      - Right. The target's systems are never touched.
+      - Wrong. Active recon probes the target, for example with scans.
+      - Wrong. Physical testing involves premises and locks.
+      - Wrong. Defensive refers to the blue team.
+    refs: [deck:osint-recon, concept:netx.osint.passive]
+
+  - id: s5-032
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: >-
+      An analyst maps an attacker's actions to a public knowledge base of
+      tactics and techniques, such as initial access and credential dumping.
+      Which reference is the analyst using?
+    options:
+      - MITRE ATT&CK
+      - Cyber Kill Chain
+      - Diamond Model
+      - CVSS
+    correct: 0
+    why: >-
+      MITRE ATT&CK catalogs real adversary tactics and techniques with IDs,
+      which helps map detections and gaps.
+    why_opt:
+      - Right. It is a knowledge base of tactics and techniques.
+      - Wrong. The Kill Chain is a seven-stage model, not a technique catalog.
+      - Wrong. The Diamond Model links adversary, capability, infrastructure and victim.
+      - Wrong. CVSS scores vulnerabilities.
+    refs: [deck:attack-phases]
+
+  - id: s5-033
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: >-
+      A company compares its current security controls with the requirements
+      of a framework it wants to adopt, to find what is missing. What is this
+      called?
+    options:
+      - Gap analysis
+      - Business impact analysis
+      - Penetration test
+      - Root cause analysis
+    correct: 0
+    why: >-
+      A gap analysis shows the difference between where the organization is
+      and where a standard says it should be.
+    why_opt:
+      - Right. It shows what is missing against the framework.
+      - Wrong. A BIA measures the impact of outages.
+      - Wrong. A pentest exploits weaknesses in systems.
+      - Wrong. Root cause analysis explains a past incident.
+
+  - id: s5-034
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: >-
+      Large customers want proof of a vendor's security from an outside firm
+      with no stake in the result, not from the vendor's own staff. What
+      should the vendor arrange?
+    options:
+      - An independent third-party audit
+      - A self-assessment
+      - An internal compliance review
+      - A tabletop exercise
+    correct: 0
+    why: >-
+      An independent audit by an outside firm gives customers an objective
+      opinion that a self-assessment cannot.
+    why_opt:
+      - Right. An outside, independent firm gives assurance.
+      - Wrong. A self-assessment is done by the vendor itself.
+      - Wrong. An internal review is still done by the vendor.
+      - Wrong. A tabletop exercise rehearses incidents.
+
+  # ---- 5.6 security awareness ----
+  - id: s5-035
+    domain: "5.0"
+    objective: "5.6"
+    type: single
+    prompt: >-
+      An email from a real supplier's mailbox asks the finance team to send
+      future payments to a new bank account. What should awareness training
+      tell staff to do?
+    options:
+      - Confirm by phone, using a known number
+      - Reply to the email asking for confirmation
+      - Pay quickly to avoid late fees
+      - Forward the email to all colleagues
+    correct: 0
+    why: >-
+      In business email compromise the mailbox itself may be hijacked, so a
+      reply reaches the attacker. Verifying through a separate, known channel
+      stops the fraud.
+    why_opt:
+      - Right. An independent channel bypasses the attacker.
+      - Wrong. The reply may go straight to the attacker.
+      - Wrong. Urgency is exactly what the attacker wants.
+      - Wrong. Spreading the email helps no one.
+    refs: [deck:sfida-phishing, concept:blue.phish.signals]
+
+  - id: s5-036
+    domain: "5.0"
+    objective: "5.6"
+    type: multi
+    prompt: >-
+      Which two metrics best show whether phishing awareness training is
+      working?
+    options:
+      - A falling click rate in phishing simulations
+      - A rising rate of staff reporting suspicious email
+      - The number of training videos produced
+      - The total number of emails sent per day
+      - The size of each user's mailbox
+    correct: [0, 1]
+    why: >-
+      Effective training changes behavior: fewer people fall for lures and
+      more people report them.
+    why_opt:
+      - Right. Fewer people are taken in.
+      - Right. More people report suspicious messages.
+      - Wrong. Producing content does not prove it works.
+      - Wrong. Email volume says nothing about awareness.
+      - Wrong. Mailbox size is unrelated.
+
+  - id: s5-037
+    domain: "5.0"
+    objective: "5.6"
+    type: single
+    prompt: >-
+      Finance staff receive extra sessions on invoice fraud and payment change
+      scams, because they are the most likely targets. Which type of training
+      is this?
+    options:
+      - Targeted
+      - Initial onboarding
+      - Corrective
+      - General ongoing
+    correct: 0
+    why: >-
+      Targeted training focuses on the risks of specific roles or groups.
+    why_opt:
+      - Right. It is aimed at a high-risk group.
+      - Wrong. Onboarding training is for new staff.
+      - Wrong. Corrective training follows a mistake.
+      - Wrong. General training covers everyone.
+
+  - id: s5-038
+    domain: "5.0"
+    objective: "5.6"
+    type: single
+    prompt: >-
+      An employee working on a train notices that the passenger beside them is
+      watching their laptop screen. Which training topic covers this
+      situation?
+    options:
+      - Situational awareness
+      - Password management
+      - Business email compromise
+      - Removable media
+    correct: 0
+    why: >-
+      Situational awareness means noticing the people and risks around you,
+      such as shoulder surfing in public places.
+    why_opt:
+      - Right. It is about noticing risks in your surroundings.
+      - Wrong. Password management covers creating and storing passwords.
+      - Wrong. BEC covers fraudulent payment requests by email.
+      - Wrong. Removable media covers USB drives and cables.

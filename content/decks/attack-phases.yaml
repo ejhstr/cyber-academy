@@ -1,0 +1,142 @@
+id: attack-phases
+kind: learn
+area: redteam
+level: facile
+order: 13
+minutes: 5
+title: {it: "Le fasi di un attacco", en: "The phases of an attack"}
+summary:
+  it: "Il filo che lega tutto: ricognizione, scansione, accesso, escalation, movimento e report. La mappa mentale del pentester."
+  en: "The thread that ties it all together: recon, scanning, access, escalation, movement and report. The pentester's mental map."
+
+slides:
+  - type: concept
+    title: {it: "Un metodo, non colpi a caso", en: "A method, not random shots"}
+    text:
+      it: "Un test serio segue sempre le stesse fasi, in ordine. Sapere 'a che punto sei' ti dice cosa provare dopo."
+      en: "A serious test always follows the same phases, in order. Knowing 'where you are' tells you what to try next."
+
+  - type: diagram
+    title: {it: "La catena", en: "The chain"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "1. Ricognizione", en: "1. Recon"}
+          note: {it: "raccogli info, senza toccare", en: "gather info, without touching"}
+        - label: {it: "2. Scansione", en: "2. Scanning"}
+          note: {it: "porte, servizi, versioni (nmap)", en: "ports, services, versions (nmap)"}
+        - label: {it: "3. Accesso iniziale", en: "3. Initial access"}
+          note: {it: "sfrutti una falla, entri", en: "exploit a flaw, get in"}
+        - label: {it: "4. Escalation", en: "4. Escalation"}
+          note: {it: "da utente a root/admin", en: "from user to root/admin"}
+          tone: bad
+        - label: {it: "5. Report", en: "5. Report"}
+          note: {it: "scrivi cosa, come, come si ripara", en: "write what, how, how to fix"}
+          tone: ok
+
+  - type: diagram
+    title: {it: "Due fasi che si confondono", en: "Two phases people mix up"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Ricognizione", en: "Recon"}
+        text: {it: "Info pubbliche senza toccare il bersaglio: domini, email, dipendenti (OSINT).", en: "Public info without touching the target: domains, emails, staff (OSINT)."}
+      right:
+        label: {it: "Scansione", en: "Scanning"}
+        text: {it: "Interroghi attivamente l'host: porte e servizi. Qui lasci tracce.", en: "You actively probe the host: ports and services. Here you leave traces."}
+
+  - type: concept
+    title: {it: "Dove entrano i tuoi mazzi", en: "Where your decks fit"}
+    text:
+      it: "Nmap = scansione. SQLi/XSS/cmdi/traversal = accesso. Privesc = escalation. Hash = bottino. Difesa = l'altra squadra."
+      en: "Nmap = scanning. SQLi/XSS/cmdi/traversal = access. Privesc = escalation. Hashes = loot. Defence = the other team."
+
+  - type: concept
+    title: {it: "La fase che conta davvero", en: "The phase that really matters"}
+    text:
+      it: "Il report. Un accesso non documentato non vale nulla: il cliente paga per sapere cosa riparare e in che ordine."
+      en: "The report. An undocumented breach is worthless: the client pays to learn what to fix, and in what order."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Qual è la prima fase, quella in cui non tocchi ancora il bersaglio?", en: "What's the first phase, where you don't touch the target yet?"}
+    answer: {it: "La ricognizione (recon/OSINT): raccolta di informazioni pubbliche.", en: "Reconnaissance (recon/OSINT): gathering public information."}
+
+quiz:
+  - id: first
+    kind: approach
+    prompt: {it: "Qual è la prima fase di un attacco ben condotto?", en: "What's the first phase of a well-run attack?"}
+    options:
+      - {it: "Escalation dei privilegi", en: "Privilege escalation"}
+      - {it: "Scrivere il report", en: "Writing the report"}
+      - {it: "Cancellare i log", en: "Deleting the logs"}
+      - {it: "Ricognizione (raccolta info)", en: "Reconnaissance (info gathering)"}
+      - {it: "Riavviare il bersaglio", en: "Rebooting the target"}
+    correct: 3
+    why: {it: "Si parte sempre dalla ricognizione: più sai prima di agire, più mirato è tutto il resto. L'escalation arriva solo dopo l'accesso.", en: "You always start with recon: the more you know before acting, the more targeted everything else is. Escalation only comes after access."}
+
+  - id: order
+    kind: approach
+    prompt: {it: "Hai appena ottenuto una shell come utente normale. Qual è la fase successiva?", en: "You just got a shell as a normal user. What's the next phase?"}
+    options:
+      - {it: "Ricognizione iniziale", en: "Initial recon"}
+      - {it: "Escalation dei privilegi", en: "Privilege escalation"}
+      - {it: "Scansione delle porte", en: "Port scanning"}
+      - {it: "Phishing", en: "Phishing"}
+      - {it: "Chiudere tutto", en: "Shut everything down"}
+    correct: 1
+    why: {it: "Ottenuto l'accesso iniziale, si punta a salire di privilegi (da utente a root/admin). Scansione e recon vengono prima dell'accesso.", en: "After initial access, you aim to escalate privileges (user to root/admin). Scanning and recon come before access."}
+
+  - id: scanning
+    kind: identify
+    prompt: {it: "In quale fase usi nmap per trovare porte e servizi?", en: "In which phase do you use nmap to find ports and services?"}
+    options:
+      - {it: "Scansione", en: "Scanning"}
+      - {it: "Report", en: "Report"}
+      - {it: "Escalation", en: "Escalation"}
+      - {it: "Movimento laterale", en: "Lateral movement"}
+      - {it: "Pulizia", en: "Cleanup"}
+    correct: 0
+    why: {it: "nmap appartiene alla scansione: interroghi attivamente l'host per mappare la superficie d'attacco prima di provare a entrare.", en: "nmap belongs to scanning: you actively probe the host to map the attack surface before trying to get in."}
+
+  - id: recon-passive
+    kind: identify
+    prompt: {it: "Raccogliere email e nomi di dipendenti da fonti pubbliche, senza toccare i server: cos'è?", en: "Collecting employee emails and names from public sources, without touching the servers: what is it?"}
+    options:
+      - {it: "Exploitation", en: "Exploitation"}
+      - {it: "Escalation", en: "Escalation"}
+      - {it: "Denial of service", en: "Denial of service"}
+      - {it: "Patching", en: "Patching"}
+      - {it: "Ricognizione / OSINT", en: "Reconnaissance / OSINT"}
+    correct: 4
+    why: {it: "È ricognizione passiva (OSINT): informazioni da fonti aperte, senza interagire col bersaglio, quindi senza lasciare tracce sui suoi sistemi.", en: "That's passive recon (OSINT): information from open sources, without interacting with the target, so without leaving traces on its systems."}
+
+  - id: report
+    kind: approach
+    prompt: {it: "Perché il report è una fase irrinunciabile di un pentest?", en: "Why is the report a non-negotiable phase of a pentest?"}
+    options:
+      - {it: "Non lo è, conta solo entrare", en: "It isn't, only getting in counts"}
+      - {it: "Per fare bella figura", en: "To look good"}
+      - {it: "Perché dice al cliente cosa riparare e con che priorità", en: "Because it tells the client what to fix, and in what priority"}
+      - {it: "Per cancellare le tracce", en: "To erase the traces"}
+      - {it: "Per vendere altri servizi", en: "To upsell more services"}
+    correct: 2
+    why: {it: "Il valore di un test è il report: spiega le falle, l'impatto e come correggerle in ordine di priorità. Senza, il cliente non può migliorare.", en: "A test's value is the report: it explains the flaws, the impact and how to fix them by priority. Without it, the client can't improve."}
+
+concepts:
+  - id: redteam.phases.chain
+    name: {it: "La catena dell'attacco", en: "The attack chain"}
+    desc: {it: "Ricognizione, accesso, escalation, movimento, obiettivo: un metodo in fasi, non colpi a caso.", en: "Recon, access, escalation, movement, objective: a method in phases, not random shots."}
+    links: [redteam.phases.recon, redteam.phases.order, redteam.phases.report]
+  - id: redteam.phases.recon
+    name: {it: "Ricognizione passiva e attiva", en: "Passive and active recon"}
+    desc: {it: "Raccogliere informazioni senza toccare il bersaglio, poi scansionare: due fasi che si confondono spesso.", en: "Gathering information without touching the target, then scanning: two phases often confused."}
+    links: [net.nmap.flow]
+  - id: redteam.phases.order
+    name: {it: "L'ordine conta", en: "Order matters"}
+    desc: {it: "Ogni fase prepara la successiva; difendersi significa spezzare un anello della catena.", en: "Each phase sets up the next; defending means breaking one link of the chain."}
+    links: [web.pentest.chain]
+  - id: redteam.phases.report
+    name: {it: "Il report e' il prodotto", en: "The report is the product"}
+    desc: {it: "In un'attivita' autorizzata il valore e' il report che permette di correggere: la fase che conta davvero.", en: "In authorized work the value is the report that lets things get fixed: the phase that really counts."}
+    links: []

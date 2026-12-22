@@ -1,0 +1,158 @@
+id: net-ports
+kind: challenge
+area: network
+level: facile
+order: 12
+minutes: 6
+title: {it: "Sfida · Porte e servizi", en: "Challenge · Ports and services"}
+summary:
+  it: "Riconosci il servizio dalla porta e distingui l'output dei comandi di rete: ss, nmap, ping, ls."
+  en: "Recognise the service from the port and tell network command outputs apart: ss, nmap, ping, ls."
+
+slides:
+  - type: scenario
+    title: {it: "Occhio allenato", en: "Trained eye"}
+    text:
+      it: "Niente teoria: solo porte da riconoscere e output da interpretare. Un colpo d'occhio deve bastarti."
+      en: "No theory: just ports to recognise and output to read. A glance should be enough."
+
+  - type: concept
+    title: {it: "Le porte chiave", en: "The key ports"}
+    text:
+      it: "22 SSH · 25 SMTP · 53 DNS · 80 HTTP · 143 IMAP · 443 HTTPS · 445 SMB · 3306 MySQL · 3389 RDP."
+      en: "22 SSH · 25 SMTP · 53 DNS · 80 HTTP · 143 IMAP · 443 HTTPS · 445 SMB · 3306 MySQL · 3389 RDP."
+
+quiz:
+  - id: p22
+    kind: ports
+    prompt: {it: "Porta 22: quale servizio?", en: "Port 22: which service?"}
+    options:
+      - {it: "SSH", en: "SSH"}
+      - {it: "HTTP", en: "HTTP"}
+      - {it: "DNS", en: "DNS"}
+      - {it: "SMB", en: "SMB"}
+      - {it: "RDP", en: "RDP"}
+    correct: 0
+    why: {it: "22 è SSH, l'accesso remoto alla shell. È la prima porta che cerchi per entrare in una macchina Linux.", en: "22 is SSH, remote shell access. It's the first port you look for to get into a Linux box."}
+    why_opt:
+      - {it: "Giusto: 22 = SSH.", en: "Correct: 22 = SSH."}
+      - {it: "HTTP è la 80.", en: "HTTP is 80."}
+      - {it: "DNS è la 53.", en: "DNS is 53."}
+      - {it: "SMB è la 445.", en: "SMB is 445."}
+      - {it: "RDP è la 3389.", en: "RDP is 3389."}
+
+  - id: p3389
+    kind: ports
+    prompt: {it: "Trovi aperta la porta 3389 su un host. Cosa indica?", en: "You find port 3389 open on a host. What does it indicate?"}
+    options:
+      - {it: "Un database MySQL", en: "A MySQL database"}
+      - {it: "Desktop remoto di Windows (RDP)", en: "Windows Remote Desktop (RDP)"}
+      - {it: "Un server web", en: "A web server"}
+      - {it: "Un server DNS", en: "A DNS server"}
+      - {it: "Condivisione file SMB", en: "SMB file sharing"}
+    correct: 1
+    why: {it: "3389 è RDP: quasi certamente una macchina Windows con desktop remoto attivo. Buon indizio sul sistema operativo.", en: "3389 is RDP: almost certainly a Windows machine with remote desktop on. A good hint about the OS."}
+    why_opt:
+      - {it: "MySQL è la 3306, non 3389.", en: "MySQL is 3306, not 3389."}
+      - {it: "Giusto: 3389 = RDP, tipico di Windows.", en: "Correct: 3389 = RDP, typical of Windows."}
+      - {it: "Il web sta su 80/443.", en: "The web is on 80/443."}
+      - {it: "DNS è la 53.", en: "DNS is 53."}
+      - {it: "SMB è la 445.", en: "SMB is 445."}
+
+  - id: ssout
+    kind: identify
+    prompt: {it: "Quale comando ha prodotto questo output?", en: "Which command produced this output?"}
+    output: |
+      State   Local Address:Port  Peer Address:Port
+      LISTEN  0.0.0.0:22          0.0.0.0:*
+      LISTEN  127.0.0.1:3306      0.0.0.0:*
+    options:
+      - {it: "nmap", en: "nmap"}
+      - {it: "ls -l", en: "ls -l"}
+      - {it: "ping", en: "ping"}
+      - {it: "cat /etc/passwd", en: "cat /etc/passwd"}
+      - {it: "ss -tlnp", en: "ss -tlnp"}
+    correct: 4
+    why: {it: "Le colonne State / Local Address:Port / Peer Address:Port e lo stato LISTEN sono di `ss` (o netstat): le socket in ascolto sulla macchina locale.", en: "The State / Local Address:Port / Peer Address:Port columns and the LISTEN state are from `ss` (or netstat): the sockets listening on the local machine."}
+    why_opt:
+      - {it: "nmap scansiona da fuori e mostra PORT/STATE/SERVICE.", en: "nmap scans from outside and shows PORT/STATE/SERVICE."}
+      - {it: "`ls -l` elenca file, non porte.", en: "`ls -l` lists files, not ports."}
+      - {it: "`ping` misura la raggiungibilità, non le porte.", en: "`ping` measures reachability, not ports."}
+      - {it: "Quello è il file utenti, non delle socket.", en: "That's the user file, not sockets."}
+      - {it: "Giusto: `ss` elenca le socket locali in ascolto.", en: "Correct: `ss` lists the local listening sockets."}
+
+  - id: nmapout
+    kind: identify
+    prompt: {it: "E questo output, da quale comando arriva?", en: "And this output, which command is it from?"}
+    output: |
+      Nmap scan report for 10.66.0.5
+      PORT    STATE SERVICE
+      80/tcp  open  http
+      443/tcp open  https
+    options:
+      - {it: "ss", en: "ss"}
+      - {it: "ifconfig", en: "ifconfig"}
+      - {it: "nmap", en: "nmap"}
+      - {it: "ls", en: "ls"}
+      - {it: "whoami", en: "whoami"}
+    correct: 2
+    why: {it: "La riga 'Nmap scan report for' e le colonne PORT/STATE/SERVICE sono la firma di nmap: una scansione fatta da fuori verso un altro host.", en: "The 'Nmap scan report for' line and the PORT/STATE/SERVICE columns are nmap's signature: a scan done from outside toward another host."}
+    why_opt:
+      - {it: "`ss` mostra le socket locali, con intestazioni diverse.", en: "`ss` shows local sockets, with different headers."}
+      - {it: "`ifconfig` mostra le interfacce di rete.", en: "`ifconfig` shows network interfaces."}
+      - {it: "Giusto: è l'output di nmap.", en: "Correct: it's nmap's output."}
+      - {it: "`ls` elenca file.", en: "`ls` lists files."}
+      - {it: "`whoami` stampa solo l'utente.", en: "`whoami` just prints the user."}
+
+  - id: pingout
+    kind: identify
+    prompt: {it: "Cosa ti dice questo output?", en: "What does this output tell you?"}
+    output: |
+      64 bytes from 10.66.0.5: icmp_seq=1 ttl=64 time=0.5 ms
+      64 bytes from 10.66.0.5: icmp_seq=2 ttl=64 time=0.4 ms
+    options:
+      - {it: "Le porte aperte dell'host", en: "The host's open ports"}
+      - {it: "Il contenuto di una cartella", en: "The contents of a folder"}
+      - {it: "Gli utenti del sistema", en: "The system users"}
+      - {it: "Che l'host è vivo e raggiungibile (ping)", en: "That the host is alive and reachable (ping)"}
+      - {it: "La versione di un servizio", en: "A service's version"}
+    correct: 3
+    why: {it: "Le righe '64 bytes from' con icmp_seq, ttl e time sono la risposta di `ping`: conferma solo che l'host risponde, non dice nulla sulle porte.", en: "'64 bytes from' lines with icmp_seq, ttl and time are `ping`'s reply: it only confirms the host answers, nothing about ports."}
+    why_opt:
+      - {it: "Per le porte serve nmap o ss, non ping.", en: "Ports need nmap or ss, not ping."}
+      - {it: "Le cartelle le mostra `ls`.", en: "Folders are shown by `ls`."}
+      - {it: "Gli utenti stanno in /etc/passwd.", en: "Users live in /etc/passwd."}
+      - {it: "Giusto: è una risposta di ping, l'host è vivo.", en: "Correct: it's a ping reply, the host is alive."}
+      - {it: "La versione si vede con `nmap -sV`.", en: "The version shows with `nmap -sV`."}
+
+  - id: p445
+    kind: ports
+    prompt: {it: "Porta 445 aperta: quale servizio e che sistema suggerisce spesso?", en: "Port 445 open: which service, and what system does it often suggest?"}
+    options:
+      - {it: "HTTPS, un sito sicuro", en: "HTTPS, a secure site"}
+      - {it: "SSH, accesso remoto", en: "SSH, remote access"}
+      - {it: "DNS, risoluzione nomi", en: "DNS, name resolution"}
+      - {it: "SMB, condivisione file (spesso Windows)", en: "SMB, file sharing (often Windows)"}
+      - {it: "SMTP, posta", en: "SMTP, mail"}
+    correct: 3
+    why: {it: "445 è SMB (condivisione file/stampanti), molto comune sulle reti Windows: spesso il punto di partenza per enumerare condivisioni.", en: "445 is SMB (file/printer sharing), very common on Windows networks: often the starting point to enumerate shares."}
+    why_opt:
+      - {it: "HTTPS è la 443.", en: "HTTPS is 443."}
+      - {it: "SSH è la 22.", en: "SSH is 22."}
+      - {it: "DNS è la 53.", en: "DNS is 53."}
+      - {it: "Giusto: 445 = SMB, tipico di Windows.", en: "Correct: 445 = SMB, typical of Windows."}
+      - {it: "SMTP è la 25.", en: "SMTP is 25."}
+
+concepts:
+  - id: net.ports.know
+    name: {it: "Le porte chiave", en: "The key ports"}
+    desc: {it: "22 SSH, 445 SMB, 3389 RDP, 80/443 web: riconoscerle dice subito cosa gira su un host.", en: "22 SSH, 445 SMB, 3389 RDP, 80/443 web: knowing them tells at once what runs on a host."}
+    links: [net.ports.read]
+  - id: net.ports.read
+    name: {it: "Leggere l'output", en: "Reading the output"}
+    desc: {it: "ss, nmap e ping mostrano servizi e stato: saperli leggere e' ricognizione di base.", en: "ss, nmap and ping show services and state: reading them is basic reconnaissance."}
+    links: [net.nmap.flow]
+  - id: net.ports.expose
+    name: {it: "Servizi esposti", en: "Exposed services"}
+    desc: {it: "SMB o RDP raggiungibili da fuori sono superfici d'attacco da chiudere o filtrare.", en: "SMB or RDP reachable from outside are attack surfaces to close or filter."}
+    links: [net.fw.policy]

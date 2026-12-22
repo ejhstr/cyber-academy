@@ -1,0 +1,159 @@
+id: f01-linux
+path: fondamenti
+area: linux
+level: base
+score: 2
+order: 1
+tags: [linux, ssh, permessi, find, base64]
+guides: [linux-base]
+title: {it: "F01 · Shell e permessi", en: "F01 · Shell and permissions"}
+summary:
+  it: "Muoversi in una shell Linux: file nascosti, utenti e gruppi, permessi, ricerca di file e decodifica."
+  en: "Moving around a Linux shell: hidden files, users and groups, permissions, finding files and decoding."
+lesson:
+  it: |
+    ## Il filesystem
+    In Linux tutto parte da `/`. Le cartelle che incontrerai più spesso:
+    `/home` (le home degli utenti), `/etc` (configurazioni), `/var` (dati variabili e log in `/var/log`),
+    `/tmp` e `/var/tmp` (file temporanei, scrivibili da tutti), `/root` (la home di root).
+
+    ## Muoversi e guardare
+    - `pwd` mostra dove sei, `cd` cambia cartella, `ls -la` elenca **anche i file nascosti**,
+      cioè quelli che iniziano con un punto (`.bashrc`, `.ssh/`).
+    - `cat`, `less`, `head`, `tail` leggono i file. `file` dice di che tipo è un file.
+
+    ## Utenti, gruppi e permessi
+    `id` mostra chi sei e i tuoi gruppi. In `ls -l` vedi permessi come `-rw-r-----`:
+    tre blocchi (**proprietario**, **gruppo**, **altri**), ciascuno con `r` lettura, `w` scrittura, `x` esecuzione.
+    Un file `root:progetti` con `-rw-r-----` è leggibile da root e da **chiunque sia nel gruppo progetti**.
+
+    ## Cercare
+    - `find / -user backup 2>/dev/null`: tutti i file di un utente (`2>/dev/null` nasconde gli errori di permesso).
+    - `find / -name "*.txt" -newer /etc/hostname`: per nome e data.
+    - `grep -ri "password" /percorso`: cerca testo dentro i file.
+
+    ## Codifiche
+    Codificare non è cifrare: `base64` trasforma i dati in testo, e chiunque può tornare indietro con `base64 -d`.
+    Spesso le "password nascoste" sono solo codificate.
+  en: |
+    ## The filesystem
+    In Linux everything starts at `/`. The folders you will meet most often:
+    `/home` (user homes), `/etc` (configuration), `/var` (variable data and logs in `/var/log`),
+    `/tmp` and `/var/tmp` (temporary, world-writable), `/root` (root's home).
+
+    ## Moving and looking
+    - `pwd` shows where you are, `cd` changes folder, `ls -la` lists **hidden files too**,
+      i.e. names starting with a dot (`.bashrc`, `.ssh/`).
+    - `cat`, `less`, `head`, `tail` read files. `file` tells you what kind of file it is.
+
+    ## Users, groups and permissions
+    `id` shows who you are and your groups. In `ls -l` you see permissions like `-rw-r-----`:
+    three blocks (**owner**, **group**, **others**), each with `r` read, `w` write, `x` execute.
+    A `root:projects` file with `-rw-r-----` is readable by root and by **anyone in group projects**.
+
+    ## Searching
+    - `find / -user backup 2>/dev/null`: every file of a user (`2>/dev/null` hides permission errors).
+    - `find / -name "*.txt" -newer /etc/hostname`: by name and date.
+    - `grep -ri "password" /path`: search text inside files.
+
+    ## Encodings
+    Encoding is not encryption: `base64` turns data into text, and anyone can reverse it with `base64 -d`.
+    "Hidden passwords" are often just encoded.
+briefing:
+  it: |
+    Sei il nuovo stagista IT di *Lumen Grafica*. Ti hanno dato un account sul server dei progetti:
+    **`stagista` / `Benvenuto1`** su **10.66.11.10** (SSH).
+
+    1. Entra e guarda bene nella tua home.
+    2. Sei in un gruppo che ti dà accesso a un file in `/srv`. Leggilo.
+    3. Il vecchio utente `backup` ha lasciato un file da qualche parte nel sistema. Trovalo e decodificalo.
+  en: |
+    You are *Lumen Grafica*'s new IT intern. You got an account on the projects server:
+    **`stagista` / `Benvenuto1`** on **10.66.11.10** (SSH).
+
+    1. Log in and look carefully in your home.
+    2. You are in a group that grants access to a file in `/srv`. Read it.
+    3. The old `backup` user left a file somewhere on the system. Find it and decode it.
+networks:
+  - {name: lan, subnet: 10.66.11.0/24, attacker: true}
+hosts:
+  - {name: srv, build: host, hostname: progetti, ips: {lan: 10.66.11.10}, mem_mb: 48, cpus: 0.5}
+flags:
+  - {id: hidden, title: {it: "File nascosto", en: "Hidden file"}, points: 15, host: srv, path: /home/stagista/.appunti/promemoria.txt, owner: "stagista:stagista", mode: "0600"}
+  - {id: group, title: {it: "Permessi di gruppo", en: "Group permissions"}, points: 15, host: srv, path: /srv/progetti/riservato.txt, owner: "root:progetti", mode: "0640"}
+  - {id: find, title: {it: "File dell'utente backup", en: "The backup user's file"}, points: 20, host: srv, path: /var/tmp/.cache-bk/vecchio.b64, owner: "backup:backup", mode: "0644", encode: base64}
+questions:
+  - id: group
+    points: 5
+    prompt: {it: "Quale gruppo ti dà accesso al file in /srv?", en: "Which group grants you access to the file in /srv?"}
+    answers: ["progetti"]
+  - id: path
+    points: 5
+    prompt: {it: "Percorso completo del file lasciato dall'utente backup?", en: "Full path of the file left by the backup user?"}
+    answers: ["/var/tmp/.cache-bk/vecchio.b64"]
+hints:
+  - {cost: 3, text: {it: "`ls -la` mostra i file e le cartelle che iniziano con un punto.", en: "`ls -la` shows files and folders starting with a dot."}}
+  - {cost: 3, text: {it: "`id` elenca i tuoi gruppi; poi `ls -la /srv/*`.", en: "`id` lists your groups; then `ls -la /srv/*`."}}
+  - {cost: 5, text: {it: "`find / -user backup 2>/dev/null`, poi `base64 -d` sul file trovato.", en: "`find / -user backup 2>/dev/null`, then `base64 -d` on the file."}}
+
+solution:
+  it: |
+    Entra con l'account del briefing: `ssh stagista@10.66.11.10` (password `Benvenuto1`).
+
+    ## 1. File nascosto
+    ```
+    ls -la ~
+    ls -la ~/.appunti
+    cat ~/.appunti/promemoria.txt
+    ```
+    I nomi che iniziano con `.` non compaiono con `ls` normale: serve `-a`.
+
+    ## 2. Permessi di gruppo
+    ```
+    id
+    ```
+    Fai parte del gruppo **progetti**. Cerca cosa appartiene a quel gruppo:
+    ```
+    ls -la /srv/*
+    cat /srv/progetti/riservato.txt
+    ```
+    Il file è `root:progetti` con permessi `0640`: il proprietario legge e scrive, **il gruppo legge**, gli altri niente. Tu entri grazie al gruppo.
+
+    ## 3. Il file dell'utente backup
+    ```
+    find / -user backup 2>/dev/null
+    ```
+    (`2>/dev/null` butta via gli errori "Permesso negato".) Trovi `/var/tmp/.cache-bk/vecchio.b64`. Il contenuto è in base64, decodificalo:
+    ```
+    base64 -d /var/tmp/.cache-bk/vecchio.b64
+    ```
+  en: |
+    Log in with the briefing account: `ssh stagista@10.66.11.10` (password `Benvenuto1`).
+
+    ## 1. Hidden file
+    ```
+    ls -la ~
+    ls -la ~/.appunti
+    cat ~/.appunti/promemoria.txt
+    ```
+    Names starting with `.` do not show with a plain `ls`: you need `-a`.
+
+    ## 2. Group permissions
+    ```
+    id
+    ```
+    You are in the **progetti** group. Look for what belongs to it:
+    ```
+    ls -la /srv/*
+    cat /srv/progetti/riservato.txt
+    ```
+    The file is `root:progetti` with mode `0640`: owner reads and writes, **group reads**, others nothing. You get in through the group.
+
+    ## 3. The backup user's file
+    ```
+    find / -user backup 2>/dev/null
+    ```
+    (`2>/dev/null` discards the "Permission denied" errors.) You find `/var/tmp/.cache-bk/vecchio.b64`. It is base64, decode it:
+    ```
+    base64 -d /var/tmp/.cache-bk/vecchio.b64
+    ```

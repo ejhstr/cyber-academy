@@ -1,0 +1,28 @@
+# REPERTO / EVIDENCE - caso INC-2026-1259: nota di triage / triage note.
+# Allerta del SOC sul server applicativo app-01 (10.66.45.10).
+# EVIDENCE ONLY / solo prova - inert: qui non gira nulla, nessun servizio e' attivo.
+
+ALLERTA / ALERT
+  Il sistema di monitoraggio ha segnalato un PICCO di login SSH FALLITI su app-01
+  nella notte del 16/Dec (finestra ~02:11 -> 02:18 UTC). Possibile BRUTE-FORCE SSH.
+  The monitoring system flagged a SPIKE of FAILED SSH logins on app-01 overnight
+  on 16 Dec (window ~02:11 -> 02:18 UTC). Possible SSH BRUTE-FORCE.
+
+DA CONFERMARE / TO CONFIRM (con i log, coreutils)  ->  vedi /var/log/auth.log
+  1. tipo di attacco                / attack type
+  2. IP sorgente con piu' tentativi / source IP with the most attempts
+  3. se un login e' ANDATO a BUON FINE da quell'IP / whether a login SUCCEEDED from that IP
+  4. quale ACCOUNT e' stato compromesso / which ACCOUNT fell
+
+METODO SUGGERITO / SUGGESTED METHOD (solo coreutils / coreutils only)
+  grep -c "Failed password" /var/log/auth.log
+  grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
+  grep "Accepted password" /var/log/auth.log            # l'unico successo / the single success
+  (l'IP e' il 4o campo dalla fine; l'utente e' il campo prima di "from")
+
+REPERTI / EVIDENCE TOKENS (in /var/evidence/)
+  attacker.txt    = token dell'IP attaccante confermato / confirmed attacker-IP token -> flag "attacker"   (sudo cat)
+  compromise.txt  = token dell'account compromesso      / compromised-account token    -> flag "compromise" (sudo cat)
+
+LOG / LOGS
+  /var/log/auth.log   - log di autenticazione SSH/PAM / SSH & PAM authentication log

@@ -1,0 +1,250 @@
+id: news-authz
+path: web
+area: web
+level: medio
+score: 6
+order: 12
+tags: [authorization-bypass, access-control, parsing-confusion, geoserver, cve]
+guides: [web-recon, metodo, report]
+cves: ["CVE-2026-129243"]
+cwes: [863]
+title:
+  it: "NEWS · Bypass di autorizzazione per confusione di parsing (GeoServer, CVE-2026-129243)"
+  en: "NEWS · Authorization bypass via parsing confusion (GeoServer, CVE-2026-129243)"
+summary:
+  it: "Un endpoint in stile OWS risolve il parametro `service` con il suffisso dopo l'ultimo `/`, ma il controllo di sicurezza usa il nome grezzo. Metti un prefisso davanti al servizio `admin` e un anonimo esegue un'operazione riservata leggendo la flag."
+  en: "An OWS-style endpoint resolves the `service` parameter by the suffix after the last `/`, but the security check uses the raw name. Prefix the `admin` service and an anonymous user runs a restricted operation, reading the flag."
+lesson:
+  it: |
+    ## Autorizzazione errata (CWE-863)
+    L'**autorizzazione** decide *cosa* può fare un utente già identificato. Un difetto di tipo *Incorrect
+    Authorization* non è un controllo mancante: il controllo **c'è**, ma decide sul dato **sbagliato**, così
+    una richiesta che dovrebbe essere negata passa.
+
+    ## Confusione di parsing: due componenti, due letture dello stesso dato
+    Molti servizi hanno due strati che leggono lo **stesso** input dell'utente in modo **diverso**:
+    - il **dispatcher** (instradatore) decide *quale operazione eseguire* e spesso **normalizza** il valore
+      (toglie prefissi, canonicalizza, risolve alias);
+    - il **livello di sicurezza** decide *se consentire* l'operazione e confronta il valore con un *ruleset*.
+
+    Se il dispatcher normalizza e la sicurezza no (o viceversa), i due strati parlano di **oggetti diversi**:
+    la sicurezza autorizza una cosa, il dispatcher ne esegue un'altra. È una **parser confusion**.
+
+    ## Il caso reale: CVE-2026-129243 (GeoServer, KEV)
+    In GeoServer il parametro `service` **con un prefisso** (es. `service=x/WFS`) veniva **risolto** al
+    servizio `WFS` dal dispatcher, ma la *service security* controllava il nome **non risolto** `x/WFS`.
+    Nessuna regola corrispondeva, quindi le operazioni riservate giravano **senza controllo di ruolo**. Poiché
+    la configurazione di default riserva `CreateStoredQuery`/`DropStoredQuery` agli amministratori, utenti
+    **anonimi** potevano creare/eliminare le stored query WFS (CVSS 8.8, advisory GHSA-rv5g-g2r9-58rj).
+
+    ```
+    service=x/WFS   ->  dispatcher:  "WFS"     (prefisso tolto, operazione eseguita)
+                    ->  sicurezza:   "x/WFS"   (grezzo, nessuna regola -> consentito)
+    ```
+
+    ## La lezione
+    **Autorizza sulla risorsa canonica, mai sull'input grezzo dell'utente.** Prima si **canonicalizza** il
+    valore (una sola volta, in un solo punto), poi si applica il controllo di accesso **sullo stesso valore**
+    che verrà eseguito, e si **nega per impostazione predefinita** quando nessuna regola corrisponde.
+
+    ## Come si cerca
+    - cerca parametri che scelgono un'operazione o una risorsa (`service`, `request`, `action`…);
+    - prova a **variare la forma** del valore senza cambiarne il significato: prefissi, `/`, `./`, doppio
+      encoding, maiuscole/minuscole, barre finali;
+    - confronta cosa fa il server con la forma "pulita" e con quella "sporca": se la seconda **supera** un
+      controllo che la prima **non supera**, hai una confusione di parsing.
+  en: |
+    ## Incorrect authorization (CWE-863)
+    **Authorization** decides *what* an already-identified user may do. An *Incorrect Authorization* flaw is
+    not a missing check: the check **is there**, but it decides on the **wrong** value, so a request that
+    should be denied gets through.
+
+    ## Parsing confusion: two components, two readings of the same value
+    Many services have two layers that read the **same** user input **differently**:
+    - the **dispatcher** decides *which operation to run* and often **normalizes** the value (strips
+      prefixes, canonicalizes, resolves aliases);
+    - the **security layer** decides *whether to allow* the operation and matches the value against a *ruleset*.
+
+    If the dispatcher normalizes and security does not (or vice versa), the two layers talk about **different
+    objects**: security authorizes one thing, the dispatcher runs another. That is a **parser confusion**.
+
+    ## The real case: CVE-2026-129243 (GeoServer, KEV)
+    In GeoServer a `service` parameter **with a prefix** (e.g. `service=x/WFS`) was **resolved** to the `WFS`
+    service by the dispatcher, but *service security* checked the **unresolved** name `x/WFS`. No rule
+    matched, so restricted operations ran **with no role check**. Because the default config restricts
+    `CreateStoredQuery`/`DropStoredQuery` to administrators, **anonymous** users could create/delete WFS
+    stored queries (CVSS 8.8, advisory GHSA-rv5g-g2r9-58rj).
+
+    ```
+    service=x/WFS   ->  dispatcher:  "WFS"     (prefix stripped, operation runs)
+                    ->  security:     "x/WFS"  (raw, no rule -> allowed)
+    ```
+
+    ## The lesson
+    **Authorize the canonical resource, never the raw user input.** First **canonicalize** the value (once,
+    in one place), then apply the access check **on the same value** that will be executed, and **deny by
+    default** when no rule matches.
+
+    ## How to look
+    - find parameters that select an operation or a resource (`service`, `request`, `action`…);
+    - try to **vary the shape** of the value without changing its meaning: prefixes, `/`, `./`, double
+      encoding, upper/lower case, trailing slashes;
+    - compare what the server does with the "clean" form and the "dirty" form: if the dirty one **passes** a
+      check the clean one **fails**, you have a parsing confusion.
+briefing:
+  it: |
+    Il **Geoportale del Comune di Marina** espone un servizio in stile **OWS (OGC Web Services)** su
+    **http://10.66.51.10/**. Le richieste si fanno su `GET /ows` con i parametri `service` e `request`, per
+    esempio `GET /ows?service=public&request=GetCapabilities`.
+
+    Alcune operazioni del servizio `admin` (`ReadSecret`, `DumpConfig`) sono **riservate agli
+    amministratori** dal livello di sicurezza del servizio: un anonimo che le chiama in modo diretto riceve
+    **403**. Non hai le credenziali di amministratore (sono lunghe e casuali).
+
+    Questo laboratorio riproduce **CVE-2026-129243** (GeoServer, CWE-863, nel catalogo **KEV** di CISA;
+    advisory GHSA-rv5g-g2r9-58rj): un **bypass di autorizzazione** dovuto a una **confusione di parsing** fra
+    il componente che risolve il servizio e quello che lo autorizza.
+
+    Obiettivi:
+    1. osserva che `GetCapabilities` è pubblica mentre `ReadSecret` sul servizio `admin` ti dà **403**;
+    2. **scavalca** il controllo di autorizzazione da anonimo e fai eseguire `ReadSecret`, recuperando la
+       **flag** (flag `authz`);
+    3. indica di quale **classe di vulnerabilità** si tratta, quale **carattere/prefisso** nel parametro
+       `service` innesca il bug e **quale nome** la sicurezza controlla rispetto a quello che il dispatcher
+       esegue.
+
+    La lezione da portare a casa: **autorizza sempre la risorsa canonica, mai l'input grezzo dell'utente.**
+
+    Le flag hanno la forma `ACADEMY{...}`.
+  en: |
+    The **Marina municipal geo-portal** exposes an **OWS (OGC Web Services)**-style service at
+    **http://10.66.51.10/**. Requests go to `GET /ows` with the `service` and `request` parameters, e.g.
+    `GET /ows?service=public&request=GetCapabilities`.
+
+    Some operations of the `admin` service (`ReadSecret`, `DumpConfig`) are **restricted to administrators**
+    by the service security layer: an anonymous user who calls them directly gets **403**. You do not have
+    the administrator credentials (they are long and random).
+
+    This lab reproduces **CVE-2026-129243** (GeoServer, CWE-863, on CISA's **KEV** catalog; advisory
+    GHSA-rv5g-g2r9-58rj): an **authorization bypass** caused by a **parsing confusion** between the component
+    that resolves the service and the one that authorizes it.
+
+    Goals:
+    1. observe that `GetCapabilities` is public while `ReadSecret` on the `admin` service gives you **403**;
+    2. **bypass** the authorization check as an anonymous user and make `ReadSecret` run, recovering the
+       **flag** (flag `authz`);
+    3. state which **vulnerability class** this is, which **character/prefix** in the `service` parameter
+       triggers the bug, and **which name** security checks versus the one the dispatcher runs.
+
+    The take-away lesson: **always authorize the canonical resource, never the raw user input.**
+
+    Flags look like `ACADEMY{...}`.
+networks:
+  - {name: lan, subnet: 10.66.51.0/24, attacker: true}
+hosts:
+  - {name: web, build: app, hostname: ows, ips: {lan: 10.66.51.10}, mem_mb: 96, cpus: 0.5}
+flags:
+  - {id: authz, title: {it: "Operazione admin eseguita da anonimo (bypass autorizzazione)", en: "Admin operation run as anonymous (authorization bypass)"}, points: 50, host: web, path: /app/data/flag.txt, owner: "web:web", mode: "0640"}
+questions:
+  - {id: classe, points: 5, prompt: {it: "A quale classe di vulnerabilità appartiene questo difetto?", en: "Which vulnerability class does this flaw belong to?"}, answers: ["broken access control", "authorization bypass", "incorrect authorization", "bypass di autorizzazione", "re:authorization|autorizzazione|access.control"]}
+  - {id: trucco, points: 5, prompt: {it: "Quale carattere/prefisso nel parametro `service` innesca il bug (es. service=x/admin)?", en: "Which character/prefix in the `service` parameter triggers the bug (e.g. service=x/admin)?"}, answers: ["prefix", "prefisso", "slash", "/", "x/", "re:prefix|/|slash|x/"]}
+  - {id: nome, points: 5, prompt: {it: "Quale nome del servizio controlla la sicurezza rispetto a quello che il dispatcher esegue?", en: "Which service name does security check versus the one the dispatcher runs?"}, answers: ["raw", "unresolved", "grezzo", "non risolto", "re:unresolved|non.risolt|raw|grezzo"]}
+hints:
+  - {cost: 2, text: {it: "Il dispatcher risolve il parametro `service` prendendo solo la parte **dopo l'ultimo `/`**: `service=x/admin` viene eseguito esattamente come `service=admin`. Il prefisso non cambia l'operazione.", en: "The dispatcher resolves the `service` parameter by taking only the part **after the last `/`**: `service=x/admin` runs exactly like `service=admin`. The prefix does not change the operation."}}
+  - {cost: 3, text: {it: "Il controllo di sicurezza invece usa il valore **grezzo / non risolto** del parametro. La regola che riserva `ReadSecret` esiste per il servizio `admin`, ma NON per `x/admin`: su un nome senza regola l'operazione è trattata come non ristretta.", en: "The security check, instead, uses the **raw / unresolved** value of the parameter. The rule restricting `ReadSecret` exists for service `admin`, but NOT for `x/admin`: for a name with no rule the operation is treated as unrestricted."}}
+  - {cost: 5, text: {it: "Metti un prefisso qualsiasi davanti al nome del servizio admin per schivare la regola, lasciando intatta l'operazione: `curl -s 'http://10.66.51.10/ows?service=x/admin&request=ReadSecret'`. La sicurezza vede `x/admin` (nessuna regola, consentito), il dispatcher risolve `admin` ed esegue `ReadSecret` che restituisce la flag.", en: "Put any prefix in front of the admin service name to dodge the rule, leaving the operation intact: `curl -s 'http://10.66.51.10/ows?service=x/admin&request=ReadSecret'`. Security sees `x/admin` (no rule, allowed), the dispatcher resolves `admin` and runs `ReadSecret`, which returns the flag."}}
+solution:
+  it: |
+    ## 1. Ricognizione
+    L'endpoint è `GET /ows`. L'operazione pubblica `GetCapabilities` funziona sempre ed elenca i servizi e le
+    operazioni:
+    ```
+    curl -s 'http://10.66.51.10/ows?service=public&request=GetCapabilities'
+    ```
+    Nel documento compaiono il servizio `admin` e le sue operazioni `ReadSecret` e `DumpConfig`, marcate
+    `access="role:admin"`.
+
+    ## 2. Il percorso legittimo è negato (403)
+    Da anonimo, chiamare direttamente l'operazione riservata dà **403**: il livello di sicurezza trova la
+    regola per il servizio `admin` e pretende il ruolo admin, che non hai.
+    ```
+    curl -s -o /dev/null -w '%{http_code}\n' 'http://10.66.51.10/ows?service=admin&request=ReadSecret'
+    # 403
+    ```
+    (Le credenziali admin esistono ma sono lunghe e casuali: il punto del laboratorio non è indovinarle.)
+
+    ## 3. Il bypass: prefisso sul nome del servizio (flag `authz`)
+    Il dispatcher risolve il parametro `service` prendendo la parte **dopo l'ultimo `/`**, mentre la sicurezza
+    controlla il valore **grezzo / non risolto**. Basta anteporre un prefisso qualsiasi al servizio `admin`:
+    la sicurezza vede `x/admin` (nessuna regola -> consentito), ma il dispatcher risolve `admin` ed **esegue**
+    `ReadSecret`.
+    ```
+    curl -s 'http://10.66.51.10/ows?service=x/admin&request=ReadSecret'
+    ```
+    La risposta contiene la flag letta da `/app/data/flag.txt`:
+    ```xml
+    <AdminSecret service="admin" request="ReadSecret">
+      <value>ACADEMY{...}</value>
+    </AdminSecret>
+    ```
+    È la flag `authz`. (Qualunque prefisso va bene: `service=qualcosa/admin`, `service=./admin`, ecc.)
+
+    ## 4. Nel report
+    - **Autorizzazione errata / bypass di autorizzazione per confusione di parsing** (CWE-863) —
+      CVE-2026-129243 (GeoServer, KEV; GHSA-rv5g-g2r9-58rj). Il controllo di accesso valuta il nome del
+      servizio **grezzo** (`x/admin`), mentre il dispatcher esegue il nome **risolto** (`admin`): i due strati
+      decidono su oggetti diversi.
+    - **Richiesta esatta dell'exploit**: `GET /ows?service=x/admin&request=ReadSecret` (da anonimo).
+    - **Rimedi**:
+      - **autorizza sulla risorsa canonica, mai sull'input grezzo dell'utente**;
+      - **canonicalizza prima** del controllo di accesso (una sola volta, in un solo punto) e autorizza
+        **sullo stesso valore** che verrà eseguito dal dispatcher;
+      - **nega per impostazione predefinita**: se nessuna regola corrisponde, rifiuta invece di consentire;
+      - aggiungi test che inviano la stessa operazione in forme diverse (prefissi, `/`, encoding) e
+        verificano che la decisione di sicurezza non cambi.
+  en: |
+    ## 1. Recon
+    The endpoint is `GET /ows`. The public `GetCapabilities` operation always works and lists services and
+    operations:
+    ```
+    curl -s 'http://10.66.51.10/ows?service=public&request=GetCapabilities'
+    ```
+    The document shows the `admin` service and its `ReadSecret` and `DumpConfig` operations, marked
+    `access="role:admin"`.
+
+    ## 2. The legitimate path is denied (403)
+    As an anonymous user, calling the restricted operation directly gives **403**: the security layer finds
+    the rule for service `admin` and requires the admin role, which you do not have.
+    ```
+    curl -s -o /dev/null -w '%{http_code}\n' 'http://10.66.51.10/ows?service=admin&request=ReadSecret'
+    # 403
+    ```
+    (Admin credentials exist but are long and random: the point of the lab is not to guess them.)
+
+    ## 3. The bypass: prefix the service name (flag `authz`)
+    The dispatcher resolves the `service` parameter by taking the part **after the last `/`**, while security
+    checks the **raw / unresolved** value. Just put any prefix in front of the `admin` service: security sees
+    `x/admin` (no rule -> allowed), but the dispatcher resolves `admin` and **runs** `ReadSecret`.
+    ```
+    curl -s 'http://10.66.51.10/ows?service=x/admin&request=ReadSecret'
+    ```
+    The response carries the flag read from `/app/data/flag.txt`:
+    ```xml
+    <AdminSecret service="admin" request="ReadSecret">
+      <value>ACADEMY{...}</value>
+    </AdminSecret>
+    ```
+    That is the `authz` flag. (Any prefix works: `service=anything/admin`, `service=./admin`, etc.)
+
+    ## 4. In the report
+    - **Incorrect authorization / authorization bypass via parsing confusion** (CWE-863) — CVE-2026-129243
+      (GeoServer, KEV; GHSA-rv5g-g2r9-58rj). The access check evaluates the **raw** service name (`x/admin`),
+      while the dispatcher runs the **resolved** name (`admin`): the two layers decide on different objects.
+    - **Exact exploit request**: `GET /ows?service=x/admin&request=ReadSecret` (anonymous).
+    - **Fixes**:
+      - **authorize the canonical resource, never the raw user input**;
+      - **canonicalize before** the access check (once, in one place) and authorize **on the same value**
+        the dispatcher will execute;
+      - **deny by default**: if no rule matches, reject instead of allowing;
+      - add tests that send the same operation in different shapes (prefixes, `/`, encoding) and assert the
+        security decision does not change.

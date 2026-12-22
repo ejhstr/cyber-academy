@@ -1,0 +1,216 @@
+id: sqli-avanzato
+kind: learn
+area: web
+level: difficile
+order: 20
+minutes: 7
+title: {it: "SQL injection avanzata", en: "Advanced SQL injection"}
+summary:
+  it: "Oltre il bypass del login: contare le colonne, leggere lo schema, estrarre dati alla cieca (booleano e a tempo) e aggirare i filtri."
+  en: "Beyond login bypass: count columns, read the schema, extract data blind (boolean and time-based), and bypass filters."
+
+slides:
+  - type: concept
+    title: {it: "Dove vogliamo arrivare", en: "Where we're headed"}
+    text:
+      it: "Il login bypass è solo l'inizio. L'obiettivo vero è leggere tabelle intere: utenti, hash, segreti. Anche quando non vedi l'output."
+      en: "Login bypass is just the start. The real goal is reading whole tables: users, hashes, secrets. Even when you see no output."
+
+  - type: diagram
+    title: {it: "Dove finisce il tuo input", en: "Where your input ends up"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Browser", en: "Browser"}
+          note: {it: "scrivi il payload in un campo", en: "you type the payload in a field"}
+          icon: browser
+        - label: {it: "Applicazione", en: "Application"}
+          note: {it: "costruisce la query con il tuo testo", en: "builds the query with your text"}
+          icon: server
+        - label: {it: "Database", en: "Database"}
+          note: {it: "esegue: è qui che si vince", en: "executes it: this is where you win"}
+          icon: database
+          tone: bad
+
+  - type: concept
+    title: {it: "1. Contare le colonne", en: "1. Count the columns"}
+    text:
+      it: "Per usare UNION ti servono tante colonne quante ne ha la query originale. Le conti con `ORDER BY n` finché dà errore."
+      en: "To use UNION you need as many columns as the original query. Count them with `ORDER BY n` until it errors."
+
+  - type: code
+    title: {it: "Contare e poi unire", en: "Count, then union"}
+    code: |
+      ' ORDER BY 3-- -   → ok
+      ' ORDER BY 4-- -   → errore: 3 colonne
+      ' UNION SELECT NULL,version(),NULL-- -
+    caption:
+      it: "Trovate le colonne, UNION aggiunge una riga tua: metti i dati nelle colonne visibili a schermo."
+      en: "Once you know the count, UNION appends your own row: put data in the columns shown on screen."
+
+  - type: concept
+    title: {it: "2. Leggere lo schema", en: "2. Read the schema"}
+    text:
+      it: "Non conosci i nomi delle tabelle? Te li dice il database stesso: `information_schema.tables` e `.columns`."
+      en: "Don't know the table names? The database itself tells you: `information_schema.tables` and `.columns`."
+
+  - type: diagram
+    title: {it: "Quando non vedi i dati", en: "When you can't see the data"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Error-based", en: "Error-based"}
+        icon: bug
+        text: {it: "L'app mostra l'errore SQL: forzi i dati dentro il messaggio d'errore.", en: "The app shows the SQL error: you force the data into the error message."}
+      right:
+        label: {it: "Blind", en: "Blind"}
+        icon: search
+        tone: warn
+        text: {it: "Nessun output né errore: deduci i dati una risposta sì/no alla volta.", en: "No output, no error: you deduce the data one yes/no answer at a time."}
+
+  - type: concept
+    title: {it: "3. Blind booleano", en: "3. Boolean blind"}
+    text:
+      it: "La pagina cambia tra vero e falso. `AND 1=1` → pagina normale; `AND 1=2` → pagina diversa. Così leggi un bit alla volta."
+      en: "The page changes between true and false. `AND 1=1` → normal page; `AND 1=2` → different page. That reads one bit at a time."
+
+  - type: diagram
+    title: {it: "4. Blind a tempo", en: "4. Time-based blind"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Inietti una condizione + SLEEP", en: "Inject a condition + SLEEP"}
+          note: {it: "...AND IF(condizione, SLEEP(5), 0)", en: "...AND IF(condition, SLEEP(5), 0)"}
+          icon: terminal
+        - label: {it: "Misuri il tempo di risposta", en: "Measure the response time"}
+          note: {it: "5 secondi di ritardo = condizione vera", en: "5 seconds of delay = condition true"}
+          icon: clock
+          tone: ok
+
+  - type: concept
+    title: {it: "5. Second-order", en: "5. Second-order"}
+    text:
+      it: "Il payload viene salvato ora e usato dopo, in un'altra query (es. aggiorni il profilo, poi un report lo rilegge). Insidioso perché il punto d'ingresso e quello d'esecuzione sono diversi."
+      en: "The payload is stored now and used later, in a different query (e.g. you edit your profile, then a report re-reads it). Sneaky because the entry point and the execution point differ."
+
+  - type: concept
+    title: {it: "Aggirare i filtri (e la vera difesa)", en: "Bypassing filters (and the real defence)"}
+    text:
+      it: "Commenti, maiuscole alternate, doppia codifica aggirano i filtri ingenui. Ma la difesa che non si aggira resta una: query parametrizzate."
+      en: "Comments, alternating case, double encoding bypass naive filters. But the one defence you can't bypass stays the same: parametrised queries."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Non vedi output né errori. Quale tecnica usi e come confermi?", en: "You see no output and no errors. Which technique, and how do you confirm?"}
+    answer: {it: "SQLi blind: confermi col tempo, es. `AND SLEEP(5)`, misurando il ritardo.", en: "Blind SQLi: confirm with time, e.g. `AND SLEEP(5)`, measuring the delay."}
+
+quiz:
+  - id: cols
+    kind: command
+    prompt: {it: "Come scopri quante colonne ha la query per poter usare UNION?", en: "How do you find how many columns the query has, to use UNION?"}
+    options:
+      - {it: "' OR 1=1-- -", en: "' OR 1=1-- -"}
+      - {it: "' DROP TABLE users-- -", en: "' DROP TABLE users-- -"}
+      - {it: "' ORDER BY n-- - aumentando n finché dà errore", en: "' ORDER BY n-- - raising n until it errors"}
+      - {it: "' SLEEP(5)-- -", en: "' SLEEP(5)-- -"}
+      - {it: "' AND 1=2-- -", en: "' AND 1=2-- -"}
+    correct: 2
+    why: {it: "`ORDER BY n` ordina per la colonna n: quando n supera il numero di colonne, il DB dà errore. L'ultimo valore valido è il conteggio.", en: "`ORDER BY n` orders by column n: when n exceeds the number of columns, the DB errors. The last valid value is the count."}
+
+  - id: union
+    kind: approach
+    prompt: {it: "La query ha 3 colonne. Quale UNION è ben formato?", en: "The query has 3 columns. Which UNION is well-formed?"}
+    options:
+      - {it: "' UNION SELECT username-- -", en: "' UNION SELECT username-- -"}
+      - {it: "' UNION username,password-- -", en: "' UNION username,password-- -"}
+      - {it: "' UNION ALL-- -", en: "' UNION ALL-- -"}
+      - {it: "' UNION SELECT NULL,username,password-- -", en: "' UNION SELECT NULL,username,password-- -"}
+      - {it: "' UNION SELECT *-- -", en: "' UNION SELECT *-- -"}
+    correct: 3
+    why: {it: "UNION richiede lo stesso numero di colonne: con 3 colonne servono 3 valori. Metti NULL dove non ti serve e i dati nelle colonne visibili.", en: "UNION needs the same column count: with 3 columns you need 3 values. Put NULL where you don't need it, and data in the visible columns."}
+
+  - id: schema
+    kind: identify
+    prompt: {it: "Non conosci i nomi delle tabelle. Dove li trovi dall'interno del database?", en: "You don't know the table names. Where do you find them from inside the database?"}
+    options:
+      - {it: "information_schema", en: "information_schema"}
+      - {it: "/etc/passwd", en: "/etc/passwd"}
+      - {it: "robots.txt", en: "robots.txt"}
+      - {it: "La cronologia del browser", en: "The browser history"}
+      - {it: "Il file CSS", en: "The CSS file"}
+    correct: 0
+    why: {it: "`information_schema` è il catalogo del database: `.tables` e `.columns` elencano nomi di tabelle e colonne. È la mappa per sapere cosa estrarre.", en: "`information_schema` is the database catalogue: `.tables` and `.columns` list table and column names. It's the map of what to extract."}
+
+  - id: boolean
+    kind: identify
+    prompt: {it: "La pagina è identica con `AND 1=1` ma cambia con `AND 1=2`, senza mai mostrare dati. Che tipo di SQLi è?", en: "The page is identical with `AND 1=1` but changes with `AND 1=2`, never showing data. Which SQLi type is it?"}
+    options:
+      - {it: "Error-based", en: "Error-based"}
+      - {it: "UNION-based", en: "UNION-based"}
+      - {it: "Second-order", en: "Second-order"}
+      - {it: "Non è SQLi", en: "Not SQLi"}
+      - {it: "Blind booleana", en: "Boolean blind"}
+    correct: 4
+    why: {it: "Niente dati e niente errori, ma la risposta cambia tra vero e falso: è blind booleana. Deduci i dati un sì/no alla volta.", en: "No data and no errors, but the response changes between true and false: that's boolean blind. You deduce data one yes/no at a time."}
+
+  - id: time
+    kind: command
+    prompt: {it: "Sospetti un'iniezione ma non cambia nulla a schermo. Come la confermi?", en: "You suspect an injection but nothing changes on screen. How do you confirm it?"}
+    options:
+      - {it: "' OR 1=1-- -", en: "' OR 1=1-- -"}
+      - {it: "' AND IF(1=1, SLEEP(5), 0)-- -", en: "' AND IF(1=1, SLEEP(5), 0)-- -"}
+      - {it: "' ORDER BY 1-- -", en: "' ORDER BY 1-- -"}
+      - {it: "Ricarichi la pagina", en: "Reload the page"}
+      - {it: "' UNION SELECT 1-- -", en: "' UNION SELECT 1-- -"}
+    correct: 1
+    why: {it: "Se non vedi output né differenze, usa il tempo: `SLEEP(5)` dentro una condizione. Se la risposta ritarda di 5 secondi, l'iniezione funziona.", en: "With no output and no visible difference, use time: `SLEEP(5)` inside a condition. If the response lags 5 seconds, the injection works."}
+
+  - id: secondorder
+    kind: identify
+    prompt: {it: "Salvi un payload nel profilo; non succede nulla, ma un report notturno 'esplode'. Che variante è?", en: "You save a payload in your profile; nothing happens, but a nightly report 'blows up'. Which variant is it?"}
+    options:
+      - {it: "Reflected XSS", en: "Reflected XSS"}
+      - {it: "Path traversal", en: "Path traversal"}
+      - {it: "SQLi second-order", en: "Second-order SQLi"}
+      - {it: "Brute force", en: "Brute force"}
+      - {it: "Clickjacking", en: "Clickjacking"}
+    correct: 2
+    why: {it: "Il payload entra in un punto (il profilo) ed esegue in un altro momento e query (il report): è SQLi di secondo ordine. Difficile da notare proprio per questo.", en: "The payload enters at one point (the profile) and executes at another time and query (the report): that's second-order SQLi. Hard to spot precisely because of that."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Dopo tutto questo, qual è l'unica difesa che non si aggira?", en: "After all this, what's the one defence you can't bypass?"}
+    options:
+      - {it: "Vietare la parola UNION", en: "Ban the word UNION"}
+      - {it: "Query parametrizzate (prepared statement)", en: "Parametrised queries (prepared statements)"}
+      - {it: "Nascondere gli errori SQL", en: "Hide SQL errors"}
+      - {it: "Filtrare l'apice", en: "Filter the quote"}
+      - {it: "Rinominare le tabelle", en: "Rename the tables"}
+    correct: 1
+    why: {it: "Separare dati e comando a livello di database chiude ogni variante (UNION, blind, second-order). Nascondere errori e filtrare parole si aggira sempre.", en: "Separating data from command at the database level closes every variant (UNION, blind, second-order). Hiding errors and filtering words is always bypassable."}
+
+concepts:
+  - id: web.sqliadv.columns
+    name: {it: "Contare le colonne", en: "Counting the columns"}
+    desc: {it: "Prima di unire i risultati serve sapere quante colonne restituisce la query (ORDER BY / UNION).", en: "Before merging results you need to know how many columns the query returns (ORDER BY / UNION)."}
+    links: [web.sqliadv.union]
+  - id: web.sqliadv.union
+    name: {it: "UNION per unire risultati", en: "UNION to merge results"}
+    desc: {it: "UNION aggancia a quella legittima i risultati di una seconda query, per far uscire altri dati.", en: "UNION appends the results of a second query to the legitimate one, surfacing other data."}
+    links: [web.sqliadv.schema]
+  - id: web.sqliadv.schema
+    name: {it: "Leggere lo schema", en: "Reading the schema"}
+    desc: {it: "Le tabelle di sistema (information_schema) rivelano quali tabelle e colonne esistono nel database.", en: "The system tables (information_schema) reveal which tables and columns the database holds."}
+    links: [web.sqliadv.blind_bool]
+  - id: web.sqliadv.blind_bool
+    name: {it: "Blind booleano", en: "Boolean blind"}
+    desc: {it: "Quando l'output non si vede, si deducono i dati un pezzo alla volta da risposte vero/falso.", en: "When the output isn't shown, data is inferred one piece at a time from true/false responses."}
+    links: [web.sqliadv.blind_time]
+  - id: web.sqliadv.blind_time
+    name: {it: "Blind a tempo", en: "Time-based blind"}
+    desc: {it: "Senza differenze visibili, un ritardo imposto alla risposta fa da segnale per dedurre i dati.", en: "With no visible difference, a deliberate delay in the response acts as the signal to infer data."}
+    links: []
+  - id: web.sqliadv.second_order
+    name: {it: "Second-order", en: "Second-order"}
+    desc: {it: "L'input viene salvato e poi riusato in un'altra query piu avanti: l'iniezione scatta dopo.", en: "Input is stored and later reused in another query: the injection fires later, elsewhere."}
+    links: []

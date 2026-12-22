@@ -1,0 +1,7 @@
+NetTools - guida rapida
+=======================
+- Ping: inserisci un indirizzo IP e premi Esegui per verificare se l'host risponde.
+- Le pagine di aiuto si trovano in /app/pages e si aprono con /view?p=NOME.
+
+Nota dell'amministratore: le credenziali di servizio sono nel file di configurazione
+del pannello, come al solito. Ricordarsi di spostarlo fuori dalla cartella pubblica.

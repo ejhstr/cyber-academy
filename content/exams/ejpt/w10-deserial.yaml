@@ -1,0 +1,95 @@
+# Lab w10-deserial: personal board at http://10.66.30.10/, scope 10.66.30.0/24.
+questions:
+  - id: j-w10-01
+    lab: w10-deserial
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.30.10 report?
+    answers: ["re:notabene(/1\\.1)?"]
+    show: NotaBene/1.1
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.30.10/ shows Server NotaBene/1.1.
+    refs: [lab:w10-deserial, deck:http-headers]
+
+  - id: j-w10-02
+    lab: w10-deserial
+    domain: "4.0"
+    prompt: Which cookie stores the user's preferences?
+    answers: ["prefs"]
+    show: prefs
+    placeholder: cookie name
+    why: >-
+      After the first visit the site sets a prefs cookie that it reads back on every
+      request.
+    refs: [deck:http-headers, concept:web.headers.cookie]
+
+  - id: j-w10-03
+    lab: w10-deserial
+    domain: "4.0"
+    prompt: Which encoding wraps the cookie value?
+    answers: ["base64", "base-64", "b64"]
+    show: Base64
+    placeholder: encoding
+    why: >-
+      The value decodes with base64 -d; the result is binary, not JSON.
+    refs: [deck:linux-codifiche, concept:lx.enc.recognise]
+
+  - id: j-w10-04
+    lab: w10-deserial
+    domain: "4.0"
+    prompt: Which Python serialization format is inside the cookie?
+    answers: ["pickle"]
+    show: pickle
+    placeholder: format
+    why: >-
+      The decoded bytes start with 0x80, a pickle protocol header, and contain the names
+      of the preference keys.
+    refs: [lab:w10-deserial]
+
+  - id: j-w10-05
+    lab: w10-deserial
+    domain: "3.0"
+    prompt: Which call on the server turns the cookie back into an object?
+    answers: ["pickle.loads", "loads", "re:pickle\\.loads\\(\\)"]
+    show: pickle.loads
+    placeholder: function
+    why: >-
+      pickle.loads on client data is code execution by design: unpickling can call any
+      function the payload names.
+    refs: [lab:w10-deserial]
+
+  - id: j-w10-06
+    lab: w10-deserial
+    domain: "3.0"
+    prompt: >-
+      Which special method of your payload class tells pickle what to call when it is
+      loaded?
+    answers: ["__reduce__", "reduce"]
+    show: __reduce__
+    placeholder: method
+    why: >-
+      __reduce__ returns a callable and its arguments, for example
+      (subprocess.check_output, (["id"],)); pickle calls it during loads.
+    refs: [lab:w10-deserial]
+
+  - id: j-w10-07
+    lab: w10-deserial
+    domain: "3.0"
+    prompt: As which user does the deserialized payload run?
+    answers: ["web"]
+    show: web
+    placeholder: username
+    why: >-
+      A payload that calls id shows the web service account in the response.
+    refs: [lab:w10-deserial]
+
+  - id: j-w10-08
+    lab: w10-deserial
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.30.10?
+    answers: ["notabene"]
+    show: notabene
+    placeholder: hostname
+    why: >-
+      A payload that calls hostname prints notabene.
+    refs: [deck:linux-triage, concept:privesc.triage.method]

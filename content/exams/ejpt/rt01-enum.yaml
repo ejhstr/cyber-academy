@@ -1,0 +1,115 @@
+# Lab rt01-enum: public web server 10.66.70.10 (HTTP + SSH), scope 10.66.70.0/24.
+questions:
+  - id: j-rt01-01
+    lab: rt01-enum
+    domain: "1.0"
+    prompt: How many TCP ports are open on 10.66.70.10?
+    answers: ["2", "two", "re:2 ports?"]
+    show: "2"
+    placeholder: number
+    why: >-
+      A full TCP scan (nmap -p- 10.66.70.10) finds two services, SSH on 22 and HTTP
+      on 80.
+    refs: [deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-rt01-02
+    lab: rt01-enum
+    domain: "1.0"
+    prompt: >-
+      According to the HTTP Server header on port 80, which language runtime serves
+      the website?
+    answers: ["re:.*python.*", "re:simplehttp.*"]
+    show: Python (SimpleHTTP)
+    placeholder: language
+    why: >-
+      The response header reads SimpleHTTP/0.6 Python/3.x: the site is served by
+      Python's built-in http.server.
+    refs: [deck:http-headers]
+
+  - id: j-rt01-03
+    lab: rt01-enum
+    domain: "4.0"
+    prompt: >-
+      Which directory, listed as disallowed in robots.txt, exposes a configuration
+      backup?
+    answers: ["re:/?backup/?"]
+    show: /backup/
+    placeholder: /path/
+    why: >-
+      robots.txt disallows /backup/ and /admin/. The /backup/ folder is browsable and
+      contains an old deploy configuration.
+    refs: [deck:rt-enum, concept:rt.enum.robots]
+
+  - id: j-rt01-04
+    lab: rt01-enum
+    domain: "4.0"
+    prompt: What is the file name of the configuration backup found on the website?
+    answers: ["config.bak", "re:/?(backup/)?config\\.bak"]
+    show: config.bak
+    placeholder: file name
+    why: >-
+      /backup/config.bak is a copy of the deploy configuration, with the SSH
+      credentials of the service account in clear text.
+    refs: [deck:rt-enum, concept:rt.enum.configbak]
+
+  - id: j-rt01-05
+    lab: rt01-enum
+    domain: "3.0"
+    prompt: Which username gives you an SSH session on 10.66.70.10?
+    answers: ["svc_deploy"]
+    show: svc_deploy
+    placeholder: username
+    why: >-
+      The backup lists user svc_deploy with its password, and the same credentials
+      work over SSH: a classic credential reuse foothold.
+    refs: [deck:rt-enum, concept:rt.enum.reuse]
+
+  - id: j-rt01-06
+    lab: rt01-enum
+    domain: "2.0"
+    prompt: What is the hostname of the server at 10.66.70.10?
+    answers: ["recon", "recon.lumen.local"]
+    show: recon
+    placeholder: hostname
+    why: >-
+      Once logged in, the hostname command prints recon; the login banner also names
+      it recon.lumen.local.
+    refs: [deck:linux-triage]
+
+  - id: j-rt01-07
+    lab: rt01-enum
+    domain: "2.0"
+    prompt: >-
+      Besides root and svc_deploy, which local user on the server has a home
+      directory and a login shell?
+    answers: ["admin"]
+    show: admin
+    placeholder: username
+    why: >-
+      /etc/passwd (or ls /home) shows a second interactive account, admin. Listing
+      local users is a basic step of host enumeration.
+    refs: [deck:linux-triage]
+
+  - id: j-rt01-08
+    lab: rt01-enum
+    domain: "2.0"
+    prompt: In which directory on the server are the website files stored?
+    answers: ["re:/srv/www/?"]
+    show: /srv/www
+    placeholder: /path
+    why: >-
+      The deploy configuration names the document root, /srv/www, and the process
+      list shows http.server serving that directory.
+    refs: [deck:linux-servizi]
+
+  - id: j-rt01-09
+    lab: rt01-enum
+    domain: "1.0"
+    prompt: Which Linux distribution and major version does the server run?
+    answers: ["re:debian( gnu/linux)? ?12( \\(?bookworm\\)?)?", "re:debian bookworm"]
+    show: Debian 12
+    placeholder: distribution and version
+    why: >-
+      /etc/os-release reports Debian GNU/Linux 12 (bookworm). Knowing the exact OS
+      tells you which package versions and known flaws to expect.
+    refs: [deck:linux-triage]

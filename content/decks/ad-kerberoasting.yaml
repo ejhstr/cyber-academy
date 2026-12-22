@@ -1,0 +1,218 @@
+id: ad-kerberoasting
+kind: learn
+area: ad
+level: difficile
+order: 54
+minutes: 6
+title: {it: "Kerberoasting", en: "Kerberoasting"}
+summary:
+  it: "Un utente qualsiasi del dominio può chiedere il ticket di servizio (TGS) di un account con SPN e craccarne la password offline. Nessun blocco, nessun rumore sul bersaglio."
+  en: "Any domain user can request the service ticket (TGS) of an SPN account and crack its password offline. No lockout, no noise on the target."
+
+slides:
+  - type: concept
+    title: {it: "Cos'è il Kerberoasting", en: "What Kerberoasting is"}
+    text:
+      it: "In un dominio, ogni account di servizio ha un SPN (Service Principal Name). Qualsiasi utente autenticato può chiedere al DC un ticket di servizio (TGS) per quell'SPN. Non servono privilegi speciali: basta essere dentro il dominio."
+      en: "In a domain, every service account has an SPN (Service Principal Name). Any authenticated user can ask the DC for a service ticket (TGS) for that SPN. No special privileges needed: just being inside the domain."
+
+  - type: concept
+    title: {it: "Perché funziona", en: "Why it works"}
+    text:
+      it: "Parte del TGS è cifrata con l'hash della password dell'account di servizio. Il DC te lo consegna senza verificare se puoi davvero usare quel servizio. Così ottieni materiale cifrato con la password del servizio, pronto da attaccare."
+      en: "Part of the TGS is encrypted with the service account's password hash. The DC hands it to you without checking whether you may actually use that service. So you get material encrypted with the service password, ready to attack."
+
+  - type: diagram
+    title: {it: "La catena", en: "The chain"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Utente di dominio", en: "Domain user"}
+          note: {it: "un account valido qualsiasi", en: "any valid account"}
+          icon: user
+        - label: {it: "Richiesta TGS per un SPN", en: "Request a TGS for an SPN"}
+          note: {it: "il DC lo rilascia senza controlli", en: "the DC issues it without checks"}
+          icon: key
+        - label: {it: "Estrai l'hash", en: "Extract the hash"}
+          note: {it: "formato hashcat 13100", en: "hashcat format 13100"}
+          icon: file
+        - label: {it: "Cracking offline", en: "Offline cracking"}
+          note: {it: "nessun blocco, nessun rumore", en: "no lockout, no noise"}
+          icon: terminal
+          tone: bad
+
+  - type: code
+    title: {it: "Richiedi e cracca", en: "Request and crack"}
+    code: |
+      # richiedi i TGS degli account con SPN
+      GetUserSPNs.py example.com/user:pass \
+        -dc-ip 192.0.2.10 -request
+      # cracca offline con hashcat
+      hashcat -m 13100 tgs.txt rockyou.txt
+    caption:
+      it: "GetUserSPNs esporta gli hash in formato 13100. hashcat li prova offline contro un dizionario."
+      en: "GetUserSPNs exports the hashes in 13100 format. hashcat tries them offline against a wordlist."
+
+  - type: concept
+    title: {it: "Perché offline è temibile", en: "Why offline is scary"}
+    text:
+      it: "Il cracking avviene sulla tua macchina, non sul dominio. Niente account lockout, niente login falliti nei log del DC. Sul filo passa solo una normale richiesta Kerberos. Puoi provare miliardi di password con calma."
+      en: "Cracking happens on your machine, not on the domain. No account lockout, no failed logons in the DC logs. Only a normal Kerberos request goes over the wire. You can try billions of passwords at leisure."
+
+  - type: concept
+    title: {it: "Quale password si cracca", en: "Which password you crack"}
+    text:
+      it: "Attenzione: non cracchi il TGT e non cracchi il tuo account. Cracchi la password dell'account di servizio proprietario dell'SPN. Questi account hanno spesso password deboli e che non scadono mai: per questo cadono."
+      en: "Careful: you don't crack the TGT and you don't crack your own account. You crack the password of the service account that owns the SPN. These accounts often have weak, never-expiring passwords: that's why they fall."
+
+  - type: concept
+    title: {it: "Difesa", en: "Defence"}
+    text:
+      it: "Usa account gestiti (gMSA) con password lunghe e casuali che ruotano da sole. Forza la cifratura AES al posto di RC4. Monitora le richieste TGS anomale (evento 4769), specie quelle in RC4. Togli gli SPN inutili."
+      en: "Use managed accounts (gMSA) with long, random passwords that rotate on their own. Enforce AES instead of RC4. Monitor anomalous TGS requests (event 4769), especially RC4 ones. Remove needless SPNs."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale biglietto chiedi nel Kerberoasting e con quale chiave è cifrato?", en: "Which ticket do you request in Kerberoasting, and with which key is it encrypted?"}
+    answer: {it: "Il TGS (ticket di servizio), cifrato con l'hash della password dell'account di servizio dell'SPN.", en: "The TGS (service ticket), encrypted with the password hash of the SPN's service account."}
+
+quiz:
+  - id: tgsnottgt
+    kind: identify
+    prompt: {it: "Nel Kerberoasting, quale biglietto Kerberos chiedi al DC?", en: "In Kerberoasting, which Kerberos ticket do you request from the DC?"}
+    options:
+      - {it: "Il TGT (Ticket Granting Ticket)", en: "The TGT (Ticket Granting Ticket)"}
+      - {it: "Il TGS (ticket di servizio) di un SPN", en: "The TGS (service ticket) of an SPN"}
+      - {it: "Un AS-REP senza pre-autenticazione", en: "An AS-REP with no pre-authentication"}
+      - {it: "Un golden ticket", en: "A golden ticket"}
+      - {it: "Un certificato della CA del dominio", en: "A certificate from the domain CA"}
+    correct: 1
+    why: {it: "Chiedi un TGS per un account con SPN: quella parte è cifrata con l'hash del servizio. Il TGT serve a chiederli, ma non è ciò che cracchi qui.", en: "You request a TGS for an SPN account: that part is encrypted with the service hash. The TGT is used to request them, but it is not what you crack here."}
+    why_opt:
+      - {it: "Il TGT prova la tua identità, non è il bersaglio.", en: "The TGT proves your identity, it is not the target."}
+      - {it: "Giusto: il TGS di un SPN è il bersaglio.", en: "Correct: the TGS of an SPN is the target."}
+      - {it: "L'AS-REP è l'AS-REP roasting, un altro attacco.", en: "The AS-REP is AS-REP roasting, a different attack."}
+      - {it: "Il golden ticket si forgia a fine catena.", en: "The golden ticket is forged at the end of the chain."}
+      - {it: "I certificati sono ADCS, non Kerberoasting.", en: "Certificates are ADCS, not Kerberoasting."}
+
+  - id: whosehash
+    kind: identify
+    prompt: {it: "Craccando il TGS, di chi stai recuperando la password?", en: "By cracking the TGS, whose password are you recovering?"}
+    options:
+      - {it: "La password dell'utente che ha chiesto il TGS", en: "The password of the user who requested the TGS"}
+      - {it: "La password dell'account di servizio dell'SPN", en: "The password of the SPN's service account"}
+      - {it: "La chiave segreta del krbtgt", en: "The krbtgt secret key"}
+      - {it: "La password dell'account macchina del DC", en: "The DC machine account's password"}
+      - {it: "La password di Administrator", en: "The Administrator password"}
+    correct: 1
+    why: {it: "Il TGS è cifrato con la chiave derivata dalla password del service account titolare dell'SPN. Craccandolo ottieni quella password, non la tua.", en: "The TGS is encrypted with the key derived from the password of the service account that owns the SPN. Cracking it gives you that password, not yours."}
+    why_opt:
+      - {it: "Chi richiede non mette a rischio la propria password.", en: "The requester does not expose their own password."}
+      - {it: "Giusto: cade la password del service account.", en: "Correct: the service account's password falls."}
+      - {it: "Il krbtgt cade col DCSync, non col Kerberoasting.", en: "krbtgt falls via DCSync, not Kerberoasting."}
+      - {it: "L'account macchina del DC non è il bersaglio qui.", en: "The DC machine account is not the target here."}
+      - {it: "Administrator non è legato all'SPN richiesto.", en: "Administrator is not tied to the requested SPN."}
+
+  - id: mode13100
+    kind: command
+    prompt: {it: "Hai esportato il ticket. Quale modalità hashcat per un TGS-REP di Kerberoasting?", en: "You exported the ticket. Which hashcat mode for a Kerberoasting TGS-REP?"}
+    output: |
+      hashcat -m ????? tgs.txt rockyou.txt
+    options:
+      - {it: "-m 1000 (NTLM)", en: "-m 1000 (NTLM)"}
+      - {it: "-m 13100 (Kerberos TGS-REP)", en: "-m 13100 (Kerberos TGS-REP)"}
+      - {it: "-m 18200 (Kerberos AS-REP)", en: "-m 18200 (Kerberos AS-REP)"}
+      - {it: "-m 0 (MD5)", en: "-m 0 (MD5)"}
+      - {it: "-m 3200 (bcrypt)", en: "-m 3200 (bcrypt)"}
+    correct: 1
+    why: {it: "Il TGS-REP del Kerberoasting è la modalità 13100. La 18200 è l'AS-REP roasting, un attacco diverso con un biglietto diverso.", en: "The Kerberoasting TGS-REP is mode 13100. 18200 is AS-REP roasting, a different attack with a different ticket."}
+    why_opt:
+      - {it: "1000 è NTLM, non un ticket Kerberos.", en: "1000 is NTLM, not a Kerberos ticket."}
+      - {it: "Giusto: 13100 = TGS-REP di Kerberoasting.", en: "Correct: 13100 = Kerberoasting TGS-REP."}
+      - {it: "18200 è l'AS-REP roasting, non questo.", en: "18200 is AS-REP roasting, not this."}
+      - {it: "0 è MD5, non c'entra.", en: "0 is MD5, unrelated."}
+      - {it: "3200 è bcrypt, tipico del web.", en: "3200 is bcrypt, typical of the web."}
+
+  - id: nolockout
+    kind: approach
+    prompt: {it: "Perché il Kerberoasting non provoca blocchi account né allarmi di login falliti?", en: "Why does Kerberoasting cause no account lockouts or failed-login alerts?"}
+    options:
+      - {it: "Perché il DC disattiva i log durante il TGS", en: "Because the DC disables logs during the TGS"}
+      - {it: "Perché il cracking è offline, fuori dal dominio", en: "Because cracking is offline, off the domain"}
+      - {it: "Perché usi la password giusta al primo colpo", en: "Because you use the right password first try"}
+      - {it: "Perché Kerberos non registra nulla", en: "Because Kerberos logs nothing"}
+      - {it: "Perché serve essere Domain Admin", en: "Because you must be Domain Admin"}
+    correct: 1
+    why: {it: "La richiesta TGS è legittima e normale. Il cracking avviene sulla tua macchina: il dominio non vede i tentativi, quindi niente lockout né login falliti.", en: "The TGS request is legitimate and normal. Cracking happens on your machine: the domain never sees the attempts, so no lockout and no failed logons."}
+    why_opt:
+      - {it: "Il DC non disattiva i log: la richiesta è solo normale.", en: "The DC does not disable logs: the request just looks normal."}
+      - {it: "Giusto: i tentativi avvengono offline da te.", en: "Correct: the guesses happen offline on your side."}
+      - {it: "Non indovini al primo colpo: provi tante password.", en: "You do not guess first try: you test many passwords."}
+      - {it: "Kerberos registra eccome (evento 4769).", en: "Kerberos does log (event 4769)."}
+      - {it: "Basta un utente qualsiasi, non Domain Admin.", en: "Any user suffices, not Domain Admin."}
+
+  - id: foothold
+    kind: approach
+    prompt: {it: "Qual è il prerequisito minimo per lanciare un Kerberoasting?", en: "What is the minimum prerequisite to launch Kerberoasting?"}
+    options:
+      - {it: "Nessuna credenziale, basta un username", en: "No credentials, just a username"}
+      - {it: "Un account di dominio valido qualsiasi", en: "Any valid domain account"}
+      - {it: "I privilegi di Domain Admin", en: "Domain Admin privileges"}
+      - {it: "L'hash di krbtgt", en: "The krbtgt hash"}
+      - {it: "Accesso fisico al Domain Controller", en: "Physical access to the Domain Controller"}
+    correct: 1
+    why: {it: "Serve un foothold: un account di dominio valido, anche senza privilegi. Con quello chiedi i TGS. Chiedere senza credenziali è l'AS-REP roasting, non questo.", en: "You need a foothold: a valid domain account, even unprivileged. With it you request TGS. Requesting with no credentials is AS-REP roasting, not this."}
+    why_opt:
+      - {it: "Senza credenziali è l'AS-REP roasting, un altro attacco.", en: "With no credentials it is AS-REP roasting, another attack."}
+      - {it: "Giusto: basta un utente di dominio qualsiasi.", en: "Correct: any domain user is enough."}
+      - {it: "Non servono privilegi di Domain Admin.", en: "Domain Admin privileges are not needed."}
+      - {it: "L'hash di krbtgt serve al golden ticket.", en: "The krbtgt hash is for the golden ticket."}
+      - {it: "Non serve accesso fisico al DC.", en: "No physical access to the DC is needed."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Qual è la difesa più efficace e specifica contro il Kerberoasting?", en: "What is the most effective, specific defence against Kerberoasting?"}
+    options:
+      - {it: "Password lunghe e casuali gestite (gMSA) e AES", en: "Long random managed passwords (gMSA) and AES"}
+      - {it: "Rinominare il dominio ogni mese", en: "Rename the domain every month"}
+      - {it: "Disattivare Kerberos e usare solo NTLM", en: "Disable Kerberos and use only NTLM"}
+      - {it: "Bloccare l'account dopo 3 TGS richiesti", en: "Lock the account after 3 TGS requests"}
+      - {it: "Installare un antivirus sul client", en: "Install antivirus on the client"}
+    correct: 0
+    why: {it: "Gli account gestiti (gMSA) hanno password lunghe, casuali e che ruotano: il cracking offline fallisce. AES rende l'hash molto più duro. Il monitoraggio aiuta, ma la radice è la password.", en: "Managed accounts (gMSA) have long, random, rotating passwords: offline cracking fails. AES makes the hash much harder. Monitoring helps, but the root cause is the password."}
+    why_opt:
+      - {it: "Giusto: password forti gestite e AES tolgono la leva.", en: "Correct: strong managed passwords and AES remove the lever."}
+      - {it: "Rinominare il dominio non cambia le password deboli.", en: "Renaming the domain does not fix weak passwords."}
+      - {it: "Disattivare Kerberos apre altri problemi, NTLM è peggio.", en: "Disabling Kerberos opens other issues, NTLM is worse."}
+      - {it: "Il TGS non fa login: il lockout non scatta.", en: "A TGS is not a logon: lockout does not trigger."}
+      - {it: "L'antivirus non vede una richiesta Kerberos legittima.", en: "Antivirus does not see a legitimate Kerberos request."}
+
+concepts:
+  - id: adx.kerb.spn
+    name: {it: "SPN e service account", en: "SPN and service accounts"}
+    desc: {it: "Gli account di servizio espongono un SPN: qualunque utente del dominio può chiederne il ticket.", en: "Service accounts expose an SPN: any domain user can request their ticket."}
+    links: [adx.kerb.tgs, adx.kerb.foothold, ad.attack.kerberoast]
+  - id: adx.kerb.tgs
+    name: {it: "TGS cifrato col servizio", en: "TGS encrypted with the service key"}
+    desc: {it: "Il ticket di servizio è cifrato con l'hash del service account, non col TGT.", en: "The service ticket is encrypted with the service account hash, not with the TGT."}
+    links: [adx.kerb.offline, adx.kerb.target, ad.basics.kerberos]
+  - id: adx.kerb.offline
+    name: {it: "Cracking offline", en: "Offline cracking"}
+    desc: {it: "L'hash si cracca sulla propria macchina (hashcat 13100): nessun blocco, nessun rumore.", en: "The hash is cracked on your own machine (hashcat 13100): no lockout, no noise."}
+    links: [linux.hash.crack]
+  - id: adx.kerb.foothold
+    name: {it: "Serve un foothold", en: "A foothold is required"}
+    desc: {it: "Basta un account di dominio valido: nessun privilegio speciale, ma servono credenziali.", en: "Any valid domain account is enough: no special privilege, but credentials are required."}
+    links: [ad.basics.dc, ad.attack.enum]
+  - id: adx.kerb.weakpw
+    name: {it: "Password deboli di servizio", en: "Weak service passwords"}
+    desc: {it: "I service account hanno spesso password deboli e che non scadono: per questo cadono.", en: "Service accounts often have weak, non-expiring passwords: that is why they fall."}
+    links: [adx.kerb.offline]
+  - id: adx.kerb.target
+    name: {it: "Si cracca il servizio", en: "The service account falls"}
+    desc: {it: "La password recuperata è quella del service account dell'SPN, non quella del richiedente.", en: "The recovered password belongs to the SPN's service account, not the requester."}
+    links: [adx.kerb.weakpw]
+  - id: adx.kerb.defense
+    name: {it: "Difesa: gMSA e AES", en: "Defence: gMSA and AES"}
+    desc: {it: "Password gestite lunghe e casuali, cifratura AES e monitoraggio delle richieste TGS.", en: "Long random managed passwords, AES encryption and monitoring of TGS requests."}
+    links: [ad.attack.kerberoast]

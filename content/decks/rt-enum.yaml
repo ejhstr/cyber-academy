@@ -1,0 +1,198 @@
+id: rt-enum
+kind: learn
+area: redteam
+level: facile
+order: 45
+minutes: 4
+title: {it: "Enumerazione e primo accesso", en: "Enumeration and first access"}
+summary:
+  it: "Un servizio web esposto regala più di quanto sembri. Leggi robots.txt, trova una cartella /backup/ dimenticata, raccogli un config.bak con le credenziali del servizio e riusale via SSH. L'enumerazione batte l'exploit."
+  en: "An exposed web service hands over more than it seems. Read robots.txt, find a forgotten /backup/ directory, grab a config.bak with the service credentials and reuse them over SSH. Enumeration beats the exploit."
+
+slides:
+  - type: concept
+    title: {it: "L'enumerazione batte l'exploit", en: "Enumeration beats the exploit"}
+    text:
+      it: "Prima di lanciare un exploit, guarda cosa è già esposto. Spesso l'ingresso non è una vulnerabilità complicata, ma un file dimenticato. Mappa la superficie: pagine, cartelle, file di backup, commenti. Il frutto più basso si raccoglie per primo."
+      en: "Before firing an exploit, look at what is already exposed. Often the way in is not a clever vulnerability but a forgotten file. Map the surface: pages, directories, backup files, comments. The lowest-hanging fruit gets picked first."
+
+  - type: concept
+    title: {it: "Mappare la superficie", en: "Map the attack surface"}
+    text:
+      it: "La superficie d'attacco è tutto ciò che il server lascia vedere. robots.txt elenca i percorsi che il sito vuole nascondere: per te è una mappa. Cerca /backup/, /old/, /admin/, file .bak e .zip. Ogni percorso trovato è una porta da provare."
+      en: "The attack surface is everything the server lets you see. robots.txt lists the paths the site wants hidden: to you it is a map. Look for /backup/, /old/, /admin/, .bak and .zip files. Every path you find is a door to try."
+
+  - type: code
+    title: {it: "Leggere robots.txt", en: "Reading robots.txt"}
+    code: |
+      $ curl -s http://203.0.113.10/robots.txt
+      User-agent: *
+      Disallow: /backup/
+      Disallow: /admin/
+    caption:
+      it: "Disallow non protegge nulla: elenca solo i percorsi che il sito spera nessuno visiti. /backup/ è il primo da aprire."
+      en: "Disallow protects nothing: it just lists the paths the site hopes nobody visits. /backup/ is the first to open."
+
+  - type: code
+    title: {it: "Il config.bak dimenticato", en: "The forgotten config.bak"}
+    code: |
+      $ curl -s \
+        http://203.0.113.10/backup/config.bak
+      DB_USER = svc_deploy
+      DB_PASS = Depl0y!2026
+    caption:
+      it: "Un backup del file di configurazione servito dal web. Dentro, le credenziali del servizio in chiaro."
+      en: "A backup of the config file served by the web server. Inside, the service credentials in clear text."
+
+  - type: diagram
+    title: {it: "La catena", en: "The chain"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "robots.txt", en: "robots.txt"}
+          note: {it: "percorsi nascosti elencati", en: "hidden paths listed"}
+          icon: browser
+        - label: {it: "/backup/", en: "/backup/"}
+          note: {it: "cartella aperta", en: "open directory"}
+          tone: warn
+          icon: file
+        - label: {it: "config.bak", en: "config.bak"}
+          note: {it: "credenziali in chiaro", en: "credentials in clear"}
+          tone: bad
+          icon: file
+        - label: {it: "credenziali", en: "credentials"}
+          note: {it: "svc_deploy", en: "svc_deploy"}
+          icon: key
+        - label: {it: "SSH", en: "SSH"}
+          note: {it: "stesso login riusato", en: "same login reused"}
+          tone: bad
+          icon: terminal
+
+  - type: recall
+    title: {it: "Da credenziale a shell", en: "From credential to shell"}
+    prompt:
+      it: "Hai svc_deploy e la password dal config.bak. Come li trasformi in una shell sul server?"
+      en: "You have svc_deploy and the password from config.bak. How do you turn them into a shell on the server?"
+    answer:
+      it: "Provi lo stesso login via SSH: ssh svc_deploy@203.0.113.10 e inserisci la password. Le persone riusano le credenziali tra servizi diversi."
+      en: "Try the same login over SSH: ssh svc_deploy@203.0.113.10 and enter the password. People reuse credentials across different services."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Niente backup nella cartella web: un .bak servito è un regalo. Non mettere segreti nei file di configurazione. Ruota subito ogni credenziale finita in un backup. E non riusare la stessa password tra servizi diversi."
+      en: "No backups in the web directory: a served .bak is a gift. Keep secrets out of config files. Rotate any credential that ends up in a backup at once. And do not reuse the same password across different services."
+
+quiz:
+  - id: first
+    kind: approach
+    prompt: {it: "Trovi un sito su una porta aperta. Qual è il primo passo sensato?", en: "You find a site on an open port. What is the sensible first step?"}
+    options:
+      - {it: "Lanciare subito un exploit a caso", en: "Fire a random exploit right away"}
+      - {it: "Enumerare: robots.txt, cartelle e file esposti", en: "Enumerate: robots.txt, exposed dirs and files"}
+      - {it: "Spegnere il server", en: "Shut the server down"}
+      - {it: "Forzare la password di root", en: "Brute force the root password"}
+    correct: 1
+    why: {it: "L'enumerazione mappa la superficie e spesso trova l'ingresso senza alcun exploit. Si parte sempre da lì.", en: "Enumeration maps the surface and often finds the way in with no exploit at all. You always start there."}
+    why_opt:
+      - {it: "Un exploit a caso fa rumore e di solito fallisce.", en: "A random exploit is noisy and usually fails."}
+      - {it: "Giusto: prima guardi cosa è già esposto.", en: "Correct: first you look at what is already exposed."}
+      - {it: "Non è il tuo obiettivo, ed è distruttivo.", en: "That is not your goal, and it is destructive."}
+      - {it: "Non hai ancora nessun bersaglio né credenziali.", en: "You have no target or credentials yet."}
+
+  - id: robots
+    kind: output
+    prompt: {it: "Il robots.txt del sito contiene queste righe. Cosa ti dice?", en: "The site's robots.txt contains these lines. What does it tell you?"}
+    output: |
+      User-agent: *
+      Disallow: /backup/
+      Disallow: /admin/
+    options:
+      - {it: "Quei percorsi sono bloccati e inaccessibili", en: "Those paths are blocked and unreachable"}
+      - {it: "Il sito è protetto da un firewall", en: "The site is behind a firewall"}
+      - {it: "Due percorsi nascosti da provare a mano", en: "Two hidden paths to try by hand"}
+      - {it: "I motori di ricerca proteggono quelle cartelle", en: "Search engines protect those folders"}
+    correct: 2
+    why: {it: "Disallow chiede solo ai crawler di non indicizzare: non blocca l'accesso. Per te è l'elenco dei posti interessanti.", en: "Disallow only asks crawlers not to index: it does not block access. To you it is a list of interesting places."}
+    why_opt:
+      - {it: "Disallow non blocca l'accesso diretto all'URL.", en: "Disallow does not block direct access to the URL."}
+      - {it: "robots.txt non è un firewall.", en: "robots.txt is not a firewall."}
+      - {it: "Giusto: /backup/ e /admin/ sono da visitare.", en: "Correct: /backup/ and /admin/ are worth a visit."}
+      - {it: "I crawler ubbidiscono, un attaccante no.", en: "Crawlers obey, an attacker does not."}
+
+  - id: configbak
+    kind: output
+    prompt: {it: "Apri /backup/config.bak e vedi questo. Qual è il rischio?", en: "You open /backup/config.bak and see this. What is the risk?"}
+    output: |
+      DB_USER = svc_deploy
+      DB_PASS = Depl0y!2026
+    options:
+      - {it: "Nessuno: è solo un file di backup", en: "None: it is only a backup file"}
+      - {it: "Credenziali in chiaro, riusabili su altri servizi", en: "Cleartext credentials, reusable on other services"}
+      - {it: "Il file è cifrato, serve una chiave", en: "The file is encrypted, you need a key"}
+      - {it: "Rivela solo il nome del database", en: "It only reveals the database name"}
+    correct: 1
+    why: {it: "Una password in chiaro in un file raggiungibile dal web è un accesso pronto. Spesso la stessa vale per SSH o il pannello admin.", en: "A cleartext password in a web-reachable file is a ready-made login. Often the same one works for SSH or the admin panel."}
+    why_opt:
+      - {it: "Un backup servito dal web è pubblico a tutti.", en: "A backup served by the web is public to everyone."}
+      - {it: "Giusto: password in chiaro, probabile riuso.", en: "Correct: cleartext password, likely reuse."}
+      - {it: "Qui non c'è nessuna cifratura.", en: "There is no encryption here."}
+      - {it: "C'è molto più del nome: c'è la password.", en: "There is far more than a name: the password."}
+
+  - id: reuse
+    kind: command
+    prompt: {it: "Con svc_deploy e la sua password, come ottieni una shell sul server?", en: "With svc_deploy and its password, how do you get a shell on the server?"}
+    options:
+      - {it: "ssh svc_deploy@203.0.113.10", en: "ssh svc_deploy@203.0.113.10"}
+      - {it: "curl -u svc_deploy http://203.0.113.10", en: "curl -u svc_deploy http://203.0.113.10"}
+      - {it: "nmap -p 22 203.0.113.10", en: "nmap -p 22 203.0.113.10"}
+      - {it: "ping svc_deploy@203.0.113.10", en: "ping svc_deploy@203.0.113.10"}
+    correct: 0
+    why: {it: "Le credenziali del servizio vengono riusate su SSH: lo stesso utente e la stessa password aprono una shell interattiva.", en: "The service credentials get reused on SSH: the same user and password open an interactive shell."}
+    why_opt:
+      - {it: "Giusto: riusi le credenziali sul login SSH.", en: "Correct: you reuse the credentials on the SSH login."}
+      - {it: "curl parla col web, non ti dà una shell.", en: "curl talks to the web, it gives no shell."}
+      - {it: "nmap scopre la porta, non effettua il login.", en: "nmap finds the port, it does not log in."}
+      - {it: "ping verifica solo che l'host risponda.", en: "ping only checks the host answers."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Come avresti chiuso questa falla da difensore?", en: "As a defender, how would you have closed this hole?"}
+    options:
+      - {it: "Rinominare config.bak in config2.bak", en: "Rename config.bak to config2.bak"}
+      - {it: "Aggiungere una riga Disallow in robots.txt", en: "Add a Disallow line to robots.txt"}
+      - {it: "Togliere i backup dal web e ruotare le credenziali", en: "Remove backups from the web and rotate creds"}
+      - {it: "Mettere il sito su un'altra porta", en: "Move the site to another port"}
+    correct: 2
+    why: {it: "La causa è un segreto raggiungibile dal web. Si tolgono i backup dalla cartella pubblica, si ruotano le credenziali esposte e non si riusa la stessa password.", en: "The root cause is a secret reachable from the web. Remove backups from the public folder, rotate the exposed credentials and stop reusing the same password."}
+    why_opt:
+      - {it: "Cambiare nome non lo nasconde: basta provarlo.", en: "Renaming does not hide it: it is easily guessed."}
+      - {it: "Disallow invita a visitarlo, non lo protegge.", en: "Disallow invites a visit, it does not protect."}
+      - {it: "Giusto: si rimuove il segreto e si ruota tutto.", en: "Correct: remove the secret and rotate everything."}
+      - {it: "Un'altra porta non toglie il file esposto.", en: "Another port does not remove the exposed file."}
+
+concepts:
+  - id: rt.enum.lowhang
+    name: {it: "Enumerazione prima dell'exploit", en: "Enumeration before the exploit"}
+    desc: {it: "Il primo accesso spesso arriva da un file esposto, non da un exploit. Si raccoglie prima il frutto più basso.", en: "First access often comes from an exposed file, not an exploit. You pick the lowest-hanging fruit first."}
+    links: [rt.enum.surface]
+  - id: rt.enum.surface
+    name: {it: "Superficie d'attacco", en: "Attack surface"}
+    desc: {it: "Tutto ciò che il server espone: pagine, cartelle, file di backup, commenti. Mapparla è il primo lavoro.", en: "Everything the server exposes: pages, directories, backup files, comments. Mapping it is the first job."}
+    links: [rt.enum.robots, rt.enum.lowhang, net.nmap.scantypes, net.nmap.flow]
+  - id: rt.enum.robots
+    name: {it: "robots.txt come mappa", en: "robots.txt as a map"}
+    desc: {it: "Disallow non protegge: elenca i percorsi che il sito vuole nascondere. Per chi attacca è una guida.", en: "Disallow does not protect: it lists the paths the site wants hidden. To an attacker it is a guide."}
+    links: [rt.enum.backup, web.pentest.recon]
+  - id: rt.enum.backup
+    name: {it: "Cartelle di backup dimenticate", en: "Forgotten backup directories"}
+    desc: {it: "Cartelle come /backup/ o /old/ restano accessibili e servono copie di file che non dovrebbero essere pubbliche.", en: "Directories like /backup/ or /old/ stay reachable and serve copies of files that should not be public."}
+    links: [rt.enum.configbak]
+  - id: rt.enum.configbak
+    name: {it: "Segreti nei file .bak", en: "Secrets in .bak files"}
+    desc: {it: "Un backup del file di configurazione può contenere credenziali in chiaro raggiungibili dal web.", en: "A backup of the config file can hold cleartext credentials reachable from the web."}
+    links: [rt.enum.reuse]
+  - id: rt.enum.reuse
+    name: {it: "Riuso delle credenziali", en: "Credential reuse"}
+    desc: {it: "Le stesse credenziali di un servizio spesso aprono anche SSH o l'area admin. Un segreto trovato va provato ovunque.", en: "The same service credentials often open SSH or the admin area too. A found secret should be tried everywhere."}
+    links: [blue.harden.ssh]

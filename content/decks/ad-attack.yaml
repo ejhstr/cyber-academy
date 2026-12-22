@@ -1,0 +1,191 @@
+id: ad-attack
+kind: challenge
+area: ad
+level: difficile
+order: 22
+minutes: 9
+title: {it: "Sfida · Catena su Active Directory", en: "Challenge · Active Directory chain"}
+summary:
+  it: "Da un account qualsiasi a Domain Admin: Kerberoasting, AS-REP, pass-the-hash, DCSync e golden ticket. Riconosci l'attacco giusto a ogni passo."
+  en: "From any account to Domain Admin: Kerberoasting, AS-REP, pass-the-hash, DCSync and golden ticket. Spot the right attack at each step."
+
+slides:
+  - type: scenario
+    title: {it: "Dentro il dominio", en: "Inside the domain"}
+    text:
+      it: "Hai un account di dominio con pochi privilegi. L'obiettivo è il controllo totale: Domain Admin. Ogni passo parte da un output da leggere."
+      en: "You have a low-privilege domain account. The goal is total control: Domain Admin. Each step starts from an output to read."
+
+  - type: diagram
+    title: {it: "La scalata", en: "The climb"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Account base", en: "Basic account"}
+          note: {it: "pochi privilegi, ma sei dentro", en: "few privileges, but you're in"}
+          icon: user
+        - label: {it: "Credenziali di servizio", en: "Service credentials"}
+          note: {it: "Kerberoasting → crack offline", en: "Kerberoasting → offline crack"}
+          icon: key
+        - label: {it: "Movimento + hash del DC", en: "Movement + DC hashes"}
+          note: {it: "pass-the-hash, DCSync", en: "pass-the-hash, DCSync"}
+          icon: server
+        - label: {it: "Domain Admin", en: "Domain Admin"}
+          note: {it: "controllo dell'intero dominio", en: "control of the whole domain"}
+          icon: crown
+          tone: bad
+
+quiz:
+  - id: enum
+    kind: approach
+    prompt: {it: "Appena entrato con un account valido, qual è la prima mossa sensata?", en: "Just in with a valid account, what's the first sensible move?"}
+    options:
+      - {it: "Riavviare il Domain Controller", en: "Reboot the Domain Controller"}
+      - {it: "Spegnere la rete", en: "Shut down the network"}
+      - {it: "Cambiare la tua password", en: "Change your own password"}
+      - {it: "Formattare la tua macchina", en: "Wipe your own machine"}
+      - {it: "Enumerare utenti, gruppi e relazioni (es. BloodHound)", en: "Enumerate users, groups and relationships (e.g. BloodHound)"}
+    correct: 4
+    why: {it: "In AD il potere sta nelle relazioni (chi è in quali gruppi, chi è admin dove). Enumerare prima, con strumenti come BloodHound, ti mostra il percorso più breve verso Domain Admin.", en: "In AD, power is in the relationships (who's in which groups, who's admin where). Enumerating first, with tools like BloodHound, reveals the shortest path to Domain Admin."}
+    why_opt:
+      - {it: "Riavviare il DC è rumoroso e non ti dà nulla.", en: "Rebooting the DC is noisy and gains you nothing."}
+      - {it: "Spegnere la rete è un danno, non un attacco.", en: "Shutting down the network is damage, not an attack."}
+      - {it: "Cambiare la tua password non serve a scalare.", en: "Changing your own password doesn't help you escalate."}
+      - {it: "Formattare la tua macchina è controproducente.", en: "Wiping your own machine is counterproductive."}
+      - {it: "Giusto: la mappa delle relazioni guida tutta la catena.", en: "Correct: the relationship map guides the whole chain."}
+
+  - id: kerberoast
+    kind: identify
+    prompt: {it: "Un account utente ha un SPN (servicePrincipalName) impostato. Quale attacco abilita?", en: "A user account has an SPN (servicePrincipalName) set. Which attack does it enable?"}
+    output: |
+      sAMAccountName : svc_sql
+      servicePrincipalName : MSSQLSvc/srv02:1433
+    options:
+      - {it: "Phishing", en: "Phishing"}
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "Path traversal", en: "Path traversal"}
+      - {it: "Kerberoasting", en: "Kerberoasting"}
+      - {it: "Denial of service", en: "Denial of service"}
+    correct: 3
+    why: {it: "Un account con SPN può essere Kerberoastato: chiedi il suo ticket di servizio (TGS), cifrato con l'hash dell'account, e lo cracchi offline. I service account hanno spesso password deboli e durature.", en: "An account with an SPN can be Kerberoasted: you request its service ticket (TGS), encrypted with the account's hash, and crack it offline. Service accounts often have weak, long-lived passwords."}
+    why_opt:
+      - {it: "Il phishing non c'entra con gli SPN.", en: "Phishing has nothing to do with SPNs."}
+      - {it: "La SQLi è un attacco ai database web, non a Kerberos.", en: "SQLi attacks web databases, not Kerberos."}
+      - {it: "Il traversal legge file, non ticket Kerberos.", en: "Traversal reads files, not Kerberos tickets."}
+      - {it: "Giusto: SPN su un utente = Kerberoasting.", en: "Correct: an SPN on a user = Kerberoasting."}
+      - {it: "Il DoS nega il servizio, non estrae credenziali.", en: "DoS denies service, it doesn't extract credentials."}
+
+  - id: tgsmode
+    kind: command
+    prompt: {it: "Hai il ticket Kerberoastato. Quale modalità hashcat per un TGS-REP?", en: "You have the Kerberoasted ticket. Which hashcat mode for a TGS-REP?"}
+    output: |
+      hashcat -m ????? tgs.txt rockyou.txt
+    options:
+      - {it: "-m 1000 (NTLM)", en: "-m 1000 (NTLM)"}
+      - {it: "-m 13100 (Kerberos TGS-REP)", en: "-m 13100 (Kerberos TGS-REP)"}
+      - {it: "-m 0 (MD5)", en: "-m 0 (MD5)"}
+      - {it: "-m 3200 (bcrypt)", en: "-m 3200 (bcrypt)"}
+      - {it: "-m 100 (SHA1)", en: "-m 100 (SHA1)"}
+    correct: 1
+    why: {it: "Il TGS-REP di Kerberoasting è la modalità 13100 in hashcat. È cifrato con l'hash del service account: craccarlo rivela la sua password in chiaro.", en: "The Kerberoasting TGS-REP is mode 13100 in hashcat. It's encrypted with the service account's hash: cracking it reveals its plaintext password."}
+    why_opt:
+      - {it: "1000 è NTLM, un altro formato.", en: "1000 is NTLM, a different format."}
+      - {it: "Giusto: 13100 = Kerberos TGS-REP.", en: "Correct: 13100 = Kerberos TGS-REP."}
+      - {it: "0 è MD5, non c'entra.", en: "0 is MD5, unrelated."}
+      - {it: "3200 è bcrypt, tipico del web.", en: "3200 is bcrypt, typical of the web."}
+      - {it: "100 è SHA1, non un ticket.", en: "100 is SHA1, not a ticket."}
+
+  - id: asrep
+    kind: identify
+    prompt: {it: "Un account ha 'Do not require Kerberos preauthentication'. Quale attacco, simile ma diverso?", en: "An account has 'Do not require Kerberos preauthentication'. Which attack, similar but different?"}
+    options:
+      - {it: "AS-REP roasting", en: "AS-REP roasting"}
+      - {it: "Kerberoasting", en: "Kerberoasting"}
+      - {it: "Pass-the-hash", en: "Pass-the-hash"}
+      - {it: "Golden ticket", en: "Golden ticket"}
+      - {it: "SQL injection", en: "SQL injection"}
+    correct: 0
+    why: {it: "Senza pre-autenticazione puoi chiedere un AS-REP per quell'utente e craccarlo offline: è AS-REP roasting (hashcat -m 18200). Il Kerberoasting invece sfrutta gli SPN.", en: "Without pre-auth you can request an AS-REP for that user and crack it offline: that's AS-REP roasting (hashcat -m 18200). Kerberoasting instead abuses SPNs."}
+    why_opt:
+      - {it: "Giusto: niente pre-auth = AS-REP roasting.", en: "Correct: no pre-auth = AS-REP roasting."}
+      - {it: "Il Kerberoasting parte dagli SPN, non dalla pre-auth.", en: "Kerberoasting starts from SPNs, not pre-auth."}
+      - {it: "Il pass-the-hash usa un hash già ottenuto, non questo.", en: "Pass-the-hash uses an already-obtained hash, not this."}
+      - {it: "Il golden ticket arriva alla fine, con l'hash di krbtgt.", en: "The golden ticket comes at the end, with the krbtgt hash."}
+      - {it: "La SQLi non c'entra con Kerberos.", en: "SQLi is unrelated to Kerberos."}
+
+  - id: pth
+    kind: identify
+    prompt: {it: "Hai l'hash NTLM di un utente ma non la password in chiaro, eppure ti autentichi lo stesso. Cos'è?", en: "You have a user's NTLM hash but not the plaintext, yet you authenticate anyway. What is it?"}
+    options:
+      - {it: "Brute force", en: "Brute force"}
+      - {it: "Phishing", en: "Phishing"}
+      - {it: "Pass-the-hash", en: "Pass-the-hash"}
+      - {it: "Kerberoasting", en: "Kerberoasting"}
+      - {it: "XSS", en: "XSS"}
+    correct: 2
+    why: {it: "In molti protocolli Windows l'hash NTLM basta per autenticarsi: lo riusi così com'è, senza craccarlo. È il pass-the-hash, cardine del movimento laterale.", en: "In many Windows protocols the NTLM hash is enough to authenticate: you reuse it as-is, without cracking it. That's pass-the-hash, a cornerstone of lateral movement."}
+    why_opt:
+      - {it: "Il brute force indovina la password: qui non serve.", en: "Brute force guesses the password: not needed here."}
+      - {it: "Il phishing inganna un utente, non usa un hash.", en: "Phishing tricks a user, it doesn't use a hash."}
+      - {it: "Giusto: ti autentichi con l'hash stesso.", en: "Correct: you authenticate with the hash itself."}
+      - {it: "Il Kerberoasting ottiene l'hash, non lo riusa per entrare.", en: "Kerberoasting obtains the hash, it doesn't reuse it to log in."}
+      - {it: "L'XSS è un attacco web, non AD.", en: "XSS is a web attack, not AD."}
+
+  - id: dcsync
+    kind: output
+    prompt: {it: "Con privilegi elevati lanci questo. Che attacco è?", en: "With elevated privileges you run this. Which attack is it?"}
+    output: |
+      secretsdump.py VERARDI/admin@DC01 -just-dc
+      [*] Dumping Domain Credentials (domain\uid:rid:lmhash:nthash)
+      krbtgt:502:aad3b...:8f40c...
+      Administrator:500:aad3b...:3dba7...
+    options:
+      - {it: "Un semplice backup", en: "A simple backup"}
+      - {it: "DCSync (replica degli hash dal DC)", en: "DCSync (replicating hashes from the DC)"}
+      - {it: "Un aggiornamento di sistema", en: "A system update"}
+      - {it: "Una scansione nmap", en: "An nmap scan"}
+      - {it: "Un attacco SQLi", en: "A SQLi attack"}
+    correct: 1
+    why: {it: "Abusando dei diritti di replica, DCSync chiede al DC gli hash di tutti gli account, incluso krbtgt. È il saccheggio totale delle credenziali del dominio.", en: "Abusing replication rights, DCSync asks the DC for every account's hashes, including krbtgt. It's the total looting of the domain's credentials."}
+    why_opt:
+      - {it: "Un backup non estrae gli hash degli account.", en: "A backup doesn't extract account hashes."}
+      - {it: "Giusto: è DCSync, replica gli hash dal DC.", en: "Correct: it's DCSync, replicating hashes from the DC."}
+      - {it: "Nessun aggiornamento scarica krbtgt e Administrator.", en: "No update dumps krbtgt and Administrator."}
+      - {it: "nmap scansiona porte, non estrae hash.", en: "nmap scans ports, it doesn't extract hashes."}
+      - {it: "La SQLi colpisce database web, non il DC.", en: "SQLi hits web databases, not the DC."}
+
+  - id: golden
+    kind: identify
+    prompt: {it: "Hai l'hash dell'account krbtgt. Cosa puoi forgiare?", en: "You have the krbtgt account's hash. What can you forge?"}
+    options:
+      - {it: "Un certificato HTTPS", en: "An HTTPS certificate"}
+      - {it: "Una chiave SSH", en: "An SSH key"}
+      - {it: "Un cookie di sessione web", en: "A web session cookie"}
+      - {it: "Un golden ticket (TGT per chiunque)", en: "A golden ticket (a TGT for anyone)"}
+      - {it: "Una password dimenticata", en: "A forgotten password"}
+    correct: 3
+    why: {it: "krbtgt firma tutti i TGT del dominio: col suo hash forgi un golden ticket, un biglietto valido per qualunque utente, anche Domain Admin. È il controllo totale e persistente.", en: "krbtgt signs every TGT in the domain: with its hash you forge a golden ticket, a valid ticket for any user, even Domain Admin. That's total, persistent control."}
+    why_opt:
+      - {it: "I certificati HTTPS non c'entrano con krbtgt.", en: "HTTPS certificates have nothing to do with krbtgt."}
+      - {it: "Le chiavi SSH sono un altro mondo (Linux).", en: "SSH keys are a different world (Linux)."}
+      - {it: "Un cookie web non si forgia con krbtgt.", en: "A web cookie isn't forged with krbtgt."}
+      - {it: "Giusto: l'hash di krbtgt = golden ticket.", en: "Correct: the krbtgt hash = golden ticket."}
+      - {it: "Non stai recuperando una password, stai forgiando ticket.", en: "You're not recovering a password, you're forging tickets."}
+
+concepts:
+  - id: ad.attack.enum
+    name: {it: "Enumerare il dominio", en: "Enumerating the domain"}
+    desc: {it: "Mappare utenti, gruppi e servizi e' il primo passo; limitare cio' che un utente qualunque puo' leggere lo ostacola.", en: "Mapping users, groups and services is the first step; limiting what any user can read hinders it."}
+    links: [ad.attack.kerberoast, ad.basics.dc]
+  - id: ad.attack.kerberoast
+    name: {it: "Kerberoasting (concetto)", en: "Kerberoasting (concept)"}
+    desc: {it: "Gli account di servizio con password deboli sono un bersaglio: la difesa sono password lunghe e gestite.", en: "Service accounts with weak passwords are a target: the defense is long, managed passwords."}
+    links: []
+  - id: ad.attack.creds
+    name: {it: "Furto e riuso di credenziali", en: "Credential theft and reuse"}
+    desc: {it: "Hash e ticket rubati permettono il movimento laterale; la difesa limita i privilegi e separa gli amministratori.", en: "Stolen hashes and tickets enable lateral movement; the defense limits privileges and separates admins."}
+    links: [ad.attack.dcsync]
+  - id: ad.attack.dcsync
+    name: {it: "Compromissione del dominio", en: "Domain compromise"}
+    desc: {it: "Chi arriva ai segreti del domain controller controlla tutto: proteggere i DC e gli account privilegiati e' prioritario.", en: "Whoever reaches the domain controller's secrets controls everything: protecting DCs and privileged accounts comes first."}
+    links: [ad.basics.goal]

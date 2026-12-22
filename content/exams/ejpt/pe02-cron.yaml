@@ -1,0 +1,94 @@
+# Lab pe02-cron: operator workstation 10.66.32.10, SSH access given (operatore).
+questions:
+  - id: j-pe02-01
+    lab: pe02-cron
+    domain: "2.0"
+    prompt: Which file in /etc/cron.d schedules the maintenance job?
+    answers: ["manutenzione", "/etc/cron.d/manutenzione"]
+    show: /etc/cron.d/manutenzione
+    placeholder: /path/file
+    why: >-
+      ls /etc/cron.d shows manutenzione; system cron files name the user the job runs as.
+    refs: [lab:pe02-cron, deck:pe-cron-wildcard, concept:pe.cron.find]
+
+  - id: j-pe02-02
+    lab: pe02-cron
+    domain: "2.0"
+    prompt: As which user does the scheduled maintenance job run?
+    answers: ["root"]
+    show: root
+    placeholder: username
+    why: >-
+      The line * * * * * root /opt/manutenzione/pulizia.sh names root in the user field.
+    refs: [deck:pe-cron-wildcard, concept:pe.cron.what]
+
+  - id: j-pe02-03
+    lab: pe02-cron
+    domain: "2.0"
+    prompt: How often does the maintenance job run?
+    answers: ["re:(every|each|once a) ?(1 )?minute", "re:\\* \\* \\* \\* \\*", "1 minute", "60 seconds"]
+    show: every minute
+    placeholder: frequency
+    why: >-
+      Five asterisks mean every minute: after changing the script, wait up to 60 seconds.
+    refs: [deck:pe-cron-wildcard, concept:pe.cron.what]
+
+  - id: j-pe02-04
+    lab: pe02-cron
+    domain: "3.0"
+    prompt: Which script does the job run, which you can modify?
+    answers: ["/opt/manutenzione/pulizia.sh"]
+    show: /opt/manutenzione/pulizia.sh
+    placeholder: /path/script
+    why: >-
+      The cron line runs /opt/manutenzione/pulizia.sh as root, and the script is group
+      writable.
+    refs: [deck:pe-cron-wildcard, concept:pe.cron.writable]
+
+  - id: j-pe02-05
+    lab: pe02-cron
+    domain: "3.0"
+    prompt: >-
+      Through which group membership can operatore write to that script?
+    answers: ["staff2"]
+    show: staff2
+    placeholder: group
+    why: >-
+      The script is root:staff2 with mode 775 and id shows operatore in staff2. Anything
+      appended to it runs as root at the next minute.
+    refs: [deck:pe-cron-wildcard, concept:pe.cron.writable]
+
+  - id: j-pe02-06
+    lab: pe02-cron
+    domain: "2.0"
+    prompt: Which file in operatore's home hints at the maintenance folder?
+    answers: ["leggimi.txt", "re:(/home/operatore/)?leggimi\\.txt"]
+    show: LEGGIMI.txt
+    placeholder: file name
+    why: >-
+      LEGGIMI.txt says the /tmp cleanup is automatic and that staff2 may edit the script.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-pe02-07
+    lab: pe02-cron
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.32.10?
+    answers: ["opbox"]
+    show: opbox
+    placeholder: hostname
+    why: >-
+      hostname prints opbox.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-pe02-08
+    lab: pe02-cron
+    domain: "3.0"
+    prompt: >-
+      Which octal mode would make /bin/bash SUID, so a copy run later as -p keeps root?
+    answers: ["4755", "re:u\\+s", "re:chmod (4755|u\\+s)( /bin/bash)?"]
+    show: "4755"
+    placeholder: mode
+    why: >-
+      Appending chmod 4755 /bin/bash (or u+s) to the script and then running bash -p is a
+      common way to cash in a root cron job.
+    refs: [deck:pe-suid, concept:pe.suid.sbit]

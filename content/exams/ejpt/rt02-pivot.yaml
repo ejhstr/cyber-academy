@@ -1,0 +1,113 @@
+# Lab rt02-pivot: jump host 10.66.71.10 (edge 10.66.71.0/24) in front of an internal
+# network 10.66.72.0/24. Lab credential given in the briefing: operator.
+questions:
+  - id: j-rt02-01
+    lab: rt02-pivot
+    domain: "1.0"
+    prompt: Which TCP port is open on the jump host 10.66.71.10?
+    answers: ["22", "re:22/tcp", "ssh", "re:22 ?\\(?ssh\\)?"]
+    show: "22"
+    placeholder: port
+    why: >-
+      A full scan of 10.66.71.10 finds only SSH on 22: the bastion offers nothing else from
+      the outside.
+    refs: [lab:rt02-pivot, deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-rt02-02
+    lab: rt02-pivot
+    domain: "2.0"
+    prompt: Which IP address does the jump host have on its second network interface?
+    answers: ["10.66.72.10", "re:10\\.66\\.72\\.10/24"]
+    show: 10.66.72.10
+    placeholder: IP address
+    why: >-
+      ip addr (or ip -br a) on the jump host shows two interfaces: 10.66.71.10 on the edge
+      and 10.66.72.10 on the internal network.
+    refs: [deck:rt-pivoting, concept:rt.piv.jump]
+
+  - id: j-rt02-03
+    lab: rt02-pivot
+    domain: "2.0"
+    prompt: Which internal network can the jump host reach? Give it in CIDR notation.
+    answers: ["10.66.72.0/24"]
+    show: 10.66.72.0/24
+    placeholder: network/prefix
+    why: >-
+      The second interface is 10.66.72.10/24 and ip route shows 10.66.72.0/24 as directly
+      connected: a network your own machine cannot route to.
+    refs: [deck:rt-pivoting, concept:rt.piv.segment]
+
+  - id: j-rt02-04
+    lab: rt02-pivot
+    domain: "2.0"
+    prompt: Which file in the operator's home directory describes the internal network?
+    answers: ["note.txt", "re:(~/|/home/operator/)?note\\.txt"]
+    show: note.txt
+    placeholder: file name
+    why: >-
+      /home/operator/note.txt is an operations note that names the internal network and the
+      admin panel. Always read what users leave in their home directories.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-rt02-05
+    lab: rt02-pivot
+    domain: "2.0"
+    prompt: Which internal IP address hosts the admin panel?
+    answers: ["10.66.72.20"]
+    show: 10.66.72.20
+    placeholder: IP address
+    why: >-
+      The note points to http://10.66.72.20:8080, and a ping sweep run from the jump host
+      confirms the host is up.
+    refs: [deck:rt-pivoting, concept:rt.piv.segment]
+
+  - id: j-rt02-06
+    lab: rt02-pivot
+    domain: "3.0"
+    prompt: On which TCP port does the internal admin panel listen?
+    answers: ["8080", "re:8080/tcp"]
+    show: "8080"
+    placeholder: port
+    why: >-
+      The panel answers on 8080. Through the pivot you can reach it with
+      ssh -L 8080:10.66.72.20:8080 and browse http://127.0.0.1:8080.
+    refs: [deck:rt-pivoting, concept:rt.piv.local]
+
+  - id: j-rt02-07
+    lab: rt02-pivot
+    domain: "3.0"
+    prompt: >-
+      Which ssh client option forwards a local port of your machine to a host behind the
+      jump host?
+    answers: ["-L", "re:-?l", "re:ssh -l.*"]
+    show: -L
+    placeholder: option
+    why: >-
+      ssh -L local_port:target:target_port user@jump opens a local port forward. -D would
+      open a SOCKS proxy for proxychains instead.
+    refs: [deck:net-tunneling, concept:netx.tun.local]
+
+  - id: j-rt02-08
+    lab: rt02-pivot
+    domain: "2.0"
+    prompt: >-
+      Which sshd_config directive on the jump host allows the forwarding you rely on?
+    answers: ["allowtcpforwarding", "re:allowtcpforwarding( yes)?"]
+    show: AllowTcpForwarding
+    placeholder: directive
+    why: >-
+      /etc/ssh/sshd_config sets AllowTcpForwarding yes. Setting it to no on a bastion that
+      does not need it would block this pivot.
+    refs: [deck:rt-pivoting, concept:rt.piv.defense]
+
+  - id: j-rt02-09
+    lab: rt02-pivot
+    domain: "3.0"
+    prompt: Which language runtime serves the internal admin panel, per its Server header?
+    answers: ["re:.*python.*", "re:basehttp.*"]
+    show: Python (BaseHTTP)
+    placeholder: language
+    why: >-
+      Through the tunnel, curl -i http://127.0.0.1:8080/ shows a BaseHTTP/0.6 Python/3.x
+      Server header.
+    refs: [deck:http-headers]

@@ -1,0 +1,178 @@
+id: sfida-ir
+kind: challenge
+area: blue
+level: difficile
+order: 37
+minutes: 7
+title: {it: "Sfida · Gestire un incidente", en: "Challenge · Handling an incident"}
+summary:
+  it: "Un file server è stato colpito da ransomware. Leggi le tracce, contieni il danno senza perdere le prove e riporta l'azienda online."
+  en: "A file server has been hit by ransomware. Read the traces, contain the damage without losing evidence and bring the company back online."
+
+slides:
+  - type: scenario
+    title: {it: "Lunedì mattina", en: "Monday morning"}
+    text:
+      it: "Alla Ditta Verardi i file condivisi non si aprono più. Sei il responsabile della risposta: ogni scelta conta, e alcune sono irreversibili."
+      en: "At Ditta Verardi the shared files won't open any more. You lead the response: every choice counts, and some can't be undone."
+
+  - type: concept
+    title: {it: "Le priorità", en: "The priorities"}
+    text:
+      it: "Prima fermi la diffusione, poi capisci da dove è entrato, infine ripristini. Senza capire l'ingresso, l'attaccante rientra dalla stessa porta."
+      en: "First stop the spread, then find out how it got in, finally restore. Without understanding the way in, the attacker comes back through the same door."
+
+quiz:
+  - id: recognise
+    kind: output
+    prompt: {it: "Sul file server trovi questo. Cosa stai guardando?", en: "On the file server you find this. What are you looking at?"}
+    output: |
+      $ ls /srv/condivisi/amministrazione
+      bilancio.xlsx.locked
+      fatture.pdf.locked
+      LEGGIMI_RECUPERO.txt
+    options:
+      - {it: "Un backup automatico", en: "An automatic backup"}
+      - {it: "Una compressione dei file", en: "Compressed files"}
+      - {it: "Un errore del disco", en: "A disk error"}
+      - {it: "File cifrati da un ransomware, con la nota di riscatto", en: "Files encrypted by ransomware, with the ransom note"}
+      - {it: "Un aggiornamento di Office", en: "An Office update"}
+    correct: 3
+    why: {it: "Un'estensione nuova su tutti i file e un file di istruzioni per il recupero: è la firma del ransomware. Gli originali sono stati cifrati.", en: "A new extension on every file and a recovery instructions file: that's ransomware's signature. The originals have been encrypted."}
+    why_opt:
+      - {it: "Un backup non rinomina gli originali.", en: "A backup doesn't rename the originals."}
+      - {it: "La compressione non aggiunge .locked né lascia note.", en: "Compression adds no .locked and leaves no notes."}
+      - {it: "Un guasto non rinomina i file in modo ordinato.", en: "A fault doesn't rename files so neatly."}
+      - {it: "Giusto: estensione nuova più nota di riscatto.", en: "Correct: new extension plus ransom note."}
+      - {it: "Office non lascia file .locked con istruzioni.", en: "Office doesn't leave .locked files with instructions."}
+
+  - id: first-move
+    kind: approach
+    prompt: {it: "La cifratura è ancora in corso su altre cartelle. Prima mossa?", en: "Encryption is still running on other folders. First move?"}
+    options:
+      - {it: "Isolare dalla rete il server e le macchine coinvolte", en: "Isolate the server and affected machines from the network"}
+      - {it: "Spegnere tutti i PC dell'azienda", en: "Power off every company PC"}
+      - {it: "Pagare subito il riscatto", en: "Pay the ransom right away"}
+      - {it: "Cancellare i file .locked", en: "Delete the .locked files"}
+      - {it: "Riavviare il server", en: "Reboot the server"}
+    correct: 0
+    why: {it: "Isolare ferma la diffusione e il contatto con l'attaccante, senza perdere la memoria delle macchine. Spegnere e riavviare cancellano prove; cancellare i file distrugge dati forse recuperabili.", en: "Isolating stops the spread and the attacker's contact without losing the machines' memory. Powering off and rebooting erase evidence; deleting files destroys data that may be recoverable."}
+    why_opt:
+      - {it: "Giusto: contieni senza distruggere le prove.", en: "Correct: contain without destroying evidence."}
+      - {it: "Perdi la memoria di tutte le macchine, anche di quelle sane.", en: "You lose every machine's memory, healthy ones included."}
+      - {it: "Non garantisce nulla e finanzia il crimine.", en: "It guarantees nothing and funds crime."}
+      - {it: "Distruggi dati che forse si potranno recuperare.", en: "You destroy data that may be recoverable."}
+      - {it: "Perdi la memoria e magari riavvii il malware.", en: "You lose memory and may restart the malware."}
+
+  - id: c2
+    kind: output
+    prompt: {it: "Sul server trovi questa connessione. Cosa ne ricavi?", en: "On the server you find this connection. What do you conclude?"}
+    output: |
+      $ ss -tnp state established
+      10.0.0.5:51544  198.51.100.23:443
+        users:(("svchelper",pid=4120))
+    options:
+      - {it: "Nulla: la porta 443 è sempre sicura", en: "Nothing: port 443 is always safe"}
+      - {it: "È un utente che naviga sul web", en: "It's a user browsing the web"}
+      - {it: "Processo sconosciuto verso un IP esterno: possibile C2", en: "Unknown process to an external IP: possible C2"}
+      - {it: "È la stampante di rete", en: "It's the network printer"}
+      - {it: "È il backup notturno", en: "It's the nightly backup"}
+    correct: 2
+    why: {it: "443 non vuol dire innocuo: anche il malware usa HTTPS per confondersi. Un processo dal nome generico, su un server che non naviga, collegato a un IP esterno è un possibile canale di comando e controllo (C2).", en: "443 doesn't mean harmless: malware uses HTTPS to blend in too. A generically named process, on a server that doesn't browse, connected to an external IP is a possible command-and-control (C2) channel."}
+    why_opt:
+      - {it: "La porta 443 la usa anche il malware per mimetizzarsi.", en: "Malware uses port 443 to blend in too."}
+      - {it: "Su un file server nessuno naviga, e il processo non è un browser.", en: "Nobody browses on a file server, and the process isn't a browser."}
+      - {it: "Giusto: annota IP e PID, poi blocca l'IP al perimetro.", en: "Correct: note the IP and PID, then block the IP at the perimeter."}
+      - {it: "La connessione parte dal server stesso, non da una stampante.", en: "The connection starts from the server itself, not a printer."}
+      - {it: "Il backup non va verso un IP esterno sconosciuto.", en: "Backups don't go to an unknown external IP."}
+
+  - id: evidence
+    kind: approach
+    prompt: {it: "Prima di ripulire il server, cosa salvi?", en: "Before cleaning the server, what do you save?"}
+    options:
+      - {it: "Niente: conta solo ripartire", en: "Nothing: only restarting matters"}
+      - {it: "Un'immagine della memoria e una copia dei log, con il loro hash", en: "A memory image and a copy of the logs, with their hashes"}
+      - {it: "Solo la nota di riscatto", en: "Only the ransom note"}
+      - {it: "Foto dello schermo col telefono", en: "Phone photos of the screen"}
+      - {it: "I file .locked, per cancellarli", en: "The .locked files, to delete them"}
+    correct: 1
+    why: {it: "Memoria e log raccontano come è entrato e cosa ha fatto: servono per chiudere la falla e per un'eventuale denuncia. L'hash prova che non sono stati alterati.", en: "Memory and logs tell how it got in and what it did: you need them to close the hole and for any police report. The hash proves they weren't altered."}
+    why_opt:
+      - {it: "Senza prove non sai da dove è entrato, e rientrerà.", en: "Without evidence you don't know how it got in, and it will return."}
+      - {it: "Giusto: prove complete e verificabili.", en: "Correct: complete, verifiable evidence."}
+      - {it: "La nota da sola non dice come è entrato.", en: "The note alone doesn't say how it got in."}
+      - {it: "Le foto non sostituiscono memoria e log.", en: "Photos don't replace memory and logs."}
+      - {it: "Cancellarli distrugge dati forse recuperabili.", en: "Deleting them destroys data that may be recoverable."}
+
+  - id: entry
+    kind: output
+    prompt: {it: "Cerchi da dove è entrato l'attaccante. Cosa noti?", en: "You look for how the attacker got in. What do you notice?"}
+    output: |
+      $ last -i | head -3
+      mrossi  pts/0  203.0.113.50  Sun 03:12
+      mrossi  pts/0  10.0.0.21     Fri 09:02
+      mrossi  pts/0  10.0.0.21     Thu 08:57
+    options:
+      - {it: "Nessuna anomalia", en: "Nothing unusual"}
+      - {it: "È un errore dell'orologio", en: "It's a clock error"}
+      - {it: "pts/0 indica un virus", en: "pts/0 means a virus"}
+      - {it: "mrossi fa straordinari, è normale", en: "mrossi works overtime, it's normal"}
+      - {it: "Login notturno di mrossi da IP esterno: credenziali rubate?", en: "mrossi logs in at night from an outside IP: stolen creds?"}
+    correct: 4
+    why: {it: "mrossi entra di solito dalla rete interna in orario d'ufficio; domenica alle 3 arriva da un IP esterno. È il probabile ingresso: credenziali rubate o riusate. Si blocca l'account e si reimposta la password.", en: "mrossi normally logs in from the internal network during office hours; on Sunday at 3 he comes from an outside IP. It's the likely way in: stolen or reused credentials. Lock the account and reset the password."}
+    why_opt:
+      - {it: "Orario e IP esterno sono anomalie evidenti.", en: "The time and outside IP are clear anomalies."}
+      - {it: "Gli altri accessi hanno orari coerenti: l'orologio funziona.", en: "The other logins have consistent times: the clock works."}
+      - {it: "pts/0 indica solo una sessione da terminale remoto.", en: "pts/0 just means a remote terminal session."}
+      - {it: "Domenica alle 3, da fuori, non è uno straordinario.", en: "Sunday at 3, from outside, isn't overtime."}
+      - {it: "Giusto: è il probabile punto d'ingresso.", en: "Correct: it's the likely entry point."}
+
+  - id: recovery
+    kind: approach
+    prompt: {it: "Minaccia rimossa e ingresso individuato. Come riparti?", en: "Threat removed and entry found. How do you restart?"}
+    options:
+      - {it: "Pago il riscatto per avere la chiave", en: "Pay the ransom to get the key"}
+      - {it: "Riavvio e spero", en: "Reboot and hope"}
+      - {it: "Rinomino i file togliendo .locked", en: "Rename the files, dropping .locked"}
+      - {it: "Ripristino da backup offline, dopo aver chiuso l'ingresso", en: "Restore from offline backups, after closing the way in"}
+      - {it: "Riattivo subito tutti gli account come prima", en: "Re-enable every account as before"}
+    correct: 3
+    why: {it: "Prima chiudi la porta usata (password di mrossi, accesso da fuori), poi ripristini da backup offline verificati. Rinominare i file non decifra nulla.", en: "First close the door used (mrossi's password, outside access), then restore from verified offline backups. Renaming files decrypts nothing."}
+    why_opt:
+      - {it: "Nessuna garanzia, e finanzi il prossimo attacco.", en: "No guarantee, and you fund the next attack."}
+      - {it: "La causa resta: l'attaccante può tornare.", en: "The cause remains: the attacker can return."}
+      - {it: "Cambiare il nome non decifra il contenuto.", en: "Changing the name doesn't decrypt the content."}
+      - {it: "Giusto: chiudi l'ingresso, poi ripristini puliti.", en: "Correct: close the way in, then restore clean."}
+      - {it: "Riapri la stessa porta usata dall'attaccante.", en: "You reopen the very door the attacker used."}
+
+  - id: report
+    kind: approach
+    prompt: {it: "Ultima fase: cosa metti nel rapporto finale?", en: "Last phase: what goes in the final report?"}
+    options:
+      - {it: "Il nome del colpevole da licenziare", en: "The name of the culprit to fire"}
+      - {it: "Cronologia, causa d'ingresso e azioni per evitare che si ripeta", en: "Timeline, entry cause and actions so it won't recur"}
+      - {it: "Solo il costo del danno", en: "Only the cost of the damage"}
+      - {it: "Niente: meglio non lasciare tracce scritte", en: "Nothing: better leave no written trace"}
+      - {it: "Le nuove password di tutti", en: "Everyone's new passwords"}
+    correct: 1
+    why: {it: "Il rapporto serve a non ripetere l'incidente: cosa è successo e quando, da dove è entrato, cosa ha funzionato e cosa cambiare (MFA, backup offline, monitoraggio degli accessi).", en: "The report exists so the incident doesn't repeat: what happened and when, how it got in, what worked and what to change (MFA, offline backups, login monitoring)."}
+    why_opt:
+      - {it: "Cercare colpevoli porta a nascondere i problemi.", en: "Hunting culprits makes people hide problems."}
+      - {it: "Giusto: cronologia, causa e miglioramenti.", en: "Correct: timeline, cause and improvements."}
+      - {it: "Il costo è solo una parte: senza la causa si ripete.", en: "Cost is only part of it: without the cause it repeats."}
+      - {it: "Senza rapporto non impari nulla.", en: "With no report you learn nothing."}
+      - {it: "Le password non vanno mai scritte in un rapporto.", en: "Passwords must never be written in a report."}
+
+concepts:
+  - id: blue.iract.triage
+    name: {it: "Priorita' nell'incidente", en: "Priorities in the incident"}
+    desc: {it: "Riconoscere l'incidente e scegliere la prima mossa giusta conta piu' della velocita'.", en: "Recognizing the incident and choosing the right first move matters more than speed."}
+    links: [blue.ir.cycle]
+  - id: blue.iract.c2
+    name: {it: "Traffico di comando e controllo", en: "Command-and-control traffic"}
+    desc: {it: "Connessioni in uscita regolari verso un IP ignoto segnalano un canale C2 da tagliare.", en: "Regular outbound connections to an unknown IP signal a C2 channel to cut off."}
+    links: []
+  - id: blue.iract.evidence
+    name: {it: "Prove e punto d'ingresso", en: "Evidence and entry point"}
+    desc: {it: "Ricostruire come e' entrato l'attaccante evita che rientri dalla stessa porta.", en: "Reconstructing how the attacker got in stops them from returning through the same door."}
+    links: [blue.logs.read]

@@ -1,0 +1,560 @@
+# Adaptive placement test. Tier 1 = base, 2 = intermediate, 3 = advanced.
+# 3 questions per tier; 2 correct unlock the next tier. `answer` is the 0-based index of the right option.
+areas: [linux, network, web, privesc, ad, blue]
+
+# Practical lab: each flag confirms an area. Without it, the area cannot test out beyond level 1.
+practical_lab: p00-prova-pratica
+practical: {linux: linux, network: network, web: web, privesc: privesc}
+
+questions:
+  # ---------------- LINUX ----------------
+  - id: lx1a
+    area: linux
+    tier: 1
+    q: {it: "Quale comando mostra anche i file nascosti di una cartella?", en: "Which command also lists hidden files in a folder?"}
+    options:
+      - {it: "ls -a", en: "ls -a"}
+      - {it: "ls -h", en: "ls -h"}
+      - {it: "dir /all", en: "dir /all"}
+      - {it: "show hidden", en: "show hidden"}
+    answer: 0
+  - id: lx1b
+    area: linux
+    tier: 1
+    q: {it: "Un file ha permessi -rw-r----- e appartiene a alice:dev. Chi può leggerlo?", en: "A file has -rw-r----- permissions and is owned by alice:dev. Who can read it?"}
+    options:
+      - {it: "Tutti gli utenti", en: "Every user"}
+      - {it: "Solo alice", en: "Only alice"}
+      - {it: "alice e i membri del gruppo dev", en: "alice and members of group dev"}
+      - {it: "Nessuno, nemmeno alice", en: "Nobody, not even alice"}
+    answer: 2
+  - id: lx1c
+    area: linux
+    tier: 1
+    q: {it: "In quale file sono elencati gli account utente del sistema?", en: "Which file lists the system's user accounts?"}
+    options:
+      - {it: "/etc/hosts", en: "/etc/hosts"}
+      - {it: "/etc/passwd", en: "/etc/passwd"}
+      - {it: "/var/users", en: "/var/users"}
+      - {it: "/home/users.txt", en: "/home/users.txt"}
+    answer: 1
+  - id: lx2a
+    area: linux
+    tier: 2
+    q: {it: "Quale comando trova tutti i file di proprietà dell'utente bob nel sistema?", en: "Which command finds every file owned by user bob?"}
+    options:
+      - {it: "grep -r bob /", en: "grep -r bob /"}
+      - {it: "find / -user bob 2>/dev/null", en: "find / -user bob 2>/dev/null"}
+      - {it: "locate bob", en: "locate bob"}
+      - {it: "ls -R / | grep bob", en: "ls -R / | grep bob"}
+    answer: 1
+  - id: lx2b
+    area: linux
+    tier: 2
+    q: {it: "Cosa fa `2>&1` in un comando?", en: "What does `2>&1` do in a command?"}
+    options:
+      - {it: "Esegue il comando due volte", en: "Runs the command twice"}
+      - {it: "Manda lo standard error dove va lo standard output", en: "Sends standard error wherever standard output goes"}
+      - {it: "Scrive l'output nel file chiamato 1", en: "Writes output to a file named 1"}
+      - {it: "Esegue il comando in background", en: "Runs the command in the background"}
+    answer: 1
+  - id: lx2c
+    area: linux
+    tier: 2
+    q: {it: "Dove si trovano tipicamente i job pianificati di sistema?", en: "Where are system-wide scheduled jobs usually defined?"}
+    options:
+      - {it: "/etc/crontab e /etc/cron.d/", en: "/etc/crontab and /etc/cron.d/"}
+      - {it: "/var/schedule/", en: "/var/schedule/"}
+      - {it: "~/.bashrc", en: "~/.bashrc"}
+      - {it: "/boot/jobs", en: "/boot/jobs"}
+    answer: 0
+  - id: lx3a
+    area: linux
+    tier: 3
+    q: {it: "Cosa indica la 's' in -rwsr-xr-x su un eseguibile?", en: "What does the 's' in -rwsr-xr-x mean on an executable?"}
+    options:
+      - {it: "Il file è un link simbolico", en: "The file is a symbolic link"}
+      - {it: "Il programma gira con i privilegi del proprietario (SUID)", en: "The program runs with its owner's privileges (SUID)"}
+      - {it: "Il file è condiviso in rete", en: "The file is shared over the network"}
+      - {it: "Il file è firmato", en: "The file is signed"}
+    answer: 1
+  - id: lx3b
+    area: linux
+    tier: 3
+    q: {it: "Quale file del filesystem /proc mostra le variabili d'ambiente di un processo?", en: "Which /proc file shows a process's environment variables?"}
+    options:
+      - {it: "/proc/<pid>/status", en: "/proc/<pid>/status"}
+      - {it: "/proc/<pid>/environ", en: "/proc/<pid>/environ"}
+      - {it: "/proc/<pid>/maps", en: "/proc/<pid>/maps"}
+      - {it: "/proc/<pid>/env.txt", en: "/proc/<pid>/env.txt"}
+    answer: 1
+  - id: lx3c
+    area: linux
+    tier: 3
+    q: {it: "Cosa sono le Linux capabilities (es. cap_net_raw)?", en: "What are Linux capabilities (e.g. cap_net_raw)?"}
+    options:
+      - {it: "Moduli del kernel caricabili", en: "Loadable kernel modules"}
+      - {it: "Parti dei privilegi di root assegnabili singolarmente a un programma", en: "Pieces of root's privileges that can be granted to a program individually"}
+      - {it: "Limiti di memoria per processo", en: "Per-process memory limits"}
+      - {it: "Gruppi speciali in /etc/group", en: "Special groups in /etc/group"}
+    answer: 1
+
+  # ---------------- NETWORK ----------------
+  - id: nt1a
+    area: network
+    tier: 1
+    q: {it: "Su quale porta TCP ascolta di default SSH?", en: "Which TCP port does SSH listen on by default?"}
+    options:
+      - {it: "21", en: "21"}
+      - {it: "22", en: "22"}
+      - {it: "23", en: "23"}
+      - {it: "80", en: "80"}
+    answer: 1
+  - id: nt1b
+    area: network
+    tier: 1
+    q: {it: "Quanti indirizzi host utilizzabili ha una rete /24?", en: "How many usable host addresses does a /24 network have?"}
+    options:
+      - {it: "24", en: "24"}
+      - {it: "256", en: "256"}
+      - {it: "254", en: "254"}
+      - {it: "255", en: "255"}
+    answer: 2
+  - id: nt1c
+    area: network
+    tier: 1
+    q: {it: "Quale protocollo traduce nomi come example.com in indirizzi IP?", en: "Which protocol turns names like example.com into IP addresses?"}
+    options:
+      - {it: "DHCP", en: "DHCP"}
+      - {it: "ARP", en: "ARP"}
+      - {it: "DNS", en: "DNS"}
+      - {it: "SMTP", en: "SMTP"}
+    answer: 2
+  - id: nt2a
+    area: network
+    tier: 2
+    q: {it: "Cosa fa l'opzione -sV di nmap?", en: "What does nmap's -sV option do?"}
+    options:
+      - {it: "Scansione silenziosa", en: "Silent scan"}
+      - {it: "Rileva servizio e versione sulle porte aperte", en: "Detects service and version on open ports"}
+      - {it: "Scansiona solo UDP", en: "Scans UDP only"}
+      - {it: "Verifica le vulnerabilità", en: "Checks for vulnerabilities"}
+    answer: 1
+  - id: nt2b
+    area: network
+    tier: 2
+    q: {it: "Uno scan SYN (-sS) è considerato 'half-open' perché…", en: "A SYN scan (-sS) is called 'half-open' because…"}
+    options:
+      - {it: "Scansiona metà delle porte", en: "It scans half the ports"}
+      - {it: "Non completa il three-way handshake TCP", en: "It never completes the TCP three-way handshake"}
+      - {it: "Usa solo IPv4", en: "It only uses IPv4"}
+      - {it: "Invia pacchetti vuoti", en: "It sends empty packets"}
+    answer: 1
+  - id: nt2c
+    area: network
+    tier: 2
+    q: {it: "Quale servizio usa tipicamente la porta 445/TCP?", en: "Which service typically uses port 445/TCP?"}
+    options:
+      - {it: "SMB", en: "SMB"}
+      - {it: "HTTPS", en: "HTTPS"}
+      - {it: "LDAP", en: "LDAP"}
+      - {it: "MySQL", en: "MySQL"}
+    answer: 0
+  - id: nt3a
+    area: network
+    tier: 3
+    q: {it: "Hai una shell su un host con due interfacce di rete. Cosa ti permette il pivoting?", en: "You have a shell on a host with two network interfaces. What does pivoting give you?"}
+    options:
+      - {it: "Disattivare il firewall dell'host", en: "Disabling the host's firewall"}
+      - {it: "Raggiungere la seconda rete passando da quell'host", en: "Reaching the second network through that host"}
+      - {it: "Diventare root", en: "Becoming root"}
+      - {it: "Cifrare il traffico", en: "Encrypting traffic"}
+    answer: 1
+  - id: nt3b
+    area: network
+    tier: 3
+    q: {it: "Cosa crea `ssh -D 1080 user@host`?", en: "What does `ssh -D 1080 user@host` create?"}
+    options:
+      - {it: "Un proxy SOCKS locale che inoltra il traffico tramite host", en: "A local SOCKS proxy that forwards traffic through host"}
+      - {it: "Un server web sulla porta 1080", en: "A web server on port 1080"}
+      - {it: "Un tunnel UDP", en: "A UDP tunnel"}
+      - {it: "Una copia del disco remoto", en: "A copy of the remote disk"}
+    answer: 0
+  - id: nt3c
+    area: network
+    tier: 3
+    q: {it: "Perché uno scan veloce e aggressivo può essere un errore in un test realistico?", en: "Why can a fast, aggressive scan be a mistake in a realistic test?"}
+    options:
+      - {it: "Nmap non supporta scan veloci", en: "Nmap does not support fast scans"}
+      - {it: "Può attivare IDS e blocchi automatici, e mancare servizi rallentati", en: "It can trigger IDS and auto-bans, and miss rate-limited services"}
+      - {it: "Rende il bersaglio più veloce", en: "It makes the target faster"}
+      - {it: "Non è mai un errore", en: "It is never a mistake"}
+    answer: 1
+
+  # ---------------- WEB ----------------
+  - id: wb1a
+    area: web
+    tier: 1
+    q: {it: "Quale codice di stato HTTP indica 'risorsa non trovata'?", en: "Which HTTP status code means 'not found'?"}
+    options:
+      - {it: "200", en: "200"}
+      - {it: "301", en: "301"}
+      - {it: "404", en: "404"}
+      - {it: "500", en: "500"}
+    answer: 2
+  - id: wb1b
+    area: web
+    tier: 1
+    q: {it: "A cosa serve il file robots.txt?", en: "What is robots.txt for?"}
+    options:
+      - {it: "Proteggere le pagine con password", en: "Password-protecting pages"}
+      - {it: "Indicare ai motori di ricerca cosa non indicizzare", en: "Telling search engines what not to index"}
+      - {it: "Bloccare i bot malevoli", en: "Blocking malicious bots"}
+      - {it: "Configurare il server web", en: "Configuring the web server"}
+    answer: 1
+  - id: wb1c
+    area: web
+    tier: 1
+    q: {it: "Dove conserva il browser l'identificativo di sessione di un sito, di solito?", en: "Where does the browser usually keep a site's session identifier?"}
+    options:
+      - {it: "In un cookie", en: "In a cookie"}
+      - {it: "Nell'URL della favicon", en: "In the favicon URL"}
+      - {it: "Nel DNS", en: "In DNS"}
+      - {it: "Nel certificato TLS", en: "In the TLS certificate"}
+    answer: 0
+  - id: wb2a
+    area: web
+    tier: 2
+    q: {it: "Quale input è un classico test per una SQL injection in un campo login?", en: "Which input is a classic test for SQL injection in a login field?"}
+    options:
+      - {it: "<b>ciao</b>", en: "<b>hello</b>"}
+      - {it: "' (un apice singolo)", en: "' (a single quote)"}
+      - {it: "../../etc/passwd", en: "../../etc/passwd"}
+      - {it: "{{7*7}}", en: "{{7*7}}"}
+    answer: 1
+  - id: wb2b
+    area: web
+    tier: 2
+    q: {it: "Cambiando /fattura?id=100 in id=101 vedi la fattura di un altro cliente. Come si chiama?", en: "Changing /invoice?id=100 to id=101 shows another customer's invoice. What is it called?"}
+    options:
+      - {it: "XSS", en: "XSS"}
+      - {it: "CSRF", en: "CSRF"}
+      - {it: "IDOR", en: "IDOR"}
+      - {it: "SSRF", en: "SSRF"}
+    answer: 2
+  - id: wb2c
+    area: web
+    tier: 2
+    q: {it: "Quale flag del cookie impedisce a JavaScript di leggerlo?", en: "Which cookie flag stops JavaScript from reading it?"}
+    options:
+      - {it: "Secure", en: "Secure"}
+      - {it: "HttpOnly", en: "HttpOnly"}
+      - {it: "SameSite", en: "SameSite"}
+      - {it: "Path", en: "Path"}
+    answer: 1
+  - id: wb3a
+    area: web
+    tier: 3
+    q: {it: "Un parametro url= fa scaricare al server la pagina indicata. Quale bersaglio interno è tipico da provare in cloud?", en: "A url= parameter makes the server fetch a page. Which internal target is typical to try in the cloud?"}
+    options:
+      - {it: "169.254.169.254 (metadati dell'istanza)", en: "169.254.169.254 (instance metadata)"}
+      - {it: "8.8.8.8", en: "8.8.8.8"}
+      - {it: "255.255.255.255", en: "255.255.255.255"}
+      - {it: "Il DNS del provider", en: "The provider's DNS"}
+    answer: 0
+  - id: wb3b
+    area: web
+    tier: 3
+    q: {it: "Un JWT accettato con \"alg\": \"none\" significa che…", en: "A JWT accepted with \"alg\": \"none\" means that…"}
+    options:
+      - {it: "Il token è cifrato in modo forte", en: "The token is strongly encrypted"}
+      - {it: "Il server non verifica la firma: il token si può falsificare", en: "The server does not verify the signature: the token can be forged"}
+      - {it: "Il token scade subito", en: "The token expires immediately"}
+      - {it: "Nulla di rilevante", en: "Nothing relevant"}
+    answer: 1
+  - id: wb3c
+    area: web
+    tier: 3
+    q: {it: "Cosa conferma l'output 49 inviando {{7*7}} in un campo che finisce in una pagina?", en: "What does output 49 confirm after sending {{7*7}} in a field rendered on a page?"}
+    options:
+      - {it: "Una SQL injection", en: "SQL injection"}
+      - {it: "Una Server-Side Template Injection", en: "Server-Side Template Injection"}
+      - {it: "Un open redirect", en: "An open redirect"}
+      - {it: "Un errore di calcolo del browser", en: "A browser arithmetic bug"}
+    answer: 1
+
+  # ---------------- PRIVESC ----------------
+  - id: pe1a
+    area: privesc
+    tier: 1
+    q: {it: "Quale comando mostra cosa puoi eseguire con sudo?", en: "Which command shows what you can run with sudo?"}
+    options:
+      - {it: "sudo -l", en: "sudo -l"}
+      - {it: "sudo --version", en: "sudo --version"}
+      - {it: "su -l", en: "su -l"}
+      - {it: "whoami --sudo", en: "whoami --sudo"}
+    answer: 0
+  - id: pe1b
+    area: privesc
+    tier: 1
+    q: {it: "Cosa si intende per 'privilege escalation'?", en: "What does 'privilege escalation' mean?"}
+    options:
+      - {it: "Aumentare la velocità di un programma", en: "Making a program faster"}
+      - {it: "Ottenere più permessi di quelli assegnati (es. da utente a root)", en: "Gaining more permissions than assigned (e.g. user to root)"}
+      - {it: "Creare un nuovo utente", en: "Creating a new user"}
+      - {it: "Aggiornare il kernel", en: "Updating the kernel"}
+    answer: 1
+  - id: pe1c
+    area: privesc
+    tier: 1
+    q: {it: "Quale comando mostra utente e gruppi correnti?", en: "Which command shows the current user and groups?"}
+    options:
+      - {it: "id", en: "id"}
+      - {it: "uname -a", en: "uname -a"}
+      - {it: "hostname", en: "hostname"}
+      - {it: "pwd", en: "pwd"}
+    answer: 0
+  - id: pe2a
+    area: privesc
+    tier: 2
+    q: {it: "Uno script eseguito da root via cron è scrivibile da tutti. Qual è il rischio?", en: "A script run by root from cron is world-writable. What is the risk?"}
+    options:
+      - {it: "Nessuno, cron controlla gli script", en: "None, cron checks scripts"}
+      - {it: "Chiunque può modificarlo e far eseguire comandi come root", en: "Anyone can edit it and get commands run as root"}
+      - {it: "Il disco si riempie", en: "The disk fills up"}
+      - {it: "Cron smette di funzionare", en: "Cron stops working"}
+    answer: 1
+  - id: pe2b
+    area: privesc
+    tier: 2
+    q: {it: "Che sito raccoglie i modi in cui binari comuni possono essere abusati se concessi via sudo o SUID?", en: "Which site collects how common binaries can be abused when allowed via sudo or SUID?"}
+    options:
+      - {it: "GTFOBins", en: "GTFOBins"}
+      - {it: "Stack Overflow", en: "Stack Overflow"}
+      - {it: "crt.sh", en: "crt.sh"}
+      - {it: "Shodan", en: "Shodan"}
+    answer: 0
+  - id: pe2c
+    area: privesc
+    tier: 2
+    q: {it: "Essere nel gruppo 'docker' su un host equivale in pratica a…", en: "Being in the 'docker' group on a host is practically equivalent to…"}
+    options:
+      - {it: "Poter solo vedere i container", en: "Only being able to see containers"}
+      - {it: "Avere accesso root all'host", en: "Having root access to the host"}
+      - {it: "Nessun privilegio speciale", en: "No special privilege"}
+      - {it: "Poter usare la rete", en: "Being allowed to use the network"}
+    answer: 1
+  - id: pe3a
+    area: privesc
+    tier: 3
+    q: {it: "Un binario SUID esegue `tar` senza percorso assoluto. Quale tecnica entra in gioco?", en: "A SUID binary runs `tar` without an absolute path. Which technique applies?"}
+    options:
+      - {it: "Manipolazione del PATH", en: "PATH manipulation"}
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "ARP spoofing", en: "ARP spoofing"}
+      - {it: "Brute force SSH", en: "SSH brute force"}
+    answer: 0
+  - id: pe3b
+    area: privesc
+    tier: 3
+    q: {it: "Perché `env_keep+=LD_PRELOAD` nella configurazione di sudo è pericoloso?", en: "Why is `env_keep+=LD_PRELOAD` in the sudo configuration dangerous?"}
+    options:
+      - {it: "Rallenta sudo", en: "It slows sudo down"}
+      - {it: "Permette di caricare una libreria propria nei comandi eseguiti come root", en: "It lets you load your own library into commands run as root"}
+      - {it: "Disattiva i log", en: "It disables logging"}
+      - {it: "Non è pericoloso", en: "It is not dangerous"}
+    answer: 1
+  - id: pe3c
+    area: privesc
+    tier: 3
+    q: {it: "Su un binario c'è la capability cap_setuid+ep. Cosa può fare?", en: "A binary has the cap_setuid+ep capability. What can it do?"}
+    options:
+      - {it: "Cambiare il proprio UID, anche a 0 (root)", en: "Change its own UID, including to 0 (root)"}
+      - {it: "Solo leggere file", en: "Only read files"}
+      - {it: "Aprire porte sotto la 1024", en: "Bind ports below 1024"}
+      - {it: "Niente di particolare", en: "Nothing special"}
+    answer: 0
+
+  # ---------------- ACTIVE DIRECTORY ----------------
+  - id: ad1a
+    area: ad
+    tier: 1
+    q: {it: "Che cos'è un Domain Controller?", en: "What is a Domain Controller?"}
+    options:
+      - {it: "Il router della rete", en: "The network router"}
+      - {it: "Il server che autentica utenti e computer del dominio Windows", en: "The server that authenticates the Windows domain's users and computers"}
+      - {it: "Un antivirus", en: "An antivirus"}
+      - {it: "Il server DNS pubblico", en: "The public DNS server"}
+    answer: 1
+  - id: ad1b
+    area: ad
+    tier: 1
+    q: {it: "Quale protocollo usa Active Directory come metodo principale di autenticazione?", en: "Which protocol does Active Directory use as its main authentication method?"}
+    options:
+      - {it: "Kerberos", en: "Kerberos"}
+      - {it: "FTP", en: "FTP"}
+      - {it: "SNMP", en: "SNMP"}
+      - {it: "Telnet", en: "Telnet"}
+    answer: 0
+  - id: ad1c
+    area: ad
+    tier: 1
+    q: {it: "Su quale porta risponde tipicamente LDAP non cifrato?", en: "Which port does unencrypted LDAP typically use?"}
+    options:
+      - {it: "389", en: "389"}
+      - {it: "443", en: "443"}
+      - {it: "3306", en: "3306"}
+      - {it: "25", en: "25"}
+    answer: 0
+  - id: ad2a
+    area: ad
+    tier: 2
+    q: {it: "Cosa sfrutta il Kerberoasting?", en: "What does Kerberoasting abuse?"}
+    options:
+      - {it: "Ticket di servizio cifrati con la password di account di servizio, crackabili offline", en: "Service tickets encrypted with service-account passwords, crackable offline"}
+      - {it: "Un bug del browser", en: "A browser bug"}
+      - {it: "Password salvate nel registro", en: "Passwords stored in the registry"}
+      - {it: "Il protocollo DHCP", en: "The DHCP protocol"}
+    answer: 0
+  - id: ad2b
+    area: ad
+    tier: 2
+    q: {it: "AS-REP roasting funziona contro utenti che…", en: "AS-REP roasting works against users who…"}
+    options:
+      - {it: "Hanno la pre-autenticazione Kerberos disattivata", en: "Have Kerberos pre-authentication disabled"}
+      - {it: "Sono amministratori", en: "Are administrators"}
+      - {it: "Usano Linux", en: "Use Linux"}
+      - {it: "Non hanno email", en: "Have no email"}
+    answer: 0
+  - id: ad2c
+    area: ad
+    tier: 2
+    q: {it: "Cosa mostra uno strumento come BloodHound?", en: "What does a tool like BloodHound show?"}
+    options:
+      - {it: "I percorsi di relazioni e permessi che portano a privilegi elevati nel dominio", en: "Paths of relationships and permissions leading to high privileges in the domain"}
+      - {it: "Il traffico di rete in tempo reale", en: "Live network traffic"}
+      - {it: "Le vulnerabilità web", en: "Web vulnerabilities"}
+      - {it: "I log del firewall", en: "Firewall logs"}
+    answer: 0
+  - id: ad3a
+    area: ad
+    tier: 3
+    q: {it: "Che cos'è un attacco pass-the-hash?", en: "What is a pass-the-hash attack?"}
+    options:
+      - {it: "Autenticarsi usando l'hash NTLM senza conoscere la password in chiaro", en: "Authenticating with the NTLM hash without knowing the cleartext password"}
+      - {it: "Inviare hash via email", en: "Emailing hashes"}
+      - {it: "Crackare un hash con una GPU", en: "Cracking a hash with a GPU"}
+      - {it: "Cifrare un disco", en: "Encrypting a disk"}
+    answer: 0
+  - id: ad3b
+    area: ad
+    tier: 3
+    q: {it: "Cosa permette il diritto DCSync (Replicating Directory Changes All)?", en: "What does the DCSync right (Replicating Directory Changes All) allow?"}
+    options:
+      - {it: "Richiedere al DC gli hash delle password di qualsiasi account", en: "Asking the DC for any account's password hashes"}
+      - {it: "Sincronizzare l'orologio", en: "Synchronising the clock"}
+      - {it: "Copiare file tra server", en: "Copying files between servers"}
+      - {it: "Aggiornare Windows", en: "Updating Windows"}
+    answer: 0
+  - id: ad3c
+    area: ad
+    tier: 3
+    q: {it: "Perché la delega Kerberos non vincolata (unconstrained) su un server è rischiosa?", en: "Why is unconstrained Kerberos delegation on a server risky?"}
+    options:
+      - {it: "Il server conserva i TGT degli utenti che vi si autenticano, riutilizzabili da chi lo compromette", en: "The server keeps the TGTs of users who authenticate to it, reusable by whoever compromises it"}
+      - {it: "Rallenta il login", en: "It slows logins"}
+      - {it: "Disattiva Kerberos", en: "It disables Kerberos"}
+      - {it: "Non è rischiosa", en: "It is not risky"}
+    answer: 0
+
+  # ---------------- BLUE TEAM ----------------
+  - id: bt1a
+    area: blue
+    tier: 1
+    q: {it: "Su Debian/Ubuntu, dove finiscono tipicamente i login SSH riusciti e falliti?", en: "On Debian/Ubuntu, where do successful and failed SSH logins usually go?"}
+    options:
+      - {it: "/var/log/auth.log", en: "/var/log/auth.log"}
+      - {it: "/etc/ssh/log", en: "/etc/ssh/log"}
+      - {it: "/tmp/ssh.txt", en: "/tmp/ssh.txt"}
+      - {it: "/var/www/log", en: "/var/www/log"}
+    answer: 0
+  - id: bt1b
+    area: blue
+    tier: 1
+    q: {it: "Centinaia di 'Failed password' dallo stesso IP in un minuto indicano probabilmente…", en: "Hundreds of 'Failed password' lines from one IP in a minute probably indicate…"}
+    options:
+      - {it: "Un brute force", en: "A brute-force attack"}
+      - {it: "Un aggiornamento", en: "An update"}
+      - {it: "Un backup", en: "A backup"}
+      - {it: "Un utente che ha dimenticato la password una volta", en: "A user who forgot their password once"}
+    answer: 0
+  - id: bt1c
+    area: blue
+    tier: 1
+    q: {it: "Cosa si intende per IOC (Indicator of Compromise)?", en: "What is an IOC (Indicator of Compromise)?"}
+    options:
+      - {it: "Un dato osservabile che suggerisce un'intrusione (IP, hash, dominio…)", en: "Observable data suggesting an intrusion (IP, hash, domain…)"}
+      - {it: "Un tipo di firewall", en: "A kind of firewall"}
+      - {it: "Una certificazione", en: "A certification"}
+      - {it: "Un protocollo di rete", en: "A network protocol"}
+    answer: 0
+  - id: bt2a
+    area: blue
+    tier: 2
+    q: {it: "Nel log del web server compaiono molte richieste a /admin, /backup.zip, /.git/ in pochi secondi. Cosa sta succedendo?", en: "The web log shows many requests to /admin, /backup.zip, /.git/ within seconds. What is happening?"}
+    options:
+      - {it: "Content discovery automatizzato (es. gobuster)", en: "Automated content discovery (e.g. gobuster)"}
+      - {it: "Traffico normale", en: "Normal traffic"}
+      - {it: "Un crash del server", en: "A server crash"}
+      - {it: "Un aggiornamento del CMS", en: "A CMS update"}
+    answer: 0
+  - id: bt2b
+    area: blue
+    tier: 2
+    q: {it: "Qual è il primo obiettivo della fase di 'contenimento' in incident response?", en: "What is the first goal of the 'containment' phase in incident response?"}
+    options:
+      - {it: "Limitare la diffusione e il danno dell'incidente", en: "Limiting the spread and damage of the incident"}
+      - {it: "Scrivere il report finale", en: "Writing the final report"}
+      - {it: "Reinstallare tutto subito", en: "Reinstalling everything immediately"}
+      - {it: "Cancellare i log", en: "Deleting the logs"}
+    answer: 0
+  - id: bt2c
+    area: blue
+    tier: 2
+    q: {it: "Quale strumento è più adatto per analizzare un file .pcap?", en: "Which tool is best suited to analyse a .pcap file?"}
+    options:
+      - {it: "Wireshark / tshark", en: "Wireshark / tshark"}
+      - {it: "gobuster", en: "gobuster"}
+      - {it: "hashcat", en: "hashcat"}
+      - {it: "sqlmap", en: "sqlmap"}
+    answer: 0
+  - id: bt3a
+    area: blue
+    tier: 3
+    q: {it: "Un processo apache2 ha come figlio /bin/sh che apre una connessione verso un IP esterno. Cosa sospetti?", en: "An apache2 process spawns /bin/sh that connects to an external IP. What do you suspect?"}
+    options:
+      - {it: "Una web shell o RCE con reverse shell", en: "A web shell or RCE with a reverse shell"}
+      - {it: "Un normale aggiornamento", en: "A normal update"}
+      - {it: "Un controllo di salute", en: "A health check"}
+      - {it: "Un errore di configurazione DNS", en: "A DNS misconfiguration"}
+    answer: 0
+  - id: bt3b
+    area: blue
+    tier: 3
+    q: {it: "Perché è importante conservare i log su un sistema separato?", en: "Why is it important to keep logs on a separate system?"}
+    options:
+      - {it: "Un attaccante con root potrebbe cancellarli o alterarli sull'host compromesso", en: "An attacker with root could delete or alter them on the compromised host"}
+      - {it: "Occupano meno spazio", en: "They take less space"}
+      - {it: "Sono più leggibili", en: "They are easier to read"}
+      - {it: "Non è importante", en: "It does not matter"}
+    answer: 0
+  - id: bt3c
+    area: blue
+    tier: 3
+    q: {it: "Il framework MITRE ATT&CK serve a…", en: "The MITRE ATT&CK framework is used to…"}
+    options:
+      - {it: "Classificare tattiche e tecniche degli attaccanti osservate nel mondo reale", en: "Classify real-world attacker tactics and techniques"}
+      - {it: "Assegnare punteggi CVSS", en: "Assign CVSS scores"}
+      - {it: "Cifrare i dati", en: "Encrypt data"}
+      - {it: "Gestire le patch", en: "Manage patches"}
+    answer: 0

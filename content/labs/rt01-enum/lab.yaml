@@ -1,0 +1,225 @@
+id: rt01-enum
+path: redteam
+area: redteam
+level: facile
+score: 4
+order: 1
+tags: [enumeration, recon, credentials, ssh, redteam]
+guides: [metodo, report, linux-base]
+cwes: [200, 522]
+title: {it: "RT01 · Enumerazione e primo accesso", en: "RT01 · Enumeration and first access"}
+summary:
+  it: "Un sito aziendale che parla troppo: dalla enumerazione HTTP alle credenziali di servizio fino al foothold via SSH."
+  en: "A company site that says too much: from HTTP enumeration to service credentials and an SSH foothold."
+lesson:
+  it: |
+    ## Enumerazione → foothold: la catena di base del red team
+    La maggior parte degli accessi iniziali non nasce da exploit sofisticati, ma da
+    **informazioni lasciate esposte**. Il metodo è sempre lo stesso: guardare tutto
+    quello che un servizio è disposto a dirti, raccogliere gli indizi e **concatenarli**.
+
+    ### 1. Enumerare il web
+    Un server HTTP serve più di quello che vedi nella pagina principale:
+    - `robots.txt` elenca i percorsi che qualcuno **non** vuole indicizzare: spesso è
+      proprio una mappa di quello che è nascosto (CWE-200, esposizione di informazioni).
+    - I **commenti HTML** nel sorgente della pagina possono rivelare note interne.
+    - Cartelle "di servizio" (`/backup/`, `/old/`, `/.git/`) finiscono online per errore.
+
+    ### 2. Dalle informazioni alle credenziali
+    File di backup e vecchie configurazioni contengono spesso **credenziali in chiaro**
+    (CWE-522, credenziali protette in modo insufficiente): password di database, token,
+    account di servizio. Un singolo `config.bak` può bastare per entrare.
+
+    ### 3. Dal web al foothold
+    Le credenziali di un servizio raramente valgono solo per quel servizio. Un account di
+    deploy usato via SSH ti dà una **shell** sulla macchina: è il *foothold*, il punto di
+    appoggio da cui parte tutto il resto (ricognizione interna, privilege escalation, pivot).
+
+    Qui metti in pratica la catena completa su un solo host: **HTTP → credenziali → SSH**.
+  en: |
+    ## Enumeration → foothold: the red team's base chain
+    Most initial access does not come from clever exploits but from **information left
+    exposed**. The method never changes: look at everything a service is willing to tell
+    you, collect the clues and **chain them together**.
+
+    ### 1. Enumerate the web
+    An HTTP server offers more than the front page:
+    - `robots.txt` lists the paths someone does **not** want indexed: often a map of what
+      is hidden (CWE-200, information exposure).
+    - **HTML comments** in the page source can reveal internal notes.
+    - "Service" folders (`/backup/`, `/old/`, `/.git/`) end up online by mistake.
+
+    ### 2. From information to credentials
+    Backup files and old configs often hold **plaintext credentials** (CWE-522,
+    insufficiently protected credentials): database passwords, tokens, service accounts.
+    A single `config.bak` can be enough to get in.
+
+    ### 3. From the web to the foothold
+    Service credentials rarely work only for that service. A deploy account used over SSH
+    gives you a **shell** on the machine: that is the *foothold*, the base from which the
+    rest follows (internal recon, privilege escalation, pivoting).
+
+    Here you practise the full chain on a single host: **HTTP → credentials → SSH**.
+briefing:
+  it: |
+    **Scenario.** *Lumen Grafica* ti ha autorizzato a testare il suo server pubblico
+    **10.66.70.10**. Non hai ricevuto nessuna credenziale: devi trovarle tu.
+    Lo scope è la rete **10.66.70.0/24**.
+
+    **Obiettivo.** Enumera i servizi del server, individua le informazioni che lascia
+    trapelare e usale per ottenere un primo accesso (foothold) via SSH. Recupera poi la
+    **flag** (formato `ACADEMY{...}`) e rispondi alle domande.
+
+    Il server ha le **difese standard di OpenSSH**: il brute force non è la strada giusta.
+    La password del servizio è lunga e non indovinabile: il punto è l'enumerazione.
+  en: |
+    **Scenario.** *Lumen Grafica* authorised you to test its public server
+    **10.66.70.10**. You were given no credentials: you have to find them.
+    Scope is the **10.66.70.0/24** network.
+
+    **Goal.** Enumerate the server's services, find the information it leaks and use it to
+    get a first access (foothold) over SSH. Then recover the **flag** (format
+    `ACADEMY{...}`) and answer the questions.
+
+    The server runs **stock OpenSSH defenses**: brute force is not the way. The service
+    password is long and not guessable: the point is enumeration.
+networks:
+  - {name: lan, subnet: 10.66.70.0/24, attacker: true}
+hosts:
+  - name: box
+    build: box
+    hostname: recon
+    ips: {lan: 10.66.70.10}
+    mem_mb: 80
+    cpus: 0.5
+flags:
+  - id: foothold
+    title: {it: "Primo accesso", en: "Foothold"}
+    points: 30
+    host: box
+    path: /home/svc_deploy/flag.txt
+    owner: svc_deploy:svc_deploy
+    mode: "0640"
+questions:
+  - id: leak
+    points: 10
+    prompt: {it: "Dove erano esposte le credenziali del servizio?", en: "Where were the service credentials exposed?"}
+    answers: ["re:backup|config\\.bak|/backup"]
+    placeholder: "/percorso/file"
+  - id: account
+    points: 10
+    prompt: {it: "Qual e lo username dell'account di servizio?", en: "What is the service account username?"}
+    answers: ["re:svc_deploy"]
+  - id: service
+    points: 10
+    prompt: {it: "Quale servizio hai usato per il foothold?", en: "Which service did you use for the foothold?"}
+    answers: ["re:ssh"]
+hints:
+  - cost: 5
+    text: {it: "Ogni sito puo avere un `robots.txt`: `curl http://10.66.70.10/robots.txt`. I percorsi 'Disallow' sono quelli che qualcuno voleva tenere nascosti.", en: "Any site may have a `robots.txt`: `curl http://10.66.70.10/robots.txt`. 'Disallow' paths are the ones someone wanted hidden."}
+  - cost: 5
+    text: {it: "Scarica il file di configurazione dalla cartella di backup: `curl http://10.66.70.10/backup/config.bak`. Contiene i parametri del deploy.", en: "Fetch the config file from the backup folder: `curl http://10.66.70.10/backup/config.bak`. It holds the deploy parameters."}
+  - cost: 15
+    text: {it: "Soluzione: il `config.bak` contiene user e password dell'account `svc_deploy`. `ssh svc_deploy@10.66.70.10` e poi `cat ~/flag.txt`.", en: "Solution: `config.bak` holds the username and password of the `svc_deploy` account. `ssh svc_deploy@10.66.70.10` then `cat ~/flag.txt`."}
+
+solution:
+  it: |
+    ## 1. Ricognizione
+    ```
+    nmap -sV 10.66.70.10
+    ```
+    Un solo host con due porte aperte: **22 (SSH)** e **80 (HTTP)**.
+
+    ## 2. Enumerazione del web
+    Apri il sito e guarda i file "di contorno". Prima di tutto `robots.txt`:
+    ```
+    curl http://10.66.70.10/robots.txt
+    ```
+    ```
+    User-agent: *
+    Disallow: /backup/
+    Disallow: /admin/
+    ```
+    La cartella `/backup/` non dovrebbe stare online. Un commento HTML nella home lo
+    conferma (`curl http://10.66.70.10/` e guarda il sorgente: *"NON pubblicare /backup/"*).
+
+    ## 3. Dalle informazioni alle credenziali
+    Dentro la cartella di backup c'e una vecchia configurazione del deploy:
+    ```
+    curl http://10.66.70.10/backup/config.bak
+    ```
+    Il file contiene le credenziali **in chiaro** dell'account di servizio:
+    ```
+    [deploy]
+    method   = ssh
+    user     = svc_deploy
+    password = Depl0y-Lumen-2026-7fA3c9E2b1k!
+    ```
+
+    ## 4. Foothold via SSH
+    ```
+    ssh svc_deploy@10.66.70.10
+    # password: Depl0y-Lumen-2026-7fA3c9E2b1k!
+    cat ~/flag.txt
+    ```
+    Hai ottenuto una shell sul server: e il tuo primo appoggio (foothold).
+
+    ## Rimedi
+    - **Non pubblicare backup** sul web: tienili fuori dalla docroot, con accesso ristretto.
+    - **Niente credenziali in chiaro** nei file: usa un gestore di segreti o variabili
+      d'ambiente, mai password dentro config versionati o copiati online.
+    - **Segmenta i servizi**: l'account di deploy non deve poter fare login interattivo se
+      non serve; limita da dove puo collegarsi.
+    - **Ruota subito** l'account `svc_deploy`: la password e stata esposta, va cambiata e
+      va verificato cosa e stato fatto con quelle credenziali.
+    - `robots.txt` non protegge nulla: indica solo la strada. Non usarlo per "nascondere".
+  en: |
+    ## 1. Recon
+    ```
+    nmap -sV 10.66.70.10
+    ```
+    A single host with two open ports: **22 (SSH)** and **80 (HTTP)**.
+
+    ## 2. Web enumeration
+    Open the site and look at the "side" files. First `robots.txt`:
+    ```
+    curl http://10.66.70.10/robots.txt
+    ```
+    ```
+    User-agent: *
+    Disallow: /backup/
+    Disallow: /admin/
+    ```
+    The `/backup/` folder should not be online. An HTML comment on the home page confirms
+    it (`curl http://10.66.70.10/` and read the source: *"do NOT publish /backup/"*).
+
+    ## 3. From information to credentials
+    Inside the backup folder there is an old deploy configuration:
+    ```
+    curl http://10.66.70.10/backup/config.bak
+    ```
+    The file holds the service account's **plaintext** credentials:
+    ```
+    [deploy]
+    method   = ssh
+    user     = svc_deploy
+    password = Depl0y-Lumen-2026-7fA3c9E2b1k!
+    ```
+
+    ## 4. Foothold over SSH
+    ```
+    ssh svc_deploy@10.66.70.10
+    # password: Depl0y-Lumen-2026-7fA3c9E2b1k!
+    cat ~/flag.txt
+    ```
+    You now have a shell on the server: that is your first foothold.
+
+    ## Remediation
+    - **Never expose backups** on the web: keep them out of the docroot, with restricted access.
+    - **No plaintext credentials** in files: use a secrets manager or environment variables,
+      never passwords inside configs that get versioned or copied online.
+    - **Segment services**: the deploy account should not allow interactive login if it is
+      not needed; restrict where it can connect from.
+    - **Rotate the `svc_deploy` account** now: the password was exposed, change it and review
+      what was done with those credentials.
+    - `robots.txt` protects nothing: it only points the way. Do not use it to "hide" things.

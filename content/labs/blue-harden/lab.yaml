@@ -1,0 +1,327 @@
+id: blue-harden
+path: blue
+area: blue
+level: facile
+score: 5
+order: 3
+tags: [hardening, misconfiguration, audit, blue-team, permissions]
+guides: [linux-base, metodo, report]
+cwes: [732, 522, 798, 266]
+title: {it: "BLUE03 · Audit di hardening: il server configurato male", en: "BLUE03 · Hardening audit: the sloppily configured server"}
+summary:
+  it: "Un application server è stato consegnato configurato in fretta. Niente attacchi: ispezioni i permessi, la configurazione SSH e gli account, trovi le debolezze di hardening, recuperi i segreti che i permessi troppo aperti espongono e scrivi il report con le correzioni."
+  en: "An application server was handed over configured in a hurry. No attacks: you inspect the permissions, the SSH config and the accounts, find the hardening weaknesses, recover the secrets that the too-open permissions expose, and write the report with the fixes."
+lesson:
+  it: |
+    ## L'audit di hardening
+    L'*hardening* è l'arte di **ridurre la superficie d'attacco** di una macchina: togliere permessi di
+    troppo, disattivare accessi inutili, proteggere i segreti. Il difensore qui non aspetta un incidente:
+    fa una **revisione** (come un benchmark CIS) e cerca gli errori di configurazione *prima* che qualcuno
+    li sfrutti. Non si attacca nulla: si **ispeziona** e si **documenta** — per ogni debolezza: cosa, dove,
+    perché è grave, **come si corregge**.
+
+    ## I permessi: leggibile da tutti (world-readable)
+    Su Linux ogni file ha tre terzine di permessi — *utente, gruppo, altri (others)*. Il bit **read per
+    `others`** rende il file leggibile da **chiunque** sul sistema. Per un file di sistema qualsiasi va
+    bene; per un **segreto** (hash delle password, chiavi, credenziali) è un disastro: `0644` significa
+    *rw-r--r--*, cioè "tutti possono leggere".
+    ```
+    ls -l /etc/shadow                       # 0640 root:shadow  -> NON leggibile da tutti (corretto)
+    find /opt /var/backups -type f -perm -o+r -ls   # file sensibili leggibili da others?
+    ```
+    Confronta sempre con *come dovrebbe essere*: un backup di `/etc/shadow` o un file di configurazione con
+    password va a **`0600 root:root`**, mai `0644`.
+
+    ## SUID: potere che resta acceso
+    Un binario con il bit **SUID** (`chmod u+s`, ottale `4000`) gira con i privilegi del **proprietario**,
+    non di chi lo lancia. Su file come `passwd` serve; su un binario non essenziale (`find`, `awk`, `cp`…)
+    è una **via verso root**. L'audit elenca i SUID e li confronta con la *baseline* attesa:
+    ```
+    find / -perm -4000 -type f 2>/dev/null   # ogni binario SUID: ce n'è qualcuno di troppo?
+    ```
+
+    ## La configurazione di SSH
+    `/etc/ssh/sshd_config` decide chi entra. Due direttive pericolose:
+    - **`PermitRootLogin yes`** — permette il login diretto come **root** (deve essere `no`, o al più
+      `prohibit-password`);
+    - **`PasswordAuthentication yes`** — permette l'accesso con **password** (meglio **sole chiavi**).
+    ```
+    grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config
+    ```
+
+    ## Account e privilegi (least privilege)
+    Ogni account dovrebbe avere **il minimo indispensabile**. Un account di servizio/automazione nel gruppo
+    **`sudo`** può diventare root: raramente serve. E un secondo account con **UID 0** è root a tutti gli
+    effetti.
+    ```
+    getent group sudo                        # chi può diventare root?
+    awk -F: '$3==0{print $1}' /etc/passwd    # account con UID 0 oltre a root
+    ```
+
+    ## Segreti nei file
+    Password del DB e chiavi API **non** vanno lasciate in chiaro in file leggibili da tutti. Se proprio
+    devono stare su disco, il file va a `0600`, di proprietà del servizio, e il segreto va **ruotato** se è
+    stato esposto. La guida *Report* ti dà la struttura per scrivere tutto questo in modo leggibile.
+  en: |
+    ## The hardening audit
+    *Hardening* is the craft of **shrinking a machine's attack surface**: removing excess permissions,
+    turning off needless access, protecting secrets. Here the defender does not wait for an incident: they
+    run a **review** (like a CIS benchmark) and look for configuration mistakes *before* someone exploits
+    them. Nothing is attacked: you **inspect** and **document** — for each weakness: what, where, why it
+    matters, **how to fix it**.
+
+    ## Permissions: world-readable
+    On Linux every file has three permission triples — *user, group, others*. The **read bit for
+    `others`** makes the file readable by **anyone** on the system. For an ordinary system file that is
+    fine; for a **secret** (password hashes, keys, credentials) it is a disaster: `0644` means *rw-r--r--*,
+    i.e. "everyone can read".
+    ```
+    ls -l /etc/shadow                       # 0640 root:shadow  -> NOT world-readable (correct)
+    find /opt /var/backups -type f -perm -o+r -ls   # sensitive files readable by others?
+    ```
+    Always compare against *how it should be*: a backup of `/etc/shadow` or a config file with a password
+    belongs at **`0600 root:root`**, never `0644`.
+
+    ## SUID: power left switched on
+    A binary with the **SUID** bit (`chmod u+s`, octal `4000`) runs with the **owner's** privileges, not
+    those of the caller. On files like `passwd` it is needed; on a non-essential binary (`find`, `awk`,
+    `cp`…) it is a **path to root**. The audit lists the SUID binaries and compares them with the expected
+    *baseline*:
+    ```
+    find / -perm -4000 -type f 2>/dev/null   # every SUID binary: is any one too many?
+    ```
+
+    ## The SSH config
+    `/etc/ssh/sshd_config` decides who gets in. Two dangerous directives:
+    - **`PermitRootLogin yes`** — allows direct login as **root** (it should be `no`, or at most
+      `prohibit-password`);
+    - **`PasswordAuthentication yes`** — allows **password** login (keys only is better).
+    ```
+    grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config
+    ```
+
+    ## Accounts and privileges (least privilege)
+    Every account should have **the bare minimum**. A service/automation account in the **`sudo`** group
+    can become root: it rarely needs to. And a second account with **UID 0** is root in all but name.
+    ```
+    getent group sudo                        # who can become root?
+    awk -F: '$3==0{print $1}' /etc/passwd    # UID-0 accounts besides root
+    ```
+
+    ## Secrets in files
+    DB passwords and API keys must **not** be left in clear text in world-readable files. If they really
+    must live on disk, the file belongs at `0600`, owned by the service, and the secret must be **rotated**
+    if it was exposed. The *Report* guide gives you the structure to write all of this up clearly.
+briefing:
+  it: |
+    **Incarico AUD-2026-0312 — revisione di hardening.** L'host *srv-app* (**10.66.43.10**) è un
+    application server che un fornitore esterno ha consegnato **configurato in fretta**, prima del
+    go-live. Ti chiedono di farne la **revisione di hardening**.
+
+    Accedi via SSH con **auditor / auditor**. Sei nel gruppo `adm` e hai `sudo`. **Non si attacca niente**:
+    è una macchina da **ispezionare** e documentare. Nessun servizio applicativo è attivo (solo sshd).
+
+    Il server ha gli errori classici di chi va di fretta. Rispondi alle domande identificando le
+    debolezze (permessi troppo aperti, SSH insicuro, segreti in chiaro, privilegi eccessivi), poi:
+    1. recupera il **segreto** lasciato nel file di configurazione **leggibile da tutti** (flag `exposed`) —
+       lo leggi **senza sudo**, ed è proprio questo il problema;
+    2. recupera il **token** nel **backup degli hash** leggibile da tutti (flag `hashleak`);
+    3. compila il **report**: per ogni debolezza — cosa, dove, perché è grave, **come si corregge**.
+
+    Punti da cui partire: `/etc/ssh/sshd_config`, `/var/backups`, `/opt/app`, il gruppo `sudo`, i bit SUID.
+  en: |
+    **Tasking AUD-2026-0312 — hardening review.** The host *srv-app* (**10.66.43.10**) is an application
+    server that an external contractor handed over **configured in a hurry**, before go-live. You are
+    asked to run its **hardening review**.
+
+    Log in over SSH with **auditor / auditor**. You are in the `adm` group and you have `sudo`. **Nothing
+    is attacked**: it is a machine to **inspect** and document. No application service is running (only
+    sshd).
+
+    The server has the classic mistakes of someone in a hurry. Answer the questions by identifying the
+    weaknesses (permissions too open, insecure SSH, cleartext secrets, excess privilege), then:
+    1. recover the **secret** left in the **world-readable** config file (flag `exposed`) — you read it
+       **without sudo**, and that is exactly the problem;
+    2. recover the **token** in the world-readable **hash backup** (flag `hashleak`);
+    3. write the **report**: for each weakness — what, where, why it matters, **how to fix it**.
+
+    Starting points: `/etc/ssh/sshd_config`, `/var/backups`, `/opt/app`, the `sudo` group, the SUID bits.
+networks:
+  - {name: lan, subnet: 10.66.43.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: srv-app, ips: {lan: 10.66.43.10}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: exposed, title: {it: "Segreto esposto nel file di configurazione leggibile da tutti", en: "Secret exposed in the world-readable config file"}, points: 30, host: box, path: /opt/app/config.ini, owner: "root:root", mode: "0644"}
+  - {id: hashleak, title: {it: "Token nel backup degli hash leggibile da tutti", en: "Token in the world-readable hash backup"}, points: 20, host: box, path: /var/backups/shadow.bak, owner: "root:root", mode: "0644"}
+questions:
+  - {id: hashfile, points: 10, prompt: {it: "Quale file espone gli hash delle password (un backup lasciato leggibile da tutti)?", en: "Which file leaks the password hashes (a backup left world-readable)?"}, answers: ['/var/backups/shadow.bak', 'shadow.bak', 'shadow', 're:.*/?var/backups/shadow\.bak', 're:.*shadow(\.bak)?.*'], placeholder: "/percorso/del/file"}
+  - {id: sshd, points: 10, prompt: {it: "Quale direttiva di /etc/ssh/sshd_config va disabilitata per bloccare il login diretto di root (o il login con password)?", en: "Which /etc/ssh/sshd_config directive must be disabled to block direct root login (or password login)?"}, answers: ['PermitRootLogin', 'PasswordAuthentication', 'PermitRootLogin no', 'PasswordAuthentication no', 're:.*(permitrootlogin|passwordauthentication).*'], placeholder: "es. SomeDirective"}
+  - {id: perms, points: 10, prompt: {it: "Quali permessi in ottale rendono un file leggibile da tutti (world-readable), come su config.ini e shadow.bak?", en: "Which octal permissions make a file world-readable, as on config.ini and shadow.bak?"}, answers: ['644', '0644', 'world-readable', 'world readable', 're:.*(0?644|world.?readable).*'], placeholder: "es. 0640"}
+findings:
+  - id: world-readable-shadow
+    points: 13
+    title: {it: "Backup degli hash delle password leggibile da tutti", en: "World-readable backup of the password hashes"}
+    keywords: ['shadow.bak|shadow|/var/backups|hash delle password|password hash|backup degli hash|hash backup|leggibile da tutti|world.?readable|world readable|0644|644', 'chmod|0600|600|0640|restring|restrict|permess|permission|solo root|root only|rimuov|remove|elimin|sposta|move']
+  - id: weak-sshd
+    points: 13
+    title: {it: "Configurazione SSH insicura (root e password abilitati)", en: "Insecure SSH configuration (root and password login enabled)"}
+    keywords: ['permitrootlogin|passwordauthentication|sshd_config|ssh config|configurazione ssh|login di root|root login|login con password|password login|accesso root', 'permitrootlogin no|passwordauthentication no|disabilit|disable|solo chiavi|key only|key-only|key-based|pubkey|publickey|chiav|mfa|2fa']
+  - id: secret-in-world-readable-config
+    points: 14
+    title: {it: "Segreto (credenziali DB / chiave API) in un file di configurazione leggibile da tutti", en: "Secret (DB password / API key) in a world-readable config file"}
+    keywords: ['config.ini|/opt/app|api key|api-key|chiave api|db password|password del db|credenzial|credential|segreto|secret|hard-coded|hardcoded|hard coded', 'chmod|0600|600|restring|restrict|permess|permission|vault|rimuov|remove|sposta|move|fuori|out of|ruota|rotate|rotazion|rigenera|regenerate|cambia|change']
+  - id: excess-privilege
+    points: 13
+    title: {it: "Privilegi eccessivi: account di servizio in sudo e bit SUID non necessario", en: "Excess privilege: service account in sudo and unnecessary SUID bit"}
+    keywords: ['svc-backup|sudo group|gruppo sudo|suid|setuid|4000|4755|/usr/bin/find|find suid|privilegio eccess|privilegi eccess|excess privilege|least privilege|minimo privilegio', 'rimuov|remove|togli|revoc|revoke|gpasswd|deluser|chmod u-s|u-s|clear the suid|togli il suid|disabilit|disable|elimin|minimo privilegio|least privilege']
+hints:
+  - {cost: 3, text: {it: "Parti dai **permessi**. Elenca i file sensibili leggibili da *others* e i binari SUID, e confrontali con come dovrebbero essere: `find /opt /var/backups -type f -perm -o+r -ls` e `find / -perm -4000 -type f 2>/dev/null`. Un backup di hash o un file con password NON deve essere `0644`; un binario come `find` NON deve essere SUID.", en: "Start from the **permissions**. List the sensitive files readable by *others* and the SUID binaries, and compare them with how they should be: `find /opt /var/backups -type f -perm -o+r -ls` and `find / -perm -4000 -type f 2>/dev/null`. A hash backup or a file with a password must NOT be `0644`; a binary like `find` must NOT be SUID."}}
+  - {cost: 4, text: {it: "Ora la **configurazione SSH** e gli **account**. `grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config` (entrambe su `yes` = insicuro). Poi chi può diventare root: `getent group sudo` — l'account di servizio `svc-backup` è nel gruppo `sudo` e non dovrebbe esserci.", en: "Now the **SSH config** and the **accounts**. `grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config` (both `yes` = insecure). Then who can become root: `getent group sudo` — the service account `svc-backup` is in the `sudo` group and should not be."}}
+  - {cost: 5, text: {it: "I due segreti sono esposti **proprio** dai permessi troppo aperti, quindi li leggi **senza sudo**: `cat /opt/app/config.ini` (flag `exposed`) e `cat /var/backups/shadow.bak` (flag `hashleak`). Nel report correggi tutto: `chmod 0600` (+ owner root) sui due file, `PermitRootLogin no` e sole chiavi in sshd, sposta/ruota il segreto fuori dalla config, togli `svc-backup` dal gruppo `sudo` e `chmod u-s /usr/bin/find`.", en: "The two secrets are exposed **precisely** by the too-open permissions, so you read them **without sudo**: `cat /opt/app/config.ini` (flag `exposed`) and `cat /var/backups/shadow.bak` (flag `hashleak`). In the report fix everything: `chmod 0600` (+ owner root) on the two files, `PermitRootLogin no` and keys only in sshd, move/rotate the secret out of the config, remove `svc-backup` from the `sudo` group and `chmod u-s /usr/bin/find`."}}
+solution:
+  it: |
+    > Lab **difensivo**: non si sfrutta nulla, si **ispeziona** la macchina e si documenta. Tutti i comandi
+    > qui sotto sono di sola lettura (tranne la sezione finale di remediation, che indica le correzioni da
+    > applicare al vero server).
+
+    ## 1. Accesso e orientamento
+    ```
+    ssh auditor@10.66.43.10       # password: auditor
+    cat ~/AUDIT.txt               # l'incarico: AUD-2026-0312, revisione di hardening
+    id                            # sei in adm e in sudo
+    ```
+
+    ## 2. Permessi: file sensibili leggibili da tutti
+    ```
+    find /opt /var/backups -type f -perm -o+r -ls
+    ls -l /opt/app/config.ini /var/backups/shadow.bak    # entrambi -rw-r--r-- (0644) = world-readable
+    ls -l /etc/shadow                                    # confronto: 0640 root:shadow (corretto)
+    ```
+    Due file sensibili sono **leggibili da chiunque**: `/var/backups/shadow.bak` (un backup degli hash) e
+    `/opt/app/config.ini` (la configurazione dell'app, con un segreto). Il bit *read per others* su file
+    così è la debolezza (CWE-732, *Incorrect Permission Assignment*). → risposta perms: **0644 / world-readable**.
+
+    ## 3. Il backup degli hash (flag `hashleak`)
+    ```
+    cat /var/backups/shadow.bak        # leggibile SENZA sudo, perché 0644 -> flag hashleak
+    ```
+    Un backup di `/etc/shadow` esposto a tutti regala gli **hash delle password** a qualunque utente: da lì
+    si tenta il *cracking offline* (CWE-522, *Insufficiently Protected Credentials*). → risposta file che
+    espone gli hash: **`/var/backups/shadow.bak`**.
+
+    ## 4. Il segreto nella config (flag `exposed`)
+    ```
+    cat /opt/app/config.ini            # leggibile SENZA sudo, perché 0644 -> flag exposed
+    ```
+    Una **credenziale DB / chiave API** in un file di configurazione leggibile da tutti è un segreto in
+    chiaro alla portata di ogni account del sistema (CWE-798/CWE-522). → questa è la flag `exposed`.
+
+    ## 5. La configurazione SSH
+    ```
+    grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config
+    # PermitRootLogin yes        -> login diretto come root
+    # PasswordAuthentication yes -> accesso con password (brute force / password deboli)
+    ```
+    Entrambe le direttive sono su `yes`: configurazione SSH insicura. → risposta direttiva da disabilitare:
+    **`PermitRootLogin`** (e/o **`PasswordAuthentication`**).
+
+    ## 6. Account e privilegi (sudo + SUID)
+    ```
+    getent group sudo                           # auditor (ok) E svc-backup (NON dovrebbe esserci)
+    getent passwd svc-backup                     # account di servizio (nologin) con sudo = eccessivo
+    sudo -lU svc-backup                          # conferma: potrebbe eseguire comandi come root
+    find / -perm -4000 -type f 2>/dev/null       # tra i SUID attesi compare /usr/bin/find (anomalo)
+    ls -l /usr/bin/find                          # -rwsr-xr-x = SUID root, non necessario
+    ```
+    Due problemi di **privilegio eccessivo** (CWE-266): l'account di servizio `svc-backup` nel gruppo
+    `sudo`, e il bit **SUID** su `/usr/bin/find` (un binario che, se SUID, diventa una via verso root).
+
+    ## 7. Il report (cosa correggere)
+    Per ogni debolezza: cosa, dove, perché, **come si corregge**.
+    - **Backup degli hash leggibile da tutti** `/var/backups/shadow.bak` (CWE-732/522). *Fix:*
+      `chmod 0600 /var/backups/shadow.bak` e proprietà `root:root`; valuta se il backup serve davvero e
+      cifralo; se gli hash sono stati esposti, **forza il cambio password**.
+    - **Segreto in config leggibile da tutti** `/opt/app/config.ini` (CWE-798/522/732). *Fix:* `chmod 0600`
+      e owner del servizio; meglio ancora **spostare il segreto fuori** dalla config (variabili d'ambiente,
+      secret manager/vault) e **ruotarlo** perché è stato esposto.
+    - **SSH insicuro** `/etc/ssh/sshd_config` (hardening). *Fix:* `PermitRootLogin no`,
+      `PasswordAuthentication no` (**sole chiavi**), MFA dove possibile; poi `systemctl reload ssh`.
+    - **Privilegi eccessivi** (CWE-266). *Fix:* togli `svc-backup` dal gruppo `sudo`
+      (`sudo gpasswd -d svc-backup sudo` / `sudo deluser svc-backup sudo`), applica il **minimo privilegio**;
+      rimuovi il SUID non necessario `sudo chmod u-s /usr/bin/find` e verifica l'intera *baseline* dei SUID.
+
+    *Lezione:* l'hardening è una **catena di piccole cose**: permessi, config, account. Il report del
+    difensore deve chiudere **ogni anello** e, per i segreti esposti, ricordare sempre la **rotazione**.
+  en: |
+    > A **defensive** lab: nothing is exploited, you **inspect** the machine and document it. Every command
+    > below is read-only (except the final remediation section, which lists the fixes to apply to the real
+    > server).
+
+    ## 1. Access and orientation
+    ```
+    ssh auditor@10.66.43.10       # password: auditor
+    cat ~/AUDIT.txt               # the tasking: AUD-2026-0312, hardening review
+    id                            # you are in adm and in sudo
+    ```
+
+    ## 2. Permissions: sensitive files readable by everyone
+    ```
+    find /opt /var/backups -type f -perm -o+r -ls
+    ls -l /opt/app/config.ini /var/backups/shadow.bak    # both -rw-r--r-- (0644) = world-readable
+    ls -l /etc/shadow                                    # compare: 0640 root:shadow (correct)
+    ```
+    Two sensitive files are **readable by anyone**: `/var/backups/shadow.bak` (a backup of the hashes) and
+    `/opt/app/config.ini` (the app config, with a secret). The *read-for-others* bit on files like these is
+    the weakness (CWE-732, *Incorrect Permission Assignment*). → perms answer: **0644 / world-readable**.
+
+    ## 3. The hash backup (flag `hashleak`)
+    ```
+    cat /var/backups/shadow.bak        # readable WITHOUT sudo, because 0644 -> hashleak flag
+    ```
+    A backup of `/etc/shadow` exposed to everyone hands the **password hashes** to any user, who can then
+    try *offline cracking* (CWE-522, *Insufficiently Protected Credentials*). → file that leaks the hashes:
+    **`/var/backups/shadow.bak`**.
+
+    ## 4. The secret in the config (flag `exposed`)
+    ```
+    cat /opt/app/config.ini            # readable WITHOUT sudo, because 0644 -> exposed flag
+    ```
+    A **DB credential / API key** in a world-readable config file is a cleartext secret within reach of
+    every account on the system (CWE-798/CWE-522). → this is the `exposed` flag.
+
+    ## 5. The SSH config
+    ```
+    grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config
+    # PermitRootLogin yes        -> direct login as root
+    # PasswordAuthentication yes -> password login (brute force / weak passwords)
+    ```
+    Both directives are set to `yes`: an insecure SSH configuration. → directive to disable:
+    **`PermitRootLogin`** (and/or **`PasswordAuthentication`**).
+
+    ## 6. Accounts and privileges (sudo + SUID)
+    ```
+    getent group sudo                           # auditor (ok) AND svc-backup (should NOT be there)
+    getent passwd svc-backup                     # a (nologin) service account with sudo = excessive
+    sudo -lU svc-backup                          # confirm: it could run commands as root
+    find / -perm -4000 -type f 2>/dev/null       # among the expected SUIDs, /usr/bin/find appears (abnormal)
+    ls -l /usr/bin/find                          # -rwsr-xr-x = SUID root, not needed
+    ```
+    Two **excess-privilege** problems (CWE-266): the service account `svc-backup` in the `sudo` group, and
+    the **SUID** bit on `/usr/bin/find` (a binary that, if SUID, becomes a path to root).
+
+    ## 7. The report (what to fix)
+    For each weakness: what, where, why, **how to fix it**.
+    - **World-readable hash backup** `/var/backups/shadow.bak` (CWE-732/522). *Fix:*
+      `chmod 0600 /var/backups/shadow.bak` and `root:root` ownership; decide whether the backup is needed
+      at all and encrypt it; if the hashes were exposed, **force a password reset**.
+    - **Secret in a world-readable config** `/opt/app/config.ini` (CWE-798/522/732). *Fix:* `chmod 0600`
+      and service ownership; better still **move the secret out** of the config (environment variables, a
+      secret manager/vault) and **rotate it**, since it was exposed.
+    - **Insecure SSH** `/etc/ssh/sshd_config` (hardening). *Fix:* `PermitRootLogin no`,
+      `PasswordAuthentication no` (**keys only**), MFA where possible; then `systemctl reload ssh`.
+    - **Excess privilege** (CWE-266). *Fix:* remove `svc-backup` from the `sudo` group
+      (`sudo gpasswd -d svc-backup sudo` / `sudo deluser svc-backup sudo`), apply **least privilege**;
+      clear the unnecessary SUID with `sudo chmod u-s /usr/bin/find` and review the whole SUID *baseline*.
+
+    *Lesson:* hardening is a **chain of small things**: permissions, config, accounts. The defender's report
+    must close **every link** and, for exposed secrets, always remember **rotation**.

@@ -1,0 +1,36 @@
+name: Labs
+
+# Builds and boots every lab in its own Docker containers and checks that the flags are planted
+# (see cmd/labtest). This builds MANY images and is SLOW, so it is NOT run per push: it runs
+# on demand (workflow_dispatch) or once a week. The fast per-push checks live in ci.yml.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays at 04:17 UTC — a quiet time, off the top of the hour.
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  labtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      # labtest opens a throwaway SQLite store (go-sqlite3 → CGO). gcc is preinstalled on the runner.
+      CGO_ENABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # nothing here needs the token after this step
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # ubuntu-latest ships with Docker, which labtest uses to build and start each lab.
+      - name: Build and boot every lab
+        run: go run ./cmd/labtest

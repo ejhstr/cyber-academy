@@ -1,0 +1,145 @@
+# CWE explanation cards — cryptography, integrity, information exposure.
+- id: 311
+  area: network
+  name: {it: "Cifratura mancante di dati sensibili", en: "Missing Encryption of Sensitive Data"}
+  what: {it: "Dati sensibili non vengono cifrati, né salvati né in transito.", en: "Sensitive data is not encrypted, at rest or in transit."}
+  exploit: {it: "Chi intercetta il traffico o accede ai file legge i dati direttamente.", en: "Anyone intercepting traffic or accessing files reads the data directly."}
+  prevent: {it: "TLS per il transito, cifratura a riposo con chiavi gestite.", en: "TLS in transit, encryption at rest with managed keys."}
+- id: 326
+  area: network
+  name: {it: "Forza della cifratura inadeguata", en: "Inadequate Encryption Strength"}
+  what: {it: "Algoritmi o chiavi troppo deboli (RSA 512/1024, DES).", en: "Algorithms or keys that are too weak (RSA 512/1024, DES)."}
+  exploit: {it: "Con potenza di calcolo moderata l'attaccante rompe la cifratura o fattorizza la chiave.", en: "With moderate compute the attacker breaks the encryption or factors the key."}
+  prevent: {it: "AES-256/GCM, ChaCha20, RSA 3072+ o curve ellittiche moderne.", en: "AES-256/GCM, ChaCha20, RSA 3072+ or modern elliptic curves."}
+- id: 327
+  area: network
+  name: {it: "Algoritmo crittografico rotto o rischioso", en: "Use of a Broken or Risky Cryptographic Algorithm"}
+  what: {it: "Uso di algoritmi noti come insicuri: MD5, SHA-1, RC4, DES, ECB.", en: "Use of algorithms known to be insecure: MD5, SHA-1, RC4, DES, ECB."}
+  exploit: {it: "Collisioni, decifrazione o manipolazione dei dati diventano pratiche.", en: "Collisions, decryption or data tampering become practical."}
+  prevent: {it: "Algoritmi moderni e librerie di alto livello (libsodium, cryptography).", en: "Modern algorithms and high-level libraries (libsodium, cryptography)."}
+- id: 328
+  area: network
+  name: {it: "Hash debole", en: "Use of Weak Hash"}
+  what: {it: "Uso di funzioni di hash deboli per sicurezza (MD5, SHA-1).", en: "Use of weak hash functions for security (MD5, SHA-1)."}
+  exploit: {it: "Collisioni o crack rapidi con hashcat permettono di falsificare dati o recuperare password.", en: "Collisions or fast cracking with hashcat let the attacker forge data or recover passwords."}
+  prevent: {it: "SHA-256+ per l'integrità, Argon2/bcrypt per le password.", en: "SHA-256+ for integrity, Argon2/bcrypt for passwords."}
+- id: 916
+  area: network
+  name: {it: "Hash delle password troppo veloce", en: "Password Hash With Insufficient Computational Effort"}
+  what: {it: "Le password sono hashate con funzioni veloci (MD5, SHA-256 semplice).", en: "Passwords are hashed with fast functions (MD5, plain SHA-256)."}
+  exploit: {it: "Dopo un dump, hashcat prova miliardi di password al secondo su una GPU.", en: "After a dump, hashcat tries billions of passwords per second on a GPU."}
+  prevent: {it: "Argon2id, bcrypt o scrypt con parametri adeguati.", en: "Argon2id, bcrypt or scrypt with adequate parameters."}
+- id: 759
+  area: network
+  name: {it: "Hash senza salt", en: "Use of a One-Way Hash without a Salt"}
+  what: {it: "Le password vengono hashate senza un valore casuale per utente.", en: "Passwords are hashed without a random per-user value."}
+  exploit: {it: "Tabelle precalcolate (rainbow table) e utenti con la stessa password si riconoscono subito.", en: "Precomputed (rainbow) tables work and users sharing a password are spotted immediately."}
+  prevent: {it: "Salt casuale per utente (incluso automaticamente in bcrypt/Argon2).", en: "Random per-user salt (built into bcrypt/Argon2)."}
+- id: 330
+  area: network
+  name: {it: "Valori non abbastanza casuali", en: "Use of Insufficiently Random Values"}
+  what: {it: "Token, ID o chiavi sono generati con poca entropia o in modo prevedibile.", en: "Tokens, IDs or keys are generated with little entropy or predictably."}
+  exploit: {it: "L'attaccante prevede token di reset, ID di sessione o chiavi.", en: "The attacker predicts reset tokens, session IDs or keys."}
+  prevent: {it: "Generatori crittograficamente sicuri (/dev/urandom, secrets, crypto/rand).", en: "Cryptographically secure generators (/dev/urandom, secrets, crypto/rand)."}
+- id: 338
+  area: network
+  name: {it: "PRNG crittograficamente debole", en: "Use of Cryptographically Weak PRNG"}
+  what: {it: "Uso di rand(), Math.random() o simili per valori di sicurezza.", en: "Use of rand(), Math.random() or similar for security values."}
+  exploit: {it: "Osservando alcuni output si ricostruisce lo stato del generatore e si prevedono i successivi.", en: "Observing a few outputs reveals the generator state and predicts the next ones."}
+  prevent: {it: "Usare solo CSPRNG per segreti.", en: "Use only CSPRNGs for secrets."}
+- id: 295
+  area: network
+  name: {it: "Validazione del certificato inadeguata", en: "Improper Certificate Validation"}
+  what: {it: "Il client accetta certificati TLS non validi, scaduti o firmati da chiunque.", en: "The client accepts invalid, expired or arbitrarily signed TLS certificates."}
+  exploit: {it: "Un attaccante in mezzo (MITM) presenta un certificato falso e legge o modifica il traffico.", en: "A man-in-the-middle presents a fake certificate and reads or alters the traffic."}
+  prevent: {it: "Non disattivare mai la verifica (verify=False), pinning dove serve.", en: "Never disable verification (verify=False), pin where appropriate."}
+- id: 297
+  area: network
+  name: {it: "Hostname del certificato non verificato", en: "Improper Validation of Certificate with Host Mismatch"}
+  what: {it: "Il client non controlla che il certificato appartenga al server contattato.", en: "The client does not check that the certificate belongs to the contacted server."}
+  exploit: {it: "Un certificato valido per un altro dominio permette un MITM.", en: "A valid certificate for another domain enables MITM."}
+  prevent: {it: "Verifica dell'hostname attiva nella libreria TLS.", en: "Hostname verification enabled in the TLS library."}
+- id: 347
+  area: network
+  name: {it: "Verifica errata della firma crittografica", en: "Improper Verification of Cryptographic Signature"}
+  what: {it: "La firma di dati, aggiornamenti o token non viene verificata, o è verificata male.", en: "The signature of data, updates or tokens is not verified, or verified incorrectly."}
+  exploit: {it: "L'attaccante modifica token JWT, pacchetti di aggiornamento o messaggi senza essere scoperto.", en: "The attacker modifies JWTs, update packages or messages without being detected."}
+  prevent: {it: "Verificare sempre firma e algoritmo atteso con librerie standard.", en: "Always verify the signature and expected algorithm with standard libraries."}
+- id: 345
+  area: network
+  name: {it: "Verifica insufficiente dell'autenticità dei dati", en: "Insufficient Verification of Data Authenticity"}
+  what: {it: "Il sistema accetta dati senza verificarne l'origine o l'integrità.", en: "The system accepts data without verifying its origin or integrity."}
+  exploit: {it: "Dati falsificati (aggiornamenti, messaggi, cache) vengono presi per buoni.", en: "Forged data (updates, messages, caches) is taken as genuine."}
+  prevent: {it: "Firme, MAC e canali autenticati.", en: "Signatures, MACs and authenticated channels."}
+- id: 494
+  area: network
+  name: {it: "Download di codice senza controllo di integrità", en: "Download of Code Without Integrity Check"}
+  what: {it: "Il software scarica ed esegue codice o aggiornamenti senza verificarne la firma.", en: "Software downloads and runs code or updates without verifying a signature."}
+  exploit: {it: "Con un MITM o compromettendo il server di aggiornamento l'attaccante distribuisce malware.", en: "Via MITM or a compromised update server the attacker ships malware."}
+  prevent: {it: "Aggiornamenti firmati, HTTPS, verifica di hash noti.", en: "Signed updates, HTTPS, verification of known hashes."}
+- id: 200
+  area: web
+  name: {it: "Esposizione di informazioni sensibili", en: "Exposure of Sensitive Information"}
+  what: {it: "Il sistema rivela dati che dovrebbero restare privati.", en: "The system reveals data that should stay private."}
+  exploit: {it: "Versioni software, percorsi interni, chiavi o dati personali aiutano l'attaccante nei passi successivi o sono già il bottino.", en: "Software versions, internal paths, keys or personal data help the attacker's next steps or are the loot themselves."}
+  prevent: {it: "Minimizzare i dati restituiti, rimuovere banner e debug in produzione.", en: "Minimize returned data, remove banners and debug output in production."}
+- id: 209
+  area: web
+  name: {it: "Informazioni sensibili nei messaggi di errore", en: "Information Exposure Through Error Messages"}
+  what: {it: "Gli errori mostrano stack trace, query SQL, percorsi o versioni.", en: "Errors display stack traces, SQL queries, paths or versions."}
+  exploit: {it: "L'attaccante provoca errori apposta per mappare l'applicazione e affinare l'attacco (es. SQLi error-based).", en: "The attacker triggers errors on purpose to map the application and refine attacks (e.g. error-based SQLi)."}
+  prevent: {it: "Messaggi generici per l'utente, dettagli solo nei log.", en: "Generic messages for users, details only in logs."}
+- id: 532
+  area: blue
+  name: {it: "Informazioni sensibili nei file di log", en: "Insertion of Sensitive Information into Log File"}
+  what: {it: "Password, token o dati personali finiscono nei log.", en: "Passwords, tokens or personal data end up in logs."}
+  exploit: {it: "Chi legge i log (anche con privilegi bassi, es. gruppo adm) ottiene credenziali.", en: "Anyone reading the logs (even with low privileges, e.g. the adm group) gets credentials."}
+  prevent: {it: "Mascherare i campi sensibili, limitare l'accesso ai log.", en: "Mask sensitive fields, restrict log access."}
+- id: 538
+  area: web
+  name: {it: "File sensibili in una cartella accessibile", en: "Insertion of Sensitive Information into Externally-Accessible File or Directory"}
+  what: {it: "Backup, dump o configurazioni sono salvati nella web root o in cartelle pubbliche.", en: "Backups, dumps or configs are stored in the web root or public folders."}
+  exploit: {it: "Con un fuzzing di file (backup.zip, .env, config.php.bak) l'attaccante li scarica.", en: "By fuzzing file names (backup.zip, .env, config.php.bak) the attacker downloads them."}
+  prevent: {it: "Niente file sensibili nella web root, regole di deny sul server web.", en: "No sensitive files in the web root, deny rules in the web server."}
+- id: 548
+  area: web
+  name: {it: "Directory listing attivo", en: "Exposure of Information Through Directory Listing"}
+  what: {it: "Il server web mostra l'elenco dei file di una cartella.", en: "The web server shows the list of files in a folder."}
+  exploit: {it: "L'attaccante sfoglia le cartelle e trova backup, script e file dimenticati.", en: "The attacker browses folders and finds backups, scripts and forgotten files."}
+  prevent: {it: "Disattivare l'autoindex (Options -Indexes, autoindex off).", en: "Disable autoindex (Options -Indexes, autoindex off)."}
+- id: 540
+  area: web
+  name: {it: "Informazioni sensibili nel codice sorgente", en: "Inclusion of Sensitive Information in Source Code"}
+  what: {it: "Il codice (anche lato client o in repository) contiene segreti o dettagli interni.", en: "Code (client-side or in repositories) contains secrets or internal details."}
+  exploit: {it: "JavaScript, .git esposto o repository pubblici rivelano chiavi API, endpoint nascosti e credenziali.", en: "JavaScript, an exposed .git folder or public repositories reveal API keys, hidden endpoints and credentials."}
+  prevent: {it: "Scansione dei segreti, niente segreti nel codice, bloccare /.git sul server.", en: "Secret scanning, no secrets in code, block /.git on the server."}
+- id: 615
+  area: web
+  name: {it: "Informazioni sensibili nei commenti", en: "Inclusion of Sensitive Information in Source Code Comments"}
+  what: {it: "Commenti HTML o JS contengono note interne, credenziali o percorsi.", en: "HTML or JS comments contain internal notes, credentials or paths."}
+  exploit: {it: "Visualizzando il sorgente della pagina l'attaccante trova indizi diretti.", en: "Viewing the page source gives the attacker direct clues."}
+  prevent: {it: "Rimuovere i commenti nel build di produzione, code review.", en: "Strip comments in production builds, code review."}
+- id: 359
+  area: web
+  name: {it: "Esposizione di dati personali", en: "Exposure of Private Personal Information"}
+  what: {it: "Dati personali sono accessibili a chi non dovrebbe vederli.", en: "Personal data is accessible to people who should not see it."}
+  exploit: {it: "Raccolta di dati per furto di identità, phishing mirato o ricatto.", en: "Data harvested for identity theft, targeted phishing or extortion."}
+  prevent: {it: "Minimizzazione, controllo accessi, cifratura, privacy by design.", en: "Minimization, access control, encryption, privacy by design."}
+- id: 668
+  area: web
+  name: {it: "Risorsa esposta alla sfera sbagliata", en: "Exposure of Resource to Wrong Sphere"}
+  what: {it: "Una risorsa (file, porta, servizio, bucket) è accessibile a un pubblico più ampio del previsto.", en: "A resource (file, port, service, bucket) is accessible to a wider audience than intended."}
+  exploit: {it: "Database senza password su internet, bucket S3 pubblici, servizi interni esposti.", en: "Password-less databases on the internet, public S3 buckets, internal services exposed."}
+  prevent: {it: "Inventario e revisione dell'esposizione, firewall, deny by default.", en: "Inventory and review exposure, firewalls, deny by default."}
+- id: 552
+  area: web
+  name: {it: "File accessibili a soggetti esterni", en: "Files or Directories Accessible to External Parties"}
+  what: {it: "File interni sono raggiungibili dall'esterno.", en: "Internal files are reachable from outside."}
+  exploit: {it: "L'attaccante scarica configurazioni, database SQLite, chiavi o log.", en: "The attacker downloads configs, SQLite databases, keys or logs."}
+  prevent: {it: "Separare file pubblici e privati, regole di accesso esplicite.", en: "Separate public and private files, explicit access rules."}
+- id: 497
+  area: web
+  name: {it: "Esposizione di informazioni di sistema", en: "Exposure of Sensitive System Information"}
+  what: {it: "Il sistema rivela dettagli interni: versioni, utenti, configurazioni (es. phpinfo, server-status).", en: "The system reveals internals: versions, users, configs (e.g. phpinfo, server-status)."}
+  exploit: {it: "L'attaccante sceglie exploit precisi per le versioni rivelate.", en: "The attacker picks exact exploits for the disclosed versions."}
+  prevent: {it: "Rimuovere pagine di diagnostica, nascondere banner di versione.", en: "Remove diagnostic pages, hide version banners."}

@@ -1,0 +1,926 @@
+# ISC2 CC Domain 2 - Security Governance (17.3%). Original questions mapped to the public
+# objective codes 2.1-2.4; no real exam item is reproduced. English only.
+questions:
+  # ---- 2.1 Plan Governance, Risk, and Compliance (GRC) ----
+  - id: c2-001
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: What does the acronym GRC stand for in security management?
+    options:
+      - Governance, Risk, and Compliance
+      - Groups, Roles, and Credentials
+      - Governance, Regulation, and Control
+      - Governance, Reporting, and Control
+    correct: 0
+    why: GRC stands for Governance, Risk, and Compliance, the discipline that aligns security decisions with business goals, risk appetite and legal duties.
+    why_opt:
+      - Correct - GRC is Governance, Risk, and Compliance.
+      - These are access-management terms, not GRC.
+      - Regulation is part of compliance; the R stands for Risk.
+      - Close, but the C is Compliance and the R is Risk.
+
+  - id: c2-002
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Which word in GRC refers to meeting external laws, regulations and contractual obligations?
+    options:
+      - Compliance
+      - Governance
+      - Risk
+      - Control
+    correct: 0
+    why: Compliance is the part of GRC concerned with adhering to applicable laws, regulations, standards and contracts.
+    why_opt:
+      - Correct - compliance is about meeting external obligations.
+      - Governance is about direction and oversight by leadership.
+      - Risk is about identifying and treating uncertainty.
+      - Control is a safeguard, not one of the three GRC pillars.
+
+  - id: c2-003
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: What is the main purpose of security governance?
+    options:
+      - To align security with the organization's business goals
+      - To configure firewalls and patch servers day by day
+      - To respond to incidents as soon as they are detected
+      - To certify that no breach can ever occur
+    correct: 0
+    why: Governance sets direction, assigns accountability and ensures security supports the organization's goals and risk appetite; it is a leadership function.
+    why_opt:
+      - Correct - governance directs security to serve business goals.
+      - This is security operations, carried out under governance.
+      - This is incident response.
+      - No activity can guarantee this.
+
+  - id: c2-004
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Which of these is a widely used cybersecurity framework an organization can adopt for GRC?
+    options:
+      - The NIST Cybersecurity Framework
+      - The OSI reference model
+      - The CVE list of publicly known vulnerabilities
+      - The Kerberos protocol
+    correct: 0
+    why: The NIST Cybersecurity Framework (and ISO/IEC 27001) are common frameworks that guide how an organization governs and manages cyber risk.
+    why_opt:
+      - Correct - the NIST CSF is a recognized cybersecurity framework.
+      - It describes network layers, not how to manage security.
+      - It names known flaws and does not guide a whole program.
+      - It authenticates users on a network.
+
+  - id: c2-005
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Why does an organization adopt a recognized security framework rather than inventing everything itself?
+    options:
+      - It provides a proven, structured baseline to build on
+      - It transfers the risk to the authors of the framework
+      - It is required by law in every country
+      - It names the exact security products to buy
+    correct: 0
+    why: A framework gives a tested, organized baseline of controls and processes, saving effort and improving consistency; it does not remove liability or guarantee safety.
+    why_opt:
+      - Correct - a framework offers a proven, structured baseline.
+      - Risk and legal responsibility stay with the organization.
+      - Most frameworks are voluntary, though some contracts demand them.
+      - Frameworks describe outcomes and controls, not brands.
+
+  - id: c2-006
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: An online shop ignores a mandatory data protection law and is then inspected. What is the most direct consequence?
+    options:
+      - Fines and orders to correct the problem
+      - Its internal security policies become void
+      - Its insurer takes over the duty to comply
+      - Its risk register is published by the regulator
+    correct: 0
+    why: Non-compliance with laws or regulations can bring fines, legal action and reputational harm; compliance is a core driver of a GRC program.
+    why_opt:
+      - Correct - Regulators can impose penalties and demand changes.
+      - Policies remain valid and may need to be updated.
+      - Insurance may cover some costs, but never the duty itself.
+      - Regulators do not publish a company's internal risk list.
+
+  - id: c2-007
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: In governance terms, who holds ultimate accountability for an organization's security posture?
+    options:
+      - Senior leadership and the board
+      - The security operations team
+      - The external auditor
+      - The vendor of the security tools
+    correct: 0
+    why: Accountability for security rests with senior leadership and the board; they set direction and own the risk, even when tasks are delegated.
+    why_opt:
+      - Correct - senior leadership and the board are ultimately accountable.
+      - The team carries out the work, but does not own the risk.
+      - Auditors assess and report, they do not own the risk.
+      - A vendor supplies a product, not accountability.
+
+  - id: c2-008
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: What is a GRC tool or platform typically used for?
+    options:
+      - To track risks, controls and compliance in one place
+      - To block malicious traffic at the edge of the company network
+      - To store and rotate administrator passwords
+      - To capture network packets for later analysis
+    correct: 0
+    why: GRC platforms centralize risk registers, control mappings, policies and compliance evidence so leadership can see the organization's posture.
+    why_opt:
+      - Correct - GRC tools centralize risk, control and compliance tracking.
+      - This is the job of a firewall or an IPS.
+      - This is privileged access management.
+      - This is network forensics.
+
+  # ---- 2.2 Redundancy: Business Continuity and Disaster Recovery ----
+  - id: c2-009
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What is the goal of a Business Continuity (BC) plan?
+    options:
+      - To keep critical functions running during a disruption
+      - To rebuild servers and their data after they have been lost
+      - To prevent every incident from happening
+      - To record every change made to a system
+    correct: 0
+    why: Business continuity focuses on keeping essential business functions operating (or quickly resuming them) during and after a disruptive event.
+    why_opt:
+      - Correct - BC keeps critical functions running through a disruption.
+      - This is disaster recovery, one part of the wider effort.
+      - Continuity assumes that disruptions will occur.
+      - This is change management.
+
+  - id: c2-010
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: How does Disaster Recovery (DR) differ from Business Continuity (BC)?
+    options:
+      - DR focuses on restoring IT systems after an event
+      - DR covers offices and staff, while BC covers only servers
+      - DR is prepared before an event, and BC after it
+      - DR is required by law, while BC is always optional
+    correct: 0
+    why: DR is the IT-centric subset that restores systems, data and infrastructure after a disaster; BC is the broader plan to keep the business operating.
+    why_opt:
+      - Correct - DR restores IT systems and data after an event.
+      - This is reversed; BC is the broader plan.
+      - Both are prepared in advance.
+      - Legal duties vary and can cover either one.
+
+  - id: c2-011
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What does the Recovery Time Objective (RTO) specify?
+    options:
+      - How long a system can be down before it must be restored
+      - How much data loss is acceptable, measured as elapsed time
+      - How often backups of the system must be taken
+      - How long old backups must be kept
+    correct: 0
+    why: RTO is the maximum acceptable time to restore a system or process after an outage; it drives how fast recovery capabilities must be.
+    why_opt:
+      - Correct - RTO is the target time to restore after an outage.
+      - Acceptable data loss over time is the RPO, not the RTO.
+      - Backup frequency follows from the RPO.
+      - This is a retention period.
+
+  - id: c2-012
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What does the Recovery Point Objective (RPO) describe?
+    options:
+      - The maximum amount of data loss measured in time
+      - The total time allowed to restore a failed service
+      - The number of backups kept off site
+      - The average time between two hardware failures
+    correct: 0
+    why: RPO defines how much data, expressed as a time span, the organization can afford to lose; it drives how often backups or replication must occur.
+    why_opt:
+      - Correct - RPO is the tolerable data loss, measured in time.
+      - The time to restore a service is the RTO.
+      - A count of off-site backups is not the RPO.
+      - This is the mean time between failures (MTBF).
+
+  - id: c2-013
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: An organization needs an RPO of one hour. Which practice best supports it?
+    options:
+      - Backing up or replicating data at least every hour
+      - A full backup every night, with a copy stored off site
+      - A standby site that can start within one hour
+      - Backup copies that are kept for only one hour
+    correct: 0
+    why: To lose at most an hour of data, the data must be captured at least that often, through hourly backups or continuous replication.
+    why_opt:
+      - Correct - hourly backup or replication meets a one-hour RPO.
+      - Up to a day of data could be lost.
+      - This helps the RTO, not the RPO.
+      - This is retention, not how often data is captured.
+
+  - id: c2-014
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What is the purpose of keeping backups at a separate off-site location?
+    options:
+      - So a local disaster cannot destroy both copies at once
+      - To make the backups run faster
+      - To avoid having to encrypt them
+      - To reduce the number of backup copies the team must keep
+    correct: 0
+    why: Off-site (or geographically separate) copies survive a fire, flood or theft that destroys the primary site, which is central to disaster recovery.
+    why_opt:
+      - Correct - separation protects a copy from a local disaster.
+      - Distance does not make a backup faster.
+      - Off-site copies should still be encrypted.
+      - Separation is about survival, not reducing backup count.
+
+  - id: c2-015
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Which backup type copies only the data that changed since the last full backup, each time?
+    options:
+      - Differential backup
+      - Full backup
+      - Incremental backup
+      - Mirror backup
+    correct: 0
+    why: A differential backup captures everything changed since the last full backup; an incremental captures changes since the last backup of any kind.
+    why_opt:
+      - Correct - a differential copies changes since the last full backup.
+      - A full backup copies everything every time.
+      - An incremental copies changes since the last backup of any kind.
+      - A mirror keeps an exact live copy, not change-based sets.
+
+  - id: c2-016
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Why should a disaster recovery plan be tested regularly rather than only written once?
+    options:
+      - Testing reveals gaps before a real disaster does
+      - Testing removes the need to document the steps
+      - Testing keeps the backup media from wearing out
+      - Testing shifts responsibility to the recovery vendor
+    correct: 0
+    why: Untested plans often fail under real conditions; exercises find missing steps, stale contacts and broken assumptions while the stakes are low.
+    why_opt:
+      - Correct - testing surfaces gaps before an actual event.
+      - The plan must be written down in any case.
+      - Media still age and need replacing.
+      - Responsibility stays with the organization.
+
+  - id: c2-017
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A fully equipped, ready-to-run alternate facility that can take over almost immediately is called what?
+    options:
+      - A hot site
+      - A cold site
+      - A warm site
+      - A backup vault
+    correct: 0
+    why: A hot site is staffed and running with current data, ready for near-immediate failover; a cold site is just space and power with little equipment.
+    why_opt:
+      - Correct - a hot site is ready for near-immediate takeover.
+      - A cold site has space and power, but no equipment ready.
+      - A warm site has some equipment, but needs time to load data and start.
+      - A vault stores copies of data and cannot run services.
+
+  - id: c2-018
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Which of the following is an example of redundancy that improves availability?
+    options:
+      - Two power supplies so the server runs if one fails
+      - A larger hard disk in the same server
+      - A new firewall that filters all traffic to the server
+      - A weekly report on the server's uptime
+    correct: 0
+    why: Redundancy means having a spare component so a single failure does not cause an outage; dual power supplies are a classic example.
+    why_opt:
+      - Correct - a second power supply removes a single point of failure.
+      - It adds space, but it is still a single disk.
+      - It adds protection, and is one more device that can fail.
+      - It measures availability without improving it.
+
+  - id: c2-019
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What is a single point of failure?
+    options:
+      - One component whose failure stops the whole system
+      - The first component to fail in a long outage
+      - A server fitted with two independent network adapters
+      - A backup that is stored in two different places
+    correct: 0
+    why: A single point of failure is any element with no backup, so its failure brings down the dependent system; redundancy removes it.
+    why_opt:
+      - Correct - it is a lone component whose failure stops everything.
+      - Order does not matter, only whether a spare exists.
+      - Two network cards is redundancy, the opposite of this.
+      - Two copies are redundancy, not a failure point.
+
+  - id: c2-020
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A Business Impact Analysis (BIA) is mainly used to do what?
+    options:
+      - Identify critical functions and the impact if they stop
+      - Estimate how attackers would try to enter the company network
+      - List the steps to rebuild each server
+      - Calculate the price of cyber insurance
+    correct: 0
+    why: A BIA identifies which functions are critical and the operational and financial impact of their disruption, guiding BC and DR priorities.
+    why_opt:
+      - Correct - a BIA ranks critical functions by impact of disruption.
+      - This is threat modeling.
+      - These belong in the disaster recovery plan.
+      - Insurers do this; a BIA looks at functions and impact.
+
+  # ---- 2.3 Security awareness ----
+  - id: c2-021
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: What is social engineering?
+    options:
+      - Manipulating people into unsafe actions or disclosures
+      - Testing how easily staff learn new software
+      - Exploiting software flaws in popular social media applications
+      - Collecting usage statistics from social networks
+    correct: 0
+    why: Social engineering attacks target people rather than technology, using deception to get secrets, access or actions; awareness training is the main defense.
+    why_opt:
+      - Correct - it manipulates people into unsafe disclosures or actions.
+      - This is usability testing.
+      - This attacks code, not people.
+      - This is data analysis and deceives nobody.
+
+  - id: c2-022
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A fraudulent email pretending to be from your bank and asking you to confirm your password is an example of what?
+    options:
+      - Phishing
+      - Smishing
+      - Vishing
+      - Pharming
+    correct: 0
+    why: Phishing uses deceptive messages, often email, to trick victims into revealing credentials or clicking malicious links.
+    why_opt:
+      - Correct - a deceptive bank email seeking your password is phishing.
+      - Smishing arrives as a text message.
+      - Vishing is done over a voice call.
+      - Pharming redirects victims to a fake site, for example through DNS.
+    refs: [deck:sfida-phishing, concept:blue.phish.signals]
+
+  - id: c2-023
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A phishing email mentions the employee's name, current project and manager. What is this kind of attack called?
+    options:
+      - Spear phishing
+      - Bulk phishing
+      - Pharming
+      - Quid pro quo
+    correct: 0
+    why: Spear phishing targets a specific individual with personalized detail, making it more convincing than mass phishing; whaling targets senior executives.
+    why_opt:
+      - Correct - a targeted, personalized phish is spear phishing.
+      - Bulk phishing is sent widely with no personal details.
+      - Pharming redirects traffic to a fake site and needs no personal message.
+      - This offers a favor or service in exchange for information.
+
+  - id: c2-024
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A social engineering attack carried out over a voice phone call is known as what?
+    options:
+      - Vishing
+      - Smishing
+      - Pharming
+      - Spamming
+    correct: 0
+    why: Vishing (voice phishing) uses phone calls to trick victims; smishing uses SMS text messages.
+    why_opt:
+      - Correct - voice-based phishing is vishing.
+      - Smishing uses SMS text messages, not calls.
+      - Pharming redirects victims to fake sites via DNS or hosts tricks.
+      - Spamming is sending unsolicited bulk messages.
+
+  - id: c2-025
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Following an authorized employee through a secured door without badging in yourself is called what?
+    options:
+      - Tailgating
+      - Shoulder surfing
+      - Dumpster diving
+      - Pretexting
+    correct: 0
+    why: Tailgating (or piggybacking) is a physical social engineering technique where an attacker slips through an access-controlled door behind someone.
+    why_opt:
+      - Correct - slipping in behind an authorized person is tailgating.
+      - This is watching someone type or read a secret.
+      - This is searching through discarded material.
+      - This is inventing a story to obtain information or trust.
+
+  - id: c2-026
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: An attacker leaves infected USB drives in a parking lot hoping someone plugs one in. This technique is called what?
+    options:
+      - Baiting
+      - Quid pro quo
+      - Pretexting
+      - Dumpster diving
+    correct: 0
+    why: Baiting lures a victim with something enticing, such as a dropped USB drive, that carries malware or triggers an unsafe action.
+    why_opt:
+      - Correct - a tempting dropped USB is a baiting attack.
+      - This offers a service or favor in exchange for information.
+      - This relies on an invented story told to the victim.
+      - This searches through discarded material.
+
+  - id: c2-027
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Why do attackers often add urgency ("act now or your account closes") to a phishing message?
+    options:
+      - Pressure makes people skip their normal caution
+      - Urgent words help the message pass the spam filter
+      - Urgency hides the real address of the sender
+      - Urgent mail is delivered faster by the server
+    correct: 0
+    why: Creating urgency or fear pushes victims to react fast and bypass verification, a core manipulation tactic in social engineering.
+    why_opt:
+      - Correct - urgency rushes people past their usual checks.
+      - They often have the opposite effect.
+      - The address in the header does not change.
+      - Servers do not read the tone of a message.
+
+  - id: c2-028
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: What is the safest response to an unexpected email link asking you to log in urgently?
+    options:
+      - Do not click; reach the site through a known address
+      - Open the link, but type a wrong password first
+      - Reply with your username to verify
+      - Forward it to every one of your coworkers immediately
+    correct: 0
+    why: Visiting the real site through a trusted bookmark or typed address avoids the attacker's link entirely; never confirm credentials from an unsolicited message.
+    why_opt:
+      - Correct - go to the site independently instead of clicking.
+      - The page may still infect the device or collect data.
+      - Replying with your username leaks information.
+      - Forwarding it spreads the risk rather than reducing it.
+
+  - id: c2-029
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Why is reusing the same password across many sites dangerous?
+    options:
+      - One breached site exposes all the others
+      - Sites share their password databases with each other
+      - It forces every site to use weaker encryption
+      - It turns off multi-factor authentication on them
+    correct: 0
+    why: If one site is breached, attackers try the stolen password elsewhere (credential stuffing), so reuse turns one leak into many compromises.
+    why_opt:
+      - Correct - a single breach then unlocks every reused account.
+      - They do not; attackers reuse what leaks from one.
+      - Reuse does not change how a site stores passwords.
+      - MFA settings do not depend on the password.
+    refs: [deck:hashes, concept:linux.hash.crack]
+
+  - id: c2-030
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: What is the main benefit of using a password manager?
+    options:
+      - It lets you use strong, unique passwords per site
+      - It makes a second login factor unnecessary
+      - It stops the websites you use from being breached
+      - It changes every password after each login
+    correct: 0
+    why: A password manager generates and stores long, unique passwords per site behind one strong master secret, so reuse and weak passwords are avoided.
+    why_opt:
+      - Correct - it enables unique strong passwords you need not memorize.
+      - MFA is still recommended, above all on the manager itself.
+      - It limits the damage, but cannot protect the sites.
+      - It stores passwords and does not rotate them at each use.
+
+  - id: c2-031
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Why is building a strong security culture important in an organization?
+    options:
+      - People are a common target, so their habits shape risk
+      - Culture lets the firm skip technical controls
+      - It moves legal responsibility from the firm to its staff
+      - A strong culture by itself guarantees nearly zero incidents
+    correct: 0
+    why: Since attackers frequently target people, everyday habits and a speak-up culture are a major factor in whether attacks succeed; technology alone is not enough.
+    why_opt:
+      - Correct - human habits strongly influence real-world risk.
+      - Culture complements technical controls, it does not replace them.
+      - Responsibility stays with the organization.
+      - No culture can guarantee zero incidents.
+
+  - id: c2-032
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: An attacker invents a believable false story to gain a target's trust before asking for information. This is called what?
+    options:
+      - Pretexting
+      - Baiting
+      - Tailgating
+      - Shoulder surfing
+    correct: 0
+    why: Pretexting is building a fabricated scenario or persona to lower the victim's guard and extract information or access.
+    why_opt:
+      - Correct - a fabricated backstory to gain trust is pretexting.
+      - Baiting uses a tempting object or offer.
+      - Tailgating is following someone through a secured door.
+      - This is watching someone enter a secret.
+
+  - id: c2-033
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A coworker gets an urgent text from an unknown number claiming to be the CEO asking for gift cards. What is the best first step?
+    options:
+      - Verify through a known, separate channel before acting
+      - Buy the gift cards immediately to be helpful
+      - Reply to the number with the card codes
+      - Ignore it and tell no one
+    correct: 0
+    why: Out-of-band verification (calling the known number, not replying to the message) defeats impersonation; urgent money requests are a classic scam pattern.
+    why_opt:
+      - Correct - confirm through a trusted, separate channel first.
+      - Buying immediately falls straight for the scam.
+      - Sending codes to the number hands money to the attacker.
+      - Reporting it helps others; staying silent does not.
+
+  - id: c2-034
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: What is "shoulder surfing"?
+    options:
+      - Watching someone enter a password or PIN nearby
+      - Searching through discarded papers to find passwords
+      - Following someone through a secured door
+      - Calling staff while posing as IT support
+    correct: 0
+    why: Shoulder surfing is observing a person directly (or via a camera) as they type credentials or sensitive data; privacy screens and awareness reduce it.
+    why_opt:
+      - Correct - it is observing someone enter secret data nearby.
+      - This is dumpster diving.
+      - This is tailgating.
+      - This is vishing with a pretext.
+
+  - id: c2-035
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: How does multi-factor authentication help even if a user is phished for their password?
+    options:
+      - The attacker still lacks the second factor to log in
+      - The stolen password expires after it has been used once
+      - The fake page cannot be opened by the user
+      - The password is never sent to the fake page
+    correct: 0
+    why: With MFA, a stolen password alone is not enough; the attacker still needs the second factor, which blocks many credential-theft attacks.
+    why_opt:
+      - Correct - MFA requires a second factor the phisher does not have.
+      - The password stays valid until it is changed.
+      - MFA does not block web pages.
+      - It was sent, which is why the second factor matters.
+
+  # ---- 2.4 Measure cybersecurity effectiveness ----
+  - id: c2-036
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: What is the purpose of a Key Risk Indicator (KRI)?
+    options:
+      - To give an early warning that risk is rising
+      - To record the financial losses after an incident
+      - To list the controls that are in place
+      - To rank employees by their training score
+    correct: 0
+    why: A KRI is a metric that signals changing risk levels early, such as a rising count of failed logins, so leaders can act before an incident.
+    why_opt:
+      - Correct - a KRI is an early-warning signal of rising risk.
+      - This looks back, while a KRI looks ahead.
+      - This is a control inventory.
+      - This measures people, not the level of risk.
+
+  - id: c2-037
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: What is the main purpose of a security dashboard or scorecard?
+    options:
+      - To present key metrics for leadership at a glance
+      - To store the evidence collected in an incident
+      - To replace the written security policies
+      - To give analysts the raw logs of every single system
+    correct: 0
+    why: Dashboards and scorecards summarize metrics visually so decision-makers can quickly understand security posture and trends and prioritize action.
+    why_opt:
+      - Correct - dashboards summarize metrics for quick oversight.
+      - Evidence needs a controlled store with chain of custody.
+      - Dashboards show results, while policies set the rules.
+      - This is the job of a log platform or SIEM.
+
+  - id: c2-038
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Which is an example of a useful, measurable security metric?
+    options:
+      - Percentage of systems patched within 30 days
+      - Number of security tools the company owns
+      - Number of pages in the security policy
+      - A general feeling that systems are safe
+    correct: 0
+    why: Good metrics are measurable and tied to risk or performance, such as patch coverage or mean time to detect; the others measure nothing meaningful.
+    why_opt:
+      - Correct - patch coverage within a window is a meaningful metric.
+      - Owning tools does not show whether they reduce risk.
+      - Length says nothing about results.
+      - A feeling cannot be measured or compared.
+
+  - id: c2-039
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Why should security metrics be reported to management regularly?
+    options:
+      - So decisions and funding are based on real data
+      - So auditors no longer need to visit the company
+      - So staff can be ranked by their mistakes
+      - So the chosen metrics never have to change
+    correct: 0
+    why: Regular reporting gives leaders an evidence base to steer investment, track progress and hold the program accountable, closing the governance loop.
+    why_opt:
+      - Correct - regular reporting informs decisions and funding.
+      - Audits are still required.
+      - Metrics guide the program and are not meant to blame people.
+      - Metrics are reviewed as goals and risks change.
+
+  - id: c2-040
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: A rising trend in "mean time to detect" an incident most likely indicates what?
+    options:
+      - Detection is getting slower and may need attention
+      - Incidents are being resolved more quickly
+      - Fewer incidents are taking place
+      - More systems are being monitored than in the past year
+    correct: 0
+    why: Mean time to detect measures how long threats go unnoticed; an increasing value means detection is worsening, a signal for leaders to investigate.
+    why_opt:
+      - Correct - a rising detection time means detection is slowing.
+      - Resolution time is a different metric.
+      - The metric measures time, not the number of incidents.
+      - Coverage is measured separately.
+
+  - id: c2-041
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: How does a Key Performance Indicator (KPI) generally differ from a Key Risk Indicator (KRI)?
+    options:
+      - A KPI gauges performance; a KRI warns of rising risk
+      - A KPI is set by law; a KRI is set by the company
+      - A KPI covers technology; a KRI covers only people
+      - A KPI looks at one year; a KRI looks at one day
+    correct: 0
+    why: KPIs track performance against goals (such as uptime), while KRIs give early warning of rising risk; both inform governance but answer different questions.
+    why_opt:
+      - Correct - KPIs gauge performance, KRIs flag rising risk.
+      - Both are chosen by the organization.
+      - Both can cover people, process and technology.
+      - The time span does not define them.
+
+  - id: c2-042
+    domain: "2.0"
+    objective: "2.4"
+    type: multi
+    prompt: Which TWO are characteristics of a good security metric? (Choose TWO.)
+    options:
+      - It is measurable
+      - It is tied to a risk or objective
+      - It is as complex as possible
+      - It always shows an improvement
+    correct: [0, 1]
+    why: Useful metrics are measurable and linked to a risk or goal, so they drive decisions. They should be simple to repeat and honest when results get worse.
+    why_opt:
+      - Correct - a good metric is measurable.
+      - Correct - a good metric maps to a risk or objective.
+      - Complex metrics are hard to repeat and explain.
+      - A useful metric must be able to show bad news.
+
+  - id: c2-043
+    domain: "2.0"
+    objective: "2.3"
+    type: multi
+    prompt: Which TWO are forms of social engineering? (Choose TWO.)
+    options:
+      - Phishing by email
+      - Tailgating through a secure door
+      - Exploiting an unpatched web server
+      - Guessing passwords with a script
+    correct: [0, 1]
+    why: Phishing and tailgating both rely on people's trust or courtesy. The other two attack systems directly.
+    why_opt:
+      - Correct - phishing is a message-based social engineering attack.
+      - Correct - tailgating exploits a person to gain physical entry.
+      - This attacks software and deceives nobody.
+      - This attacks the login page, not a person's trust.
+
+  - id: c2-044
+    domain: "2.0"
+    objective: "2.2"
+    type: multi
+    prompt: Which TWO metrics are central to disaster recovery planning? (Choose TWO.)
+    options:
+      - Recovery Time Objective (RTO)
+      - Recovery Point Objective (RPO)
+      - Annualized loss expectancy (ALE)
+      - Maximum password age
+    correct: [0, 1]
+    why: RTO (how fast to restore) and RPO (how much data loss is tolerable) are the core DR targets. The others do not describe recovery targets.
+    why_opt:
+      - Correct - RTO sets the restore-time target.
+      - Correct - RPO sets the tolerable data-loss target.
+      - It estimates yearly loss for risk analysis.
+      - This is a password setting, not a recovery metric.
+
+  - id: c2-045
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Backups run as a full copy on Sunday and incrementals every other night. The server dies on Thursday morning. What is needed to restore?
+    options:
+      - Sunday's full plus every incremental since
+      - Sunday's full plus Wednesday's incremental
+      - Wednesday's incremental alone
+      - Sunday's full backup alone
+    correct: 0
+    why: Incrementals are quick to make but slow to restore, because the whole chain is needed. A differential restore needs only the full and the latest differential.
+    why_opt:
+      - Correct - Each incremental holds only one day of changes.
+      - That would be enough only with differential backups.
+      - One incremental holds a single day of changes.
+      - This loses everything changed since Sunday.
+
+  - id: c2-046
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A standby site has power, cooling and floor space, but no servers installed. Which kind of site is it?
+    options:
+      - A cold site
+      - A warm site
+      - A hot site
+      - A mirrored site
+    correct: 0
+    why: Cold, warm and hot sites trade cost against recovery time. A cold site is cheapest but can take days or weeks to bring up.
+    why_opt:
+      - Correct - It is only the empty facility, cheap but slow to activate.
+      - A warm site already has some equipment in place.
+      - A hot site is fully equipped and nearly live.
+      - A mirrored site runs in parallel with the primary.
+
+  - id: c2-047
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A company can survive without its ordering system for at most three days. What is this limit called?
+    options:
+      - Maximum tolerable downtime
+      - Recovery point objective
+      - Mean time between failures
+      - Annualized rate of occurrence
+    correct: 0
+    why: The recovery time objective must be shorter than the maximum tolerable downtime, or recovery finishes too late to save the business.
+    why_opt:
+      - Correct - MTD is the longest outage the business can survive.
+      - RPO is about how much data may be lost.
+      - MTBF measures how reliable a component is.
+      - ARO is how often an event is expected each year.
+
+  - id: c2-048
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: A provider promises 99.9 percent uptime and a refund if it fails to deliver it. Which document contains this promise?
+    options:
+      - Service level agreement
+      - Memorandum of understanding
+      - Non-disclosure agreement
+      - Acceptable use policy
+    correct: 0
+    why: An SLA makes service expectations measurable and enforceable. Security terms such as breach notification times often belong there too.
+    why_opt:
+      - Correct - An SLA sets measurable targets and penalties.
+      - An MOU states shared intent, usually without penalties.
+      - An NDA protects confidential information.
+      - An AUP sets rules for people using company resources.
+
+  - id: c2-049
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A text message says a parcel is blocked and gives a link to pay a small fee. What is this attack called?
+    options:
+      - Smishing
+      - Vishing
+      - Whaling
+      - Pharming
+    correct: 0
+    why: The name changes with the channel, but the trick is the same. The safe move is to check the parcel on the courier's own site.
+    why_opt:
+      - Correct - It is phishing delivered by SMS or messaging.
+      - Vishing uses a voice call.
+      - Whaling targets senior executives.
+      - Pharming redirects users, for example by poisoning DNS.
+
+  - id: c2-050
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Finance staff approve wire transfers. Which training suits them best, beyond the general course?
+    options:
+      - Role-based training on payment fraud
+      - A longer version of the general course
+      - A course on writing secure code
+      - A course on configuring firewalls
+    correct: 0
+    why: Everyone needs general awareness, but roles with special access need training on their own threats, such as fake invoices and CEO fraud.
+    why_opt:
+      - Correct - It covers the attacks this role actually faces.
+      - More of the same does not address their special risk.
+      - This suits developers, not finance staff.
+      - This suits network administrators.
+
+  - id: c2-051
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: After phishing simulations, which figure best shows that staff are helping to defend the company?
+    options:
+      - The share of staff who report the message
+      - The number of messages that were sent
+      - The number of staff who finished the course
+      - The number of days since the last incident
+    correct: 0
+    why: A low click rate is good, but a high reporting rate is better. One fast report can protect everyone else who got the message.
+    why_opt:
+      - Correct - Reporting lets the security team react quickly.
+      - This measures effort, not behavior.
+      - This shows attendance, not behavior.
+      - This depends on many other factors.

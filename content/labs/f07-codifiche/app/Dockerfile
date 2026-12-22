@@ -1,0 +1,9 @@
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+RUN groupadd -r web && useradd -r -g web -s /usr/sbin/nologin web \
+ && mkdir -p /app/data \
+ && printf '%s\n' 'ACADEMY{placeholder}' > /app/data/flag.txt \
+ && chown -R web:web /app/data \
+ && chmod 0640 /app/data/flag.txt
+COPY server.py /app/server.py
+USER web
+CMD ["python3", "-u", "/app/server.py"]

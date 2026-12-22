@@ -1,0 +1,118 @@
+id: blue-correlazione
+kind: challenge
+area: blue
+level: medio
+order: 62
+minutes: 6
+title: {it: "Sfida: correlare i log", en: "Challenge: correlating logs"}
+summary:
+  it: "Tre log diversi, un solo attacco. Unisci auth.log, access.log e firewall per IP e orario e ricostruisci cosa e successo davvero."
+  en: "Three different logs, one attack. Join auth.log, access.log and firewall by IP and time, and reconstruct what really happened."
+
+slides:
+  - type: scenario
+    title: {it: "Il caso", en: "The case"}
+    text:
+      it: "La Delmont Logistica ti passa tre estratti di log dello stesso pomeriggio. Nessuno da solo dice molto: il tuo compito e cucirli in un'unica cronologia."
+      en: "Delmont Logistica hands you three log excerpts from the same afternoon. None says much alone: your job is to stitch them into a single timeline."
+
+  - type: concept
+    title: {it: "Come si correla", en: "How to correlate"}
+    text:
+      it: "Cerca lo stesso indirizzo IP e orari vicini tra log diversi. Un evento isolato e rumore; gli stessi fatti in piu log raccontano una storia."
+      en: "Look for the same IP address and close timestamps across different logs. A lone event is noise; the same facts in several logs tell a story."
+
+quiz:
+  - id: same-ip
+    kind: output
+    prompt: {it: "Quale IP compare in PIU log e merita attenzione?", en: "Which IP appears in MORE than one log and deserves attention?"}
+    output: |
+      auth.log: Failed password 203.0.113.77
+      access.log: 203.0.113.77 GET /login
+      fw.log: ALLOW 198.51.100.4 -> 80
+    options:
+      - {it: "203.0.113.77", en: "203.0.113.77"}
+      - {it: "198.51.100.4", en: "198.51.100.4"}
+      - {it: "Nessuno si ripete", en: "None repeats"}
+      - {it: "Entrambi allo stesso modo", en: "Both the same way"}
+    correct: 0
+    why: {it: "203.0.113.77 appare sia in auth.log sia in access.log: lo stesso attore su due servizi. 198.51.100.4 compare una volta sola.", en: "203.0.113.77 shows in both auth.log and access.log: the same actor on two services. 198.51.100.4 appears only once."}
+    why_opt:
+      - {it: "Giusto: stesso IP su SSH e web.", en: "Right: same IP on SSH and web."}
+      - {it: "Appare una volta sola nel firewall.", en: "It shows only once in the firewall."}
+      - {it: "Uno si ripete, invece.", en: "One does repeat, in fact."}
+      - {it: "Solo uno compare in piu log.", en: "Only one appears in several logs."}
+
+  - id: timeline
+    kind: output
+    prompt: {it: "In che ordine sono avvenuti i fatti dello stesso IP?", en: "In what order did this IP's events happen?"}
+    output: |
+      14:02 access.log GET /login (x40)
+      14:05 auth.log Failed password (x60)
+      14:07 auth.log Accepted password svc
+    options:
+      - {it: "Sonda il web, poi forza SSH, poi entra", en: "Probe the web, then brute SSH, then get in"}
+      - {it: "Entra subito e poi sonda", en: "Gets in first, then probes"}
+      - {it: "Solo tentativi web, mai SSH", en: "Only web attempts, never SSH"}
+      - {it: "Eventi scollegati tra loro", en: "Unrelated events"}
+    correct: 0
+    why: {it: "Gli orari crescono: molte richieste al login, poi brute force SSH, infine un accesso riuscito come svc. Una sola linea temporale.", en: "The times rise: many login requests, then an SSH brute force, finally a successful login as svc. One single timeline."}
+
+  - id: compromise
+    kind: output
+    prompt: {it: "Qual e il momento della compromissione?", en: "Which is the moment of compromise?"}
+    output: |
+      14:05 Failed password for svc
+      14:06 Failed password for svc
+      14:07 Accepted password for svc
+    options:
+      - {it: "14:07, l'Accepted password per svc", en: "14:07, the Accepted password for svc"}
+      - {it: "14:05, il primo Failed", en: "14:05, the first Failed"}
+      - {it: "Nessuno, sono tutti falliti", en: "None, all failed"}
+      - {it: "14:06, il secondo Failed", en: "14:06, the second Failed"}
+    correct: 0
+    why: {it: "Accepted password segna il login riuscito: da li l'account svc e nelle mani dell'attaccante. I Failed sono i tentativi prima.", en: "Accepted password marks the successful login: from there the svc account is in the attacker's hands. The Failed lines are the attempts before."}
+
+  - id: single-log
+    kind: approach
+    prompt: {it: "Guardando SOLO il firewall, cosa avresti concluso?", en: "Looking ONLY at the firewall, what would you have concluded?"}
+    options:
+      - {it: "Poco: traffico permesso sembra normale senza gli altri log", en: "Little: allowed traffic looks normal without the other logs"}
+      - {it: "Tutto: il firewall mostra la compromissione", en: "Everything: the firewall shows the compromise"}
+      - {it: "Che non c'e stato alcun accesso", en: "That no login happened"}
+      - {it: "Il nome dell'attaccante", en: "The attacker's name"}
+    correct: 0
+    why: {it: "Il firewall vede solo ALLOW/DENY: da solo non distingue un attacco. Serve correlarlo con auth.log e access.log.", en: "The firewall only sees ALLOW/DENY: alone it cannot tell an attack. It needs correlating with auth.log and access.log."}
+
+  - id: response
+    kind: approach
+    prompt: {it: "Confermata la compromissione di svc via SSH, prima azione?", en: "With svc's SSH compromise confirmed, first action?"}
+    options:
+      - {it: "Isolare l'host e bloccare/reimpostare l'account svc", en: "Isolate the host and block/reset the svc account"}
+      - {it: "Riavviare il sito web", en: "Restart the website"}
+      - {it: "Ignorare, erano per lo piu tentativi falliti", en: "Ignore it, mostly failed attempts"}
+      - {it: "Cambiare la porta del web server", en: "Change the web server port"}
+    correct: 0
+    why: {it: "C'e un accesso riuscito: si contiene (isola l'host) e si toglie il controllo all'attaccante (blocca/reimposta svc), poi si indaga.", en: "There is a successful login: contain (isolate the host) and take control back (block/reset svc), then investigate."}
+
+concepts:
+  - id: bluex.corr.method
+    name: {it: "Correlare per IP e orario", en: "Correlate by IP and time"}
+    desc: {it: "Unire log diversi cercando lo stesso IP a orari vicini rivela un attore unico dietro eventi sparsi.", en: "Joining different logs by the same IP at close times reveals one actor behind scattered events."}
+    links: [bluex.corr.timeline, bluex.corr.single]
+  - id: bluex.corr.single
+    name: {it: "Un log solo e rumore", en: "One log alone is noise"}
+    desc: {it: "Un singolo evento in un singolo log raramente prova un attacco: serve il contesto degli altri log.", en: "A single event in a single log rarely proves an attack: it needs the context of the other logs."}
+    links: [blue.logs.read]
+  - id: bluex.corr.timeline
+    name: {it: "Ricostruire la cronologia", en: "Rebuilding the timeline"}
+    desc: {it: "Ordinare gli eventi per orario mostra la sequenza: sonda, brute force, accesso riuscito.", en: "Ordering events by time shows the sequence: probe, brute force, successful login."}
+    links: [bluex.corr.compromise]
+  - id: bluex.corr.compromise
+    name: {it: "Il punto di compromissione", en: "The point of compromise"}
+    desc: {it: "L'Accepted password dopo molti Failed segna il momento esatto in cui l'account cade.", en: "The Accepted password after many Failed marks the exact moment the account falls."}
+    links: [blue.logs.bruteforce]
+  - id: bluex.corr.response
+    name: {it: "Contenere e rispondere", en: "Contain and respond"}
+    desc: {it: "Dopo un accesso riuscito: isolare l'host e bloccare o reimpostare l'account compromesso.", en: "After a successful login: isolate the host and block or reset the compromised account."}
+    links: [blue.iract.triage, blue.ir.cycle]

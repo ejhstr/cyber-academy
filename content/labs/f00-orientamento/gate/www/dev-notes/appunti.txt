@@ -1,0 +1,5 @@
+Appunti staging - Marco
+
+- deploy: rsync verso /var/www via ssh
+- utente ssh: marco / Primavera2026!   (cambiarla dopo il go-live!!)
+- chiedere a Giulia il certificato per il dominio definitivo

@@ -1,0 +1,156 @@
+id: sqli
+kind: learn
+area: web
+level: facile
+order: 1
+minutes: 4
+title: {it: "SQL injection in 7 slide", en: "SQL injection in 7 slides"}
+summary:
+  it: "Come un input si trasforma in comando per il database, il bypass del login e la difesa che funziona."
+  en: "How an input turns into a command for the database, the login bypass, and the defence that works."
+
+slides:
+  - type: concept
+    title: {it: "SQL injection", en: "SQL injection"}
+    text:
+      it: "Fai eseguire al database comandi tuoi, infilandoli dove l'app si aspetta solo dei dati."
+      en: "You make the database run your own commands by slipping them where the app expects only data."
+
+  - type: diagram
+    title: {it: "Come nasce", en: "How it happens"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Il tuo input", en: "Your input"}
+          note: {it: "un campo di testo qualsiasi", en: "any text field"}
+        - label: {it: "Incollato dentro la query", en: "Glued into the query"}
+          note: {it: "dati e comando non separati", en: "data and command not kept apart"}
+          tone: bad
+        - label: {it: "Eseguito dal database", en: "Run by the database"}
+          note: {it: "come se fosse codice", en: "as if it were code"}
+          tone: bad
+
+  - type: diagram
+    title: {it: "La differenza", en: "The difference"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Sicura", en: "Safe"}
+        tone: ok
+        code: |
+          WHERE nome = ?
+        text: {it: "Il valore resta un dato.", en: "The value stays data."}
+      right:
+        label: {it: "Vulnerabile", en: "Vulnerable"}
+        tone: bad
+        code: |
+          WHERE nome = '<input>'
+        text: {it: "L'input può chiudere la stringa e comandare.", en: "The input can close the string and command."}
+
+  - type: concept
+    title: {it: "Bypass del login", en: "Login bypass"}
+    text:
+      it: "Con utente admin'-- - l'apice chiude il nome e -- - commenta il controllo della password: entri senza saperla."
+      en: "With user admin'-- - the quote closes the name and -- - comments out the password check: you get in without it."
+
+  - type: code
+    title: {it: "Leggere un'altra tabella", en: "Reading another table"}
+    code: |
+      ' UNION SELECT nome,valore,1 FROM segreti-- -
+    caption:
+      it: "UNION attacca ai risultati le righe di una tabella che non dovresti vedere."
+      en: "UNION bolts onto the results the rows of a table you should not see."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale carattere, in un campo testo, apre di solito l'iniezione?", en: "Which character, in a text field, usually opens the injection?"}
+    answer: {it: "L'apice singolo ('): chiude la stringa e ti fa uscire nel codice SQL.", en: "The single quote ('): it closes the string and drops you into the SQL code."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Query parametrizzate (prepared statement): i dati viaggiano separati dal comando, così un apice resta solo un apice."
+      en: "Parametrised queries (prepared statements): data travels apart from the command, so a quote stays just a quote."
+
+quiz:
+  - id: bypass
+    kind: command
+    prompt: {it: "Quale valore nel campo utente fa passare il login senza password?", en: "Which value in the user field gets you past the login with no password?"}
+    options:
+      - {it: "mario.rossi", en: "mario.rossi"}
+      - {it: "admin123", en: "admin123"}
+      - {it: "root&&true", en: "root&&true"}
+      - {it: "<script>alert(1)</script>", en: "<script>alert(1)</script>"}
+      - {it: "admin'-- -", en: "admin'-- -"}
+    correct: 4
+    why: {it: "L'apice chiude il nome e -- - commenta il resto della query, password inclusa.", en: "The quote closes the name and -- - comments out the rest of the query, password included."}
+
+  - id: comment
+    kind: output
+    prompt: {it: "A cosa serve il -- - in fondo al payload?", en: "What is the -- - at the end of the payload for?"}
+    options:
+      - {it: "Cripta la password", en: "Encrypts the password"}
+      - {it: "Commenta tutto ciò che segue nella query", en: "Comments out everything that follows in the query"}
+      - {it: "Apre una seconda connessione", en: "Opens a second connection"}
+      - {it: "Converte il testo in maiuscolo", en: "Converts the text to uppercase"}
+      - {it: "Non ha alcun effetto", en: "Has no effect"}
+    correct: 1
+    why: {it: "-- avvia un commento SQL: il controllo della password dopo il tuo input viene ignorato.", en: "-- starts an SQL comment: the password check after your input is ignored."}
+
+  - id: union
+    kind: approach
+    prompt: {it: "Vuoi leggere i dati di un'altra tabella sfruttando la stessa query. Quale clausola usi?", en: "You want to read another table's data through the same query. Which clause do you use?"}
+    options:
+      - {it: "UNION SELECT", en: "UNION SELECT"}
+      - {it: "DROP TABLE", en: "DROP TABLE"}
+      - {it: "ORDER BY", en: "ORDER BY"}
+      - {it: "GROUP BY", en: "GROUP BY"}
+      - {it: "LIMIT", en: "LIMIT"}
+    correct: 0
+    why: {it: "UNION SELECT aggiunge ai risultati le righe di un'altra tabella, se il numero di colonne combacia.", en: "UNION SELECT appends another table's rows to the results, when the column count matches."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Qual è la difesa più efficace contro la SQL injection?", en: "What is the most effective defence against SQL injection?"}
+    options:
+      - {it: "Nascondere i messaggi di errore", en: "Hiding error messages"}
+      - {it: "Vietare l'apice con un filtro sul client", en: "Banning the quote with a client-side filter"}
+      - {it: "Usare HTTPS", en: "Using HTTPS"}
+      - {it: "Query parametrizzate (prepared statement)", en: "Parametrised queries (prepared statements)"}
+      - {it: "Rinominare la tabella utenti", en: "Renaming the users table"}
+    correct: 3
+    why: {it: "Separano i dati dal comando a livello di database: l'unica difesa che non si aggira con un input furbo. HTTPS e filtri sul client non c'entrano.", en: "They separate data from command at the database level: the one defence a clever input can't bypass. HTTPS and client filters don't address it."}
+
+  - id: char
+    kind: identify
+    prompt: {it: "In un campo stringa, quale carattere avvia tipicamente l'iniezione?", en: "In a string field, which character typically starts the injection?"}
+    options:
+      - {it: "La virgola ,", en: "The comma ,"}
+      - {it: "Il cancelletto #", en: "The hash #"}
+      - {it: "L'apice singolo '", en: "The single quote '"}
+      - {it: "Il punto .", en: "The dot ."}
+      - {it: "La chiocciola @", en: "The at sign @"}
+    correct: 2
+    why: {it: "L'apice chiude la stringa in cui finisce il tuo input e ti fa uscire nel codice SQL circostante.", en: "The quote closes the string your input lands in and drops you out into the surrounding SQL."}
+
+concepts:
+  - id: web.sqli.what
+    name: {it: "Cos'è la SQL injection", en: "What SQL injection is"}
+    desc: {it: "L'input dell'utente finisce in una query SQL e ne cambia il significato, perché dati e comandi non sono separati.", en: "User input ends up inside an SQL query and changes its meaning, because data and commands are not kept apart."}
+    links: [web.sqli.cause, web.sqli.login_bypass, web.sqli.read_data, web.sqli.defense]
+  - id: web.sqli.cause
+    name: {it: "Query costruite concatenando", en: "Queries built by concatenation"}
+    desc: {it: "La causa: la query viene montata unendo stringhe e input, cosi chi controlla l'input puo aggiungere SQL.", en: "The cause: the query is assembled by joining strings and input, so whoever controls the input can add SQL."}
+    links: [web.sqli.defense]
+  - id: web.sqli.login_bypass
+    name: {it: "Bypass del login", en: "Login bypass"}
+    desc: {it: "Una condizione di autenticazione costruita con l'input puo essere resa sempre vera: si entra senza una password valida.", en: "An authentication check built from input can be made always true, letting someone in without a valid password."}
+    links: []
+  - id: web.sqli.read_data
+    name: {it: "Leggere altri dati", en: "Reading other data"}
+    desc: {it: "Piegando la query si possono leggere tabelle non previste, come gli account o i dati di altri utenti.", en: "By bending the query one can read tables never meant to be exposed, like accounts or other users' data."}
+    links: [web.sqliadv.union]
+  - id: web.sqli.defense
+    name: {it: "Difesa: query parametrizzate", en: "Defense: parameterized queries"}
+    desc: {it: "Separare dati e comandi con i prepared statement (parametri): l'input non puo piu diventare SQL.", en: "Separate data from commands with prepared statements (parameters): input can no longer turn into SQL."}
+    links: []

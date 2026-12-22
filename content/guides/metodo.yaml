@@ -1,0 +1,92 @@
+id: metodo
+order: 2
+area: ""
+level: base
+minutes: 7
+title: {it: "Metodologia di un penetration test", en: "Penetration testing methodology"}
+summary:
+  it: "Le fasi di un attacco ordinato: ricognizione, enumerazione, accesso, escalation e report. Cosa fare quando sei bloccato."
+  en: "The phases of a methodical attack: recon, enumeration, access, escalation and report. What to do when you are stuck."
+body:
+  it: |
+    Un pentest non è una sequenza di trucchi: è un **metodo**. Chi segue sempre le stesse fasi trova le
+    vulnerabilità anche su sistemi che non ha mai visto.
+
+    ## 1. Scope e obiettivi
+    Leggi il briefing: quali reti sono in scope, cosa è vietato, qual è l'obiettivo. Attaccare fuori scope,
+    nel mondo reale, è un reato. Nei lab lo scope è sotto "Scope e rete".
+
+    ## 2. Ricognizione
+    Scopri **cosa esiste**: host vivi, porte aperte, servizi e versioni.
+    ```
+    nmap -sn 10.66.X.0/24            # chi risponde?
+    nmap -sV -sC -p- 10.66.X.10      # tutte le porte, versioni e script di base
+    ```
+    Annota tutto. Un appunto ordinato vale più di una scansione ripetuta dieci volte.
+
+    ## 3. Enumerazione
+    Per **ogni** servizio chiediti: *che cosa mi fa vedere senza credenziali?*
+    - **Web**: codice sorgente, `robots.txt`, header, cartelle nascoste, cookie, JavaScript.
+    - **FTP/SMB**: accesso anonimo o ospite? File leggibili?
+    - **SSH**: versione, utenti noti, password trovate altrove.
+    - **Banner**: nome e versione del software → cercali (`searchsploit nome versione`).
+
+    ## 4. Accesso iniziale
+    Usa ciò che hai trovato: credenziali, una vulnerabilità web, una password debole. La regola d'oro:
+    **prova ogni credenziale ovunque**. Le persone riusano le password.
+
+    ## 5. Escalation dei privilegi
+    Da utente normale a root (o ad amministratore). Vedi la guida *Privilege escalation Linux*.
+
+    ## 6. Report
+    Ogni problema trovato va documentato: cosa, dove, perché è grave, come si risolve. Vedi la guida
+    *Scrivere un report di pentest*.
+
+    ## Quando sei bloccato
+    1. **Torna all'enumerazione**: quasi sempre manca un'informazione, non una tecnica.
+    2. Hai scansionato **tutte** le porte (`-p-`) e anche UDP per i servizi tipici (`-sU --top-ports 20`)?
+    3. Rileggi gli appunti: nomi utente, nomi di file, versioni. Ogni dettaglio è un indizio.
+    4. Prova le cose semplici prima delle complicate: password ovvie, file di backup, pagine di default.
+    5. Solo dopo, un suggerimento. E se proprio non sai da dove partire, arrenditi e studia la soluzione:
+       rifarla a mano è comunque lavoro utile.
+  en: |
+    A pentest is not a bag of tricks: it is a **method**. Whoever always follows the same phases finds
+    vulnerabilities even on systems they have never seen.
+
+    ## 1. Scope and goals
+    Read the briefing: which networks are in scope, what is forbidden, what the goal is. Attacking out of
+    scope, in the real world, is a crime. In the labs the scope is under "Scope and network".
+
+    ## 2. Reconnaissance
+    Find out **what exists**: live hosts, open ports, services and versions.
+    ```
+    nmap -sn 10.66.X.0/24            # who answers?
+    nmap -sV -sC -p- 10.66.X.10      # all ports, versions and default scripts
+    ```
+    Write everything down. Tidy notes beat a scan repeated ten times.
+
+    ## 3. Enumeration
+    For **every** service ask: *what does it show me without credentials?*
+    - **Web**: page source, `robots.txt`, headers, hidden folders, cookies, JavaScript.
+    - **FTP/SMB**: anonymous or guest access? Readable files?
+    - **SSH**: version, known users, passwords found elsewhere.
+    - **Banners**: software name and version → look them up (`searchsploit name version`).
+
+    ## 4. Initial access
+    Use what you found: credentials, a web vulnerability, a weak password. The golden rule: **try every
+    credential everywhere**. People reuse passwords.
+
+    ## 5. Privilege escalation
+    From normal user to root (or administrator). See the *Linux privilege escalation* guide.
+
+    ## 6. Report
+    Every issue must be documented: what, where, why it matters, how to fix it. See the *Writing a
+    pentest report* guide.
+
+    ## When you are stuck
+    1. **Go back to enumeration**: you are almost always missing information, not a technique.
+    2. Did you scan **all** ports (`-p-`) and UDP for the usual services (`-sU --top-ports 20`)?
+    3. Reread your notes: user names, file names, versions. Every detail is a clue.
+    4. Try simple things before complex ones: obvious passwords, backup files, default pages.
+    5. Only then, a hint. And if you really do not know where to start, give up and study the solution:
+       redoing it by hand is still useful work.

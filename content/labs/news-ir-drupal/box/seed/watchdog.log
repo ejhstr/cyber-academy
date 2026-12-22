@@ -1,0 +1,12 @@
+# REPERTO / EVIDENCE - caso INC-2026-1251: registro eventi Drupal (dblog / watchdog) - host web-edge.
+# Esportazione del log applicativo di Drupal. EVIDENCE ONLY / solo prova - inert: qui nulla gira.
+# colonne / columns: data(ISO) | tipo/type | severita/severity | utente(uid)/user | IP | messaggio/message
+2026-12-15T20:58:33+00:00 | page not found | warning | Anonimo (0) | 192.0.2.8 | Pagina non trovata: /robots.txt
+2026-12-16T01:03:12+00:00 | cron | notice | Anonimo (0) | - | Esecuzione cron completata.
+2026-12-16T02:11:55+00:00 | access | warning | Anonimo (0) | 203.0.113.66 | Percorso critico raggiunto SENZA autenticazione: route user.admin_create (admin/people/create); il permesso 'administer users' non e' stato applicato.
+2026-12-16T02:12:18+00:00 | user | notice | Anonimo (0) | 203.0.113.66 | Nuovo utente creato: cms_support (uid 7).
+2026-12-16T02:12:19+00:00 | user | notice | Anonimo (0) | 203.0.113.66 | Ruoli modificati per l'utente cms_support: aggiunto il ruolo "administrator".
+2026-12-16T02:13:27+00:00 | user | notice | cms_support (7) | 203.0.113.66 | Sessione aperta per l'utente cms_support.
+2026-12-16T02:14:05+00:00 | system | notice | cms_support (7) | 203.0.113.66 | Esportazione completa della configurazione scaricata (config .tar.gz) da admin/config/development/configuration/full/export-download.
+2026-12-16T07:55:19+00:00 | user | notice | m.bianchi (3) | 10.66.53.40 | Sessione aperta per l'utente m.bianchi.
+2026-12-16T07:56:40+00:00 | content | notice | m.bianchi (3) | 10.66.53.40 | Articolo aggiornato: "Avvisi alla cittadinanza" (node 42).

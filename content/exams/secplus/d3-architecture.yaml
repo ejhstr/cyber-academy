@@ -1,0 +1,1181 @@
+# Domain 3.0 Security Architecture (19%)
+# 3.1 architecture models, 3.2 managing the security architecture,
+# 3.3 protecting data, 3.4 resilience and recovery
+questions:
+  # ---- 3.1 architecture models ----
+  - id: s3-003
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      Developers upload small functions that run only when an event arrives.
+      The cloud provider runs and patches all servers and operating systems
+      underneath. Which architecture is this?
+    options:
+      - Serverless
+      - Infrastructure as a service
+      - On-premises virtualization
+      - Air-gapped network
+    correct: 0
+    why: >-
+      In serverless computing the customer supplies only code. The provider
+      manages servers, OS and scaling, so the customer focuses on code,
+      permissions and data.
+    why_opt:
+      - Right. Code runs on demand with no servers to manage.
+      - Wrong. With IaaS the customer manages the operating systems.
+      - Wrong. On-premises means the company runs its own hardware.
+      - Wrong. An air gap is an isolated network, not a compute model.
+
+  - id: s3-004
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      A company runs virtual machines on an infrastructure as a service (IaaS)
+      platform. Under the shared responsibility model, who must patch the
+      guest operating systems?
+    options:
+      - The customer
+      - The cloud provider
+      - The hardware manufacturer
+      - The internet service provider
+    correct: 0
+    why: >-
+      In IaaS the provider secures the physical data center, hardware and
+      hypervisor. Everything from the guest OS upward is the customer's job.
+    why_opt:
+      - Right. The guest OS belongs to the customer in IaaS.
+      - Wrong. The provider stops at the hypervisor in IaaS.
+      - Wrong. The manufacturer does not run the customer's systems.
+      - Wrong. The ISP only carries network traffic.
+
+  - id: s3-005
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      A company keeps its customer database in its own data center but runs its
+      web front end on a public cloud provider, with a private link between
+      them. Which deployment model is this?
+    options:
+      - Hybrid cloud
+      - Community cloud
+      - Private cloud
+      - Public cloud
+    correct: 0
+    why: >-
+      Hybrid cloud combines on-premises or private infrastructure with public
+      cloud services, connected so that workloads can work together.
+    why_opt:
+      - Right. Private and public resources are combined.
+      - Wrong. A community cloud is shared by organizations with common needs.
+      - Wrong. A private cloud would keep everything in-house.
+      - Wrong. Part of the system stays on the company's own hardware.
+
+  - id: s3-006
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      Several regional hospitals share one cloud platform built for their
+      common regulatory requirements, and costs are split among them. Which
+      deployment model is this?
+    options:
+      - Community cloud
+      - Public cloud
+      - Hybrid cloud
+      - Private cloud
+    correct: 0
+    why: >-
+      A community cloud serves a group of organizations with shared concerns,
+      such as the same compliance rules, and they share its cost.
+    why_opt:
+      - Right. A specific group shares it for common needs.
+      - Wrong. A public cloud is open to any customer.
+      - Wrong. Nothing here combines private and public resources.
+      - Wrong. A private cloud serves a single organization.
+
+  - id: s3-007
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      A team defines its networks, firewalls and servers as template files kept
+      in version control and deploys them automatically. What is the main
+      security benefit of this Infrastructure as Code approach?
+    options:
+      - Configurations can be reviewed and rebuilt exactly
+      - Servers built from templates no longer need any patches
+      - All data is encrypted automatically
+      - Users no longer need multifactor authentication
+    correct: 0
+    why: >-
+      Code can be peer-reviewed, scanned for misconfigurations and deployed the
+      same way every time. The flip side is that a mistake in a template is
+      copied everywhere.
+    why_opt:
+      - Right. Changes are reviewable and deployments are consistent.
+      - Wrong. Systems built from templates still need patching.
+      - Wrong. Encryption happens only if the templates configure it.
+      - Wrong. IaC does not replace user authentication.
+
+  - id: s3-008
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      A plant's control network has no physical or wireless connection to any
+      other network. What is the most likely way for malware to reach it?
+    options:
+      - Removable media carried in by people
+      - Phishing emails from the internet
+      - A DDoS attack launched from a large botnet
+      - An exposed remote desktop port
+    correct: 0
+    why: >-
+      An air gap blocks network attacks, so attackers rely on people and
+      devices that cross the gap, such as USB drives or a contractor's laptop.
+    why_opt:
+      - Right. Media and devices brought in are the bridge.
+      - Wrong. There is no email path into an air-gapped network.
+      - Wrong. A botnet cannot reach a network with no connection.
+      - Wrong. No port can be reached from outside.
+
+  - id: s3-009
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      Why are security patches applied to industrial control systems much less
+      often than to office computers?
+    options:
+      - Downtime can halt production or create safety risks
+      - Industrial systems cannot have vulnerabilities
+      - Vendors forbid any change to industrial systems
+      - Industrial systems are always air-gapped by design and law
+    correct: 0
+    why: >-
+      In operational technology, availability and safety come first. Patches
+      must be tested carefully and scheduled for planned shutdowns.
+    why_opt:
+      - Right. Availability and safety drive OT patching.
+      - Wrong. OT systems have many known vulnerabilities.
+      - Wrong. Vendors certify patches; they do not forbid all change.
+      - Wrong. Many OT networks are connected, even if they should not be.
+
+  - id: s3-010
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      A large application is split into 40 microservices that call each other
+      through APIs. Which security concern grows the most?
+    options:
+      - Securing many service-to-service API calls
+      - Physical security of the office building
+      - Patching one large binary instead of many small ones
+      - Length of user passwords
+    correct: 0
+    why: >-
+      Each service exposes interfaces that need authentication, authorization
+      and encrypted transport. The internal attack surface grows with every
+      service.
+    why_opt:
+      - Right. More services mean more internal APIs to protect.
+      - Wrong. The architecture change does not affect the building.
+      - Wrong. Microservices replace the single binary, so this concern shrinks.
+      - Wrong. User password rules do not change with the architecture.
+
+  - id: s3-011
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      Guest Wi-Fi and the corporate network run on the same switches and
+      access points but are kept apart with separate VLANs and firewall rules.
+      What is this an example of?
+    options:
+      - Logical segmentation
+      - Physical segmentation
+      - Air-gapping
+      - Serverless isolation
+    correct: 0
+    why: >-
+      Logical segmentation separates traffic with configuration such as VLANs
+      and ACLs on shared hardware. Physical segmentation would use separate
+      devices and cables.
+    why_opt:
+      - Right. Configuration separates networks on shared hardware.
+      - Wrong. The same switches and access points carry both networks.
+      - Wrong. The networks still share hardware and are connected.
+      - Wrong. Serverless is a compute model, not network separation.
+    refs: [deck:rt-pivoting, concept:rt.piv.segment]
+
+  - id: s3-012
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      A law requires that personal data about the country's citizens be stored
+      only in data centers inside that country. Which business consideration
+      does this describe?
+    options:
+      - Data sovereignty
+      - Scalability
+      - Data deduplication
+      - Usability
+    correct: 0
+    why: >-
+      Data sovereignty means data is subject to the laws of the place where it
+      is stored. Cloud regions must be chosen to comply.
+    why_opt:
+      - Right. The law ties the data to a location.
+      - Wrong. Scalability is about growing capacity.
+      - Wrong. Deduplication removes duplicate copies to save space.
+      - Wrong. Usability is about how easy a system is to use.
+
+  - id: s3-013
+    domain: "3.0"
+    objective: "3.1"
+    type: multi
+    prompt: >-
+      A company uses a software as a service (SaaS) email platform. Which two
+      responsibilities remain with the company rather than the provider?
+    options:
+      - Managing user accounts and access rights
+      - Deciding what data is stored and how it is classified
+      - Patching the email application
+      - Physically securing the data center
+      - Maintaining the hypervisor
+    correct: [0, 1]
+    why: >-
+      In SaaS the provider runs everything up to the application. The customer
+      still owns its identities, its access settings and its data.
+    why_opt:
+      - Right. Who can log in and what they can do is the customer's job.
+      - Right. The customer always owns its data.
+      - Wrong. The provider patches the SaaS application.
+      - Wrong. The provider secures its data centers.
+      - Wrong. The provider runs the virtualization layer.
+
+  - id: s3-014
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: >-
+      To avoid depending on one vendor, a company runs workloads across two
+      different public cloud providers. What is a security drawback of this
+      multicloud approach?
+    options:
+      - Each provider's controls must be managed separately
+      - Data can never be moved out of a single cloud region
+      - Neither provider offers encryption
+      - It removes all redundancy
+    correct: 0
+    why: >-
+      Multicloud improves resilience and avoids lock-in, but every provider has
+      its own identity system, logging and settings, which adds complexity and
+      room for misconfiguration.
+    why_opt:
+      - Right. More platforms mean more to configure and monitor.
+      - Wrong. Multicloud does not force data into one region.
+      - Wrong. Both providers offer encryption services.
+      - Wrong. Multicloud adds redundancy rather than removing it.
+
+  # ---- 3.2 managing the security architecture ----
+  - id: s3-015
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      A company is deploying a public web server that must be reachable from
+      the internet. Where should it be placed?
+    options:
+      - In a screened subnet (DMZ)
+      - On the internal user LAN
+      - On the management network
+      - On the guest Wi-Fi network
+    correct: 0
+    why: >-
+      A screened subnet sits between the internet and the internal network.
+      If the public server is compromised, firewalls still separate it from
+      internal systems.
+    why_opt:
+      - Right. Public services go in a separate, filtered zone.
+      - Wrong. A compromise would land directly among internal hosts.
+      - Wrong. The management network must never be exposed.
+      - Wrong. Guest Wi-Fi is for visitors, not for hosting services.
+    refs: [deck:sfida-firewall, concept:net.fw.expose]
+
+  - id: s3-016
+    domain: "3.0"
+    objective: "3.2"
+    type: multi
+    prompt: >-
+      Which two actions reduce the attack surface of a new Linux server?
+    options:
+      - Disabling services the server does not need
+      - Removing default and unused accounts
+      - Opening extra ports for future use
+      - Enabling Telnet as a backup for SSH
+      - Granting all admins full root access
+    correct: [0, 1]
+    why: >-
+      Every running service and every account is a possible way in. Removing
+      what is not needed leaves fewer targets.
+    why_opt:
+      - Right. Fewer services means fewer things to attack.
+      - Right. Unused accounts are easy targets.
+      - Wrong. Open ports add attack surface.
+      - Wrong. Telnet sends credentials in clear text.
+      - Wrong. Broad root access increases risk.
+    refs: [deck:hardening, concept:blue.harden.mindset, lab:blue-harden]
+
+  - id: s3-017
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      The outer firewall comes from one vendor and the inner firewall from a
+      different vendor, so a single vendor flaw cannot open both layers. Which
+      principle is applied?
+    options:
+      - Vendor diversity
+      - Least privilege
+      - Fail open
+      - Data sovereignty
+    correct: 0
+    why: >-
+      Diversity uses different vendors or technologies so that one flaw or one
+      misconfiguration pattern does not defeat every layer at once.
+    why_opt:
+      - Right. Different vendors avoid a single shared weakness.
+      - Wrong. Least privilege limits rights, not vendors.
+      - Wrong. Fail open is a failure mode.
+      - Wrong. Data sovereignty is about where data is stored.
+
+  - id: s3-018
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      Before granting access to the HR application, the system checks that the
+      laptop has disk encryption on, the EDR agent running and current patches.
+      What is being checked?
+    options:
+      - Device health
+      - Geofencing
+      - Data masking
+      - Out-of-band management
+    correct: 0
+    why: >-
+      Zero Trust evaluates the device as well as the user. A healthy, managed
+      device is a condition for access.
+    why_opt:
+      - Right. The device's security posture is verified.
+      - Wrong. Geofencing uses location, not device state.
+      - Wrong. Masking hides parts of data.
+      - Wrong. Out-of-band management is a separate admin channel.
+
+  - id: s3-019
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      An inline intrusion prevention system sits in front of an online shop.
+      The business wants sales to continue if the IPS crashes, even without
+      inspection. How should the IPS be configured to fail?
+    options:
+      - Fail open
+      - Fail closed
+      - Fail forward
+      - Fail secure
+    correct: 0
+    why: >-
+      Fail open lets traffic pass when the device fails, which keeps
+      availability at the cost of security. Fail closed blocks everything.
+    why_opt:
+      - Right. Traffic keeps flowing when the IPS breaks.
+      - Wrong. Fail closed would stop all sales.
+      - Wrong. Fail forward is about finishing a failed change.
+      - Wrong. Fail secure blocks access when the device fails.
+
+  - id: s3-020
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      Network engineers need to reach switch and firewall consoles even when
+      the production network is down, through a separate dedicated network.
+      What is this called?
+    options:
+      - Out-of-band management
+      - In-band management
+      - Split tunneling
+      - Port mirroring
+    correct: 0
+    why: >-
+      Out-of-band management uses a separate path, such as a dedicated
+      management network or console server, so devices stay reachable during
+      outages.
+    why_opt:
+      - Right. A separate path reaches the devices.
+      - Wrong. In-band uses the production network itself.
+      - Wrong. Split tunneling is a VPN routing choice.
+      - Wrong. Port mirroring copies traffic for monitoring.
+
+  - id: s3-021
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      A company buys a cloud-delivered service that combines a secure web
+      gateway, a cloud access security broker and Zero Trust network access,
+      without the SD-WAN component. What is it called?
+    options:
+      - Security Service Edge (SSE)
+      - Network access control (NAC)
+      - Jump server
+      - Out-of-band management
+    correct: 0
+    why: >-
+      SSE is the security half of SASE, delivered from the cloud. It protects
+      users and data wherever they connect.
+    why_opt:
+      - Right. SWG, CASB and ZTNA delivered from the cloud.
+      - Wrong. NAC checks devices joining a local network.
+      - Wrong. A jump server is a single hardened admin host.
+      - Wrong. Out-of-band management is a separate admin network.
+
+  - id: s3-022
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      Administrators want a Windows service account whose long, complex
+      password is created and rotated automatically by the domain, so nobody
+      ever knows or types it. What should they use?
+    options:
+      - A group Managed Service Account (gMSA)
+      - A shared administrator account
+      - A local guest account
+      - A personal user account with a password that never expires
+    correct: 0
+    why: >-
+      A gMSA has a password that Active Directory manages and rotates. This
+      removes stale, shared passwords on service accounts.
+    why_opt:
+      - Right. AD manages and rotates its password.
+      - Wrong. Shared admin accounts break accountability.
+      - Wrong. Guest accounts are for occasional visitors and should be disabled.
+      - Wrong. Personal accounts should not run services.
+    refs: [deck:ad-kerberoasting, concept:adx.kerb.defense]
+
+  - id: s3-023
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      An employee has moved from sales to finance to HR over five years and
+      still has every permission from each role. What is this called?
+    options:
+      - Privilege creep
+      - Least privilege
+      - Separation of duties
+      - Job rotation
+    correct: 0
+    why: >-
+      Privilege creep is the slow build-up of rights that are never removed.
+      Regular access reviews catch it.
+    why_opt:
+      - Right. Rights pile up with each role change.
+      - Wrong. Least privilege is the goal being violated.
+      - Wrong. Separation of duties splits critical tasks.
+      - Wrong. Job rotation is the practice of moving people, not the problem.
+
+  - id: s3-024
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      All traffic from remote laptops, including normal web browsing, must pass
+      through the corporate security stack. How should the VPN be configured?
+    options:
+      - Full tunnel
+      - Split tunnel
+      - Site-to-site tunnel
+      - Clientless portal
+    correct: 0
+    why: >-
+      A full tunnel sends all traffic through the VPN, so company controls
+      inspect it. A split tunnel sends only corporate traffic through it.
+    why_opt:
+      - Right. Every packet goes through the corporate network.
+      - Wrong. Split tunnel lets internet traffic go directly.
+      - Wrong. Site-to-site links whole networks, not single laptops.
+      - Wrong. A clientless portal gives access to selected web apps only.
+    refs: [deck:net-tunneling, concept:netx.tun.what]
+
+  - id: s3-025
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      A messaging app encrypts each message on the sender's phone, and only the
+      recipient's phone can decrypt it. The provider's servers only relay
+      ciphertext. What does this provide?
+    options:
+      - End-to-end encryption
+      - Encryption only between phone and server
+      - Message hashing
+      - Tokenization
+    correct: 0
+    why: >-
+      With end-to-end encryption only the endpoints hold the keys. With
+      encryption only to the server, the provider could still read messages.
+    why_opt:
+      - Right. Only sender and recipient can read the content.
+      - Wrong. That would let the server read the messages.
+      - Wrong. Hashing cannot be reversed to read a message.
+      - Wrong. Tokenization replaces stored values with tokens.
+
+  - id: s3-026
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: >-
+      Payroll files are still sent to the bank with FTP, which exposes
+      credentials and data in clear text. Which protocol is the best
+      replacement?
+    options:
+      - SFTP
+      - TFTP
+      - Telnet
+      - HTTP
+    correct: 0
+    why: >-
+      SFTP runs over SSH, so both the login and the file contents are
+      encrypted in transit.
+    why_opt:
+      - Right. SSH encrypts the whole session.
+      - Wrong. TFTP has no authentication or encryption.
+      - Wrong. Telnet is a clear-text remote shell.
+      - Wrong. Plain HTTP is not encrypted.
+
+  - id: s3-027
+    domain: "3.0"
+    objective: "3.2"
+    type: multi
+    prompt: >-
+      In a Zero Trust architecture, which two things are checked for every
+      access request?
+    options:
+      - Strong authentication of the user
+      - Health and management state of the device
+      - Whether the request comes from inside the office
+      - Whether the user logged in earlier that day
+      - Which VLAN the device is connected to
+    correct: [0, 1]
+    why: >-
+      Zero Trust does not trust location. Each request is judged on who the
+      user is, the state of the device and the context.
+    why_opt:
+      - Right. Identity is verified for each request.
+      - Right. Device health is part of the decision.
+      - Wrong. Network location alone grants no trust.
+      - Wrong. An earlier login does not prove this request is safe.
+      - Wrong. VLAN membership is location, not trust.
+
+  # ---- 3.3 protecting data ----
+  - id: s3-002
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A payment processor replaces card numbers in its order database with
+      random values. Only a separate, tightly controlled system can map a value
+      back to the real card number. Which data protection method is this?
+    options:
+      - Tokenization
+      - Masking
+      - Hashing
+      - Data transposition
+    correct: 0
+    why: >-
+      Tokenization swaps sensitive data for a random token with no mathematical
+      link to it; the mapping lives only in a secured token vault, so a breach of
+      the order database exposes nothing usable.
+    why_opt:
+      - Right. Random tokens plus a protected vault that can reverse them.
+      - Wrong. Masking hides part of the value (like ****1234) and is not meant to be reversed.
+      - Wrong. A hash cannot be mapped back to the original, and card numbers are easy to brute-force.
+      - Wrong. Transposition only reorders the data, so the original can still be rebuilt from it.
+
+  - id: s3-028
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A reporting server decrypts customer records and holds them in memory
+      while it builds a monthly report. Which data state is this?
+    options:
+      - Data in use
+      - Data at rest
+      - Data in transit
+      - Data in escrow
+    correct: 0
+    why: >-
+      Data in use is being processed in memory or by the CPU. It is the
+      hardest state to protect, because it is usually decrypted.
+    why_opt:
+      - Right. The data is being actively processed.
+      - Wrong. At rest means stored on disk or other media.
+      - Wrong. In transit means moving across a network.
+      - Wrong. Escrow is about storing keys with a third party.
+
+  - id: s3-029
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A company enables TLS on all connections between its mobile app and its
+      API. Which data state does this protect?
+    options:
+      - Data in transit
+      - Data at rest
+      - Data in use
+      - Archived data
+    correct: 0
+    why: >-
+      TLS encrypts data while it moves over the network. Data on disk and in
+      memory needs other controls.
+    why_opt:
+      - Right. TLS protects data moving across the network.
+      - Wrong. Stored data needs disk or database encryption.
+      - Wrong. Data being processed needs other controls.
+      - Wrong. Archives are data at rest.
+
+  - id: s3-030
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      Call center agents see customers' card numbers as ****-****-****-4821
+      so they can confirm the card without seeing the full number. Which
+      method is used?
+    options:
+      - Masking
+      - Hashing
+      - Encryption
+      - Tokenization
+    correct: 0
+    why: >-
+      Masking hides part of a value for display while keeping enough to be
+      useful. It is not meant to be reversed by the person viewing it.
+    why_opt:
+      - Right. Part of the value is hidden on screen.
+      - Wrong. A hash would not show the last four digits.
+      - Wrong. Encrypted data would not show readable digits.
+      - Wrong. A token would replace the whole number.
+
+  - id: s3-031
+    domain: "3.0"
+    objective: "3.3"
+    type: multi
+    prompt: >-
+      Which two of the following are unstructured data?
+    options:
+      - Email messages
+      - Scanned images of signed contracts
+      - Customer rows in a SQL table
+      - Inventory records with fixed fields
+    correct: [0, 1]
+    why: >-
+      Unstructured data has no fixed schema, such as free text, images and
+      audio. Database rows with defined columns are structured.
+    why_opt:
+      - Right. Free text with no fixed fields.
+      - Right. Images have no predefined fields.
+      - Wrong. SQL tables have a defined schema.
+      - Wrong. Fixed fields make the data structured.
+
+  - id: s3-032
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      In a government classification scheme, which label applies to
+      information whose disclosure could cause exceptionally grave damage to
+      national security?
+    options:
+      - Top secret
+      - Secret
+      - Confidential
+      - Restricted
+    correct: 0
+    why: >-
+      Top secret is the highest level. Secret covers serious damage and
+      confidential covers damage.
+    why_opt:
+      - Right. The highest level, for exceptionally grave damage.
+      - Wrong. Secret is for serious damage.
+      - Wrong. Confidential is the lowest of the three.
+      - Wrong. Restricted is not the top level in such schemes.
+
+  - id: s3-033
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A company's published price list and press releases can be read by
+      anyone without harm. Which classification label fits them?
+    options:
+      - Public
+      - Confidential
+      - Restricted
+      - Sensitive
+    correct: 0
+    why: >-
+      Public data is approved for anyone. It still needs integrity protection,
+      so that nobody can alter it.
+    why_opt:
+      - Right. It is meant for everyone.
+      - Wrong. Confidential data must be protected from disclosure.
+      - Wrong. Restricted data is limited to specific people.
+      - Wrong. Sensitive data needs protection.
+
+  - id: s3-034
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      Which role is accountable for a data set, decides how it is classified
+      and approves who may access it?
+    options:
+      - Data owner
+      - Data custodian
+      - Data subprocessor
+      - Data operator
+    correct: 0
+    why: >-
+      The data owner, usually a business leader, is accountable for the data.
+      Custodians carry out the technical protection the owner decides on.
+    why_opt:
+      - Right. The owner decides classification and access.
+      - Wrong. The custodian implements the owner's decisions.
+      - Wrong. A subprocessor handles data for another processor.
+      - Wrong. An operator uses the data in daily work.
+
+  - id: s3-035
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A database administrator runs backups, applies the access permissions the
+      business has approved and keeps the database patched. Which data role
+      does the administrator perform?
+    options:
+      - Data custodian
+      - Data owner
+      - Data controller
+      - Data subject
+    correct: 0
+    why: >-
+      The custodian looks after the data day to day and applies the controls
+      that the owner has decided.
+    why_opt:
+      - Right. They implement the protection.
+      - Wrong. The owner decides; the custodian carries it out.
+      - Wrong. A controller decides why and how personal data is processed.
+      - Wrong. The data subject is the person the data is about.
+
+  - id: s3-036
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A retailer hires a payroll company to process employee salaries, and the
+      payroll company stores that data with a cloud hosting provider. What is
+      the hosting provider's role?
+    options:
+      - Data subprocessor
+      - Data controller
+      - Data owner
+      - Data steward
+    correct: 0
+    why: >-
+      The retailer is the controller, the payroll company is the processor,
+      and anyone the processor uses in turn is a subprocessor.
+    why_opt:
+      - Right. It processes data on behalf of a processor.
+      - Wrong. The retailer decides why the data is processed.
+      - Wrong. Ownership stays with the retailer.
+      - Wrong. A steward manages data quality and metadata.
+
+  - id: s3-037
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A company configures its mobile device management so that the HR app
+      refuses to open when the phone's GPS shows it is outside the country.
+      Which data handling technique is this?
+    options:
+      - Geofencing
+      - Data masking
+      - Tokenization
+      - Data transposition
+    correct: 0
+    why: >-
+      Geofencing uses the device location to allow or block actions, keeping
+      sensitive data inside approved areas.
+    why_opt:
+      - Right. Access depends on the device's location.
+      - Wrong. Masking hides parts of values.
+      - Wrong. Tokenization replaces values with tokens.
+      - Wrong. Transposition reorders data.
+
+  - id: s3-038
+    domain: "3.0"
+    objective: "3.3"
+    type: multi
+    prompt: >-
+      A policy says tax records are kept for 10 years and then shredded. Which
+      two phases of the data life cycle does the policy cover?
+    options:
+      - Retention
+      - Disposal
+      - Creation
+      - Distribution
+    correct: [0, 1]
+    why: >-
+      Keeping data for a set period is retention. Destroying it securely at
+      the end is disposal.
+    why_opt:
+      - Right. The 10-year period is retention.
+      - Right. Shredding is disposal.
+      - Wrong. Creation is when the record is made.
+      - Wrong. Distribution is sharing it with others.
+
+  - id: s3-039
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A hospital wants to share patient data with researchers. Before sharing,
+      it permanently removes names, addresses and ID numbers so records cannot
+      be tied back to patients. Which method is this?
+    options:
+      - Deidentification
+      - Tokenization
+      - Encryption
+      - Data transposition
+    correct: 0
+    why: >-
+      Deidentification removes or alters identifiers so the data no longer
+      points to a person. Tokenization and encryption can be reversed.
+    why_opt:
+      - Right. The identifiers are removed for good.
+      - Wrong. Tokens can be mapped back through the vault.
+      - Wrong. Encrypted data can be decrypted with the key.
+      - Wrong. Reordered data can still be put back together.
+
+  - id: s3-040
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: >-
+      A clinic's booking app stores patients' diagnoses and treatments. Which
+      category of data compliance applies most directly?
+    options:
+      - Health data
+      - Intellectual property
+      - Financial data
+      - Legal data
+    correct: 0
+    why: >-
+      Medical information is health data, which most countries protect with
+      specific laws and strict handling rules.
+    why_opt:
+      - Right. Diagnoses and treatments are health data.
+      - Wrong. Intellectual property covers designs, code and inventions.
+      - Wrong. No payment or account data is described.
+      - Wrong. Legal data covers cases and legal advice.
+
+  # ---- 3.4 resilience and recovery ----
+  - id: s3-001
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      After an outage, an online store can afford to lose at most the last 15
+      minutes of orders. Which recovery metric expresses this requirement?
+    options:
+      - Recovery point objective (RPO)
+      - Recovery time objective (RTO)
+      - Mean time to repair (MTTR)
+      - Mean time between failures (MTBF)
+    correct: 0
+    why: >-
+      The RPO is the maximum acceptable amount of data loss, measured back in
+      time from the failure. A 15-minute RPO means backups or replication must
+      capture changes at least every 15 minutes.
+    why_opt:
+      - Right. The RPO measures how much data, in time, you can afford to lose.
+      - Wrong. The RTO is how long the service may stay down, not how much data is lost.
+      - Wrong. MTTR is the average time to fix a failed component.
+      - Wrong. MTBF is the average time a component runs between failures.
+
+  - id: s3-041
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      A bank keeps a second data center with identical hardware and live
+      replicated data, ready to take over within minutes. What type of
+      recovery site is this?
+    options:
+      - Hot site
+      - Warm site
+      - Cold site
+      - Mobile site
+    correct: 0
+    why: >-
+      A hot site is fully equipped and current, so failover is fast. It is
+      also the most expensive option.
+    why_opt:
+      - Right. Ready to run with current data.
+      - Wrong. A warm site needs data restored and some setup.
+      - Wrong. A cold site has space and power but little else.
+      - Wrong. A mobile site is a portable unit, not described here.
+
+  - id: s3-042
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      A recovery site has power, network links and servers installed, but the
+      latest data must be restored from backups before it can serve users,
+      which takes hours to days. What type of site is this?
+    options:
+      - Warm site
+      - Hot site
+      - Cold site
+      - Active-active cluster
+    correct: 0
+    why: >-
+      A warm site sits between hot and cold. Hardware is ready, but data and
+      some configuration must be loaded first.
+    why_opt:
+      - Right. Equipped, but not running current data.
+      - Wrong. A hot site already has current data.
+      - Wrong. A cold site lacks installed equipment.
+      - Wrong. An active-active cluster serves users all the time.
+
+  - id: s3-043
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      The business decides the order system must be running again no more than
+      four hours after a disaster. Which metric does this define?
+    options:
+      - Recovery time objective (RTO)
+      - Recovery point objective (RPO)
+      - Mean time between failures (MTBF)
+      - Service level of the ISP
+    correct: 0
+    why: >-
+      The RTO is the maximum time a service may stay down. The RPO measures
+      how much data may be lost.
+    why_opt:
+      - Right. It limits how long the outage may last.
+      - Wrong. The RPO is about data loss, not downtime.
+      - Wrong. MTBF is how long a component usually runs before failing.
+      - Wrong. An ISP agreement covers connectivity only.
+
+  - id: s3-044
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      A disk vendor states that its drives run for 1.2 million hours on average
+      before they fail. Which metric is this?
+    options:
+      - Mean time between failures (MTBF)
+      - Mean time to repair (MTTR)
+      - Recovery time objective (RTO)
+      - Recovery point objective (RPO)
+    correct: 0
+    why: >-
+      MTBF measures reliability, the average running time between failures.
+      MTTR measures how long a repair takes.
+    why_opt:
+      - Right. The average running time before failure.
+      - Wrong. MTTR is the average repair time.
+      - Wrong. RTO is a business target for downtime.
+      - Wrong. RPO is a business target for data loss.
+
+  - id: s3-045
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      Web traffic is spread across four identical servers. When one fails,
+      the others keep serving users without interruption. Which solution is
+      this?
+    options:
+      - Load balancing
+      - Cold site
+      - Full backup
+      - Surge protection
+    correct: 0
+    why: >-
+      A load balancer shares requests among servers and stops sending traffic
+      to one that fails its health check.
+    why_opt:
+      - Right. Requests are shared, and failed nodes are skipped.
+      - Wrong. A cold site is a recovery location.
+      - Wrong. A backup is a copy of data, not live capacity.
+      - Wrong. Surge protection guards against power spikes.
+
+  - id: s3-046
+    domain: "3.0"
+    objective: "3.4"
+    type: multi
+    prompt: >-
+      A data center must keep running through a six-hour regional power
+      outage. Which two components are needed together?
+    options:
+      - Uninterruptible power supply (UPS)
+      - Power generator
+      - Surge protector
+      - Redundant power supply in each server
+      - Load balancer
+    correct: [0, 1]
+    why: >-
+      The UPS bridges the seconds or minutes until the generator starts. The
+      generator then supplies power for hours.
+    why_opt:
+      - Right. It covers the gap until the generator runs.
+      - Right. It supplies power for the long outage.
+      - Wrong. A surge protector does not supply power.
+      - Wrong. A second power supply still needs grid power.
+      - Wrong. A load balancer does not provide electricity.
+
+  - id: s3-047
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      After a ransomware attack, the company finds the attackers also deleted
+      its backups using a stolen admin account. Which backup feature would
+      have prevented this?
+    options:
+      - Immutability
+      - Compression
+      - Deduplication
+      - Incremental scope
+    correct: 0
+    why: >-
+      Immutable backups cannot be changed or deleted until their retention
+      period ends, even by an administrator account.
+    why_opt:
+      - Right. Nobody can alter or delete them early.
+      - Wrong. Compression only saves space.
+      - Wrong. Deduplication removes duplicate blocks.
+      - Wrong. Incremental backups still can be deleted.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: s3-048
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      During an incident, the team discovers that the nightly backups had been
+      failing silently for months and cannot be restored. Which practice would
+      have found this earlier?
+    options:
+      - Regular restoration testing
+      - Longer retention
+      - Faster network links
+      - More frequent full backups to tape
+    correct: 0
+    why: >-
+      A backup is only proven when it is restored. Regular test restores
+      reveal broken jobs before they are needed.
+    why_opt:
+      - Right. Restoring proves that the backups work.
+      - Wrong. Keeping broken backups longer does not help.
+      - Wrong. Speed does not reveal corrupted backups.
+      - Wrong. More backups can still fail silently.
+
+  - id: s3-049
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      The recovery site processes the same live transactions as production, and
+      the results are compared, while production keeps serving customers. Which
+      type of test is this?
+    options:
+      - Parallel processing
+      - Failover test
+      - Tabletop exercise
+      - Restoration of a single file
+    correct: 0
+    why: >-
+      A parallel test runs the recovery systems alongside production to check
+      their results, without switching users over.
+    why_opt:
+      - Right. Both systems run side by side.
+      - Wrong. A failover test actually switches to the backup system.
+      - Wrong. A tabletop exercise is a discussion, with no systems running.
+      - Wrong. A file restore tests backups, not the whole site.
+
+  - id: s3-050
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      Before a big sales event, the team estimates how much compute,
+      bandwidth and staff will be needed to handle three times the usual
+      traffic. What is this activity?
+    options:
+      - Capacity planning
+      - Tabletop exercise
+      - Change freeze
+      - Penetration testing
+    correct: 0
+    why: >-
+      Capacity planning makes sure people, technology and infrastructure can
+      handle expected demand, so the peak does not cause an outage.
+    why_opt:
+      - Right. Resources are sized for the expected load.
+      - Wrong. A tabletop exercise rehearses an incident.
+      - Wrong. A change freeze blocks changes during a period.
+      - Wrong. A penetration test looks for exploitable flaws.
+
+  - id: s3-051
+    domain: "3.0"
+    objective: "3.4"
+    type: single
+    prompt: >-
+      A cloud application adds new server instances when average CPU use stays
+      above 70 percent, and removes them when load drops. What feature is
+      this?
+    options:
+      - Autoscaling
+      - Clustering with a shared disk
+      - Hot site failover
+      - Snapshot backup
+    correct: 0
+    why: >-
+      Autoscaling adjusts capacity automatically based on demand. It improves
+      availability during peaks and saves money when traffic is low.
+    why_opt:
+      - Right. Instances are added and removed with load.
+      - Wrong. A cluster has a fixed set of nodes.
+      - Wrong. Failover moves service after a disaster.
+      - Wrong. A snapshot is a point-in-time copy.

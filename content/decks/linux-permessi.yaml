@@ -1,0 +1,185 @@
+id: linux-permessi
+kind: learn
+area: linux
+level: facile
+order: 30
+minutes: 5
+title: {it: "Permessi Linux", en: "Linux permissions"}
+summary:
+  it: "Leggere rwx in ls -l, contare i permessi in ottale e capire perché il minimo privilegio protegge il sistema."
+  en: "Read rwx in ls -l, count permissions in octal, and see why least privilege protects the system."
+
+slides:
+  - type: concept
+    title: {it: "Tre domande per ogni file", en: "Three questions per file"}
+    text:
+      it: "Chi può leggere, chi può scrivere, chi può eseguire? Linux lo decide per tre categorie: il proprietario (u), il gruppo (g) e tutti gli altri (o)."
+      en: "Who can read, who can write, who can execute? Linux decides it for three categories: the owner (u), the group (g) and everyone else (o)."
+
+  - type: code
+    title: {it: "Leggere ls -l", en: "Reading ls -l"}
+    code: |
+      $ ls -l report.txt
+      -rw-r----- 1 anna staff 2048 report.txt
+    caption:
+      it: "Il primo carattere è il tipo (- file, d cartella). Poi tre blocchi rwx: anna legge e scrive, il gruppo staff legge, gli altri niente."
+      en: "The first character is the type (- file, d directory). Then three rwx blocks: anna reads and writes, group staff reads, others nothing."
+
+  - type: diagram
+    title: {it: "Da lettere a numeri", en: "From letters to numbers"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "r = 4", en: "r = 4"}
+          note: {it: "lettura", en: "read"}
+          icon: file
+        - label: {it: "w = 2", en: "w = 2"}
+          note: {it: "scrittura", en: "write"}
+          icon: file
+        - label: {it: "x = 1", en: "x = 1"}
+          note: {it: "esecuzione", en: "execute"}
+          icon: terminal
+        - label: {it: "Somma per blocco", en: "Add per block"}
+          note: {it: "rw- = 6, r-- = 4, --- = 0: quindi 640", en: "rw- = 6, r-- = 4, --- = 0: so 640"}
+          tone: ok
+
+  - type: code
+    title: {it: "Cambiare i permessi", en: "Changing permissions"}
+    code: |
+      chmod 640 report.txt
+      chmod u+x script.sh
+      chown anna:staff report.txt
+    caption:
+      it: "chmod cambia i permessi, in numeri o in lettere (u+x: aggiungi l'esecuzione al proprietario). chown cambia proprietario e gruppo."
+      en: "chmod changes permissions, in numbers or letters (u+x: add execute for the owner). chown changes owner and group."
+
+  - type: diagram
+    title: {it: "Giusto e pericoloso", en: "Right and dangerous"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "640", en: "640"}
+        icon: lock
+        tone: ok
+        code: |
+          -rw-r-----
+        text: {it: "Solo chi serve: proprietario e gruppo.", en: "Only who needs it: owner and group."}
+      right:
+        label: {it: "777", en: "777"}
+        icon: users
+        tone: bad
+        code: |
+          -rwxrwxrwx
+        text: {it: "Chiunque legge, modifica ed esegue.", en: "Anyone reads, modifies and runs it."}
+
+  - type: concept
+    title: {it: "Le cartelle sono diverse", en: "Directories are different"}
+    text:
+      it: "Su una cartella r elenca i file, w crea e cancella, x permette di entrarci (cd). Per questo /tmp ha lo sticky bit (t): lì ognuno può cancellare solo i propri file."
+      en: "On a directory r lists files, w creates and deletes, x lets you enter it (cd). That's why /tmp has the sticky bit (t): there, everyone can delete only their own files."
+
+  - type: concept
+    title: {it: "Minimo privilegio", en: "Least privilege"}
+    text:
+      it: "Dai a utenti e servizi solo i permessi che servono. Chiavi SSH e file con password: 600. Script eseguiti da root: mai scrivibili da altri."
+      en: "Give users and services only the permissions they need. SSH keys and password files: 600. Scripts run by root: never writable by others."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quanto vale rwxr-x--- in ottale?", en: "What is rwxr-x--- in octal?"}
+    answer: {it: "750: rwx = 7, r-x = 5, --- = 0.", en: "750: rwx = 7, r-x = 5, --- = 0."}
+
+quiz:
+  - id: who-writes
+    kind: output
+    prompt: {it: "Secondo i permessi, chi può modificare questo file?", en: "According to the permissions, who can modify this file?"}
+    output: |
+      -rw-r--r-- 1 anna dev 1024 app.conf
+    options:
+      - {it: "Solo anna, la proprietaria", en: "Only anna, the owner"}
+      - {it: "anna e il gruppo dev", en: "anna and group dev"}
+      - {it: "Tutti gli utenti", en: "Every user"}
+      - {it: "Nessuno", en: "Nobody"}
+      - {it: "Solo il gruppo dev", en: "Only group dev"}
+    correct: 0
+    why: {it: "rw- per il proprietario, r-- per gruppo e altri: solo anna ha la w. (root fa eccezione: ignora i permessi.)", en: "rw- for the owner, r-- for group and others: only anna has the w. (root is the exception: it ignores permissions.)"}
+
+  - id: octal
+    kind: identify
+    prompt: {it: "Quale numero corrisponde a rw-r-----?", en: "Which number matches rw-r-----?"}
+    options:
+      - {it: "644", en: "644"}
+      - {it: "600", en: "600"}
+      - {it: "640", en: "640"}
+      - {it: "750", en: "750"}
+      - {it: "777", en: "777"}
+    correct: 2
+    why: {it: "rw- = 4+2 = 6, r-- = 4, --- = 0: fa 640. 644 darebbe la lettura anche agli altri.", en: "rw- = 4+2 = 6, r-- = 4, --- = 0: that's 640. 644 would also let others read."}
+
+  - id: ssh-key
+    kind: approach
+    prompt: {it: "Che permessi deve avere la tua chiave privata SSH?", en: "What permissions should your private SSH key have?"}
+    options:
+      - {it: "777", en: "777"}
+      - {it: "644", en: "644"}
+      - {it: "755", en: "755"}
+      - {it: "600", en: "600"}
+      - {it: "666", en: "666"}
+    correct: 3
+    why: {it: "600: solo tu leggi e scrivi. SSH rifiuta una chiave privata leggibile da altri e avvisa con UNPROTECTED PRIVATE KEY FILE.", en: "600: only you read and write. SSH refuses a private key that others can read, warning UNPROTECTED PRIVATE KEY FILE."}
+
+  - id: make-exec
+    kind: command
+    prompt: {it: "Vuoi rendere eseguibile script.sh solo per te. Quale comando?", en: "You want script.sh executable only for you. Which command?"}
+    options:
+      - {it: "chmod 777 script.sh", en: "chmod 777 script.sh"}
+      - {it: "chmod u+x script.sh", en: "chmod u+x script.sh"}
+      - {it: "chown u+x script.sh", en: "chown u+x script.sh"}
+      - {it: "chmod o+x script.sh", en: "chmod o+x script.sh"}
+      - {it: "chmod -x script.sh", en: "chmod -x script.sh"}
+    correct: 1
+    why: {it: "u+x aggiunge l'esecuzione solo al proprietario. 777 apre tutto a tutti, o+x la dà agli altri, -x la toglie, chown cambia il proprietario.", en: "u+x adds execute for the owner only. 777 opens everything to everyone, o+x gives it to others, -x removes it, chown changes the owner."}
+
+  - id: world-writable
+    kind: output
+    prompt: {it: "Root esegue questo script ogni notte. Qual è il problema?", en: "root runs this script every night. What's the problem?"}
+    output: |
+      -rwxrwxrwx 1 root root 512 backup.sh
+    options:
+      - {it: "È troppo grande", en: "It's too big"}
+      - {it: "Root non può eseguirlo", en: "root can't run it"}
+      - {it: "Manca il gruppo", en: "The group is missing"}
+      - {it: "Nessun problema", en: "No problem"}
+      - {it: "Chiunque può modificarlo: i suoi comandi girano da root", en: "Anyone can edit it: its commands run as root"}
+    correct: 4
+    why: {it: "La w finale significa che tutti possono scriverlo: chiunque aggiunga una riga la fa eseguire a root. La correzione: chmod 700 (o 755) e proprietario root.", en: "The trailing w means everyone can write it: anyone adding a line gets it run by root. The fix: chmod 700 (or 755) with root as owner."}
+
+  - id: dir-x
+    kind: identify
+    prompt: {it: "Su una cartella, cosa permette il bit x?", en: "On a directory, what does the x bit allow?"}
+    options:
+      - {it: "Eseguire i file che contiene", en: "Running the files inside it"}
+      - {it: "Entrare nella cartella e accedere ai file", en: "Entering the directory and reaching its files"}
+      - {it: "Cancellare la cartella", en: "Deleting the directory"}
+      - {it: "Rinominarla", en: "Renaming it"}
+      - {it: "Nasconderla", en: "Hiding it"}
+    correct: 1
+    why: {it: "Sulle cartelle x significa attraversarle: senza x non puoi fare cd né aprire i file dentro, anche se li vedi elencati con r.", en: "On directories x means traversing: without x you can't cd in or open the files inside, even if r lets you list them."}
+
+concepts:
+  - id: linux.perm.model
+    name: {it: "Leggere, scrivere, eseguire", en: "Read, write, execute"}
+    desc: {it: "Utente, gruppo, altri: tre permessi per tre categorie, e' il modello base dei file Linux.", en: "User, group, others: three permissions for three classes, the basic Linux file model."}
+    links: [linux.perm.octal, linux.perm.danger]
+  - id: linux.perm.octal
+    name: {it: "Lettere e numeri", en: "Letters and numbers"}
+    desc: {it: "rwx si traduce in 4/2/1: 755, 644, 600 dicono a colpo d'occhio chi puo' fare cosa.", en: "rwx maps to 4/2/1: 755, 644, 600 say at a glance who can do what."}
+    links: [linux.perm.sshkey]
+  - id: linux.perm.sshkey
+    name: {it: "Permessi di una chiave SSH", en: "SSH key permissions"}
+    desc: {it: "Una chiave privata deve essere 600: se e' leggibile da altri, SSH la rifiuta.", en: "A private key must be 600: if others can read it, SSH refuses to use it."}
+    links: []
+  - id: linux.perm.danger
+    name: {it: "Permessi pericolosi", en: "Dangerous permissions"}
+    desc: {it: "File scrivibili da tutti e bit SUID mal messi aprono la strada all'escalation.", en: "World-writable files and misplaced SUID bits open the way to escalation."}
+    links: []

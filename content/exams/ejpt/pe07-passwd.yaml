@@ -1,0 +1,86 @@
+# Lab pe07-passwd: management server 10.66.37.10, SSH access given (utente).
+questions:
+  - id: j-pe07-01
+    lab: pe07-passwd
+    domain: "2.0"
+    prompt: Which critical system file can every user write to?
+    answers: ["/etc/passwd"]
+    show: /etc/passwd
+    placeholder: /path/file
+    why: >-
+      ls -l /etc/passwd shows -rw-rw-rw-: anyone can add an account or change a uid.
+    refs: [lab:pe07-passwd, deck:linux-permessi, concept:linux.perm.danger]
+
+  - id: j-pe07-02
+    lab: pe07-passwd
+    domain: "2.0"
+    prompt: Which octal mode does that file have?
+    answers: ["666", "0666", "re:-?rw-rw-rw-"]
+    show: "666"
+    placeholder: mode
+    why: >-
+      rw for owner, group and others is 666. The correct mode is 644.
+    refs: [deck:linux-permessi, concept:linux.perm.octal]
+
+  - id: j-pe07-03
+    lab: pe07-passwd
+    domain: "3.0"
+    prompt: Which user ID must a new line in that file carry to get root privileges?
+    answers: ["0", "re:uid ?0", "zero"]
+    show: "0"
+    placeholder: uid
+    why: >-
+      The kernel checks the number, not the name: any account with uid 0 is root.
+    refs: [deck:privesc-linux, concept:privesc.linux.what]
+
+  - id: j-pe07-04
+    lab: pe07-passwd
+    domain: "3.0"
+    prompt: >-
+      Which tool installed on the server can produce a password hash for the new line?
+    answers: ["openssl", "re:openssl passwd.*"]
+    show: openssl
+    placeholder: tool
+    why: >-
+      openssl passwd -1 (or -6) gives a hash you can put in the second field; mkpasswd is
+      not installed.
+    refs: [deck:hashes, concept:linux.hash.what]
+
+  - id: j-pe07-05
+    lab: pe07-passwd
+    domain: "2.0"
+    prompt: >-
+      Which sshd_config directive stops you from logging in as root over SSH, so you use
+      su instead?
+    answers: ["permitrootlogin", "re:permitrootlogin( no)?"]
+    show: PermitRootLogin
+    placeholder: directive
+    why: >-
+      /etc/ssh/sshd_config sets PermitRootLogin no; su to your new account works locally.
+    refs: [deck:hardening, concept:blue.harden.ssh]
+
+  - id: j-pe07-06
+    lab: pe07-passwd
+    domain: "2.0"
+    prompt: >-
+      In a passwd line, which character in the password field means that the hash is in
+      /etc/shadow?
+    answers: ["x"]
+    show: x
+    placeholder: character
+    why: >-
+      x points to /etc/shadow. A hash written directly in /etc/passwd takes precedence,
+      which is why a writable passwd file is fatal.
+    refs: [deck:hashes, concept:linux.hash.what]
+
+  - id: j-pe07-07
+    lab: pe07-passwd
+    domain: "2.0"
+    prompt: Which file in utente's home hints at the misconfiguration?
+    answers: ["leggimi.txt", "re:(/home/utente/)?leggimi\\.txt"]
+    show: LEGGIMI.txt
+    placeholder: file name
+    why: >-
+      LEGGIMI.txt suggests checking the permissions of critical files with ls -l
+      /etc/passwd.
+    refs: [deck:linux-triage, concept:privesc.triage.method]

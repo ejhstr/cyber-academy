@@ -1,0 +1,61 @@
+==================================================================
+  SOC - RICHIESTA DI INTERVENTO / INCIDENT RESPONSE REQUEST
+  Caso / Case: INC-2026-1251
+==================================================================
+
+IT
+--
+Host: web-edge (10.66.53.10) - web server Drupal del portale del Comune di
+Valmarina (portale-valmarina.example). Dopo attivita' sospette di notte, il server
+e' stato isolato e questa e' una COPIA FORENSE: analizzala, non modificarla.
+Nessun servizio e' attivo (solo sshd): niente web, niente PHP, niente Drupal,
+niente database, niente cron. Le tracce lasciate sono REPERTI INERTI.
+Sei l'analista di incident response (utente 'analyst'): sei nel gruppo 'adm'
+(leggi i log e i reperti) e hai 'sudo'.
+
+CONTESTO
+  Gira voce di una CVE critica di Drupal core appena inserita nel catalogo
+  CISA KEV (sfruttata in-the-wild): una FUNZIONE CRITICA raggiungibile SENZA
+  autenticazione per un controllo di accesso configurato male. Verifica se e'
+  stato questo il punto di ingresso.
+
+RISPONDI identificando gli IOC:
+  1. quale CVE e' stata sfruttata?
+  2. a quale CLASSE di vulnerabilita' appartiene?
+  3. da quale indirizzo IP e' partito l'attacco?
+  4. quale ENDPOINT e' stato abusato (tornava 200 dove serviva l'autenticazione)?
+
+Trova poi (il SOC ha gia' isolato il materiale in /var/evidence/):
+  - l'INDICATORE chiave recuperato  -> flag "indicator"  (sudo cat /var/evidence/ioc.txt);
+  - il TOKEN dell'analisi di causa  -> flag "rootcause"  (sudo cat /var/evidence/rootcause.txt).
+
+Infine compila il REPORT: per ogni problema -> cosa, dove, perche' e' grave,
+COME SI RISPONDE (aggiornare Drupal alla versione corretta, rimuovere l'admin
+abusivo, revocare le sessioni, bloccare l'IP, segnalare entro la scadenza KEV).
+
+Log utili (sola lettura): /var/log/incident/access.log , /var/log/incident/watchdog.log
+Nota di analisi:          /var/evidence/analysis.txt
+
+EN
+--
+Host web-edge (10.66.53.10) is the Drupal web server of the Valmarina town
+portal. This is a FORENSIC COPY: analyse it, do not change it. Nothing is
+running (only sshd): no web, no PHP, no Drupal, no database, no cron. The traces
+left behind are INERT EVIDENCE. You are the incident-response analyst (user
+'analyst'): group 'adm' (read logs and evidence) and 'sudo'.
+
+A critical Drupal core CVE has just landed on CISA's KEV catalog (exploited in
+the wild): a CRITICAL function reachable WITHOUT authentication due to an
+incorrectly configured access control. Check whether that was the way in.
+
+Identify the IOCs (which CVE, which vulnerability class, the attacker IP, the
+abused endpoint that returned 200 where authentication was required), then
+recover the key indicator (flag "indicator", sudo cat /var/evidence/ioc.txt) and
+the root-cause token (flag "rootcause", sudo cat /var/evidence/rootcause.txt),
+and write the report: for each issue - what, where, why it matters, HOW TO
+RESPOND (upgrade Drupal to the fixed version, remove the rogue admin, revoke
+sessions, block the IP, report by the KEV due date).
+
+Useful logs (read-only): /var/log/incident/access.log , /var/log/incident/watchdog.log
+Analysis note:           /var/evidence/analysis.txt
+==================================================================

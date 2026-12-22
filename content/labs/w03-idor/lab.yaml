@@ -1,0 +1,173 @@
+id: w03-idor
+path: web
+area: web
+level: facile
+score: 4
+order: 3
+tags: [idor, bola, broken-access-control, authorization, forced-browsing]
+guides: [web-recon, metodo, report]
+cwes: [639, 284, 862]
+title: {it: "W03 · IDOR e controllo degli accessi", en: "W03 · IDOR and access control"}
+summary:
+  it: "Accedi come cliente normale a un portale fatture e leggi i documenti di altri cambiando un numero. Poi raggiungi un pannello amministrativo lasciato senza controlli."
+  en: "Log in as an ordinary customer on an invoice portal and read other people's documents by changing a number. Then reach an admin panel left with no checks."
+lesson:
+  it: |
+    ## Autenticazione contro autorizzazione
+    **Autenticazione** = provare chi sei (login). **Autorizzazione** = decidere cosa puoi *fare*. Un errore
+    di autorizzazione lascia un utente già autenticato accedere a dati o funzioni che non sono suoi.
+
+    ## IDOR (CWE-639)
+    *Insecure Direct Object Reference*: l'applicazione mostra un oggetto in base a un identificatore che
+    arriva dall'utente (`?id=5101`) **senza verificare che l'oggetto gli appartenga**. Cambiando il numero
+    si leggono i dati di altri. È la forma più comune di *Broken Object Level Authorization* (BOLA).
+    ```
+    /fattura?id=5101   # la tua
+    /fattura?id=5100   # di qualcun altro, se il controllo manca
+    ```
+    Gli identificatori sequenziali (5100, 5101, 5102…) rendono banale indovinare quelli vicini.
+
+    ## Accesso a funzioni senza controllo (CWE-284 / forced browsing)
+    A volte un pannello riservato non è linkato, ma l'indirizzo esiste lo stesso. Se il server non verifica
+    il **ruolo**, basta conoscere o indovinare il percorso (`/admin`) per entrare.
+
+    ## Come si cerca
+    - annota gli identificatori che vedi e prova i valori vicini;
+    - prova percorsi comuni non linkati: `/admin`, `/export`, `/api/...`;
+    - uno strumento come `ffuf` o `gobuster` enumera i percorsi nascosti.
+  en: |
+    ## Authentication vs authorization
+    **Authentication** = proving who you are (login). **Authorization** = deciding what you may *do*. An
+    authorization flaw lets an already-authenticated user reach data or functions that are not theirs.
+
+    ## IDOR (CWE-639)
+    *Insecure Direct Object Reference*: the app shows an object based on an identifier supplied by the user
+    (`?id=5101`) **without checking the object belongs to them**. Change the number and you read other
+    people's data. It is the most common form of *Broken Object Level Authorization* (BOLA).
+    ```
+    /fattura?id=5101   # yours
+    /fattura?id=5100   # someone else's, if the check is missing
+    ```
+    Sequential identifiers (5100, 5101, 5102…) make neighbours trivial to guess.
+
+    ## Reaching functions with no check (CWE-284 / forced browsing)
+    Sometimes a restricted panel is not linked, but the address exists anyway. If the server does not verify
+    the **role**, knowing or guessing the path (`/admin`) is enough to get in.
+
+    ## How to look
+    - note the identifiers you see and try nearby values;
+    - try common unlinked paths: `/admin`, `/export`, `/api/...`;
+    - a tool like `ffuf` or `gobuster` enumerates hidden paths.
+briefing:
+  it: |
+    Il portale clienti della **Ditta Verardi** è su **http://10.66.23.10/**. Ti è stato dato un account
+    cliente di prova:
+
+    - utente **mrossi** · password **autunno2025**
+
+    Obiettivi:
+    1. entra con l'account e **leggi la fattura riservata di un altro cliente**: contiene un codice di
+       accesso al portale fornitori (prima flag);
+    2. raggiungi il **pannello amministrativo** e la sua esportazione, che non dovrebbero essere accessibili
+       a un cliente, e recupera il **token amministrativo** (seconda flag);
+    3. indica di che **classe di vulnerabilità** si tratta.
+
+    Le flag hanno la forma `ACADEMY{...}`.
+  en: |
+    The customer portal of **Ditta Verardi** is at **http://10.66.23.10/**. You were given a test customer
+    account:
+
+    - user **mrossi** · password **autunno2025**
+
+    Goals:
+    1. log in and **read another customer's confidential invoice**: it holds an access code to the supplier
+       portal (first flag);
+    2. reach the **admin panel** and its export, which a customer should not be able to open, and recover
+       the **admin token** (second flag);
+    3. state which **vulnerability class** this is.
+
+    Flags look like `ACADEMY{...}`.
+networks:
+  - {name: lan, subnet: 10.66.23.0/24, attacker: true}
+hosts:
+  - {name: web, build: app, hostname: portale, ips: {lan: 10.66.23.10}, mem_mb: 48, cpus: 0.5}
+flags:
+  - {id: idor, title: {it: "Fattura di un altro cliente (IDOR)", en: "Another customer's invoice (IDOR)"}, points: 35, host: web, path: /app/data/idor.txt, owner: "web:web", mode: "0640"}
+  - {id: admin, title: {it: "Pannello admin senza controlli", en: "Admin panel with no checks"}, points: 30, host: web, path: /app/data/admin.txt, owner: "web:web", mode: "0640"}
+questions:
+  - {id: param, points: 5, prompt: {it: "Quale parametro dell'URL si cambia per vedere la fattura di un altro cliente?", en: "Which URL parameter do you change to see another customer's invoice?"}, answers: ["id", "?id", "re:\\bid\\b"]}
+  - {id: class, points: 5, prompt: {it: "Come si chiama la vulnerabilità che permette di leggere un oggetto altrui cambiando il suo identificatore? (sigla)", en: "What is the vulnerability that lets you read someone else's object by changing its identifier called? (acronym)"}, answers: ["idor", "bola", "re:insecure direct object"]}
+  - {id: adminpath, points: 5, prompt: {it: "Quale percorso non linkato dà accesso al pannello riservato?", en: "Which unlinked path reaches the restricted panel?"}, answers: ["/admin", "admin", "re:/admin/?"]}
+hints:
+  - {cost: 2, text: {it: "Dopo il login vai su 'Le mie fatture': gli URL sono tipo `/fattura?id=5101`. I numeri sono vicini tra loro — prova a scendere (5100).", en: "After login open 'My invoices': the URLs look like `/fattura?id=5101`. The numbers are close to each other — try going down (5100)."}}
+  - {cost: 3, text: {it: "Dal terminale, con il cookie di sessione: `curl -s -b cookie.txt 'http://10.66.23.10/fattura?id=5100'`. La fattura 5100 non è tua ma il server te la mostra lo stesso.", en: "From the terminal, with the session cookie: `curl -s -b cookie.txt 'http://10.66.23.10/fattura?id=5100'`. Invoice 5100 is not yours but the server shows it anyway."}}
+  - {cost: 5, text: {it: "Per la seconda flag prova a aprire direttamente `/admin` e poi `/admin/export`: non c'è nessun controllo del ruolo. `curl -s -b cookie.txt http://10.66.23.10/admin/export`.", en: "For the second flag open `/admin` directly and then `/admin/export`: there is no role check. `curl -s -b cookie.txt http://10.66.23.10/admin/export`."}}
+solution:
+  it: |
+    ## 1. Login e ricognizione
+    Accedi dal browser (o da terminale) con `mrossi:autunno2025`. Dopo il login la pagina **Le mie fatture**
+    elenca gli URL delle tue fatture, per esempio `/fattura?id=5101` e `/fattura?id=5102`.
+
+    Da terminale, salvando il cookie di sessione:
+    ```
+    curl -s -c cookie.txt -d 'utente=mrossi&password=autunno2025' http://10.66.23.10/login
+    curl -s -b cookie.txt http://10.66.23.10/fatture
+    ```
+
+    ## 2. IDOR sulla fattura (prima flag)
+    Gli identificatori sono sequenziali. Prova i valori vicini: oltre alle tue (5101, 5102) esiste la
+    **5100**, intestata a un altro cliente. Il server non verifica il proprietario:
+    ```
+    curl -s -b cookie.txt 'http://10.66.23.10/fattura?id=5100'
+    ```
+    Nel campo *Note* compare il codice di accesso al portale fornitori: la flag `idor`.
+
+    ## 3. Accesso admin senza controlli (seconda flag)
+    Il pannello `/admin` non è linkato per un cliente, ma l'indirizzo risponde comunque e non controlla il
+    ruolo. La sua esportazione contiene il token amministrativo:
+    ```
+    curl -s -b cookie.txt http://10.66.23.10/admin
+    curl -s -b cookie.txt http://10.66.23.10/admin/export
+    ```
+    `ADMIN_TOKEN=...` è la flag `admin`.
+
+    ## 4. Nel report
+    - **IDOR / BOLA** (CWE-639): l'oggetto viene restituito per id senza verificare che appartenga
+      all'utente. Rimedio: controllare sempre la proprietà (`WHERE id=? AND owner=?`), o usare identificatori
+      non indovinabili **in aggiunta** al controllo di proprietà.
+    - **Broken access control** (CWE-284): funzioni riservate raggiungibili da chiunque sia autenticato.
+      Rimedio: verificare il ruolo lato server su ogni endpoint, negando per impostazione predefinita.
+  en: |
+    ## 1. Login and recon
+    Log in (browser or terminal) with `mrossi:autunno2025`. After login the **My invoices** page lists the
+    URLs of your invoices, e.g. `/fattura?id=5101` and `/fattura?id=5102`.
+
+    From the terminal, saving the session cookie:
+    ```
+    curl -s -c cookie.txt -d 'utente=mrossi&password=autunno2025' http://10.66.23.10/login
+    curl -s -b cookie.txt http://10.66.23.10/fatture
+    ```
+
+    ## 2. IDOR on the invoice (first flag)
+    Identifiers are sequential. Try neighbours: besides yours (5101, 5102) there is **5100**, billed to a
+    different customer. The server does not verify ownership:
+    ```
+    curl -s -b cookie.txt 'http://10.66.23.10/fattura?id=5100'
+    ```
+    The *Notes* field shows the supplier-portal access code: the `idor` flag.
+
+    ## 3. Admin access with no checks (second flag)
+    The `/admin` panel is not linked for a customer, but the address answers anyway and does not check the
+    role. Its export holds the admin token:
+    ```
+    curl -s -b cookie.txt http://10.66.23.10/admin
+    curl -s -b cookie.txt http://10.66.23.10/admin/export
+    ```
+    `ADMIN_TOKEN=...` is the `admin` flag.
+
+    ## 4. In the report
+    - **IDOR / BOLA** (CWE-639): the object is returned by id without checking it belongs to the user. Fix:
+      always check ownership (`WHERE id=? AND owner=?`), or use unguessable identifiers **in addition** to the
+      ownership check.
+    - **Broken access control** (CWE-284): restricted functions reachable by any authenticated user. Fix:
+      verify the role server-side on every endpoint, denying by default.

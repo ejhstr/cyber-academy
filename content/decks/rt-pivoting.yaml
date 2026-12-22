@@ -1,0 +1,211 @@
+id: rt-pivoting
+kind: learn
+area: redteam
+level: difficile
+order: 48
+minutes: 6
+title: {it: "Pivoting nella rete interna", en: "Pivoting into the internal network"}
+summary:
+  it: "Il bersaglio su :8080 vive in una rete interna che da fuori non è raggiungibile. Un host jump sta su entrambe le reti: lo usi come ponte. Con il port forwarding di SSH, locale -L o dinamico -D, arrivi al servizio interno passando dal jump."
+  en: "The target on :8080 lives on an internal network unreachable from outside. A jump host sits on both networks: you use it as a bridge. With SSH port forwarding, local -L or dynamic -D, you reach the internal service through the jump."
+
+slides:
+  - type: concept
+    title: {it: "Il bersaglio irraggiungibile", en: "The unreachable target"}
+    text:
+      it: "Hai una shell sull'host di bordo, ma il servizio che ti interessa, 10.10.10.5:8080, vive nella rete interna 10.10.10.0/24. Dalla tua macchina quell'indirizzo non risponde: non c'è rotta. Devi passare da dentro."
+      en: "You have a shell on the edge host, but the service you want, 10.10.10.5:8080, lives on the internal network 10.10.10.0/24. From your machine that address does not answer: there is no route. You have to come from inside."
+
+  - type: concept
+    title: {it: "L'host jump a due schede", en: "The dual-homed jump host"}
+    text:
+      it: "L'host jump è speciale: ha due interfacce. Una sul bordo, 203.0.113.10, che tu raggiungi; una interna, 10.10.10.1, sulla stessa rete del bersaglio. È l'unico host che vede entrambe le reti. Per questo diventa il tuo punto di pivot."
+      en: "The jump host is special: it has two interfaces. One on the edge, 203.0.113.10, which you can reach; one internal, 10.10.10.1, on the same network as the target. It is the only host that sees both networks. That is why it becomes your pivot."
+
+  - type: diagram
+    title: {it: "La direzione del tunnel", en: "The direction of the tunnel"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Attaccante", en: "Attacker"}
+          note: {it: "nessuna rotta verso 10.10.10.0/24", en: "no route to 10.10.10.0/24"}
+          tone: warn
+          icon: user
+        - label: {it: "Host jump :22", en: "Jump host :22"}
+          note: {it: "bordo 203.0.113.10 + interno 10.10.10.1", en: "edge 203.0.113.10 + internal 10.10.10.1"}
+          icon: server
+        - label: {it: "Bersaglio :8080", en: "Target :8080"}
+          note: {it: "solo 10.10.10.5, interno", en: "only 10.10.10.5, internal"}
+          tone: bad
+          icon: server
+
+  - type: concept
+    title: {it: "Perché il bordo non arriva dentro", en: "Why the edge cannot reach inside"}
+    text:
+      it: "La rete interna è segmentata: un firewall e l'assenza di rotta impediscono al traffico esterno di entrare. È una difesa voluta. Solo l'host jump, con una scheda su ciascuna rete, può inoltrare. Il tunnel non viola la segmentazione: la sfrutta attraverso un host già autorizzato."
+      en: "The internal network is segmented: a firewall and the lack of a route stop external traffic from entering. It is a deliberate defence. Only the jump host, with one interface on each network, can forward. The tunnel does not break segmentation: it rides it through a host already allowed in."
+
+  - type: code
+    title: {it: "Forwarding locale: -L", en: "Local forwarding: -L"}
+    code: |
+      # apri la porta locale 8080 verso
+      # 10.10.10.5:8080 passando dal jump
+      $ ssh -L 8080:10.10.10.5:8080 \
+          deploy@203.0.113.10
+      # ora nel browser: localhost:8080
+    caption:
+      it: "-L lega una porta sulla TUA macchina a un indirizzo raggiungibile DAL jump. Tu apri localhost:8080, il jump contatta 10.10.10.5."
+      en: "-L binds a port on YOUR machine to an address reachable BY the jump. You open localhost:8080, the jump contacts 10.10.10.5."
+
+  - type: code
+    title: {it: "Forwarding dinamico: -D", en: "Dynamic forwarding: -D"}
+    code: |
+      # proxy SOCKS sulla porta locale 1080
+      $ ssh -D 1080 deploy@203.0.113.10
+      # instrada gli strumenti dal proxy
+      $ proxychains nmap -sT 10.10.10.5
+    caption:
+      it: "-D apre un proxy SOCKS: non una sola porta, ma qualsiasi destinazione interna. proxychains spinge i tuoi strumenti dentro la rete."
+      en: "-D opens a SOCKS proxy: not a single port, but any internal destination. proxychains pushes your tools into the network."
+
+  - type: recall
+    title: {it: "Chi è il pivot?", en: "Which host is the pivot?"}
+    prompt:
+      it: "Tre host: la tua macchina, l'host jump (203.0.113.10 e 10.10.10.1), il bersaglio (10.10.10.5). Quale è il pivot e in che verso parte il tunnel?"
+      en: "Three hosts: your machine, the jump host (203.0.113.10 and 10.10.10.1), the target (10.10.10.5). Which is the pivot and which way does the tunnel go?"
+    answer:
+      it: "Il pivot è l'host jump: ha una scheda su entrambe le reti. Il tunnel parte da te verso il jump (SSH in uscita, porta 22), e da lì il jump raggiunge il bersaglio interno."
+      en: "The pivot is the jump host: it has an interface on both networks. The tunnel goes from you to the jump (outbound SSH, port 22), and from there the jump reaches the internal target."
+
+  - type: concept
+    title: {it: "La difesa: segmentare", en: "The defence: segmentation"}
+    text:
+      it: "La segmentazione resta la difesa giusta: tiene il bersaglio fuori portata da fuori. Il pivot funziona solo perché il jump è compromesso e vede entrambe le reti. Riduci gli host dual-homed, rafforza il jump, limita in uscita cosa può contattare la rete interna e monitora gli inoltri sospetti."
+      en: "Segmentation stays the right defence: it keeps the target out of reach from outside. The pivot works only because the jump is compromised and sees both networks. Reduce dual-homed hosts, harden the jump, limit what the internal network may contact outbound, and monitor for suspicious forwarding."
+
+quiz:
+  - id: pivot-host
+    kind: identify
+    prompt: {it: "Nella rete descritta, quale host è il pivot?", en: "In the described network, which host is the pivot?"}
+    options:
+      - {it: "La tua macchina esterna", en: "Your external machine"}
+      - {it: "L'host jump con una scheda su ciascuna rete", en: "The jump host with one interface per network"}
+      - {it: "Il bersaglio 10.10.10.5", en: "The target 10.10.10.5"}
+      - {it: "Il firewall di bordo", en: "The edge firewall"}
+    correct: 1
+    why: {it: "Il pivot è l'host che appartiene a entrambe le reti e può inoltrare il traffico. Solo il jump, dual-homed, vede sia il bordo sia 10.10.10.0/24.", en: "The pivot is the host that belongs to both networks and can forward traffic. Only the jump, dual-homed, sees both the edge and 10.10.10.0/24."}
+    why_opt:
+      - {it: "La tua macchina non vede la rete interna.", en: "Your machine cannot see the internal network."}
+      - {it: "Giusto: il jump è l'unico su entrambe le reti.", en: "Correct: the jump is the only one on both networks."}
+      - {it: "Il bersaglio è la meta, non il ponte.", en: "The target is the goal, not the bridge."}
+      - {it: "Il firewall blocca, non inoltra per te.", en: "The firewall blocks, it does not forward for you."}
+
+  - id: no-route
+    kind: approach
+    prompt: {it: "Perché dalla tua macchina non raggiungi direttamente 10.10.10.5:8080?", en: "Why can't you reach 10.10.10.5:8080 directly from your machine?"}
+    options:
+      - {it: "Il servizio è spento", en: "The service is down"}
+      - {it: "La rete interna è segmentata e senza rotta da fuori", en: "The internal net is segmented, no route from outside"}
+      - {it: "Manca la chiave SSH", en: "You are missing the SSH key"}
+      - {it: "La porta 8080 è sempre chiusa ovunque", en: "Port 8080 is always closed everywhere"}
+    correct: 1
+    why: {it: "10.10.10.0/24 è una rete interna: un firewall e l'assenza di rotta la isolano dall'esterno. Il servizio risponde, ma solo a chi è già dentro, come il jump.", en: "10.10.10.0/24 is an internal network: a firewall and the lack of a route isolate it from outside. The service answers, but only to those already inside, like the jump."}
+    why_opt:
+      - {it: "Il servizio risponde: è solo irraggiungibile da fuori.", en: "The service is up: just unreachable from outside."}
+      - {it: "Giusto: segmentazione e nessuna rotta dall'esterno.", en: "Correct: segmentation and no route from outside."}
+      - {it: "Il problema è la rete, non l'autenticazione.", en: "The issue is the network, not authentication."}
+      - {it: "La 8080 è aperta sul bersaglio, ma solo da dentro.", en: "8080 is open on the target, but only from inside."}
+
+  - id: local-cmd
+    kind: command
+    prompt: {it: "Vuoi aprire sul tuo PC una porta locale 8080 che arrivi a 10.10.10.5:8080 via jump. Quale comando?", en: "You want a local port 8080 on your PC that reaches 10.10.10.5:8080 via the jump. Which command?"}
+    options:
+      - {it: "ssh -L 8080:10.10.10.5:8080 deploy@203.0.113.10", en: "ssh -L 8080:10.10.10.5:8080 deploy@203.0.113.10"}
+      - {it: "ssh -L 8080:203.0.113.10:8080 deploy@10.10.10.5", en: "ssh -L 8080:203.0.113.10:8080 deploy@10.10.10.5"}
+      - {it: "ssh -R 8080:10.10.10.5:8080 deploy@203.0.113.10", en: "ssh -R 8080:10.10.10.5:8080 deploy@203.0.113.10"}
+      - {it: "ssh -D 8080 deploy@10.10.10.5", en: "ssh -D 8080 deploy@10.10.10.5"}
+    correct: 0
+    why: {it: "Ti colleghi via SSH al jump (203.0.113.10) e -L lega la tua porta 8080 a 10.10.10.5:8080, indirizzo che il jump raggiunge. Apri localhost:8080 e sei sul bersaglio.", en: "You SSH to the jump (203.0.113.10) and -L binds your port 8080 to 10.10.10.5:8080, an address the jump can reach. Open localhost:8080 and you are on the target."}
+    why_opt:
+      - {it: "Giusto: SSH al jump, inoltro locale al bersaglio.", en: "Correct: SSH to the jump, local forward to target."}
+      - {it: "Qui ti colleghi al bersaglio interno: impossibile.", en: "Here you SSH to the internal target: impossible."}
+      - {it: "-R inoltra al contrario, dal jump verso di te.", en: "-R forwards the other way, from the jump to you."}
+      - {it: "-D verso l'host interno non è raggiungibile da fuori.", en: "-D to the internal host is unreachable from outside."}
+
+  - id: l-vs-d
+    kind: approach
+    prompt: {it: "Qual è la differenza tra -L e -D in SSH?", en: "What is the difference between -L and -D in SSH?"}
+    options:
+      - {it: "-L inoltra una destinazione fissa; -D apre un proxy SOCKS", en: "-L forwards one fixed dest; -D opens a SOCKS proxy"}
+      - {it: "Sono identici, cambia solo la lettera", en: "They are identical, only the letter changes"}
+      - {it: "-L apre un proxy; -D inoltra una sola porta", en: "-L opens a proxy; -D forwards a single port"}
+      - {it: "-D cifra il traffico, -L no", en: "-D encrypts the traffic, -L does not"}
+    correct: 0
+    why: {it: "-L crea un tunnel verso UN indirizzo:porta deciso in anticipo. -D apre un proxy SOCKS su una porta locale: da lì raggiungi qualsiasi host interno, utile con proxychains.", en: "-L builds a tunnel to ONE address:port decided in advance. -D opens a SOCKS proxy on a local port: from there you reach any internal host, handy with proxychains."}
+    why_opt:
+      - {it: "Giusto: -L punto a punto, -D proxy verso molti host.", en: "Correct: -L point to point, -D proxy to many hosts."}
+      - {it: "La lettera cambia il comportamento, non è lo stesso.", en: "The letter changes the behaviour, not the same."}
+      - {it: "È l'inverso: -D è il proxy, -L la porta singola.", en: "Reversed: -D is the proxy, -L the single port."}
+      - {it: "Entrambi passano dentro SSH, già cifrato.", en: "Both run inside SSH, already encrypted."}
+
+  - id: proxychains
+    kind: output
+    prompt: {it: "Hai lanciato ssh -D 1080 verso il jump. Come scansioni la rete interna?", en: "You launched ssh -D 1080 to the jump. How do you scan the internal network?"}
+    options:
+      - {it: "proxychains nmap -sT 10.10.10.0/24", en: "proxychains nmap -sT 10.10.10.0/24"}
+      - {it: "nmap -sT 10.10.10.0/24 dalla tua macchina", en: "nmap -sT 10.10.10.0/24 from your machine"}
+      - {it: "ping -D 1080 10.10.10.0/24", en: "ping -D 1080 10.10.10.0/24"}
+      - {it: "curl 10.10.10.0/24:1080", en: "curl 10.10.10.0/24:1080"}
+    correct: 0
+    why: {it: "Il proxy SOCKS vive su localhost:1080. proxychains instrada nmap attraverso quel proxy e quindi dal jump, così i pacchetti nascono dentro la rete interna. Usa -sT: SOCKS inoltra connessioni TCP complete, non SYN grezzi.", en: "The SOCKS proxy lives on localhost:1080. proxychains routes nmap through that proxy and so through the jump, so packets originate inside the internal network. Use -sT: SOCKS forwards full TCP connections, not raw SYNs."}
+    why_opt:
+      - {it: "Giusto: proxychains spinge nmap dentro, via SOCKS.", en: "Correct: proxychains pushes nmap inside, via SOCKS."}
+      - {it: "Senza proxy la tua macchina non ha rotta interna.", en: "Without the proxy your machine has no internal route."}
+      - {it: "ping non usa il proxy SOCKS né quella sintassi.", en: "ping does not use the SOCKS proxy or that syntax."}
+      - {it: "curl verso una rete /24 su 1080 non ha senso.", en: "curl to a /24 network on 1080 makes no sense."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Quale misura avrebbe reso inutile il pivot?", en: "Which measure would have made the pivot pointless?"}
+    options:
+      - {it: "Cambiare la porta SSH del jump", en: "Changing the jump's SSH port"}
+      - {it: "Niente host dual-homed: separare bordo e interno", en: "No dual-homed hosts: separate edge and internal"}
+      - {it: "Usare password più lunghe sul bersaglio", en: "Using longer passwords on the target"}
+      - {it: "Spostare il bersaglio sulla porta 80", en: "Moving the target to port 80"}
+    correct: 1
+    why: {it: "Il pivot esiste solo perché un host tocca entrambe le reti. Togliere gli host dual-homed e far passare il traffico solo da un gateway controllato spezza il ponte. La segmentazione è la difesa.", en: "The pivot exists only because one host touches both networks. Removing dual-homed hosts and forcing traffic through a controlled gateway breaks the bridge. Segmentation is the defence."}
+    why_opt:
+      - {it: "Un'altra porta SSH non toglie il doppio accesso.", en: "Another SSH port does not remove the dual access."}
+      - {it: "Giusto: senza host su due reti non c'è ponte.", en: "Correct: with no host on two networks, no bridge."}
+      - {it: "Password più lunghe non cambiano la topologia.", en: "Longer passwords do not change the topology."}
+      - {it: "Cambiare porta non isola il servizio dal jump.", en: "Changing port does not isolate it from the jump."}
+
+concepts:
+  - id: rt.piv.what
+    name: {it: "Pivoting", en: "Pivoting"}
+    desc: {it: "Usare un host già compromesso per raggiungere reti e servizi che da fuori non sono accessibili.", en: "Using an already compromised host to reach networks and services not accessible from outside."}
+    links: [rt.piv.jump, ad.attack.creds]
+  - id: rt.piv.jump
+    name: {it: "Host jump dual-homed", en: "Dual-homed jump host"}
+    desc: {it: "Un host con un'interfaccia sul bordo e una sulla rete interna: l'unico che vede entrambe, quindi il punto di pivot.", en: "A host with one interface on the edge and one on the internal network: the only one that sees both, so the pivot point."}
+    links: [rt.piv.segment, rt.piv.local, rt.piv.dynamic, net.ports.expose]
+  - id: rt.piv.segment
+    name: {it: "Segmentazione di rete", en: "Network segmentation"}
+    desc: {it: "Separare le reti con firewall e rotte assenti tiene i servizi interni fuori portata dall'esterno.", en: "Separating networks with firewalls and absent routes keeps internal services out of reach from outside."}
+    links: [rt.piv.defense, net.fw.policy]
+  - id: rt.piv.local
+    name: {it: "Forwarding locale -L", en: "Local forwarding -L"}
+    desc: {it: "Lega una porta locale a un singolo indirizzo:porta raggiungibile dal jump: un tunnel punto a punto.", en: "Binds a local port to a single address:port reachable by the jump: a point-to-point tunnel."}
+    links: [rt.piv.direction]
+  - id: rt.piv.dynamic
+    name: {it: "Forwarding dinamico -D", en: "Dynamic forwarding -D"}
+    desc: {it: "Apre un proxy SOCKS locale: con proxychains instrada qualsiasi strumento verso molti host interni.", en: "Opens a local SOCKS proxy: with proxychains it routes any tool toward many internal hosts."}
+    links: [rt.piv.direction, net.nmap.scantypes]
+  - id: rt.piv.direction
+    name: {it: "Direzione del tunnel", en: "Tunnel direction"}
+    desc: {it: "Il tunnel parte dall'attaccante verso il jump in SSH uscente; da lì il jump raggiunge il bersaglio interno.", en: "The tunnel goes from the attacker to the jump as outbound SSH; from there the jump reaches the internal target."}
+    links: [rt.piv.what]
+  - id: rt.piv.defense
+    name: {it: "Difesa: segmentare e ridurre i ponti", en: "Defence: segment and cut bridges"}
+    desc: {it: "Meno host dual-homed, jump rinforzato e inoltri monitorati: senza un host su due reti il pivot non esiste.", en: "Fewer dual-homed hosts, a hardened jump and monitored forwarding: with no host on two networks the pivot cannot exist."}
+    links: [rt.piv.segment]

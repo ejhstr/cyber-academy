@@ -1,0 +1,155 @@
+id: web-cors
+kind: learn
+area: web
+level: medio
+order: 65
+minutes: 5
+title: {it: "CORS mal configurato", en: "Misconfigured CORS"}
+summary:
+  it: "Il browser impedisce a un sito di leggere le risposte di un altro. Una CORS troppo aperta rompe questa barriera e lascia rubare i dati di chi e loggato."
+  en: "The browser stops one site from reading another's responses. An over-open CORS breaks that barrier and lets a logged-in user's data be stolen."
+
+slides:
+  - type: concept
+    title: {it: "Same-Origin Policy", en: "Same-Origin Policy"}
+    text:
+      it: "Per difesa, il browser non lascia che una pagina legga le risposte di un'altra origine. Cosi un sito malevolo non legge la tua webmail."
+      en: "For safety, the browser does not let a page read another origin's responses. So a malicious site cannot read your webmail."
+
+  - type: concept
+    title: {it: "Cosa fa CORS", en: "What CORS does"}
+    text:
+      it: "CORS rilassa quella regola con due header: Allow-Origin dice quali origini sono fidate, Allow-Credentials dice se possono viaggiare cookie e sessione."
+      en: "CORS relaxes that rule with two headers: Allow-Origin says which origins are trusted, Allow-Credentials says whether cookies and session may travel."
+
+  - type: diagram
+    title: {it: "La configurazione", en: "The configuration"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Sicura", en: "Safe"}
+        tone: ok
+        code: |
+          Allow-Origin: https://app.tuosito.example
+        text: {it: "Solo origini di una lista fidata.", en: "Only origins from a trusted list."}
+      right:
+        label: {it: "Vulnerabile", en: "Vulnerable"}
+        tone: bad
+        code: |
+          Allow-Origin: <riflette l'Origin>
+          Allow-Credentials: true
+        text: {it: "Rimanda qualsiasi origine e accetta i cookie.", en: "Echoes any origin and accepts cookies."}
+
+  - type: code
+    title: {it: "L'origine riflessa", en: "The reflected origin"}
+    code: |
+      Origin: https://bad.example
+      Access-Control-Allow-Origin: https://bad.example
+      Access-Control-Allow-Credentials: true
+    caption:
+      it: "Il server rimanda l'Origin che gli arriva: si fida di chiunque."
+      en: "The server echoes back whatever Origin it gets: it trusts anyone."
+
+  - type: concept
+    title: {it: "Il furto dei dati", en: "Stealing the data"}
+    text:
+      it: "Una pagina malevola fa fare al tuo browser una richiesta al sito, col tuo cookie, e ne legge la risposta. Cosi ruba i tuoi dati da loggato."
+      en: "A malicious page makes your browser call the site with your cookie and reads the response. That way it steals your logged-in data."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale coppia di comportamenti del server rende CORS pericoloso?", en: "Which pair of server behaviours makes CORS dangerous?"}
+    answer: {it: "Riflettere qualsiasi Origin e insieme Allow-Credentials: true: ogni sito puo leggere i dati autenticati.", en: "Reflecting any Origin together with Allow-Credentials: true: any site can read authenticated data."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Confronta l'Origin con una allowlist chiusa e rispondi solo a quelle fidate. Non riflettere mai l'Origin e non unire * alle credenziali."
+      en: "Match the Origin against a closed allowlist and answer only trusted ones. Never echo the Origin, and never pair * with credentials."
+
+quiz:
+  - id: sop
+    kind: approach
+    prompt: {it: "Cosa impedisce di base la Same-Origin Policy?", en: "What does the Same-Origin Policy prevent by default?"}
+    options:
+      - {it: "Che un sito legga le risposte di un'altra origine", en: "One site reading another origin's responses"}
+      - {it: "Che il server vada in crash", en: "The server from crashing"}
+      - {it: "Che i cookie siano cifrati", en: "Cookies from being encrypted"}
+      - {it: "Che si usi HTTPS", en: "The use of HTTPS"}
+    correct: 0
+    why: {it: "La SOP isola le origini: una pagina non puo leggere la risposta di un'altra origine, a meno che CORS non lo consenta.", en: "The SOP isolates origins: a page cannot read another origin's response unless CORS allows it."}
+
+  - id: judge
+    kind: output
+    prompt: {it: "Mandi un Origin qualsiasi e ricevi questo. Qual e il problema?", en: "You send any Origin and get this back. What is the problem?"}
+    output: |
+      Origin: https://bad.example
+      Access-Control-Allow-Origin: https://bad.example
+      Access-Control-Allow-Credentials: true
+    options:
+      - {it: "Nessuno, CORS e attivo", en: "None, CORS is on"}
+      - {it: "Il server riflette ogni origine e accetta i cookie", en: "The server echoes any origin and accepts cookies"}
+      - {it: "Il sito e offline", en: "The site is offline"}
+      - {it: "I cookie sono cifrati", en: "The cookies are encrypted"}
+    correct: 1
+    why: {it: "Rimandare l'Origin ricevuto piu Allow-Credentials: true significa fidarsi di chiunque con le credenziali della vittima: dati leggibili da ogni sito.", en: "Echoing the received Origin plus Allow-Credentials: true means trusting anyone with the victim's credentials: data readable by any site."}
+    why_opt:
+      - {it: "CORS e attivo, ma configurato per fidarsi di tutti.", en: "CORS is on, but set to trust everyone."}
+      - {it: "Giusto: origine riflessa piu credenziali.", en: "Right: reflected origin plus credentials."}
+      - {it: "Il server risponde: non e offline.", en: "The server answers: it is not offline."}
+      - {it: "La cifratura dei cookie non c'entra.", en: "Cookie encryption is not the issue."}
+
+  - id: why-bad
+    kind: approach
+    prompt: {it: "Perche riflettere l'Origin con le credenziali e grave?", en: "Why is reflecting the Origin with credentials serious?"}
+    options:
+      - {it: "Un sito malevolo legge i dati della vittima loggata", en: "A malicious site reads the logged-in victim's data"}
+      - {it: "Rallenta il server", en: "It slows the server down"}
+      - {it: "Rende i cookie piu grandi", en: "It makes cookies larger"}
+      - {it: "Disabilita HTTPS", en: "It disables HTTPS"}
+    correct: 0
+    why: {it: "Con origine fidata e credenziali accettate, la pagina dell'attaccante chiama il sito col cookie della vittima e ne legge la risposta.", en: "With a trusted origin and accepted credentials, the attacker's page calls the site with the victim's cookie and reads the response."}
+
+  - id: star-creds
+    kind: approach
+    prompt: {it: "Perche gli attaccanti riflettono l'Origin invece di usare *?", en: "Why do attackers reflect the Origin instead of using *?"}
+    options:
+      - {it: "Il browser vieta * insieme alle credenziali", en: "The browser forbids * together with credentials"}
+      - {it: "* e piu lento", en: "* is slower"}
+      - {it: "* funziona solo su mobile", en: "* only works on mobile"}
+      - {it: "Non c'e differenza", en: "There is no difference"}
+    correct: 0
+    why: {it: "Con Allow-Credentials: true il browser rifiuta Allow-Origin: *. Serve un'origine precisa, percio il server la riflette per 'fidarsi di tutti'.", en: "With Allow-Credentials: true the browser rejects Allow-Origin: *. A specific origin is required, so the server reflects it to 'trust everyone'."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Come configuri CORS in modo sicuro?", en: "How do you configure CORS safely?"}
+    options:
+      - {it: "Allowlist chiusa di origini fidate, mai riflettere l'Origin", en: "Closed allowlist of trusted origins, never echo the Origin"}
+      - {it: "Riflettere l'Origin ma senza credenziali", en: "Echo the Origin but without credentials"}
+      - {it: "Allow-Origin: * sempre", en: "Allow-Origin: * always"}
+      - {it: "Disattivare del tutto CORS", en: "Turn CORS off entirely"}
+    correct: 0
+    why: {it: "Si confronta l'Origin con una lista chiusa e si risponde solo a quelle previste. Riflettere o aprire a tutti vanifica la Same-Origin Policy.", en: "Match the Origin against a closed list and answer only the expected ones. Echoing or opening to all defeats the Same-Origin Policy."}
+
+concepts:
+  - id: webx.cors.sop
+    name: {it: "Same-Origin Policy", en: "Same-Origin Policy"}
+    desc: {it: "Il browser impedisce a una pagina di leggere le risposte di un'altra origine: isola i siti tra loro.", en: "The browser stops a page from reading another origin's responses: it isolates sites from each other."}
+    links: [webx.cors.headers]
+  - id: webx.cors.headers
+    name: {it: "Gli header CORS", en: "The CORS headers"}
+    desc: {it: "Allow-Origin indica le origini fidate, Allow-Credentials se cookie e sessione possono viaggiare.", en: "Allow-Origin states the trusted origins, Allow-Credentials whether cookies and session may travel."}
+    links: [webx.cors.reflect]
+  - id: webx.cors.reflect
+    name: {it: "Origine riflessa", en: "Reflected origin"}
+    desc: {it: "Rimandare qualsiasi Origin ricevuto, con le credenziali, equivale a fidarsi di chiunque.", en: "Echoing any received Origin, with credentials, is the same as trusting anyone."}
+    links: [webx.cors.steal, web.hdraudit.cors]
+  - id: webx.cors.steal
+    name: {it: "Furto di dati autenticati", en: "Stealing authenticated data"}
+    desc: {it: "Una pagina malevola chiama il sito col cookie della vittima e ne legge la risposta.", en: "A malicious page calls the site with the victim's cookie and reads the response."}
+    links: [web.headers.cookie]
+  - id: webx.cors.defense
+    name: {it: "Difesa: allowlist", en: "Defence: allowlist"}
+    desc: {it: "Confrontare l'Origin con una lista chiusa, non rifletterlo mai e non unire * alle credenziali.", en: "Match the Origin against a closed list, never echo it and never pair * with credentials."}
+    links: [webx.cors.reflect]

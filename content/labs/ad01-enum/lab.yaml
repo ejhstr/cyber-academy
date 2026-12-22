@@ -1,0 +1,175 @@
+id: ad01-enum
+path: ad
+area: ad
+level: medio
+score: 4
+order: 1
+tags: [ad, active-directory, enumerazione, ldap, smb, riuso-password]
+guides: [metodo, password]
+cwes: [200, 522]
+title: {it: "AD · Primo accesso al dominio", en: "AD · First foothold in the domain"}
+summary:
+  it: "Hai le credenziali di un utente di dominio qualunque. Enumera Active Directory, trova una password lasciata dove non dovrebbe, e usala per entrare nel server di backup."
+  en: "You hold the credentials of an ordinary domain user. Enumerate Active Directory, find a password left where it shouldn't be, and use it to get onto the backup server."
+lesson:
+  it: |
+    ## Enumerare un dominio Active Directory
+
+    In un dominio Windows, **qualunque utente autenticato** (anche il piu' insignificante) puo'
+    leggere gran parte della directory: elenco degli utenti, gruppi, computer, e molti attributi.
+    Questa e' una scelta di progettazione di AD, non un bug — ma diventa un problema quando qualcuno
+    scrive **segreti** in campi pensati per essere letti da tutti.
+
+    Il campo `description` di un account e' l'esempio classico: comodo per annotare "a cosa serve",
+    e troppo spesso usato per parcheggiare una password "temporanea". Ogni utente del dominio lo
+    vede.
+
+    Gli strumenti che userai:
+    - **netexec** (`nxc`) parla SMB e LDAP: con delle credenziali valide elenca utenti
+      (`--users`), gruppi, condivisioni e politiche delle password.
+    - **ldapsearch** interroga direttamente l'LDAP del domain controller per attributi specifici.
+    - **smbclient** elenca e scarica dalle condivisioni di rete.
+
+    La lezione difensiva: i segreti non vanno mai nei metadati della directory. Una password nel
+    campo descrizione e' leggibile da tutto il dominio e non scade mai da sola.
+  en: |
+    ## Enumerating an Active Directory domain
+
+    In a Windows domain, **any authenticated user** (even the most trivial one) can read most of the
+    directory: the list of users, groups, computers and many of their attributes. That is an AD
+    design choice, not a bug — but it turns into a problem when someone writes **secrets** into
+    fields meant to be read by everyone.
+
+    An account's `description` field is the classic example: handy for noting "what this is for",
+    and far too often used to park a "temporary" password. Every domain user can see it.
+
+    The tools you will use:
+    - **netexec** (`nxc`) speaks SMB and LDAP: with valid credentials it lists users (`--users`),
+      groups, shares and password policy.
+    - **ldapsearch** queries the domain controller's LDAP directly for specific attributes.
+    - **smbclient** lists and downloads from network shares.
+
+    The defensive lesson: secrets never belong in directory metadata. A password in the description
+    field is readable by the whole domain and never expires on its own.
+briefing:
+  it: |
+    **Incarico.** Durante un test sull'infrastruttura di *Verix* hai gia' ottenuto le credenziali di
+    un dipendente qualunque, tramite phishing. Account di dominio:
+
+    - utente: `j.rossi`
+    - password: `Autunno2025!`
+    - dominio: **verix.local** — domain controller **dc1** a **10.66.101.10**
+
+    Sei sulla rete aziendale **corp 10.66.101.0/24**. Oltre al domain controller c'e' un server di
+    backup, **srv-backup** a **10.66.101.20** (SSH).
+
+    **Obiettivo.** Con le credenziali di `j.rossi`, enumera il dominio, individua una credenziale di
+    servizio esposta e usala per ottenere l'accesso a **srv-backup**. La flag e' in
+    `/home/svc_backup/user.txt`.
+
+    > Suggerimento: parti dall'elenco degli utenti e guarda bene i loro attributi, non solo i nomi.
+  en: |
+    **Engagement.** During a test of *Verix*'s infrastructure you have already obtained an ordinary
+    employee's credentials through phishing. Domain account:
+
+    - user: `j.rossi`
+    - password: `Autunno2025!`
+    - domain: **verix.local** — domain controller **dc1** at **10.66.101.10**
+
+    You are on the corporate network **corp 10.66.101.0/24**. Besides the domain controller there is
+    a backup server, **srv-backup** at **10.66.101.20** (SSH).
+
+    **Objective.** With `j.rossi`'s credentials, enumerate the domain, spot an exposed service
+    credential and use it to get access to **srv-backup**. The flag is in
+    `/home/svc_backup/user.txt`.
+
+    > Hint: start from the user list and look closely at their attributes, not just their names.
+networks:
+  - {name: corp, subnet: 10.66.101.0/24, attacker: true}
+hosts:
+  - {name: dc, build: dc, hostname: dc1, ips: {corp: 10.66.101.10}, mem_mb: 640, cpus: 1}
+  - {name: srv, build: srv, hostname: srv-backup, ips: {corp: 10.66.101.20}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: foothold, title: {it: "Accesso a srv-backup", en: "Foothold on srv-backup"}, points: 60, host: srv, path: /home/svc_backup/user.txt, owner: "svc_backup:svc_backup", mode: "0600"}
+questions:
+  - id: realm
+    points: 15
+    prompt: {it: "Qual e' il nome di dominio (FQDN) del dominio Active Directory?", en: "What is the Active Directory domain name (FQDN)?"}
+    answers: ["verix.local"]
+    placeholder: "esempio.local"
+  - id: exposed-account
+    points: 15
+    prompt: {it: "Quale account di servizio ha la password esposta nella descrizione?", en: "Which service account has its password exposed in the description?"}
+    answers: ["svc_backup", "re:(?i)svc.?backup"]
+    placeholder: "svc_..."
+solution:
+  it: |
+    Parti dalla macchina d'attacco, sulla rete **corp** (10.66.101.0/24), con le credenziali di
+    `j.rossi`.
+
+    ## 1. Conferma il dominio
+    ```
+    nxc smb 10.66.101.10 -u j.rossi -p 'Autunno2025!'
+    ```
+    Risponde il domain controller **dc1**, dominio **verix.local**. Le credenziali sono valide.
+
+    ## 2. Enumera gli utenti e i loro attributi
+    Un utente autenticato puo' elencare tutti gli account del dominio, descrizione compresa:
+    ```
+    nxc smb 10.66.101.10 -u j.rossi -p 'Autunno2025!' --users
+    ```
+    Oppure via LDAP, che mostra anche il campo `description`:
+    ```
+    nxc ldap 10.66.101.10 -u j.rossi -p 'Autunno2025!' --users
+    ```
+    Tra gli account spicca **svc_backup**, la cui descrizione contiene la password in chiaro:
+    `B@ckup-N0tturn0-2026`.
+
+    ## 3. Riusa la credenziale su srv-backup (flag)
+    La password di `svc_backup` e' riutilizzata per l'accesso SSH al server di backup:
+    ```
+    ssh svc_backup@10.66.101.20        # password: B@ckup-N0tturn0-2026
+    cat ~/user.txt
+    ```
+
+    ## Perche' e' grave / come si corregge
+    - **Password nel campo descrizione** (CWE-200, CWE-522): leggibile da *ogni* utente del dominio.
+      *Fix:* mai segreti nei metadati della directory; usare un gestore di segreti e ruotare la
+      password gia' esposta.
+    - **Riuso della stessa password** tra l'account di dominio e l'account locale di srv-backup.
+      *Fix:* credenziali distinte per servizio, meglio chiavi dedicate.
+  en: |
+    Start from the attacker box, on the **corp** network (10.66.101.0/24), with `j.rossi`'s
+    credentials.
+
+    ## 1. Confirm the domain
+    ```
+    nxc smb 10.66.101.10 -u j.rossi -p 'Autunno2025!'
+    ```
+    The domain controller **dc1** answers, domain **verix.local**. The credentials are valid.
+
+    ## 2. Enumerate users and their attributes
+    An authenticated user can list every domain account, description included:
+    ```
+    nxc smb 10.66.101.10 -u j.rossi -p 'Autunno2025!' --users
+    ```
+    Or over LDAP, which also shows the `description` field:
+    ```
+    nxc ldap 10.66.101.10 -u j.rossi -p 'Autunno2025!' --users
+    ```
+    One account stands out, **svc_backup**, whose description holds the cleartext password:
+    `B@ckup-N0tturn0-2026`.
+
+    ## 3. Reuse the credential on srv-backup (flag)
+    `svc_backup`'s password is reused for SSH access to the backup server:
+    ```
+    ssh svc_backup@10.66.101.20        # password: B@ckup-N0tturn0-2026
+    cat ~/user.txt
+    ```
+
+    ## Why it matters / how to fix
+    - **Password in the description field** (CWE-200, CWE-522): readable by *every* domain user.
+      *Fix:* never put secrets in directory metadata; use a secrets manager and rotate the
+      already-exposed password.
+    - **Password reuse** between the domain account and srv-backup's local account.
+      *Fix:* distinct credentials per service, better dedicated keys.

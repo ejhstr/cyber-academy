@@ -1,0 +1,145 @@
+# Lab f03-servizi: file server 10.66.13.10 with FTP, SMB and SSH, scope 10.66.13.0/24.
+questions:
+  - id: j-f03-01
+    lab: f03-servizi
+    domain: "1.0"
+    prompt: How many TCP ports are open on 10.66.13.10?
+    answers: ["3", "three", "re:3 ports?"]
+    show: "3"
+    placeholder: number
+    why: >-
+      A full TCP scan shows FTP (21), SSH (22) and SMB (445). The passive FTP range opens
+      only during a transfer.
+    refs: [lab:f03-servizi, deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-f03-02
+    lab: f03-servizi
+    domain: "1.0"
+    prompt: Which FTP server software runs on 10.66.13.10?
+    answers: ["re:vsftpd.*"]
+    show: vsftpd
+    placeholder: software
+    why: >-
+      The FTP banner and nmap -sV both identify vsFTPd.
+    refs: [deck:nmap-basics, concept:net.nmap.version]
+
+  - id: j-f03-03
+    lab: f03-servizi
+    domain: "1.0"
+    prompt: Which username logs in to the FTP service without a password?
+    answers: ["anonymous", "ftp"]
+    show: anonymous
+    placeholder: username
+    why: >-
+      Anonymous login is enabled: user anonymous (or ftp) gets in and can list the pub
+      directory. The nmap script ftp-anon reports it too.
+    refs: [lab:f03-servizi, deck:net-ports, concept:net.ports.expose]
+
+  - id: j-f03-04
+    lab: f03-servizi
+    domain: "1.0"
+    prompt: Which text file, other than the flag, sits in the public FTP directory?
+    answers: ["leggimi.txt", "re:/?(pub/)?leggimi\\.txt"]
+    show: LEGGIMI.txt
+    placeholder: file name
+    why: >-
+      pub/ holds LEGGIMI.txt, a note saying that new-hire material moved to a guest
+      network share.
+    refs: [lab:f03-servizi]
+
+  - id: j-f03-05
+    lab: f03-servizi
+    domain: "1.0"
+    prompt: What is the name of the SMB share that guests can read?
+    answers: ["onboarding", "re:.*[\\\\/]onboarding"]
+    show: onboarding
+    placeholder: share name
+    why: >-
+      smbclient -L //10.66.13.10 -N lists the shares without credentials; onboarding
+      allows guest access.
+    refs: [lab:f03-servizi, deck:net-ports, concept:net.ports.expose]
+
+  - id: j-f03-06
+    lab: f03-servizi
+    domain: "1.0"
+    prompt: Which workgroup does the SMB server belong to?
+    answers: ["lumen"]
+    show: LUMEN
+    placeholder: workgroup
+    why: >-
+      SMB1 is off, so smbclient -L cannot list it; a null session does: rpcclient -U ""
+      -N with lsaquery, or netexec smb, reports the domain LUMEN.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: j-f03-07
+    lab: f03-servizi
+    domain: "3.0"
+    prompt: What is the password of the user giulia?
+    answers: ["LumenStart!24"]
+    show: LumenStart!24
+    placeholder: password
+    why: >-
+      The welcome letter on the onboarding share gives giulia's first password in clear
+      text, and it still works over SSH.
+    refs: [lab:f03-servizi, deck:rt-enum, concept:rt.enum.reuse]
+
+  - id: j-f03-08
+    lab: f03-servizi
+    domain: "2.0"
+    prompt: What is the full name of the user giulia on the server?
+    answers: ["giulia neri"]
+    show: Giulia Neri
+    placeholder: full name
+    why: >-
+      The comment (GECOS) field of /etc/passwd, or getent passwd giulia, holds the full
+      name of the account.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-f03-09
+    lab: f03-servizi
+    domain: "2.0"
+    prompt: >-
+      According to the FTP server's configuration on the target, which port range is
+      used for passive mode?
+    answers: ["re:40000 ?(-|:|to|,) ?40010"]
+    show: 40000-40010
+    placeholder: first-last
+    why: >-
+      /etc/vsftpd.conf sets pasv_min_port=40000 and pasv_max_port=40010. Config files are
+      the first thing to read once you have a shell.
+    refs: [deck:linux-servizi, concept:lx.svc.listen]
+
+  - id: j-f03-10
+    lab: f03-servizi
+    domain: "2.0"
+    prompt: In which directory on the server is the onboarding share stored?
+    answers: ["re:/srv/smb/?"]
+    show: /srv/smb
+    placeholder: /path
+    why: >-
+      The [onboarding] section of /etc/samba/smb.conf sets path = /srv/smb.
+    refs: [deck:linux-servizi, concept:lx.svc.surface]
+
+  - id: j-f03-11
+    lab: f03-servizi
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.13.10?
+    answers: ["fileserver"]
+    show: fileserver
+    placeholder: hostname
+    why: >-
+      Once logged in as giulia, the hostname command prints fileserver.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-f03-12
+    lab: f03-servizi
+    domain: "2.0"
+    prompt: >-
+      Besides root and giulia, which local account on the server has a login shell?
+    answers: ["admin"]
+    show: admin
+    placeholder: username
+    why: >-
+      Filtering /etc/passwd for accounts whose shell ends in sh shows root, giulia and
+      admin.
+    refs: [deck:linux-triage, concept:privesc.triage.method]

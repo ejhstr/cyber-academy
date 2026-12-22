@@ -1,0 +1,138 @@
+id: osint-recon
+kind: learn
+area: network
+level: facile
+order: 61
+minutes: 4
+title: {it: "OSINT: ricognizione passiva", en: "OSINT: passive recon"}
+summary:
+  it: "Raccogliere informazioni pubbliche su un bersaglio senza toccarlo: DNS, sottodomini, WHOIS, certificati. Mappi la superficie prima di agire."
+  en: "Gathering public information on a target without touching it: DNS, subdomains, WHOIS, certificates. You map the surface before acting."
+
+slides:
+  - type: concept
+    title: {it: "Passiva vs attiva", en: "Passive vs active"}
+    text:
+      it: "La ricognizione passiva usa fonti pubbliche e non invia nulla al bersaglio: non lascia tracce nei suoi log. E il primo passo di ogni ingaggio."
+      en: "Passive recon uses public sources and sends nothing to the target: it leaves no trace in its logs. It is the first step of any engagement."
+
+  - type: concept
+    title: {it: "I record DNS", en: "DNS records"}
+    text:
+      it: "Il DNS rivela molto: A (indirizzo), MX (server di posta), NS (chi gestisce il dominio), TXT (spesso configurazioni e verifiche)."
+      en: "DNS reveals a lot: A (address), MX (mail servers), NS (who runs the domain), TXT (often configs and verifications)."
+
+  - type: code
+    title: {it: "Interrogare il DNS", en: "Querying DNS"}
+    code: |
+      dig example.com A
+      dig example.com MX
+      dig example.com TXT
+      whois example.com
+    caption:
+      it: "dig interroga i record; whois mostra registrante e date del dominio."
+      en: "dig queries the records; whois shows the registrant and domain dates."
+
+  - type: concept
+    title: {it: "Trovare i sottodomini", en: "Finding subdomains"}
+    text:
+      it: "I log di trasparenza dei certificati (crt.sh) elencano i nomi per cui sono stati emessi certificati: un modo passivo per scoprire sottodomini."
+      en: "Certificate transparency logs (crt.sh) list the names certificates were issued for: a passive way to discover subdomains."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Perche la recon passiva e preferita all'inizio?", en: "Why is passive recon preferred at the start?"}
+    answer: {it: "Non invia traffico al bersaglio: non compare nei suoi log e non allerta nessuno, ma mappa gia la superficie.", en: "It sends no traffic to the target: it does not show in its logs or alert anyone, yet it already maps the surface."}
+
+  - type: concept
+    title: {it: "La difesa: esporre meno", en: "The defence: expose less"}
+    text:
+      it: "Non puoi nascondere il DNS pubblico, ma puoi evitare di mettere dettagli interni nei TXT e ridurre i sottodomini dimenticati."
+      en: "You cannot hide public DNS, but you can avoid putting internal details in TXT records and cut forgotten subdomains."
+
+quiz:
+  - id: no-trace
+    kind: approach
+    prompt: {it: "Quale caratteristica distingue la recon passiva?", en: "Which trait sets passive recon apart?"}
+    options:
+      - {it: "Non invia traffico al bersaglio, non lascia tracce", en: "It sends no traffic to the target, leaves no trace"}
+      - {it: "E piu veloce di uno scan", en: "It is faster than a scan"}
+      - {it: "Richiede privilegi di root", en: "It needs root privileges"}
+      - {it: "Funziona solo in rete locale", en: "It only works on the local network"}
+    correct: 0
+    why: {it: "La passiva legge fonti pubbliche (DNS, WHOIS, certificati): il bersaglio non riceve nulla e non registra la tua attivita.", en: "Passive reads public sources (DNS, WHOIS, certificates): the target receives nothing and logs no activity of yours."}
+
+  - id: mx
+    kind: identify
+    prompt: {it: "Quale record DNS indica i server di posta di un dominio?", en: "Which DNS record points to a domain's mail servers?"}
+    options:
+      - {it: "MX", en: "MX"}
+      - {it: "A", en: "A"}
+      - {it: "NS", en: "NS"}
+      - {it: "TXT", en: "TXT"}
+    correct: 0
+    why: {it: "MX (Mail eXchanger) elenca i server di posta. A da l'indirizzo, NS i name server, TXT testo libero.", en: "MX (Mail eXchanger) lists the mail servers. A gives the address, NS the name servers, TXT free text."}
+
+  - id: read-dig
+    kind: output
+    prompt: {it: "Cosa dice questo output?", en: "What does this output say?"}
+    output: |
+      $ dig +short example.com A
+      203.0.113.20
+      $ dig +short example.com NS
+      ns1.example.com.
+    options:
+      - {it: "L'indirizzo del sito e il suo name server", en: "The site address and its name server"}
+      - {it: "La password del dominio", en: "The domain password"}
+      - {it: "Le email degli utenti", en: "The users' emails"}
+      - {it: "Niente di utile", en: "Nothing useful"}
+    correct: 0
+    why: {it: "A restituisce 203.0.113.20 (indirizzo), NS mostra ns1.example.com (chi gestisce la zona). Dati pubblici utili alla mappa.", en: "A returns 203.0.113.20 (address), NS shows ns1.example.com (who runs the zone). Public data useful for the map."}
+
+  - id: subdomains
+    kind: approach
+    prompt: {it: "Vuoi scoprire sottodomini senza toccare il bersaglio. Dove guardi?", en: "You want to discover subdomains without touching the target. Where do you look?"}
+    options:
+      - {it: "Nei log di trasparenza dei certificati (crt.sh)", en: "In certificate transparency logs (crt.sh)"}
+      - {it: "Facendo un brute force sul server", en: "By brute-forcing the server"}
+      - {it: "Nei cookie del tuo browser", en: "In your browser cookies"}
+      - {it: "Nel file /etc/hosts locale", en: "In the local /etc/hosts file"}
+    correct: 0
+    why: {it: "I certificati emessi sono pubblici e citano i nomi: crt.sh li elenca senza inviare nulla al bersaglio.", en: "Issued certificates are public and name the hosts: crt.sh lists them without sending anything to the target."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Come riduci cio che l'OSINT scopre di te?", en: "How do you reduce what OSINT finds about you?"}
+    options:
+      - {it: "Evitare dettagli interni nei TXT e togliere i sottodomini morti", en: "Avoid internal details in TXT and remove dead subdomains"}
+      - {it: "Spegnere il DNS pubblico", en: "Turn off public DNS"}
+      - {it: "Cambiare spesso l'indirizzo IP", en: "Change the IP address often"}
+      - {it: "Usare password piu lunghe", en: "Use longer passwords"}
+    correct: 0
+    why: {it: "Il DNS pubblico serve e non si spegne; si limita cosa contiene (niente info interne) e si riduce la superficie dimenticata.", en: "Public DNS is needed and stays on; you limit what it contains (no internal info) and cut the forgotten surface."}
+
+concepts:
+  - id: netx.osint.passive
+    name: {it: "Recon passiva", en: "Passive recon"}
+    desc: {it: "Raccoglie informazioni da fonti pubbliche senza inviare nulla al bersaglio: nessuna traccia.", en: "Gathers information from public sources without sending anything to the target: no trace."}
+    links: [netx.osint.dns, netx.osint.subdomains]
+  - id: netx.osint.dns
+    name: {it: "Record DNS", en: "DNS records"}
+    desc: {it: "A, MX, NS, TXT rivelano indirizzi, posta, gestori e configurazioni del dominio.", en: "A, MX, NS, TXT reveal addresses, mail, operators and domain configs."}
+    links: [netx.osint.surface]
+  - id: netx.osint.subdomains
+    name: {it: "Sottodomini", en: "Subdomains"}
+    desc: {it: "I log di trasparenza dei certificati elencano i nomi emessi: sottodomini scoperti passivamente.", en: "Certificate transparency logs list issued names: subdomains discovered passively."}
+    links: [netx.osint.surface]
+  - id: netx.osint.whois
+    name: {it: "WHOIS", en: "WHOIS"}
+    desc: {it: "Mostra registrante, date e contatti del dominio: contesto sull'organizzazione.", en: "Shows the registrant, dates and contacts of the domain: context on the organisation."}
+    links: []
+  - id: netx.osint.surface
+    name: {it: "Mappare la superficie", en: "Mapping the surface"}
+    desc: {it: "Mettere insieme DNS, sottodomini e certificati disegna la superficie d'attacco prima di agire.", en: "Putting DNS, subdomains and certificates together draws the attack surface before acting."}
+    links: [redteam.phases.recon, net.nmap.scantypes, web.pentest.recon]
+  - id: netx.osint.defense
+    name: {it: "Difesa: esporre meno", en: "Defence: expose less"}
+    desc: {it: "Evitare dati interni nei record pubblici e ridurre i sottodomini dimenticati.", en: "Avoid internal data in public records and cut forgotten subdomains."}
+    links: []

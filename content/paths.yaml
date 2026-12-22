@@ -1,0 +1,73 @@
+# Academy paths (curriculum). status: available | coming
+- id: ingresso
+  order: 0
+  icon: compass
+  area: ""
+  levels: "Tutti / All"
+  status: available
+  title: {it: "Test di ingresso", en: "Placement test"}
+  summary: {it: "Teoria e prove pratiche adattive: misurano il tuo livello per area e segnano come superati i moduli che sai già.", en: "Adaptive theory and hands-on checks: they measure your level per area and mark the modules you already know as passed."}
+- id: fondamenti
+  order: 1
+  icon: terminal
+  area: linux
+  levels: "Base → Facile"
+  status: available
+  title: {it: "Fondamenti", en: "Foundations"}
+  summary: {it: "Linux, reti, ricognizione ed enumerazione dei servizi: le basi su cui si regge tutto il resto.", en: "Linux, networking, reconnaissance and service enumeration: the base everything else rests on."}
+- id: web
+  order: 2
+  icon: globe
+  area: web
+  levels: "Facile → Difficile"
+  status: available
+  title: {it: "Web Pentest", en: "Web Pentest"}
+  summary: {it: "OWASP Top 10, API e autenticazione su applicazioni realistiche con WAF e log.", en: "OWASP Top 10, APIs and authentication on realistic apps with WAFs and logs."}
+- id: privesc
+  order: 3
+  icon: arrow-up
+  area: privesc
+  levels: "Medio → Difficile"
+  status: available
+  title: {it: "Privilege Escalation Linux", en: "Linux Privilege Escalation"}
+  summary: {it: "Da utente a root: sudo, SUID, cron, capability, servizi, kernel.", en: "From user to root: sudo, SUID, cron, capabilities, services, kernel."}
+- id: ad
+  order: 4
+  icon: network
+  area: ad
+  levels: "Medio → Esperto"
+  status: available
+  title: {it: "Active Directory (simulato)", en: "Active Directory (simulated)"}
+  summary: {it: "Dominio Active Directory emulato (Samba): enumerazione LDAP/SMB, password spraying, segreti nelle condivisioni, movimento laterale e un esame finale di dominio.", en: "Emulated Active Directory domain (Samba): LDAP/SMB enumeration, password spraying, secrets in shares, lateral movement and a final domain exam."}
+- id: blue
+  order: 5
+  icon: shield
+  area: blue
+  levels: "Facile → Difficile"
+  status: available
+  title: {it: "Blue Team", en: "Blue Team"}
+  summary: {it: "Analisi dei log, incident response e threat hunting sulle tracce lasciate dagli attacchi.", en: "Log analysis, incident response and threat hunting on the traces left by attacks."}
+- id: redteam
+  order: 6
+  icon: target
+  area: redteam
+  levels: "Facile → Medio"
+  status: available
+  title: {it: "Operazioni Red Team", en: "Red Team Operations"}
+  summary: {it: "OSINT su una mini-internet simulata, pivoting tra reti, evasione delle difese attive.", en: "OSINT on a simulated mini-internet, pivoting across networks, evading active defenses."}
+- id: binary
+  order: 7
+  icon: cpu
+  area: binary
+  levels: "Facile → Difficile"
+  status: available
+  title: {it: "Binary Exploitation & Reverse", en: "Binary Exploitation & Reverse"}
+  summary: {it: "Buffer overflow, format string, ROP, heap e reverse engineering di binari reali.", en: "Buffer overflows, format strings, ROP, heap and reverse engineering of real binaries."}
+- id: elite
+  order: 8
+  icon: star
+  area: redteam
+  levels: "Esperto"
+  status: available
+  title: {it: "Esame Elite", en: "Elite Exam"}
+  summary: {it: "Un'intera azienda simulata: dalla ricognizione esterna fino al database di produzione, attraversando la rete interna, con report di pentest finale.", en: "A whole simulated company: from external recon to the production database, pivoting through the internal network, with a final pentest report."}

@@ -1,0 +1,106 @@
+id: linux-base
+order: 11
+area: linux
+level: base
+minutes: 8
+title: {it: "Linux: comandi e permessi essenziali", en: "Linux: essential commands and permissions"}
+summary:
+  it: "Muoversi, cercare file, leggere i permessi rwx, utenti e gruppi: quello che serve dentro ogni macchina."
+  en: "Moving around, finding files, reading rwx permissions, users and groups: what you need inside every machine."
+body:
+  it: |
+    ## Orientarsi
+    ```
+    whoami; id                 # chi sono, in quali gruppi
+    hostname; uname -a         # che macchina è
+    pwd; ls -la                # dove sono, cosa c'è (anche i file nascosti)
+    cd /percorso; cd ~; cd -   # spostarsi, tornare a casa, tornare indietro
+    cat file; less file        # leggere (in less: / cerca, q esce)
+    ```
+    I file che iniziano con il punto (`.bashrc`, `.ssh/`) sono **nascosti**: compaiono solo con `ls -a`.
+
+    ## Permessi
+    ```
+    -rw-r----- 1 root progetti 120 gen 10 riservato.txt
+     └┬┘└┬┘└┬┘    └┬┘  └──┬──┘
+      u  g  o   proprietario gruppo
+    ```
+    - `r` leggere, `w` scrivere, `x` eseguire (per una cartella: entrarci).
+    - **u** = proprietario, **g** = gruppo, **o** = tutti gli altri.
+    - In ottale: r=4, w=2, x=1. `640` = rw- r-- --- ; `755` = rwx r-x r-x.
+    - Se sei nel gruppo del file (`id` te lo dice), valgono i permessi del gruppo.
+
+    ## Cercare
+    ```
+    find / -name "*.bak" 2>/dev/null            # per nome
+    find / -user backup 2>/dev/null             # file di un utente
+    find / -group progetti 2>/dev/null          # file di un gruppo
+    find / -perm -4000 -type f 2>/dev/null      # file SUID
+    grep -ri "password" /etc /opt 2>/dev/null   # testo dentro i file
+    ```
+    `2>/dev/null` butta via gli errori "Permesso negato" che altrimenti coprono i risultati.
+
+    ## Utenti e sistema
+    ```
+    cat /etc/passwd            # tutti gli utenti (chi ha una shell vera?)
+    ls -la /home               # le home
+    ps aux                     # processi in esecuzione (e con che utente)
+    ss -tlnp                   # porte in ascolto sulla macchina
+    cat /etc/crontab; ls /etc/cron.d   # operazioni pianificate
+    ```
+
+    ## Decodificare
+    ```
+    base64 -d file.b64         # base64
+    xxd file | head            # vedere i byte
+    file sconosciuto           # che tipo di file è?
+    strings binario | less     # testo leggibile dentro un binario
+    ```
+  en: |
+    ## Getting your bearings
+    ```
+    whoami; id                 # who am I, which groups
+    hostname; uname -a         # which machine
+    pwd; ls -la                # where am I, what is here (hidden files too)
+    cd /path; cd ~; cd -       # move, go home, go back
+    cat file; less file        # read (in less: / searches, q quits)
+    ```
+    Files starting with a dot (`.bashrc`, `.ssh/`) are **hidden**: they only show with `ls -a`.
+
+    ## Permissions
+    ```
+    -rw-r----- 1 root progetti 120 Jan 10 riservato.txt
+     └┬┘└┬┘└┬┘    └┬┘  └──┬──┘
+      u  g  o    owner   group
+    ```
+    - `r` read, `w` write, `x` execute (for a folder: enter it).
+    - **u** = owner, **g** = group, **o** = everybody else.
+    - In octal: r=4, w=2, x=1. `640` = rw- r-- --- ; `755` = rwx r-x r-x.
+    - If you are in the file's group (`id` tells you), the group permissions apply.
+
+    ## Searching
+    ```
+    find / -name "*.bak" 2>/dev/null            # by name
+    find / -user backup 2>/dev/null             # files of a user
+    find / -group progetti 2>/dev/null          # files of a group
+    find / -perm -4000 -type f 2>/dev/null      # SUID files
+    grep -ri "password" /etc /opt 2>/dev/null   # text inside files
+    ```
+    `2>/dev/null` discards the "Permission denied" errors that would otherwise bury the results.
+
+    ## Users and system
+    ```
+    cat /etc/passwd            # every user (who has a real shell?)
+    ls -la /home               # home folders
+    ps aux                     # running processes (and as which user)
+    ss -tlnp                   # ports listening on the machine
+    cat /etc/crontab; ls /etc/cron.d   # scheduled jobs
+    ```
+
+    ## Decoding
+    ```
+    base64 -d file.b64         # base64
+    xxd file | head            # look at the bytes
+    file unknown               # what kind of file is it?
+    strings binary | less      # readable text inside a binary
+    ```

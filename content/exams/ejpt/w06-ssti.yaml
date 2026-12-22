@@ -1,0 +1,104 @@
+# Lab w06-ssti: members' portal at http://10.66.26.10/, scope 10.66.26.0/24.
+questions:
+  - id: j-w06-01
+    lab: w06-ssti
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.26.10 report?
+    answers: ["re:portale(/1\\.1)?"]
+    show: Portale/1.1
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.26.10/ shows Server Portale/1.1.
+    refs: [lab:w06-ssti, deck:http-headers]
+
+  - id: j-w06-02
+    lab: w06-ssti
+    domain: "4.0"
+    prompt: Which parameter of /preview is evaluated as a template?
+    answers: ["name", "re:\\?name=?"]
+    show: name
+    placeholder: parameter
+    why: >-
+      /preview?name=Mario greets Mario; the value is put into the template source itself,
+      not passed as data.
+    refs: [lab:w06-ssti, deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w06-03
+    lab: w06-ssti
+    domain: "4.0"
+    prompt: What does the preview show for the name {{7*7}}?
+    answers: ["re:(ciao )?49!?"]
+    show: "49"
+    placeholder: output
+    why: >-
+      The greeting reads Ciao 49!: the expression was evaluated on the server.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w06-04
+    lab: w06-ssti
+    domain: "4.0"
+    prompt: Which template engine renders the greeting?
+    answers: ["jinja2", "jinja", "re:jinja ?2"]
+    show: Jinja2
+    placeholder: engine
+    why: >-
+      {{7*7}} gives 49 and {{7*'7'}} gives 7777777, the Python behaviour that points to
+      Jinja2.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w06-05
+    lab: w06-ssti
+    domain: "4.0"
+    prompt: What is this vulnerability class called? Give the acronym.
+    answers: ["ssti", "re:server.?side template injection"]
+    show: SSTI
+    placeholder: acronym
+    why: >-
+      Server-Side Template Injection: user input becomes part of a template that the
+      server compiles and runs.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w06-06
+    lab: w06-ssti
+    domain: "3.0"
+    prompt: Which Python module, reached through the template globals, runs shell commands?
+    answers: ["os", "re:os\\.popen.*"]
+    show: os
+    placeholder: module
+    why: >-
+      {{ cycler.__init__.__globals__.os.popen('id').read() }} reaches os and runs id.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w06-07
+    lab: w06-ssti
+    domain: "3.0"
+    prompt: As which user do the commands run?
+    answers: ["web"]
+    show: web
+    placeholder: username
+    why: >-
+      popen('id') returns the web service account.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w06-08
+    lab: w06-ssti
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.26.10?
+    answers: ["soci"]
+    show: soci
+    placeholder: hostname
+    why: >-
+      popen('hostname') prints soci.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-w06-09
+    lab: w06-ssti
+    domain: "2.0"
+    prompt: Which file holds the application's source code?
+    answers: ["/app/server.py"]
+    show: /app/server.py
+    placeholder: /path/file
+    why: >-
+      popen('ps aux') shows python3 -u /app/server.py; reading it shows the unsafe template
+      call.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]

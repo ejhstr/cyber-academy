@@ -1,0 +1,180 @@
+id: f08-metadati
+path: fondamenti
+area: linux
+level: base
+score: 1
+order: 8
+tags: [forensics, strings, metadata, fondamenti]
+guides: [linux-base, metodo]
+title: {it: "F08 · Dati nascosti nei file", en: "F08 · Data hidden in files"}
+summary:
+  it: "Un file sembra binario e illeggibile, ma dentro può nascondere testo leggibile: metadati, commenti e stringhe. Imparare a estrarli."
+  en: "A file can look like unreadable binary yet hide readable text inside: metadata, comments and strings. Learning to extract them."
+lesson:
+  it: |
+    ## Non tutti i file sono testo
+    Un file di testo si legge con `cat`. Un file **binario** (un'immagine, un documento,
+    un eseguibile) no: `cat` sputa fuori simboli strani e può incasinare il terminale.
+    Il comando `file report.bin` ti dice di che tipo è un file guardando i primi byte.
+
+    ## Testo nascosto tra i byte
+    Anche un file binario contiene quasi sempre dei pezzi di **testo leggibile**:
+    nomi di software, date, commenti, **metadati**. Pensa alle foto: dentro c'è l'EXIF
+    (modello della fotocamera, data, a volte la posizione GPS). Questi dati non si vedono
+    aprendo l'immagine, ma sono lì nei byte.
+
+    ## `strings`: estrarre il leggibile
+    `strings` legge un file e stampa solo le **sequenze di caratteri stampabili** lunghe
+    almeno 4, saltando il resto:
+    ```
+    strings report.bin
+    ```
+    Spesso è tantissimo output: si filtra con `grep` per quello che cerchi.
+    ```
+    strings report.bin | grep ACADEMY
+    ```
+    `grep` tiene solo le righe che contengono il testo indicato (qui il prefisso della flag).
+
+    ## Altri strumenti utili
+    - `file` dice il tipo di file.
+    - `exiftool report.bin` legge i metadati in modo ordinato (campo per campo).
+    - `xxd report.bin | less` mostra i byte in esadecimale accanto al testo.
+
+    **Lezione:** "binario" non vuol dire "sicuro". I dati sensibili lasciati nei metadati
+    o nei commenti di un file sono leggibili da chiunque abbia il file.
+  en: |
+    ## Not every file is text
+    A text file reads fine with `cat`. A **binary** file (an image, a document, an
+    executable) does not: `cat` prints odd symbols and can garble your terminal.
+    The command `file report.bin` tells you a file's type by looking at its first bytes.
+
+    ## Readable text among the bytes
+    Even a binary file almost always contains chunks of **readable text**: software names,
+    dates, comments, **metadata**. Think of photos: inside there is EXIF (camera model,
+    date, sometimes GPS location). You do not see this when you open the image, but it is
+    there in the bytes.
+
+    ## `strings`: pull out the readable part
+    `strings` reads a file and prints only the **runs of printable characters** at least 4
+    long, skipping the rest:
+    ```
+    strings report.bin
+    ```
+    That is often a lot of output: filter it with `grep` for what you want.
+    ```
+    strings report.bin | grep ACADEMY
+    ```
+    `grep` keeps only the lines containing the given text (here the flag's prefix).
+
+    ## Other handy tools
+    - `file` tells the file type.
+    - `exiftool report.bin` reads the metadata neatly (field by field).
+    - `xxd report.bin | less` shows the bytes in hex next to the text.
+
+    **Lesson:** "binary" does not mean "safe". Sensitive data left in a file's metadata
+    or comments is readable by anyone who has the file.
+briefing:
+  it: |
+    L'*Archivio Lumen* pubblica un report mensile su **http://10.66.62.10/**.
+    Il report si scarica come file binario (`report.bin`).
+
+    Qualcuno sostiene che nel file sia finita, per sbaglio, una nota riservata.
+    Scarica il file ed estrai il testo nascosto per trovare la flag `ACADEMY{...}`.
+  en: |
+    The *Archivio Lumen* publishes a monthly report at **http://10.66.62.10/**.
+    The report downloads as a binary file (`report.bin`).
+
+    Someone says a confidential note ended up inside the file by mistake.
+    Download it and extract the hidden text to find the flag `ACADEMY{...}`.
+networks:
+  - {name: lan, subnet: 10.66.62.0/24, attacker: true}
+hosts:
+  - {name: web, build: app, hostname: archivio, ips: {lan: 10.66.62.10}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: flag, title: {it: "Testo nascosto nei metadati", en: "Text hidden in metadata"}, points: 10, host: web, path: /app/data/flag.txt, owner: "web:web", mode: "0640"}
+questions:
+  - id: strumento
+    points: 5
+    prompt: {it: "Quale comando estrae il testo leggibile (le stringhe stampabili) da un file binario?", en: "Which command extracts the readable text (the printable strings) from a binary file?"}
+    answers: ["strings", "re:strings"]
+    placeholder: "es. comando"
+  - id: dove
+    points: 5
+    prompt: {it: "In che tipo di sezione del file si nascondeva la flag?", en: "In what kind of section of the file was the flag hiding?"}
+    answers: ["metadati", "metadata", "commento", "comment", "re:metadat|string|commento|comment"]
+    placeholder: "es. intestazione / metadati / ..."
+  - id: filtro
+    points: 5
+    prompt: {it: "Quale comando filtra l'output per tenere solo le righe con la flag?", en: "Which command filters the output to keep only the lines with the flag?"}
+    answers: ["grep", "re:grep"]
+    placeholder: "es. comando"
+hints:
+  - {cost: 2, text: {it: "Scarica il file dal sito: `curl -s http://10.66.62.10/download -o report.bin`.", en: "Download the file from the site: `curl -s http://10.66.62.10/download -o report.bin`."}}
+  - {cost: 2, text: {it: "È un file binario: non leggerlo con `cat`. Guarda che tipo è con `file report.bin`.", en: "It is a binary file: don't read it with `cat`. Check its type with `file report.bin`."}}
+  - {cost: 3, text: {it: "Estrai le stringhe leggibili e filtra per il prefisso della flag: `strings report.bin | grep ACADEMY`.", en: "Extract the readable strings and filter by the flag prefix: `strings report.bin | grep ACADEMY`."}}
+
+solution:
+  it: |
+    Dal box attaccante, scarica l'artefatto e guardalo con gli strumenti giusti.
+
+    ## 1. Scarica il file
+    ```
+    curl -s http://10.66.62.10/download -o report.bin
+    ```
+    Il file si chiama `report.bin` e viene generato al momento del download.
+
+    ## 2. Non leggerlo con `cat`
+    ```
+    file report.bin
+    ```
+    È un file **binario**: aprirlo con `cat` mostra solo spazzatura e può rovinare
+    il terminale. La flag non si vede così.
+
+    ## 3. Estrai le stringhe e filtra
+    ```
+    strings report.bin | grep ACADEMY
+    ```
+    `strings` stampa solo il testo leggibile dentro i byte; `grep ACADEMY` tiene la
+    riga giusta. Esce qualcosa come `Commento: ACADEMY{...}`: la flag era in una
+    sezione di **metadati/commento** del file, invisibile aprendolo normalmente.
+
+    In alternativa, per leggere i metadati in modo ordinato:
+    ```
+    exiftool report.bin        # legge i campi dei metadati
+    strings report.bin         # tutte le stringhe, poi cerca a occhio
+    ```
+
+    **Lezione:** i dati lasciati nei metadati o nei commenti di un file restano
+    leggibili. Prima di condividere un file, ripulisci sempre i suoi metadati.
+  en: |
+    From the attacker box, download the artifact and inspect it with the right tools.
+
+    ## 1. Download the file
+    ```
+    curl -s http://10.66.62.10/download -o report.bin
+    ```
+    The file is called `report.bin` and is generated at download time.
+
+    ## 2. Do not read it with `cat`
+    ```
+    file report.bin
+    ```
+    It is a **binary** file: opening it with `cat` shows only garbage and can mess up
+    your terminal. The flag is not visible that way.
+
+    ## 3. Extract the strings and filter
+    ```
+    strings report.bin | grep ACADEMY
+    ```
+    `strings` prints only the readable text inside the bytes; `grep ACADEMY` keeps the
+    right line. You get something like `Commento: ACADEMY{...}`: the flag was in a
+    **metadata/comment** section of the file, invisible when opening it normally.
+
+    Alternatively, to read the metadata neatly:
+    ```
+    exiftool report.bin        # reads the metadata fields
+    strings report.bin         # all strings, then scan by eye
+    ```
+
+    **Lesson:** data left in a file's metadata or comments stays readable. Before
+    sharing a file, always strip its metadata.

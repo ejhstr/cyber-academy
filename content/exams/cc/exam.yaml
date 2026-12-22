@@ -1,0 +1,39 @@
+# ISC2 Certified in Cybersecurity (CC), 2026 exam outline (effective 1 September 2026).
+# Original practice questions written for the academy and mapped to the public domain
+# names and objective codes; no real exam item is reproduced. English only.
+#
+# The real CC exam is adaptive (CAT), 100-125 items, pass 700/1000. The academy cannot
+# reproduce an adaptive engine, so the simulation is a fixed 100-question test weighted
+# by the official domains, with a note (score_note) that says so.
+id: cc
+code: CC
+name: ISC2 Certified in Cybersecurity
+vendor: ISC2
+kind: theory
+order: 3
+summary:
+  it: "Certificazione entry-level di ISC2: i fondamenti della sicurezza. Domande originali mappate sui domini ufficiali del 2026."
+  en: "ISC2's entry-level certification: the foundations of security. Original questions mapped to the official 2026 domains."
+note:
+  it: "L'esame vero è adattivo (CAT): da 100 a 125 domande che cambiano in base alle tue risposte. Qui la simulazione è fissa, 100 domande pescate in proporzione ai domini ufficiali: utile per allenarsi, ma non riproduce il meccanismo adattivo."
+  en: "The real exam is adaptive (CAT): 100 to 125 questions that change with your answers. Here the simulation is fixed, 100 questions drawn in proportion to the official domains: good practice, but it does not reproduce the adaptive mechanism."
+practice_size: 10
+simulation:
+  questions: 100
+  minutes: 120
+  ready_pct: 80
+  ready_domain_pct: 70
+  score_note:
+    it: "Non è il punteggio ufficiale: l'esame vero usa una scala da 0 a 1000 (si passa con 700) su un test adattivo, e ISC2 non pubblica come converte le risposte in punti. Qui vedi la percentuale di risposte giuste."
+    en: "Not the official score: the real exam uses a 0-1000 scale (700 to pass) on an adaptive test, and ISC2 does not publish how answers become points. Here you see the percentage of correct answers."
+links:
+  - label: { it: "Profilo dell'esame CC (ISC2)", en: "CC exam outline (ISC2)" }
+    url: https://www.isc2.org/certifications/cc/cc-certification-exam-outline
+  - label: { it: "Pagina della certificazione", en: "Certification page" }
+    url: https://www.isc2.org/certifications/cc
+domains:
+  - { id: "1.0", name: "Security Principles", weight: 24 }
+  - { id: "2.0", name: "Security Governance", weight: 17.3 }
+  - { id: "3.0", name: "Identity and Access Management (IAM) Concepts", weight: 20 }
+  - { id: "4.0", name: "Networking and Cloud Security Concepts", weight: 21.3 }
+  - { id: "5.0", name: "Security Operations and Incident Response", weight: 17.3 }

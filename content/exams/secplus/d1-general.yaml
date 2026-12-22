@@ -1,0 +1,1020 @@
+# Domain 1.0 General Security Concepts (16%)
+# 1.1 security concepts and controls, 1.2 change management, 1.3 cryptographic solutions
+questions:
+  # ---- 1.1 security concepts and controls ----
+  - id: s1-001
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A company posts signs at every entrance warning that the premises are
+      monitored by video cameras and that intruders will be prosecuted. Which
+      control type do the signs represent?
+    options:
+      - Deterrent
+      - Detective
+      - Corrective
+      - Compensating
+    correct: 0
+    why: >-
+      The signs try to discourage an attacker before anything happens, which is
+      the definition of a deterrent control. The cameras themselves would be
+      detective; the signs only announce them.
+    why_opt:
+      - Right. A deterrent discourages the attempt by raising the perceived risk.
+      - Wrong. A detective control identifies an event as or after it happens, like the camera recording.
+      - Wrong. A corrective control fixes damage after an incident, such as restoring from backup.
+      - Wrong. A compensating control replaces a primary control that cannot be used.
+
+  - id: s1-003
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      An attacker floods a hospital's patient portal with traffic until
+      legitimate users can no longer reach it. Which security goal has been
+      violated?
+    options:
+      - Availability
+      - Integrity
+      - Confidentiality
+      - Non-repudiation
+    correct: 0
+    why: >-
+      Availability means authorized users can reach systems and data when they
+      need them. A denial of service attacks exactly that; no data was read or
+      changed.
+    why_opt:
+      - Right. Legitimate users can no longer use the service.
+      - Wrong. Integrity is about unauthorized changes to data, and nothing was modified.
+      - Wrong. Confidentiality is about unauthorized disclosure, and nothing was read.
+      - Wrong. Non-repudiation is about proving who performed an action.
+    refs: [concept:net.crypto.three]
+
+  - id: s1-004
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A manager approves a wire transfer by signing it with a private key stored
+      on a smart card. Later the manager denies having approved it. Which
+      property lets the company prove the approval came from the manager?
+    options:
+      - Non-repudiation
+      - Availability
+      - Obfuscation
+      - Authorization
+    correct: 0
+    why: >-
+      Only the holder of the private key can produce that signature, so the
+      signer cannot credibly deny the action. That is non-repudiation.
+    why_opt:
+      - Right. A digital signature ties the action to the key holder.
+      - Wrong. Availability is about access to systems, not proof of origin.
+      - Wrong. Obfuscation hides meaning; it proves nothing about who acted.
+      - Wrong. Authorization decides what someone may do, not whether they did it.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: s1-005
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A VPN concentrator records who connected, when, for how long and how much
+      data each session transferred. Which part of AAA does this record
+      represent?
+    options:
+      - Accounting
+      - Authentication
+      - Authorization
+      - Attestation
+    correct: 0
+    why: >-
+      AAA is authentication (who are you), authorization (what may you do) and
+      accounting (what did you do). Session times and data volumes are
+      accounting records.
+    why_opt:
+      - Right. Accounting tracks what an identity did and for how long.
+      - Wrong. Authentication proves identity at login; it does not log usage.
+      - Wrong. Authorization grants permissions; it does not record activity.
+      - Wrong. Attestation is a formal statement that something is compliant or genuine.
+
+  - id: s1-006
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A company replaces its flat VPN with a model where every request to an
+      application is checked against the user's identity, device health and
+      context, even when the user is inside the office. Which principle is being
+      applied?
+    options:
+      - Zero Trust
+      - Implicit trust zones
+      - Security through obscurity
+      - Separation of duties
+    correct: 0
+    why: >-
+      Zero Trust removes trust based on network location: every access request
+      is authenticated, authorized and evaluated in context, wherever it comes
+      from.
+    why_opt:
+      - Right. Never trust, always verify, for every request.
+      - Wrong. Implicit trust zones are what Zero Trust removes, trusting anything inside a perimeter.
+      - Wrong. Obscurity relies on hiding how a system works, not on checking requests.
+      - Wrong. Separation of duties splits critical tasks between people.
+
+  - id: s1-007
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      In a Zero Trust architecture, which component evaluates policy and makes
+      the decision to grant or deny a subject's request to a resource?
+    options:
+      - Policy engine
+      - Policy enforcement point
+      - Data plane
+      - Implicit trust zone
+    correct: 0
+    why: >-
+      The policy engine decides, the policy administrator turns the decision
+      into session setup, and the policy enforcement point sits in the data path
+      and opens or blocks the connection.
+    why_opt:
+      - Right. The policy engine makes the access decision.
+      - Wrong. The enforcement point applies the decision; it does not make it.
+      - Wrong. The data plane carries traffic; decisions belong to the control plane.
+      - Wrong. Zero Trust tries to shrink implicit trust zones, they make no decisions.
+
+  - id: s1-008
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A help desk technician can reset user passwords but cannot change group
+      memberships or read mailboxes. Which principle does this configuration
+      follow?
+    options:
+      - Least privilege
+      - Job rotation
+      - Mandatory vacation
+      - Defense in depth
+    correct: 0
+    why: >-
+      Least privilege gives each identity only the permissions its job
+      requires. The technician needs password resets and nothing more.
+    why_opt:
+      - Right. Only the rights the job needs are granted.
+      - Wrong. Job rotation moves people between roles over time.
+      - Wrong. Mandatory vacation forces time off so fraud can surface.
+      - Wrong. Defense in depth layers several controls; it is not about one role's rights.
+
+  - id: s1-009
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A company protects its web application with a network firewall, a web
+      application firewall, input validation in the code and encryption of the
+      database. What strategy do these overlapping layers represent?
+    options:
+      - Defense in depth
+      - Security through obscurity
+      - Fail forward
+      - Implicit trust
+    correct: 0
+    why: >-
+      Defense in depth stacks independent controls so that one failure does not
+      expose the asset. An attacker who bypasses the WAF still faces input
+      validation and encryption.
+    why_opt:
+      - Right. Several independent layers protect the same asset.
+      - Wrong. Obscurity means hiding details instead of adding real controls.
+      - Wrong. Fail forward is a change-management approach, not a defensive design.
+      - Wrong. Implicit trust is the opposite of layering controls.
+
+  - id: s1-010
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A company requires every new project to complete a risk assessment before
+      it can be approved. Which control category does this requirement belong
+      to?
+    options:
+      - Managerial
+      - Technical
+      - Physical
+      - Operational
+    correct: 0
+    why: >-
+      Managerial (administrative) controls are the policies, procedures and
+      assessments that direct how security is managed. A required risk
+      assessment is a governance decision.
+    why_opt:
+      - Right. It is a policy-level control that directs decisions.
+      - Wrong. Technical controls are enforced by systems, like firewalls or encryption.
+      - Wrong. Physical controls protect places and hardware, like locks and fences.
+      - Wrong. Operational controls are day-to-day tasks carried out by people.
+
+  - id: s1-011
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      The security team runs a phishing-awareness session for all employees
+      every quarter. Which control category best describes the sessions?
+    options:
+      - Operational
+      - Technical
+      - Physical
+      - Managerial
+    correct: 0
+    why: >-
+      Operational controls are implemented by people rather than by systems.
+      Delivering awareness training is a recurring operational activity.
+    why_opt:
+      - Right. People carry it out as a routine activity.
+      - Wrong. No system enforces anything here.
+      - Wrong. Nothing protects a physical space or device.
+      - Wrong. Managerial controls set policy; the sessions are its execution.
+
+  - id: s1-012
+    domain: "1.0"
+    objective: "1.1"
+    type: multi
+    prompt: >-
+      Which of the following are technical controls?
+    options:
+      - Host-based firewall
+      - Full-disk encryption
+      - Acceptable use policy
+      - Badge reader on the server room door
+      - Security awareness training
+    correct: [0, 1]
+    why: >-
+      Technical (logical) controls are enforced by hardware or software logic:
+      a firewall filtering traffic and disk encryption protecting data. A policy
+      is managerial, a door is physical and training is operational.
+    why_opt:
+      - Right. Software enforces the filtering rules.
+      - Right. The system enforces encryption of the data.
+      - Wrong. A policy is a managerial control.
+      - Wrong. Controlling access to a room is a physical control.
+      - Wrong. Training is an operational control.
+
+  - id: s1-013
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A sign in the data center reads "All visitors must wear a visible badge
+      at all times." Which control type is this?
+    options:
+      - Directive
+      - Deterrent
+      - Preventive
+      - Detective
+    correct: 0
+    why: >-
+      A directive control tells people what they must do. The sign gives an
+      instruction rather than warning about consequences, which would make it a
+      deterrent.
+    why_opt:
+      - Right. It instructs people to follow a rule.
+      - Wrong. A deterrent warns of consequences to discourage an attack.
+      - Wrong. A preventive control physically or logically blocks the action.
+      - Wrong. A detective control identifies an event after it occurs.
+
+  - id: s1-014
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A legacy medical device cannot be patched, so the company places it on an
+      isolated VLAN with strict access control lists. What type of control is
+      the isolation?
+    options:
+      - Compensating
+      - Corrective
+      - Directive
+      - Deterrent
+    correct: 0
+    why: >-
+      When the primary control (patching) is not possible, a compensating
+      control reduces the same risk another way. Segmentation limits who can
+      reach the vulnerable device.
+    why_opt:
+      - Right. It stands in for the patch that cannot be applied.
+      - Wrong. Corrective controls repair damage after an incident.
+      - Wrong. Directive controls tell people what to do.
+      - Wrong. Deterrents discourage attackers; they do not reduce exposure.
+
+  - id: s1-015
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      After ransomware encrypts a file server, the team restores it from last
+      night's backup. What type of control is the restore?
+    options:
+      - Corrective
+      - Detective
+      - Preventive
+      - Compensating
+    correct: 0
+    why: >-
+      Corrective controls reduce the impact of an incident after it has
+      happened by bringing systems back to a good state.
+    why_opt:
+      - Right. It fixes the damage after the event.
+      - Wrong. Detective controls find the incident; they do not repair it.
+      - Wrong. Preventive controls act before the incident.
+      - Wrong. Compensating controls replace a missing primary control.
+
+  - id: s1-016
+    domain: "1.0"
+    objective: "1.1"
+    type: multi
+    prompt: >-
+      Which of the following are detective controls?
+    options:
+      - Daily review of firewall logs
+      - An IDS that alerts on port scans
+      - A lock on the wiring closet
+      - A login banner warning against misuse
+      - Patching a vulnerable web server
+    correct: [0, 1]
+    why: >-
+      Detective controls identify that something happened or is happening. Log
+      review and IDS alerts find activity; a lock prevents, a banner deters and
+      patching prevents or corrects.
+    why_opt:
+      - Right. Reviewing logs reveals events after they happen.
+      - Right. An IDS detects and alerts; it does not block.
+      - Wrong. A lock is a preventive physical control.
+      - Wrong. A warning banner is a deterrent.
+      - Wrong. Patching prevents exploitation of the flaw.
+    refs: [deck:blue-logs, concept:blue.logs.read]
+
+  - id: s1-017
+    domain: "1.0"
+    objective: "1.1"
+    type: single
+    prompt: >-
+      A company installs bollards in front of its glass lobby so that a vehicle
+      cannot be driven into the building. Which control type are the bollards?
+    options:
+      - Preventive
+      - Detective
+      - Corrective
+      - Directive
+    correct: 0
+    why: >-
+      Bollards physically stop the attack from happening, which makes them a
+      preventive physical control.
+    why_opt:
+      - Right. They block the vehicle before any damage occurs.
+      - Wrong. They do not detect or report anything.
+      - Wrong. They do not repair damage after an event.
+      - Wrong. They do not instruct anyone to behave a certain way.
+
+  # ---- 1.2 change management ----
+  - id: s1-018
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      Before a firewall rule change goes into production, it must be reviewed
+      and approved by a group of representatives from IT, security and the
+      business. What is this group called?
+    options:
+      - Change advisory board
+      - Incident response team
+      - Audit committee
+      - Security operations center
+    correct: 0
+    why: >-
+      The change advisory board (CAB) reviews proposed changes, weighs risk and
+      impact, and approves or rejects them before implementation.
+    why_opt:
+      - Right. The CAB runs the approval process for changes.
+      - Wrong. The IR team handles security incidents, not planned changes.
+      - Wrong. An audit committee oversees audits and financial reporting.
+      - Wrong. The SOC monitors and responds to security events.
+
+  - id: s1-019
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      A team will upgrade the email server over the weekend. Which part of the
+      change plan describes how to return the server to its previous state if
+      the upgrade fails?
+    options:
+      - Backout plan
+      - Impact analysis
+      - Maintenance window
+      - Standard operating procedure
+    correct: 0
+    why: >-
+      A backout plan lists the steps to undo a change and restore the previous
+      working state when the change fails or causes problems.
+    why_opt:
+      - Right. It is the documented way back.
+      - Wrong. Impact analysis estimates effects before the change is approved.
+      - Wrong. The maintenance window is when the change is allowed to happen.
+      - Wrong. An SOP describes a routine task, not the rollback of one change.
+
+  - id: s1-020
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      Patches for the payment system may only be applied between 01:00 and
+      03:00 on Sundays, when transaction volume is lowest. What is this period
+      called?
+    options:
+      - Maintenance window
+      - Change freeze
+      - Recovery time objective
+      - Service level objective
+    correct: 0
+    why: >-
+      A maintenance window is an agreed period when changes and downtime are
+      allowed because the business impact is lowest.
+    why_opt:
+      - Right. It is the approved slot for changes.
+      - Wrong. A change freeze is a period when no changes are allowed at all.
+      - Wrong. The RTO is the maximum tolerable downtime after a disaster.
+      - Wrong. An SLO is a target level of service, such as uptime.
+
+  - id: s1-021
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      Before approving a change to the authentication server, the CAB asks
+      which applications depend on it and what happens if it is unavailable for
+      an hour. Which part of change management is this?
+    options:
+      - Impact analysis
+      - Version control
+      - Backout planning
+      - Ownership
+    correct: 0
+    why: >-
+      Impact analysis identifies what the change affects, including
+      dependencies and possible downtime, so the CAB can judge the risk.
+    why_opt:
+      - Right. It asks what the change could affect.
+      - Wrong. Version control tracks revisions of files and configurations.
+      - Wrong. Backout planning covers how to undo the change.
+      - Wrong. Ownership names who is responsible for the change.
+
+  - id: s1-023
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      During planning, the team learns that an old inventory application only
+      supports TLS 1.0 and will stop working if the server enforces TLS 1.2 or
+      later. Which technical implication of the change does this describe?
+    options:
+      - Legacy application compatibility
+      - Restricted activities
+      - Scheduled downtime
+      - Fail forward
+    correct: 0
+    why: >-
+      Legacy applications often depend on old protocols or platforms, so a
+      security change can break them. The plan must account for them, for
+      example with an exception or an upgrade.
+    why_opt:
+      - Right. The old application cannot handle the new requirement.
+      - Wrong. Restricted activities limit what may be done during a change.
+      - Wrong. Nothing here is about a planned outage.
+      - Wrong. Fail forward is a way to handle a failed change.
+
+  - id: s1-024
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      An upgrade fails halfway, and rolling back is impossible because the
+      database schema has already changed. The team fixes the problem and
+      completes the upgrade instead. What is this approach called?
+    options:
+      - Fail forward
+      - Backout
+      - Fail open
+      - Failover
+    correct: 0
+    why: >-
+      Failing forward means fixing the issue and moving to the new state when
+      returning to the old one is not possible or is riskier.
+    why_opt:
+      - Right. The team pushes ahead to a working new state.
+      - Wrong. A backout returns to the previous state, which was not possible.
+      - Wrong. Fail open is a failure mode where a control allows traffic when it breaks.
+      - Wrong. Failover switches to a redundant system.
+
+  - id: s1-025
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      A change deploys a new version of a monitoring agent to all endpoints.
+      After the rollout, the endpoints refuse to run it. What most likely
+      caused the failure?
+    options:
+      - The application allow list was not updated
+      - The CAB rejected the change
+      - The backout plan was not tested first
+      - The rollout happened outside the maintenance window
+    correct: 0
+    why: >-
+      Application allow lists block any executable that is not listed. A new
+      version with a new hash or path must be added to the list as part of the
+      change.
+    why_opt:
+      - Right. The new binary is not on the list, so it is blocked.
+      - Wrong. A rejected change would not have been deployed.
+      - Wrong. An untested backout plan is a risk, but it cannot block a program.
+      - Wrong. Timing can break change rules, but it does not stop a program from running.
+
+  - id: s1-026
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      Several administrators edit the same firewall configuration files. Which
+      practice lets the team see who changed what and roll back to an earlier
+      version?
+    options:
+      - Version control
+      - Data masking
+      - Key escrow
+      - Load balancing
+    correct: 0
+    why: >-
+      Version control keeps every revision with its author and timestamp, so
+      changes can be reviewed, compared and reverted.
+    why_opt:
+      - Right. Every revision is tracked and can be restored.
+      - Wrong. Masking hides sensitive data values.
+      - Wrong. Key escrow stores copies of encryption keys.
+      - Wrong. Load balancing spreads traffic across servers.
+
+  - id: s1-027
+    domain: "1.0"
+    objective: "1.2"
+    type: multi
+    prompt: >-
+      A change moves the main database server to a new subnet. Which items
+      should be updated as part of the change?
+    options:
+      - Network diagrams
+      - Procedures that reference the old address
+      - The risk appetite statement
+      - The awareness training schedule
+      - The list of approved vendors
+    correct: [0, 1]
+    why: >-
+      Documentation must follow the change: diagrams and procedures that point
+      to the old location become wrong and mislead the next person who uses
+      them.
+    why_opt:
+      - Right. Diagrams must show the new location.
+      - Right. Procedures must point to the new address.
+      - Wrong. Risk appetite is a business decision unrelated to an address.
+      - Wrong. Training schedules do not depend on a server's subnet.
+      - Wrong. Moving a server does not change approved vendors.
+
+  - id: s1-028
+    domain: "1.0"
+    objective: "1.2"
+    type: single
+    prompt: >-
+      In change management, which role is responsible for a specific change
+      from the request through verification, including confirming that the
+      payroll application works after deployment?
+    options:
+      - Change owner
+      - External auditor
+      - Help desk analyst
+      - Data custodian
+    correct: 0
+    why: >-
+      Every change needs a clear owner who is accountable for it end to end,
+      from request and testing to verifying the result.
+    why_opt:
+      - Right. The owner is accountable for the change.
+      - Wrong. An external auditor reviews controls; it does not own changes.
+      - Wrong. The help desk supports users; it is not accountable for the change.
+      - Wrong. A data custodian maintains data, not a specific change.
+
+  # ---- 1.3 cryptographic solutions ----
+  - id: s1-002
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A web server's private key leaked and its certificate was revoked. Clients
+      must be able to check the certificate's status in real time without
+      downloading the full list of revoked certificates. What should they use?
+    options:
+      - Online Certificate Status Protocol (OCSP)
+      - Certificate revocation list (CRL)
+      - Certificate signing request (CSR)
+      - Key escrow
+    correct: 0
+    why: >-
+      OCSP lets a client ask the CA's responder about one certificate and get a
+      signed good, revoked or unknown answer, without fetching the whole list.
+    why_opt:
+      - Right. OCSP answers about a single certificate, on demand.
+      - Wrong. A CRL is the full list the client would have to download and parse.
+      - Wrong. A CSR is what you send to a CA to obtain a certificate, not to check one.
+      - Wrong. Key escrow stores a copy of keys with a third party; it says nothing about revocation.
+    refs: [deck:crypto-basi, concept:net.crypto.cert]
+
+  - id: s1-022
+    domain: "1.0"
+    objective: "1.3"
+    type: multi
+    prompt: >-
+      Which of the following are hardware components designed to generate and
+      protect cryptographic keys?
+    options:
+      - Trusted Platform Module (TPM)
+      - Hardware security module (HSM)
+      - Certificate revocation list
+      - Key exchange protocol
+      - Wildcard certificate
+    correct: [0, 1]
+    why: >-
+      A TPM is a chip in the device that stores keys and measures boot
+      integrity; an HSM is a dedicated, tamper-resistant appliance for key
+      generation and storage at scale.
+    why_opt:
+      - Right. A TPM is a secure chip on the motherboard.
+      - Right. An HSM is a hardened device for managing keys.
+      - Wrong. A CRL is a list of revoked certificates, not hardware.
+      - Wrong. A key exchange protocol is a method, not a device.
+      - Wrong. A wildcard certificate is a certificate type.
+
+  - id: s1-029
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      Which statement best describes symmetric encryption?
+    options:
+      - The same key encrypts and decrypts the data
+      - A public key encrypts and a private key decrypts
+      - It produces a fixed-length digest of the data
+      - It can only protect data in transit
+    correct: 0
+    why: >-
+      Symmetric algorithms such as AES use one shared secret key for both
+      directions. They are fast, but the key must be shared securely.
+    why_opt:
+      - Right. One shared key does both jobs.
+      - Wrong. That describes asymmetric encryption.
+      - Wrong. That describes hashing.
+      - Wrong. Symmetric encryption protects data at rest too, like disk encryption.
+    refs: [deck:crypto-basi, concept:net.crypto.symmetric]
+
+  - id: s1-030
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      Why does TLS use asymmetric cryptography during the handshake but
+      symmetric encryption for the rest of the session?
+    options:
+      - Asymmetric shares the key; symmetric is faster for bulk data
+      - Symmetric keys can never be sent across a network in any form
+      - Asymmetric encryption cannot protect any data
+      - Symmetric encryption provides non-repudiation
+    correct: 0
+    why: >-
+      Asymmetric operations solve the problem of agreeing on a secret over an
+      untrusted network, but they are slow. Once both sides share a session key,
+      fast symmetric encryption protects the traffic.
+    why_opt:
+      - Right. Each type is used where it is strongest.
+      - Wrong. They can be shared safely; that is exactly what the handshake does.
+      - Wrong. Asymmetric encryption can protect data, it is just slow.
+      - Wrong. Shared keys cannot prove which side acted, so no non-repudiation.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: s1-031
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      Alice digitally signs a contract and sends it to Bob. Which key does
+      Alice use to create the signature, and which key does Bob use to verify
+      it?
+    options:
+      - Alice's private key, then Alice's public key
+      - Alice's public key, then Alice's private key
+      - Bob's public key, then Bob's private key
+      - A shared secret key on both sides
+    correct: 0
+    why: >-
+      A signature is made with the signer's private key, which only the signer
+      holds, and checked with the signer's public key, which anyone can obtain.
+    why_opt:
+      - Right. Sign with the private key, verify with the public key.
+      - Wrong. That is reversed, and Bob would never have Alice's private key.
+      - Wrong. Bob's keys would be used to encrypt a message for Bob, not to sign.
+      - Wrong. A shared key cannot prove that Alice, and not Bob, created it.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: s1-032
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      An attacker steals a password database and notices that two users who
+      chose the same password have completely different hashes. What explains
+      this?
+    options:
+      - Each password was salted before hashing
+      - The passwords were encrypted with RSA
+      - The hashing algorithm produces random output
+      - The hashes were truncated
+    correct: 0
+    why: >-
+      A salt is a random value added to each password before hashing. Equal
+      passwords produce different hashes, which defeats precomputed rainbow
+      tables and hides reused passwords.
+    why_opt:
+      - Right. A unique salt per user changes every hash.
+      - Wrong. Passwords should be hashed, not encrypted, and RSA would not explain this.
+      - Wrong. A hash function is deterministic, so equal inputs give equal outputs.
+      - Wrong. Truncating does not make equal inputs differ.
+    refs: [deck:hashes, concept:linux.hash.salt]
+
+  - id: s1-033
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A vendor publishes a SHA-256 value next to a software download. After
+      downloading, you compute the hash and it matches. What does the match
+      show?
+    options:
+      - The file matches what the vendor published
+      - The file is free of malware and safe to run
+      - The download used an encrypted channel
+      - The file was signed by a trusted CA
+    correct: 0
+    why: >-
+      A matching hash proves integrity relative to the published value: the
+      file was not corrupted or altered. It says nothing about whether the
+      original is safe, and it is not a signature.
+    why_opt:
+      - Right. Hashes verify integrity against a known value.
+      - Wrong. A malicious file has a hash too; matching does not make it clean.
+      - Wrong. Hashing says nothing about how the file was transferred.
+      - Wrong. A plain hash is not a digital signature.
+    refs: [deck:crypto-basi, concept:net.crypto.hashvsenc]
+
+  - id: s1-034
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A company wants one certificate that is valid for shop.example.com,
+      mail.example.com and vpn.example.com, and for any new subdomain added
+      later. Which certificate type fits best?
+    options:
+      - A wildcard certificate
+      - A self-signed certificate
+      - A code-signing certificate
+      - A root CA certificate
+    correct: 0
+    why: >-
+      A wildcard certificate for *.example.com covers every first-level
+      subdomain, including ones created later.
+    why_opt:
+      - Right. One certificate covers all first-level subdomains.
+      - Wrong. A self-signed certificate is not trusted by clients.
+      - Wrong. Code-signing certificates sign software, not websites.
+      - Wrong. Root certificates sign other certificates; they are not installed on web servers.
+    refs: [concept:net.crypto.cert]
+
+  - id: s1-035
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      An administrator generates a key pair on a web server and sends a file
+      containing the public key and the server's details to a certificate
+      authority. What is this file?
+    options:
+      - Certificate signing request (CSR)
+      - Certificate revocation list (CRL)
+      - OCSP response
+      - Private key backup
+    correct: 0
+    why: >-
+      A CSR carries the public key and identity information. The CA verifies it
+      and returns a signed certificate; the private key never leaves the server.
+    why_opt:
+      - Right. The CSR asks the CA to sign the public key.
+      - Wrong. A CRL lists revoked certificates.
+      - Wrong. An OCSP response reports a certificate's status.
+      - Wrong. The private key must never be sent to the CA.
+    refs: [concept:net.crypto.cert]
+
+  - id: s1-036
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      Why do browsers show a warning when visiting an internal test site that
+      uses a self-signed certificate?
+    options:
+      - No trusted certificate authority vouches for it
+      - It uses symmetric encryption only
+      - It was revoked through OCSP
+      - Its RSA key is longer than browsers can process
+    correct: 0
+    why: >-
+      A self-signed certificate is signed by its own key, so it does not chain
+      to any root the browser trusts. The connection can be encrypted, but the
+      identity is unverified.
+    why_opt:
+      - Right. There is no chain to a trusted root.
+      - Wrong. TLS still uses asymmetric crypto in the handshake.
+      - Wrong. Nothing suggests it was revoked.
+      - Wrong. Key length has nothing to do with the warning.
+    refs: [concept:net.crypto.cert]
+
+  - id: s1-037
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A browser trusts a server certificate because it chains up, through an
+      intermediate, to a certificate already stored in the browser's trust
+      store. What is that stored certificate?
+    options:
+      - A root CA certificate
+      - A wildcard certificate
+      - A certificate signing request
+      - A certificate revocation list
+    correct: 0
+    why: >-
+      Root certificates in the trust store are the root of trust: anything
+      that chains to one of them, through valid intermediates, is trusted.
+    why_opt:
+      - Right. The root anchors the whole chain.
+      - Wrong. A wildcard certificate is an end-entity certificate for many names.
+      - Wrong. A CSR is a request, not a certificate.
+      - Wrong. A CRL lists revoked certificates; it is not a trust anchor.
+    refs: [concept:net.crypto.cert]
+
+  - id: s1-038
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A company must be able to decrypt employees' encrypted files if an
+      employee leaves or loses their key. Which practice supports this?
+    options:
+      - Key escrow
+      - Certificate pinning
+      - Salting
+      - Perfect forward secrecy
+    correct: 0
+    why: >-
+      Key escrow keeps a protected copy of keys with a trusted party so data
+      can be recovered when the original key holder is unavailable.
+    why_opt:
+      - Right. A stored copy of the key allows recovery.
+      - Wrong. Pinning makes an app trust only specific certificates.
+      - Wrong. Salting protects password hashes.
+      - Wrong. Forward secrecy deliberately makes past session keys unrecoverable.
+
+  - id: s1-039
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A laptop is stolen while powered off. Which encryption level protects
+      everything on the drive, including the operating system, swap and
+      temporary files?
+    options:
+      - Full-disk encryption
+      - File-level encryption
+      - Record-level encryption
+      - Transport encryption
+    correct: 0
+    why: >-
+      Full-disk encryption covers the entire drive, so files the user never
+      thought about, like swap or temp files, are protected too.
+    why_opt:
+      - Right. The whole drive is encrypted at rest.
+      - Wrong. File encryption covers only the files chosen.
+      - Wrong. Record-level encryption applies to database rows.
+      - Wrong. Transport encryption protects data on the network.
+
+  - id: s1-040
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      A hospital encrypts each patient's database row with its own key, so a
+      compromised key exposes only one patient. Which encryption level is
+      this?
+    options:
+      - Record-level encryption
+      - Full-disk encryption
+      - Volume encryption
+      - Transport encryption
+    correct: 0
+    why: >-
+      Record-level encryption protects individual records, giving fine-grained
+      control and limiting what one key can expose.
+    why_opt:
+      - Right. Each record has its own protection.
+      - Wrong. Full-disk encryption uses one key for the whole drive.
+      - Wrong. Volume encryption protects a whole logical volume.
+      - Wrong. Transport encryption protects data in transit.
+
+  - id: s1-041
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      Two systems use the same symmetric algorithm, one with a 128-bit key and
+      one with a 256-bit key. What is the main effect of the longer key?
+    options:
+      - Brute-forcing the key takes far longer
+      - The cipher becomes asymmetric
+      - The ciphertext can no longer be decrypted
+      - Hashing becomes reversible
+    correct: 0
+    why: >-
+      Each extra bit doubles the key space. A 256-bit key has 2^128 times more
+      possible keys than a 128-bit key, making brute force impractical.
+    why_opt:
+      - Right. The key space grows exponentially.
+      - Wrong. Key length does not change the type of algorithm.
+      - Wrong. The key holder can still decrypt normally.
+      - Wrong. Encryption key length has nothing to do with hashing.
+
+  - id: s1-042
+    domain: "1.0"
+    objective: "1.3"
+    type: single
+    prompt: >-
+      An attacker hides commands inside the pixels of an image posted on a
+      public website, where malware later retrieves them. Which technique is
+      this?
+    options:
+      - Steganography
+      - Tokenization
+      - Salting
+      - Key escrow
+    correct: 0
+    why: >-
+      Steganography hides data inside other data, such as an image, so that
+      the existence of the message is concealed. It is a form of obfuscation.
+    why_opt:
+      - Right. Data is concealed inside an innocent-looking file.
+      - Wrong. Tokenization replaces sensitive values with tokens.
+      - Wrong. Salting adds randomness to password hashes.
+      - Wrong. Key escrow stores copies of keys.
+
+  - id: s1-043
+    domain: "1.0"
+    objective: "1.3"
+    type: multi
+    prompt: >-
+      Which of the following are hashing algorithms?
+    options:
+      - SHA-256
+      - MD5
+      - AES-256
+      - RSA
+      - Diffie-Hellman
+    correct: [0, 1]
+    why: >-
+      SHA-256 and MD5 produce fixed-length digests (MD5 is broken for security
+      use but is still a hash). AES is symmetric encryption, RSA is asymmetric
+      and Diffie-Hellman is a key exchange.
+    why_opt:
+      - Right. SHA-256 is a current hashing algorithm.
+      - Right. MD5 is an obsolete, collision-prone hash.
+      - Wrong. AES is a symmetric cipher.
+      - Wrong. RSA is an asymmetric algorithm.
+      - Wrong. Diffie-Hellman is a key exchange method.
+    refs: [deck:hashes, concept:linux.hash.what]

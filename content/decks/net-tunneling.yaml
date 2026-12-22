@@ -1,0 +1,180 @@
+id: net-tunneling
+kind: learn
+area: network
+level: difficile
+order: 60
+minutes: 6
+title: {it: "Tunnel SSH e port forwarding", en: "SSH tunnels and port forwarding"}
+summary:
+  it: "Far passare il traffico attraverso un host raggiungibile per arrivare a servizi interni. Local (-L), dynamic (-D) e reverse (-R): quando usare quale."
+  en: "Routing traffic through a reachable host to get to internal services. Local (-L), dynamic (-D) and reverse (-R): when to use which."
+
+slides:
+  - type: concept
+    title: {it: "Cos'e un tunnel SSH", en: "What an SSH tunnel is"}
+    text:
+      it: "Una sessione SSH puo trasportare altro traffico al suo interno. Usi un host che gia raggiungi (il jump) come ponte verso cio che da solo non vedi."
+      en: "An SSH session can carry other traffic inside it. You use a host you already reach (the jump) as a bridge to what you cannot see directly."
+
+  - type: diagram
+    title: {it: "Local forward (-L)", en: "Local forward (-L)"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Il tuo tool su 127.0.0.1:9000", en: "Your tool on 127.0.0.1:9000"}
+          icon: terminal
+        - label: {it: "Entra nel tunnel SSH", en: "Enters the SSH tunnel"}
+          note: {it: "cifrato", en: "encrypted"}
+        - label: {it: "Esce dal jump host", en: "Exits at the jump host"}
+          icon: server
+        - label: {it: "Arriva a 10.0.0.5:80", en: "Reaches 10.0.0.5:80"}
+          tone: ok
+
+  - type: code
+    title: {it: "-L: una porta locale verso un servizio", en: "-L: a local port to one service"}
+    code: |
+      ssh -L 9000:10.0.0.5:80 user@jump
+      # poi apri http://127.0.0.1:9000
+    caption:
+      it: "Apre 9000 sul TUO pc; chi ci si collega finisce su 10.0.0.5:80 via jump."
+      en: "Opens 9000 on YOUR pc; whoever connects lands on 10.0.0.5:80 via jump."
+
+  - type: concept
+    title: {it: "-D: proxy SOCKS dinamico", en: "-D: dynamic SOCKS proxy"}
+    text:
+      it: "Con -D il jump diventa un proxy SOCKS: non fissi una sola destinazione, raggiungi qualsiasi host interno puntando i tool al proxy con proxychains."
+      en: "With -D the jump becomes a SOCKS proxy: you do not fix one destination, you reach any internal host by pointing tools at the proxy via proxychains."
+
+  - type: code
+    title: {it: "-D con proxychains", en: "-D with proxychains"}
+    code: |
+      ssh -D 1080 user@jump
+      proxychains curl http://10.0.0.5
+      proxychains nmap -sT 10.0.0.0/24
+    caption:
+      it: "1080 e un proxy SOCKS locale: i tool via proxychains escono dal jump."
+      en: "1080 is a local SOCKS proxy: tools via proxychains exit through the jump."
+
+  - type: concept
+    title: {it: "-R: reverse forward", en: "-R: reverse forward"}
+    text:
+      it: "Il reverse apre una porta sull'host REMOTO che rimanda verso di te. Serve quando e il remoto a dover raggiungere un servizio dalla tua parte."
+      en: "The reverse opens a port on the REMOTE host that points back to you. Useful when it is the remote that must reach a service on your side."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Vuoi raggiungere UN solo servizio web interno da una porta sul tuo pc. Quale flag?", en: "You want to reach ONE internal web service from a port on your pc. Which flag?"}
+    answer: {it: "-L (local forward): lega una porta locale a quella destinazione precisa attraverso il jump.", en: "-L (local forward): binds a local port to that exact destination through the jump."}
+
+  - type: concept
+    title: {it: "La difesa: segmentare", en: "The defence: segment"}
+    text:
+      it: "I tunnel sfruttano un host-ponte. Si limitano con segmentazione di rete, restrizioni su SSH (AllowTcpForwarding no) e monitoraggio delle sessioni."
+      en: "Tunnels rely on a bridge host. Limit them with network segmentation, SSH restrictions (AllowTcpForwarding no) and session monitoring."
+
+quiz:
+  - id: what-l
+    kind: command
+    prompt: {it: "Cosa fa ssh -L 9000:10.0.0.5:80 user@jump ?", en: "What does ssh -L 9000:10.0.0.5:80 user@jump do?"}
+    options:
+      - {it: "Apre 9000 sul tuo pc, inoltrato a 10.0.0.5:80 via jump", en: "Opens 9000 on your pc, forwarded to 10.0.0.5:80 via jump"}
+      - {it: "Apre la porta 80 sul jump", en: "Opens port 80 on the jump"}
+      - {it: "Crea un proxy SOCKS su 9000", en: "Creates a SOCKS proxy on 9000"}
+      - {it: "Espone il tuo pc su Internet", en: "Exposes your pc on the Internet"}
+    correct: 0
+    why: {it: "-L lega una porta locale (9000) a una destinazione fissa (10.0.0.5:80) raggiunta attraverso il jump.", en: "-L binds a local port (9000) to a fixed destination (10.0.0.5:80) reached through the jump."}
+
+  - id: many-hosts
+    kind: approach
+    prompt: {it: "Devi scansionare molti host interni, non uno solo. Quale opzione?", en: "You must scan many internal hosts, not just one. Which option?"}
+    options:
+      - {it: "-D (proxy SOCKS dinamico) con proxychains", en: "-D (dynamic SOCKS proxy) with proxychains"}
+      - {it: "-L verso ogni singolo host", en: "-L to every single host"}
+      - {it: "-R reverse", en: "-R reverse"}
+      - {it: "Nessuna, serve accesso fisico", en: "None, physical access is needed"}
+    correct: 0
+    why: {it: "-D crea un proxy che raggiunge qualsiasi host interno; con -L dovresti aprire un tunnel per ogni destinazione.", en: "-D makes a proxy that reaches any internal host; with -L you would open a tunnel per destination."}
+    why_opt:
+      - {it: "Giusto: un proxy per tutta la rete interna.", en: "Right: one proxy for the whole internal network."}
+      - {it: "Scomodo: un tunnel per ciascun host.", en: "Clumsy: one tunnel per host."}
+      - {it: "Il reverse serve al caso opposto.", en: "Reverse is for the opposite case."}
+      - {it: "Il tunnel basta, niente accesso fisico.", en: "The tunnel is enough, no physical access."}
+
+  - id: reverse
+    kind: identify
+    prompt: {it: "Quando serve -R (reverse forward)?", en: "When do you need -R (reverse forward)?"}
+    options:
+      - {it: "Quando il remoto deve raggiungere un servizio dalla tua parte", en: "When the remote must reach a service on your side"}
+      - {it: "Quando tu raggiungi un servizio interno", en: "When you reach an internal service"}
+      - {it: "Per cifrare la connessione", en: "To encrypt the connection"}
+      - {it: "Per scansionare le porte", en: "To scan ports"}
+    correct: 0
+    why: {it: "-R apre una porta sul remoto che torna verso di te: utile per esporre al remoto qualcosa di locale.", en: "-R opens a port on the remote that comes back to you: handy to expose something local to the remote."}
+
+  - id: scenario
+    kind: approach
+    prompt: {it: "Raggiungi il jump via SSH e il jump vede 10.0.0.5:8080, tu no. Cosa lanci?", en: "You reach the jump via SSH and the jump sees 10.0.0.5:8080, you do not. What do you run?"}
+    options:
+      - {it: "ssh -L 8080:10.0.0.5:8080 user@jump", en: "ssh -L 8080:10.0.0.5:8080 user@jump"}
+      - {it: "ssh -L 8080:127.0.0.1:8080 user@jump", en: "ssh -L 8080:127.0.0.1:8080 user@jump"}
+      - {it: "ping 10.0.0.5", en: "ping 10.0.0.5"}
+      - {it: "nmap 10.0.0.5 dal tuo pc", en: "nmap 10.0.0.5 from your pc"}
+    correct: 0
+    why: {it: "La destinazione va risolta DAL jump: 10.0.0.5:8080. Mettere 127.0.0.1 punterebbe al jump stesso, non al target.", en: "The destination is resolved BY the jump: 10.0.0.5:8080. Using 127.0.0.1 would point to the jump itself, not the target."}
+    why_opt:
+      - {it: "Giusto: destinazione 10.0.0.5 vista dal jump.", en: "Right: destination 10.0.0.5 as seen by the jump."}
+      - {it: "127.0.0.1 e il jump, non il target.", en: "127.0.0.1 is the jump, not the target."}
+      - {it: "Il tuo pc non instrada verso 10.0.0.5.", en: "Your pc has no route to 10.0.0.5."}
+      - {it: "Dal tuo pc il target non e raggiungibile.", en: "From your pc the target is unreachable."}
+
+  - id: rides-ssh
+    kind: approach
+    prompt: {it: "Un tunnel SSH richiede di installare un nuovo servizio sul jump?", en: "Does an SSH tunnel require installing a new service on the jump?"}
+    options:
+      - {it: "No: sfrutta la sessione SSH gia esistente", en: "No: it rides the existing SSH session"}
+      - {it: "Si, un demone proxy dedicato", en: "Yes, a dedicated proxy daemon"}
+      - {it: "Si, un server VPN", en: "Yes, a VPN server"}
+      - {it: "Si, Docker sul jump", en: "Yes, Docker on the jump"}
+    correct: 0
+    why: {it: "Il forwarding e una funzione del client/server SSH: viaggia dentro la connessione che hai gia, senza altro software.", en: "Forwarding is a feature of the SSH client/server: it travels inside the connection you already have, with no extra software."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Come limiti l'abuso dei tunnel verso la rete interna?", en: "How do you limit tunnel abuse into the internal network?"}
+    options:
+      - {it: "Segmentazione e AllowTcpForwarding no dove non serve", en: "Segmentation and AllowTcpForwarding no where not needed"}
+      - {it: "Aprire tutte le porte in uscita", en: "Open all outbound ports"}
+      - {it: "Disattivare il firewall", en: "Turn off the firewall"}
+      - {it: "Dare SSH a tutti gli utenti", en: "Give SSH to every user"}
+    correct: 0
+    why: {it: "La segmentazione impedisce al jump di raggiungere tutto; disabilitare il forwarding dove non serve toglie il ponte.", en: "Segmentation stops the jump from reaching everything; disabling forwarding where unneeded removes the bridge."}
+
+concepts:
+  - id: netx.tun.what
+    name: {it: "Tunnel SSH", en: "SSH tunnel"}
+    desc: {it: "Una sessione SSH trasporta altro traffico, usando un host-ponte per arrivare dove non si arriva da soli.", en: "An SSH session carries other traffic, using a bridge host to reach what you cannot alone."}
+    links: [netx.tun.local, netx.tun.dynamic, netx.tun.ride]
+  - id: netx.tun.local
+    name: {it: "Local forward (-L)", en: "Local forward (-L)"}
+    desc: {it: "Lega una porta locale a una destinazione fissa raggiunta attraverso il jump.", en: "Binds a local port to a fixed destination reached through the jump."}
+    links: [rt.piv.local]
+  - id: netx.tun.dynamic
+    name: {it: "Dynamic SOCKS (-D)", en: "Dynamic SOCKS (-D)"}
+    desc: {it: "Trasforma il jump in un proxy SOCKS: con proxychains raggiungi qualsiasi host interno.", en: "Turns the jump into a SOCKS proxy: with proxychains you reach any internal host."}
+    links: [rt.piv.dynamic]
+  - id: netx.tun.remote
+    name: {it: "Reverse forward (-R)", en: "Reverse forward (-R)"}
+    desc: {it: "Apre una porta sul remoto che torna verso di te: per esporre al remoto qualcosa di locale.", en: "Opens a port on the remote that comes back to you: to expose something local to the remote."}
+    links: []
+  - id: netx.tun.choose
+    name: {it: "Scegliere la direzione", en: "Choosing the direction"}
+    desc: {it: "-L per una destinazione, -D per tutta la rete interna, -R per il verso opposto.", en: "-L for one destination, -D for the whole internal network, -R for the opposite direction."}
+    links: [netx.tun.local, netx.tun.dynamic, netx.tun.remote]
+  - id: netx.tun.ride
+    name: {it: "Viaggia dentro SSH", en: "Rides inside SSH"}
+    desc: {it: "Il forwarding e una funzione di SSH: usa la connessione esistente, senza altro software sul jump.", en: "Forwarding is an SSH feature: it uses the existing connection, with no extra software on the jump."}
+    links: [net.ports.expose]
+  - id: netx.tun.defense
+    name: {it: "Difesa: segmentare", en: "Defence: segment"}
+    desc: {it: "Segmentazione di rete e restrizioni SSH (AllowTcpForwarding no) tolgono il ponte verso l'interno.", en: "Network segmentation and SSH restrictions (AllowTcpForwarding no) remove the bridge inward."}
+    links: [net.fw.policy]

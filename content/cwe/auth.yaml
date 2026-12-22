@@ -1,0 +1,217 @@
+# CWE explanation cards — authentication, authorization, sessions, credentials.
+- id: 287
+  area: web
+  name: {it: "Autenticazione inadeguata", en: "Improper Authentication"}
+  what: {it: "Il sistema non verifica in modo affidabile l'identità di chi si collega.", en: "The system does not reliably verify the identity of whoever connects."}
+  exploit: {it: "L'attaccante entra senza credenziali valide manipolando parametri, token o flussi di login.", en: "The attacker gets in without valid credentials by tampering with parameters, tokens or login flows."}
+  prevent: {it: "Librerie di autenticazione collaudate, MFA, controlli lato server su ogni richiesta.", en: "Proven authentication libraries, MFA, server-side checks on every request."}
+- id: 306
+  area: web
+  name: {it: "Autenticazione mancante per una funzione critica", en: "Missing Authentication for Critical Function"}
+  what: {it: "Una funzione importante (admin, API, reset, configurazione) è raggiungibile senza login.", en: "An important function (admin, API, reset, configuration) is reachable without logging in."}
+  exploit: {it: "Basta conoscere o indovinare l'URL o l'endpoint (spesso trovato con fuzzing) per usarla.", en: "Knowing or guessing the URL or endpoint (often found by fuzzing) is enough to use it."}
+  prevent: {it: "Autenticazione obbligatoria di default su tutte le rotte, eccezioni esplicite e riviste.", en: "Authentication required by default on every route, with explicit, reviewed exceptions."}
+- id: 288
+  area: web
+  name: {it: "Bypass dell'autenticazione tramite percorso alternativo", en: "Authentication Bypass Using an Alternate Path"}
+  what: {it: "Esiste un altro canale (API vecchia, porta di debug, URL diverso) che non applica gli stessi controlli.", en: "Another channel (old API, debug port, different URL) does not enforce the same checks."}
+  exploit: {it: "L'attaccante salta il login usando /api/v1 invece di /api/v2, una console di debug o un case diverso nell'URL.", en: "The attacker skips the login via /api/v1 instead of /api/v2, a debug console or a different URL casing."}
+  prevent: {it: "Controlli centralizzati applicati a ogni ingresso, rimuovere endpoint obsoleti e di debug.", en: "Centralized checks applied to every entry point, remove obsolete and debug endpoints."}
+- id: 290
+  area: network
+  name: {it: "Bypass dell'autenticazione tramite spoofing", en: "Authentication Bypass by Spoofing"}
+  what: {it: "Il sistema si fida di dati falsificabili come IP sorgente, header X-Forwarded-For o hostname.", en: "The system trusts spoofable data such as source IP, X-Forwarded-For headers or hostnames."}
+  exploit: {it: "Aggiungendo X-Forwarded-For: 127.0.0.1 o falsificando l'origine, l'attaccante si spaccia per un client fidato.", en: "By adding X-Forwarded-For: 127.0.0.1 or forging the source, the attacker poses as a trusted client."}
+  prevent: {it: "Non basare la fiducia su IP o header del client; autenticazione crittografica.", en: "Do not base trust on client IPs or headers; use cryptographic authentication."}
+- id: 294
+  area: network
+  name: {it: "Bypass tramite cattura e replay", en: "Authentication Bypass by Capture-replay"}
+  what: {it: "Un messaggio di autenticazione intercettato può essere rispedito e viene accettato di nuovo.", en: "An intercepted authentication message can be resent and is accepted again."}
+  exploit: {it: "L'attaccante sniffa il traffico (o un token) e lo riusa per autenticarsi.", en: "The attacker sniffs the traffic (or a token) and replays it to authenticate."}
+  prevent: {it: "Nonce, timestamp, token monouso e canali cifrati.", en: "Nonces, timestamps, one-time tokens and encrypted channels."}
+- id: 307
+  area: web
+  name: {it: "Nessun limite ai tentativi di login", en: "Improper Restriction of Excessive Authentication Attempts"}
+  what: {it: "Il login permette tentativi illimitati e veloci.", en: "The login allows unlimited, fast attempts."}
+  exploit: {it: "Brute force e password spraying con strumenti come hydra fino a trovare credenziali valide.", en: "Brute force and password spraying with tools like hydra until valid credentials are found."}
+  prevent: {it: "Rate limiting, ritardi crescenti, blocchi temporanei, MFA, monitoraggio (fail2ban).", en: "Rate limiting, growing delays, temporary lockouts, MFA, monitoring (fail2ban)."}
+- id: 521
+  area: web
+  name: {it: "Requisiti deboli per le password", en: "Weak Password Requirements"}
+  what: {it: "Il sistema accetta password corte, comuni o prevedibili.", en: "The system accepts short, common or predictable passwords."}
+  exploit: {it: "Le password vengono indovinate con wordlist (rockyou) o regole basate sul nome dell'azienda e l'anno.", en: "Passwords are guessed with wordlists (rockyou) or rules based on the company name and year."}
+  prevent: {it: "Lunghezza minima adeguata, blocco delle password compromesse note, MFA.", en: "Adequate minimum length, block known breached passwords, MFA."}
+- id: 620
+  area: web
+  name: {it: "Cambio password senza verifica", en: "Unverified Password Change"}
+  what: {it: "Si può cambiare la password senza conoscere quella attuale o senza riautenticarsi.", en: "The password can be changed without knowing the current one or re-authenticating."}
+  exploit: {it: "Con una sessione rubata (XSS, CSRF) l'attaccante cambia la password e prende il controllo dell'account.", en: "With a stolen session (XSS, CSRF) the attacker changes the password and takes over the account."}
+  prevent: {it: "Richiedere la password attuale o una riautenticazione per modifiche sensibili.", en: "Require the current password or re-authentication for sensitive changes."}
+- id: 640
+  area: web
+  name: {it: "Recupero password debole", en: "Weak Password Recovery Mechanism"}
+  what: {it: "Il recupero password si basa su domande indovinabili, token prevedibili o link non legati all'utente.", en: "Password recovery relies on guessable questions, predictable tokens or links not bound to the user."}
+  exploit: {it: "L'attaccante resetta la password altrui indovinando risposte (OSINT), manipolando l'header Host o prevedendo il token.", en: "The attacker resets another user's password by guessing answers (OSINT), tampering with the Host header or predicting the token."}
+  prevent: {it: "Token casuali lunghi, monouso, a scadenza breve, inviati a un canale verificato.", en: "Long random tokens, single-use, short-lived, sent to a verified channel."}
+- id: 798
+  area: web
+  name: {it: "Credenziali hardcoded", en: "Use of Hard-coded Credentials"}
+  what: {it: "Password, chiavi o token sono scritti nel codice, nel firmware o nelle immagini.", en: "Passwords, keys or tokens are written into code, firmware or images."}
+  exploit: {it: "Si trovano con strings, decompilando, cercando nei repository Git o nei file di configurazione, e funzionano su tutte le installazioni.", en: "They are found with strings, decompiling, or by searching Git repositories and config files, and work on every installation."}
+  prevent: {it: "Segreti in un vault o variabili d'ambiente, credenziali uniche per installazione, scansione dei segreti nei repository.", en: "Secrets in a vault or environment variables, per-install credentials, secret scanning in repositories."}
+- id: 259
+  area: web
+  name: {it: "Password hardcoded", en: "Use of Hard-coded Password"}
+  what: {it: "Una password fissa è incorporata nel software.", en: "A fixed password is embedded in the software."}
+  exploit: {it: "Chi la scopre (reverse engineering, documentazione, leak) accede a tutti i dispositivi con quel software.", en: "Whoever discovers it (reverse engineering, docs, leaks) can access every device running that software."}
+  prevent: {it: "Forzare il cambio al primo avvio, nessuna password nel codice.", en: "Force a change on first start, no passwords in code."}
+- id: 522
+  area: web
+  name: {it: "Credenziali protette in modo insufficiente", en: "Insufficiently Protected Credentials"}
+  what: {it: "Le credenziali vengono trasmesse o salvate in un modo che ne permette il recupero.", en: "Credentials are transmitted or stored in a way that allows them to be recovered."}
+  exploit: {it: "L'attaccante le legge da file di configurazione, log, traffico in chiaro o database poco protetti.", en: "The attacker reads them from config files, logs, cleartext traffic or poorly protected databases."}
+  prevent: {it: "Hash robusti per le password, cifratura in transito e a riposo, permessi restrittivi sui file.", en: "Strong hashing for passwords, encryption in transit and at rest, restrictive file permissions."}
+- id: 256
+  area: web
+  name: {it: "Password salvate in chiaro", en: "Plaintext Storage of a Password"}
+  what: {it: "Le password sono memorizzate senza hash né cifratura.", en: "Passwords are stored without hashing or encryption."}
+  exploit: {it: "Un dump del database o di un file di configurazione consegna subito tutte le password, spesso riusate altrove.", en: "A database or config dump immediately hands over every password, often reused elsewhere."}
+  prevent: {it: "Salvare solo hash con algoritmi lenti (Argon2, bcrypt, scrypt).", en: "Store only hashes using slow algorithms (Argon2, bcrypt, scrypt)."}
+- id: 312
+  area: web
+  name: {it: "Informazioni sensibili salvate in chiaro", en: "Cleartext Storage of Sensitive Information"}
+  what: {it: "Dati sensibili (token, carte, dati personali) sono salvati senza cifratura.", en: "Sensitive data (tokens, cards, personal data) is stored unencrypted."}
+  exploit: {it: "Chi ottiene accesso ai file, ai backup o al database legge tutto direttamente.", en: "Anyone with access to files, backups or the database reads everything directly."}
+  prevent: {it: "Cifratura a riposo, minimizzazione dei dati, controllo degli accessi ai backup.", en: "Encryption at rest, data minimization, access control on backups."}
+- id: 319
+  area: network
+  name: {it: "Trasmissione in chiaro di dati sensibili", en: "Cleartext Transmission of Sensitive Information"}
+  what: {it: "Credenziali o dati viaggiano su protocolli non cifrati (HTTP, FTP, Telnet, SMTP senza TLS).", en: "Credentials or data travel over unencrypted protocols (HTTP, FTP, Telnet, SMTP without TLS)."}
+  exploit: {it: "Chi è sulla stessa rete (o fa ARP spoofing) cattura il traffico con tcpdump/Wireshark e legge le password.", en: "Anyone on the same network (or ARP spoofing) captures traffic with tcpdump/Wireshark and reads the passwords."}
+  prevent: {it: "TLS ovunque, HSTS, disattivare protocolli in chiaro.", en: "TLS everywhere, HSTS, disable cleartext protocols."}
+- id: 862
+  area: web
+  name: {it: "Autorizzazione mancante", en: "Missing Authorization"}
+  what: {it: "L'applicazione verifica chi sei ma non cosa puoi fare.", en: "The application checks who you are but not what you are allowed to do."}
+  exploit: {it: "Un utente normale chiama endpoint admin o modifica risorse altrui semplicemente conoscendone l'URL.", en: "A regular user calls admin endpoints or modifies other people's resources just by knowing the URL."}
+  prevent: {it: "Controllo dei permessi lato server su ogni azione, deny by default.", en: "Server-side permission check on every action, deny by default."}
+- id: 863
+  area: web
+  name: {it: "Autorizzazione errata", en: "Incorrect Authorization"}
+  what: {it: "Il controllo dei permessi esiste ma è sbagliato o incompleto.", en: "A permission check exists but is wrong or incomplete."}
+  exploit: {it: "L'attaccante sfrutta casi non coperti: metodi HTTP diversi, ruoli combinati, parametri aggiuntivi.", en: "The attacker exploits uncovered cases: other HTTP methods, combined roles, extra parameters."}
+  prevent: {it: "Logica di autorizzazione centralizzata e testata, test negativi per ogni ruolo.", en: "Centralized, tested authorization logic, negative tests for each role."}
+- id: 639
+  area: web
+  name: {it: "IDOR: accesso tramite chiave controllata dall'utente", en: "IDOR: Authorization Bypass Through User-Controlled Key"}
+  what: {it: "L'applicazione usa un ID fornito dall'utente (es. /fattura?id=1042) senza verificare che la risorsa sia sua.", en: "The application uses a user-supplied ID (e.g. /invoice?id=1042) without checking that the resource belongs to them."}
+  exploit: {it: "Cambiando il numero si leggono o modificano dati di altri utenti, spesso in massa con uno script.", en: "Changing the number reads or modifies other users' data, often in bulk with a script."}
+  prevent: {it: "Verificare la proprietà della risorsa su ogni richiesta; gli ID casuali aiutano ma non bastano.", en: "Check resource ownership on every request; random IDs help but are not enough."}
+- id: 285
+  area: web
+  name: {it: "Autorizzazione inadeguata", en: "Improper Authorization"}
+  what: {it: "Il sistema non controlla correttamente se un attore può accedere a una risorsa o azione.", en: "The system does not correctly check whether an actor may access a resource or action."}
+  exploit: {it: "Escalation orizzontale (dati di altri) o verticale (funzioni admin).", en: "Horizontal (other users' data) or vertical (admin functions) escalation."}
+  prevent: {it: "Modello di permessi esplicito, controlli lato server, principio del minimo privilegio.", en: "Explicit permission model, server-side checks, least privilege."}
+- id: 284
+  area: web
+  name: {it: "Controllo degli accessi inadeguato", en: "Improper Access Control"}
+  what: {it: "Le restrizioni su chi può usare una risorsa sono assenti o aggirabili.", en: "Restrictions on who may use a resource are missing or bypassable."}
+  exploit: {it: "L'attaccante raggiunge dati o funzioni che dovrebbero essergli negati.", en: "The attacker reaches data or functions that should be denied."}
+  prevent: {it: "Deny by default, permessi minimi, verifiche centralizzate e revisionate.", en: "Deny by default, minimal permissions, centralized reviewed checks."}
+- id: 269
+  area: privesc
+  name: {it: "Gestione dei privilegi inadeguata", en: "Improper Privilege Management"}
+  what: {it: "Privilegi assegnati, mantenuti o controllati male permettono a un utente di ottenerne di più.", en: "Privileges assigned, kept or checked badly let a user gain more."}
+  exploit: {it: "Un utente normale diventa admin o root sfruttando ruoli modificabili, sudo troppo larghi o servizi privilegiati.", en: "A regular user becomes admin or root via editable roles, overly broad sudo or privileged services."}
+  prevent: {it: "Minimo privilegio, separazione dei ruoli, revisione periodica dei permessi.", en: "Least privilege, role separation, periodic permission review."}
+- id: 250
+  area: privesc
+  name: {it: "Esecuzione con privilegi non necessari", en: "Execution with Unnecessary Privileges"}
+  what: {it: "Un servizio gira come root/SYSTEM anche se non ne ha bisogno.", en: "A service runs as root/SYSTEM even though it does not need to."}
+  exploit: {it: "Qualsiasi bug nel servizio regala all'attaccante il controllo totale della macchina.", en: "Any bug in the service gives the attacker full control of the machine."}
+  prevent: {it: "Account di servizio dedicati e limitati, capability minime, sandbox/container.", en: "Dedicated limited service accounts, minimal capabilities, sandboxing/containers."}
+- id: 266
+  area: privesc
+  name: {it: "Assegnazione errata di privilegi", en: "Incorrect Privilege Assignment"}
+  what: {it: "Un attore riceve privilegi che non dovrebbe avere.", en: "An actor is given privileges it should not have."}
+  exploit: {it: "L'attaccante usa i privilegi in eccesso (es. gruppo docker, disk, adm) per diventare root o leggere dati.", en: "The attacker uses the excess privileges (e.g. docker, disk, adm groups) to become root or read data."}
+  prevent: {it: "Revisione dei gruppi e dei ruoli, minimo privilegio.", en: "Review groups and roles, least privilege."}
+- id: 384
+  area: web
+  name: {it: "Session Fixation", en: "Session Fixation"}
+  what: {it: "L'ID di sessione non cambia dopo il login.", en: "The session ID does not change after login."}
+  exploit: {it: "L'attaccante impone alla vittima un ID di sessione che conosce; quando lei fa login, l'attaccante è dentro.", en: "The attacker forces a known session ID on the victim; once they log in, the attacker is in."}
+  prevent: {it: "Rigenerare l'ID di sessione al login e al cambio di privilegi.", en: "Regenerate the session ID at login and on privilege changes."}
+- id: 613
+  area: web
+  name: {it: "Scadenza della sessione insufficiente", en: "Insufficient Session Expiration"}
+  what: {it: "Sessioni o token restano validi troppo a lungo, anche dopo il logout.", en: "Sessions or tokens stay valid too long, even after logout."}
+  exploit: {it: "Un token rubato o trovato in un log funziona ancora giorni dopo.", en: "A stolen token, or one found in a log, still works days later."}
+  prevent: {it: "Scadenze brevi, invalidazione lato server al logout, rotazione dei token.", en: "Short expiry, server-side invalidation on logout, token rotation."}
+- id: 1004
+  area: web
+  name: {it: "Cookie sensibile senza HttpOnly", en: "Sensitive Cookie Without HttpOnly"}
+  what: {it: "Il cookie di sessione è leggibile da JavaScript.", en: "The session cookie can be read by JavaScript."}
+  exploit: {it: "Una XSS ruba il cookie con document.cookie e l'attaccante prende la sessione.", en: "An XSS steals the cookie through document.cookie and the attacker hijacks the session."}
+  prevent: {it: "Flag HttpOnly, Secure e SameSite sui cookie di sessione.", en: "HttpOnly, Secure and SameSite flags on session cookies."}
+- id: 614
+  area: web
+  name: {it: "Cookie sensibile senza flag Secure", en: "Sensitive Cookie Without Secure Attribute"}
+  what: {it: "Il cookie viene inviato anche su HTTP non cifrato.", en: "The cookie is also sent over unencrypted HTTP."}
+  exploit: {it: "Chi intercetta il traffico in chiaro ruba la sessione.", en: "Anyone intercepting cleartext traffic steals the session."}
+  prevent: {it: "Flag Secure e HSTS.", en: "Secure flag and HSTS."}
+- id: 565
+  area: web
+  name: {it: "Fiducia nei cookie senza verifica", en: "Reliance on Cookies without Validation"}
+  what: {it: "L'applicazione legge ruoli o permessi da un cookie modificabile dal client.", en: "The application reads roles or permissions from a client-editable cookie."}
+  exploit: {it: "Basta cambiare role=user in role=admin (o decodificare e rimodificare un base64) per diventare admin.", en: "Changing role=user to role=admin (or decoding and re-encoding a base64 value) is enough to become admin."}
+  prevent: {it: "Tenere lo stato sul server o firmare i cookie (HMAC).", en: "Keep state on the server or sign cookies (HMAC)."}
+- id: 1390
+  area: web
+  name: {it: "Autenticazione debole", en: "Weak Authentication"}
+  what: {it: "Il meccanismo di autenticazione è facile da aggirare o indovinare.", en: "The authentication mechanism is easy to bypass or guess."}
+  exploit: {it: "PIN corti, codici prevedibili, JWT con alg=none o chiavi deboli permettono l'accesso.", en: "Short PINs, predictable codes, JWTs with alg=none or weak keys allow access."}
+  prevent: {it: "Fattori robusti, MFA, librerie standard configurate correttamente.", en: "Strong factors, MFA, properly configured standard libraries."}
+- id: 1391
+  area: web
+  name: {it: "Uso di credenziali deboli", en: "Use of Weak Credentials"}
+  what: {it: "Account protetti da password banali o prevedibili.", en: "Accounts protected by trivial or predictable passwords."}
+  exploit: {it: "Password spraying con combinazioni come Azienda2026! o Estate2026 trova account validi.", en: "Password spraying with combinations like Company2026! or Summer2026 finds valid accounts."}
+  prevent: {it: "Policy password con blocklist, MFA, audit delle password.", en: "Password policy with blocklists, MFA, password audits."}
+- id: 1392
+  area: web
+  name: {it: "Credenziali di default", en: "Use of Default Credentials"}
+  what: {it: "Dispositivi o software restano con utente e password di fabbrica.", en: "Devices or software keep their factory username and password."}
+  exploit: {it: "admin/admin, tomcat/tomcat, root/root: liste pubbliche permettono l'accesso immediato.", en: "admin/admin, tomcat/tomcat, root/root: public lists grant immediate access."}
+  prevent: {it: "Cambio obbligatorio al primo avvio, audit dei servizi esposti.", en: "Mandatory change on first start, audit exposed services."}
+- id: 1393
+  area: web
+  name: {it: "Password di default", en: "Use of Default Password"}
+  what: {it: "Una password predefinita nota non viene mai cambiata.", en: "A well-known default password is never changed."}
+  exploit: {it: "L'attaccante la prova per prima e spesso funziona.", en: "The attacker tries it first and it often works."}
+  prevent: {it: "Password uniche per dispositivo o cambio forzato.", en: "Per-device unique passwords or forced change."}
+- id: 203
+  area: web
+  name: {it: "Discrepanza osservabile (enumerazione utenti)", en: "Observable Discrepancy (user enumeration)"}
+  what: {it: "Risposte diverse rivelano informazioni, ad esempio 'utente inesistente' vs 'password errata'.", en: "Different responses reveal information, e.g. 'unknown user' vs 'wrong password'."}
+  exploit: {it: "L'attaccante costruisce una lista di utenti validi e poi concentra il brute force su quelli.", en: "The attacker builds a list of valid users and then focuses brute force on them."}
+  prevent: {it: "Messaggi e tempi di risposta identici per tutti i casi di errore.", en: "Identical messages and response times for all failure cases."}
+- id: 208
+  area: web
+  name: {it: "Discrepanza nei tempi di risposta", en: "Observable Timing Discrepancy"}
+  what: {it: "Il tempo di elaborazione varia in base a dati segreti.", en: "Processing time varies depending on secret data."}
+  exploit: {it: "Misurando i tempi si scopre se un utente esiste o si ricava un segreto carattere per carattere.", en: "Measuring timings reveals whether a user exists or recovers a secret character by character."}
+  prevent: {it: "Confronti a tempo costante, elaborazione uniforme.", en: "Constant-time comparisons, uniform processing."}
+- id: 915
+  area: web
+  name: {it: "Mass Assignment", en: "Mass Assignment"}
+  what: {it: "Il framework copia automaticamente tutti i campi della richiesta nell'oggetto, inclusi quelli protetti.", en: "The framework automatically copies every request field into the object, including protected ones."}
+  exploit: {it: "Aggiungendo \"isAdmin\": true o \"balance\": 9999 alla richiesta si modificano campi riservati.", en: "Adding \"isAdmin\": true or \"balance\": 9999 to the request modifies reserved fields."}
+  prevent: {it: "Whitelist esplicita dei campi modificabili (DTO).", en: "Explicit allow-list of editable fields (DTOs)."}
+- id: 1270
+  area: web
+  name: {it: "Token di accesso non valido generato o accettato", en: "Generation of Incorrect Security Tokens"}
+  what: {it: "Token (JWT, API key) generati o verificati in modo errato.", en: "Tokens (JWT, API keys) generated or verified incorrectly."}
+  exploit: {it: "Token firmati con chiavi deboli o non verificati vengono falsificati per impersonare altri.", en: "Tokens signed with weak keys or not verified are forged to impersonate others."}
+  prevent: {it: "Librerie standard, chiavi robuste, verifica di firma, scadenza e audience.", en: "Standard libraries, strong keys, verification of signature, expiry and audience."}

@@ -1,0 +1,124 @@
+id: f02-rete
+path: fondamenti
+area: network
+level: base
+score: 3
+order: 2
+tags: [nmap, ping-sweep, banner, porte]
+guides: [nmap]
+title: {it: "F02 · Ricognizione di rete", en: "F02 · Network reconnaissance"}
+summary:
+  it: "Mappare una rete sconosciuta: host vivi, porte, servizi e versioni, anche dove nessuno guarda."
+  en: "Mapping an unknown network: live hosts, ports, services and versions, even where nobody looks."
+lesson:
+  it: |
+    ## Dalla rete alle porte
+    La ricognizione segue sempre lo stesso ordine: **quali host ci sono → quali porte hanno aperte → cosa c'è dietro ogni porta**.
+
+    - **Host discovery**: `nmap -sn 10.66.12.0/24` trova le macchine vive senza scansionare le porte.
+    - **Porte**: `nmap 10.66.12.23` controlla solo le **1000 porte più comuni**. Un servizio su una porta
+      insolita si trova solo con `-p-` (tutte le 65535 porte).
+    - **Servizi e versioni**: `-sV` chiede a ogni porta "chi sei?". `-sC` lancia gli script di base.
+
+    ## Banner
+    Molti servizi si presentano appena ti connetti (SMTP, FTP, SSH). Puoi leggerli a mano con
+    `nc 10.66.12.41 25`: è il modo più semplice per capire software e versione.
+
+    ## Essere ragionevoli
+    Una scansione completa e aggressiva è rumorosa: in una rete vera fa scattare gli allarmi.
+    Prima fai una scansione veloce e mirata, poi approfondisci solo dove serve.
+    Opzioni utili: `-T3` (ritmo normale), `--top-ports 200`, `-oN scan.txt` (salva i risultati).
+  en: |
+    ## From network to ports
+    Recon always follows the same order: **which hosts exist → which ports are open → what sits behind each port**.
+
+    - **Host discovery**: `nmap -sn 10.66.12.0/24` finds live machines without port scanning.
+    - **Ports**: `nmap 10.66.12.23` checks only the **1000 most common ports**. A service on an unusual
+      port is only found with `-p-` (all 65535 ports).
+    - **Services and versions**: `-sV` asks each port "who are you?". `-sC` runs the default scripts.
+
+    ## Banners
+    Many services introduce themselves as soon as you connect (SMTP, FTP, SSH). Read them by hand with
+    `nc 10.66.12.41 25`: it is the simplest way to learn software and version.
+
+    ## Be sensible
+    A full, aggressive scan is noisy: on a real network it sets off alarms.
+    Start with a quick, targeted scan, then dig deeper only where needed.
+    Useful options: `-T3` (normal pace), `--top-ports 200`, `-oN scan.txt` (save results).
+briefing:
+  it: |
+    *Lumen Grafica* ti chiede un inventario della rete interna **10.66.12.0/24**: non sanno
+    più nemmeno quante macchine hanno. Mappa host, porte e servizi.
+
+    Un vecchio servizio di monitoraggio, dimenticato da anni, ascolta ancora su una porta che
+    nessuno controlla. Trovalo: il suo banner contiene la flag.
+  en: |
+    *Lumen Grafica* wants an inventory of the internal network **10.66.12.0/24**: they no longer
+    even know how many machines they have. Map hosts, ports and services.
+
+    An old monitoring service, forgotten for years, still listens on a port nobody checks.
+    Find it: its banner holds the flag.
+networks:
+  - {name: lan, subnet: 10.66.12.0/24, attacker: true}
+hosts:
+  - {name: web, build: node, hostname: www, ips: {lan: 10.66.12.23}, mem_mb: 24, cpus: 0.25, env: {ROLE: web}}
+  - {name: mail, build: node, hostname: posta, ips: {lan: 10.66.12.41}, mem_mb: 24, cpus: 0.25, env: {ROLE: mail}}
+  - {name: nas, build: node, hostname: nas, ips: {lan: 10.66.12.88}, mem_mb: 32, cpus: 0.25, env: {ROLE: nas}}
+  - {name: mon, build: node, hostname: monitor-old, ips: {lan: 10.66.12.7}, mem_mb: 24, cpus: 0.25, env: {ROLE: mon}}
+flags:
+  - {id: banner, title: {it: "Banner dimenticato", en: "Forgotten banner"}, points: 30, host: mon, path: /srv/flag, mode: "0644"}
+questions:
+  - {id: hosts, points: 10, prompt: {it: "Quanti host vivi ci sono nella rete (escluso il tuo)?", en: "How many live hosts are on the network (excluding yours)?"}, answers: ["4", "quattro", "four"]}
+  - {id: ssh, points: 10, prompt: {it: "Su quale porta ascolta SSH sul NAS (10.66.12.88)?", en: "Which port does SSH listen on, on the NAS (10.66.12.88)?"}, answers: ["2222"]}
+  - {id: smtp, points: 10, prompt: {it: "Quale software di posta dichiara il server 10.66.12.41?", en: "Which mail software does 10.66.12.41 announce?"}, answers: ["postfix"]}
+  - {id: monport, points: 10, prompt: {it: "Su quale porta ascolta il servizio di monitoraggio dimenticato?", en: "Which port does the forgotten monitoring service listen on?"}, answers: ["47001"]}
+hints:
+  - {cost: 3, text: {it: "`nmap -sn 10.66.12.0/24` per gli host, poi `nmap -sV` su ognuno.", en: "`nmap -sn 10.66.12.0/24` for hosts, then `nmap -sV` on each."}}
+  - {cost: 5, text: {it: "Il servizio dimenticato non è tra le 1000 porte più comuni: serve `-p-` sull'host giusto.", en: "The forgotten service is not in the top 1000 ports: use `-p-` on the right host."}}
+  - {cost: 10, text: {it: "Soluzione: `nmap -p- 10.66.12.7` trova la 47001; `nc 10.66.12.7 47001` mostra il banner.", en: "Solution: `nmap -p- 10.66.12.7` finds 47001; `nc 10.66.12.7 47001` shows the banner."}}
+
+solution:
+  it: |
+    ## 1. Quali host sono vivi
+    ```
+    nmap -sn 10.66.12.0/24
+    ```
+    Oltre a te (10.66.12.250) rispondono **4 host**: .7, .23, .41, .88.
+
+    ## 2. Cosa espone ognuno
+    ```
+    nmap -sV 10.66.12.7 10.66.12.23 10.66.12.41 10.66.12.88
+    ```
+    - **.41** è il server di posta: il banner SMTP dichiara **Postfix**.
+    - **.88** è il NAS: SSH ascolta sulla **2222**, non sulla 22.
+    - **.7** (`monitor-old`) sembra non avere niente: nmap guarda solo le 1000 porte più comuni.
+
+    ## 3. Il servizio dimenticato
+    ```
+    nmap -p- 10.66.12.7
+    nc 10.66.12.7 47001
+    ```
+    `-p-` scansiona tutte le 65535 porte e trova la **47001**. Il banner contiene la flag.
+    *Lezione:* un host "vuoto" alla scansione veloce non è per forza vuoto. Le macchine vecchie e dimenticate sono spesso le più deboli.
+  en: |
+    ## 1. Which hosts are alive
+    ```
+    nmap -sn 10.66.12.0/24
+    ```
+    Besides you (10.66.12.250), **4 hosts** answer: .7, .23, .41, .88.
+
+    ## 2. What each one exposes
+    ```
+    nmap -sV 10.66.12.7 10.66.12.23 10.66.12.41 10.66.12.88
+    ```
+    - **.41** is the mail server: its SMTP banner announces **Postfix**.
+    - **.88** is the NAS: SSH listens on **2222**, not 22.
+    - **.7** (`monitor-old`) seems empty: nmap only checks the top 1000 ports.
+
+    ## 3. The forgotten service
+    ```
+    nmap -p- 10.66.12.7
+    nc 10.66.12.7 47001
+    ```
+    `-p-` scans all 65535 ports and finds **47001**. The banner holds the flag.
+    *Lesson:* a host that looks empty in a quick scan is not necessarily empty. Old, forgotten machines are often the weakest.

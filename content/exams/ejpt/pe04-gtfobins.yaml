@@ -1,0 +1,81 @@
+# Lab pe04-gtfobins: document archive server 10.66.34.10, SSH access given (utente).
+questions:
+  - id: j-pe04-01
+    lab: pe04-gtfobins
+    domain: "3.0"
+    prompt: Which binary may utente run as root through sudo without a password?
+    answers: ["find", "/usr/bin/find"]
+    show: /usr/bin/find
+    placeholder: binary
+    why: >-
+      sudo -l shows (root) NOPASSWD /usr/bin/find. find can run any command with -exec.
+    refs: [lab:pe04-gtfobins, deck:pe-sudo, concept:pe.sudo.list]
+
+  - id: j-pe04-02
+    lab: pe04-gtfobins
+    domain: "3.0"
+    prompt: Which find option runs a command for each match, and so can start a shell?
+    answers: ["-exec", "exec", "re:-exec.*"]
+    show: -exec
+    placeholder: option
+    why: >-
+      sudo find . -exec /bin/sh \; -quit opens a root shell.
+    refs: [deck:pe-sudo, concept:pe.sudo.gtfo]
+
+  - id: j-pe04-03
+    lab: pe04-gtfobins
+    domain: "3.0"
+    prompt: >-
+      What is the name of the public catalogue of Unix binaries that documents such
+      escapes?
+    answers: ["gtfobins", "re:gtfo ?bins"]
+    show: GTFOBins
+    placeholder: name
+    why: >-
+      GTFOBins lists, for each binary, how to abuse it under sudo, SUID or capabilities.
+    refs: [deck:privesc-linux, concept:privesc.linux.gtfo]
+
+  - id: j-pe04-04
+    lab: pe04-gtfobins
+    domain: "2.0"
+    prompt: Which file under /etc/sudoers.d grants that rule?
+    answers: ["utente", "/etc/sudoers.d/utente"]
+    show: /etc/sudoers.d/utente
+    placeholder: /path/file
+    why: >-
+      As root you can read /etc/sudoers.d/utente: a comment calls it a file inventory
+      grant, a misconfiguration of least privilege.
+    refs: [deck:pe-sudo, concept:pe.sudo.defense]
+
+  - id: j-pe04-05
+    lab: pe04-gtfobins
+    domain: "2.0"
+    prompt: Which file in utente's home gives an example of the sudo command?
+    answers: ["leggimi.txt", "re:(/home/utente/)?leggimi\\.txt"]
+    show: LEGGIMI.txt
+    placeholder: file name
+    why: >-
+      LEGGIMI.txt says find may be used through sudo without a password, with an example.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-pe04-06
+    lab: pe04-gtfobins
+    domain: "1.0"
+    prompt: How many TCP ports are open on 10.66.34.10?
+    answers: ["1", "one", "re:1 port"]
+    show: "1"
+    placeholder: number
+    why: >-
+      Only SSH on 22: the box is reached with the given credentials and the work is local.
+    refs: [deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-pe04-07
+    lab: pe04-gtfobins
+    domain: "2.0"
+    prompt: Which Linux distribution and major version does the server run?
+    answers: ["re:debian( gnu/linux)? ?12( \\(?bookworm\\)?)?", "re:debian bookworm"]
+    show: Debian 12
+    placeholder: distribution and version
+    why: >-
+      cat /etc/os-release reports Debian GNU/Linux 12 (bookworm).
+    refs: [deck:linux-triage, concept:privesc.triage.method]

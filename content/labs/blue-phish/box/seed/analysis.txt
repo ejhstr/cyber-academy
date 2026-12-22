@@ -1,0 +1,27 @@
+# REPERTO - caso PHISH-2026-0042: note di quarantena / quarantine notes.
+# Sintesi del triage sul messaggio malevolo. Il SOC ha decodificato l'allegato e
+# estratto l'analisi del mittente; i token dei reperti stanno nei due file a fianco.
+# EVIDENCE ONLY / solo prova - inert: qui non gira e non si apre nulla.
+
+Email malevola / malicious email : /var/mail/audit/03-verifica-account.eml
+Casella analizzata / mailbox     : m.rossi@delfino-logistica.example
+
+MITTENTE FALSIFICATO / SPOOFED SENDER
+  From (visualizzato) : IT Support <support@micr0soft-secure.example>
+  Dominio look-alike  : micr0soft-secure.example   (sosia di "microsoft", zero al posto della o)
+  Reply-To (reale)    : it-helpdesk@secure-mail-recovery.example   (dominio diverso dal From)
+  Return-Path         : bounce@secure-mail-recovery.example
+  Autenticazione      : SPF=fail  DKIM=none  DMARC=fail        (IP sorgente 203.0.113.14)
+
+LINK MALEVOLO / MALICIOUS LINK (nel corpo / in the body)
+  http://account-verify-login.example/reset?token=8f3a1c9e2b   (pagina fasulla di "verifica" = raccolta credenziali)
+
+ALLEGATO / ATTACHMENT
+  Nome / name   : Fattura_scaduta.html   (base64, Content-Disposition: attachment)
+  Decodifica    : base64 -d  ->  pagina HTML "dropper"
+  URL C2 trovato nel decodificato / C2 URL found after decoding:
+                  http://cdn-update-check.example/win/update.hta   (scarica il secondo stadio)
+
+REPERTI / EVIDENCE TOKENS (in questa cartella / in this folder)
+  sample_decoded.txt  = copia decodificata dell'allegato        -> flag "attachment"  (sudo cat)
+  headers.txt         = analisi del mittente falsificato (header) -> flag "sender"     (sudo cat)

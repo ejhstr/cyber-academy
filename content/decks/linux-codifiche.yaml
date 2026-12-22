@@ -1,0 +1,146 @@
+id: linux-codifiche
+kind: learn
+area: linux
+level: facile
+order: 57
+minutes: 4
+title: {it: "Codifiche: non sono cifratura", en: "Encodings: not encryption"}
+summary:
+  it: "base64, hex e rot13 nascondono il testo ma non lo proteggono: chiunque le sbuccia. Come riconoscerle e decodificarle a strati."
+  en: "base64, hex and rot13 hide text but do not protect it: anyone peels them. How to recognise and decode them in layers."
+
+slides:
+  - type: concept
+    title: {it: "Codifica diversa da cifratura", en: "Encoding is not encryption"}
+    text:
+      it: "Una codifica cambia solo la forma del testo, senza chiave. Chiunque la conosce puo tornare indietro. Non e una protezione."
+      en: "An encoding only changes the shape of text, with no key. Anyone who knows it can reverse it. It is not protection."
+
+  - type: concept
+    title: {it: "base64", en: "base64"}
+    text:
+      it: "Trasforma byte in lettere A-Z a-z 0-9 piu + e /. Spesso finisce con uno o due = di riempimento. E reversibile al 100%."
+      en: "Turns bytes into letters A-Z a-z 0-9 plus + and /. It often ends with one or two = of padding. It is 100% reversible."
+
+  - type: diagram
+    title: {it: "Sbucciare gli strati", en: "Peel the layers"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Stringa base64", en: "base64 string"}
+          note: {it: "finisce con =", en: "ends with ="}
+          icon: file
+        - label: {it: "Decodifica: esce hex", en: "Decode: hex appears"}
+          tone: warn
+        - label: {it: "Decodifica hex: esce rot13", en: "Decode hex: rot13 appears"}
+          tone: warn
+        - label: {it: "Rot13: ecco la flag", en: "Rot13: here is the flag"}
+          tone: ok
+
+  - type: code
+    title: {it: "Comandi di decodifica", en: "Decoding commands"}
+    code: |
+      echo "aGV4..." | base64 -d
+      echo "48656c6c6f" | xxd -r -p
+      echo "synt" | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+    caption:
+      it: "base64 -d sbuccia base64, xxd -r -p sbuccia l'hex, tr fa il rot13."
+      en: "base64 -d peels base64, xxd -r -p peels hex, tr does rot13."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Vedi una stringa di lettere e cifre che finisce con ==. Quale codifica sospetti?", en: "You see a string of letters and digits ending in ==. Which encoding do you suspect?"}
+    answer: {it: "base64: il charset A-Za-z0-9+/ e il riempimento = sono la sua firma.", en: "base64: the A-Za-z0-9+/ charset and the = padding are its signature."}
+
+  - type: concept
+    title: {it: "Offuscamento, non sicurezza", en: "Obfuscation, not security"}
+    text:
+      it: "Mettere un segreto in base64 non lo protegge: basta decodificare. Per proteggere davvero serve cifratura con una chiave."
+      en: "Putting a secret in base64 does not protect it: just decode. Real protection needs encryption with a key."
+
+quiz:
+  - id: vs-crypto
+    kind: approach
+    prompt: {it: "Qual e la differenza chiave tra codifica e cifratura?", en: "What is the key difference between encoding and encryption?"}
+    options:
+      - {it: "Nessuna, sono sinonimi", en: "None, they are synonyms"}
+      - {it: "La cifratura usa una chiave segreta, la codifica no", en: "Encryption uses a secret key, encoding does not"}
+      - {it: "La codifica e piu sicura", en: "Encoding is more secure"}
+      - {it: "La cifratura funziona solo sui testi", en: "Encryption only works on text"}
+    correct: 1
+    why: {it: "Senza chiave, una codifica e reversibile da chiunque. La cifratura lega il ritorno al possesso della chiave.", en: "With no key, an encoding is reversible by anyone. Encryption ties the reversal to holding the key."}
+
+  - id: spot-b64
+    kind: identify
+    prompt: {it: "Quale di queste e quasi certamente base64?", en: "Which of these is almost certainly base64?"}
+    options:
+      - {it: "U2VjcmV0MTIz", en: "U2VjcmV0MTIz"}
+      - {it: "48 65 6c 6c 6f", en: "48 65 6c 6c 6f"}
+      - {it: "%2Fetc%2Fpasswd", en: "%2Fetc%2Fpasswd"}
+      - {it: "p4ssw0rd!", en: "p4ssw0rd!"}
+    correct: 0
+    why: {it: "Solo lettere e cifre nel charset base64, lunghezza multipla di 4. Gli altri sono hex, URL-encoding e testo normale.", en: "Only letters and digits in the base64 charset, length a multiple of 4. The others are hex, URL-encoding and plain text."}
+    why_opt:
+      - {it: "Giusto: charset e lunghezza da base64.", en: "Right: base64 charset and length."}
+      - {it: "Coppie esadecimali separate da spazi: e hex.", en: "Hex pairs split by spaces: that is hex."}
+      - {it: "%2F e la / codificata in URL.", en: "%2F is the URL-encoded /."}
+      - {it: "E solo una password in chiaro.", en: "It is just a cleartext password."}
+
+  - id: decode-b64
+    kind: command
+    prompt: {it: "Quale comando decodifica una stringa base64?", en: "Which command decodes a base64 string?"}
+    options:
+      - {it: "base64 -d", en: "base64 -d"}
+      - {it: "base64 (senza opzioni)", en: "base64 (no options)"}
+      - {it: "md5sum", en: "md5sum"}
+      - {it: "gzip -d", en: "gzip -d"}
+    correct: 0
+    why: {it: "base64 -d (decode) torna ai byte originali. base64 senza -d invece codifica.", en: "base64 -d (decode) returns the original bytes. base64 without -d encodes instead."}
+
+  - id: layers
+    kind: approach
+    prompt: {it: "Decodifichi base64 e ottieni altri caratteri strani, non la flag. Cosa fai?", en: "You decode base64 and get more odd characters, not the flag. What do you do?"}
+    options:
+      - {it: "Concludi che e impossibile", en: "Conclude it is impossible"}
+      - {it: "Riconosci la nuova codifica e decodifichi ancora", en: "Recognise the new encoding and decode again"}
+      - {it: "Serve la password dell'admin", en: "You need the admin password"}
+      - {it: "Il file e corrotto", en: "The file is corrupt"}
+    correct: 1
+    why: {it: "Le flag sono spesso avvolte in piu strati: si sbucciano uno dopo l'altro finche non esce testo leggibile.", en: "Flags are often wrapped in several layers: peel them one by one until readable text appears."}
+
+  - id: protect
+    kind: approach
+    prompt: {it: "Un'app salva un token in base64 nel database. E al sicuro?", en: "An app stores a token in base64 in the database. Is it safe?"}
+    options:
+      - {it: "Si, base64 lo cifra", en: "Yes, base64 encrypts it"}
+      - {it: "No: chiunque legga il db lo decodifica subito", en: "No: anyone reading the db decodes it at once"}
+      - {it: "Si, se il db ha una password", en: "Yes, if the db has a password"}
+      - {it: "Dipende dalla lunghezza del token", en: "It depends on the token length"}
+    correct: 1
+    why: {it: "base64 non e cifratura: il token e in chiaro per chiunque acceda al dato. Va cifrato o gestito come segreto.", en: "base64 is not encryption: the token is cleartext for anyone with access. It must be encrypted or handled as a secret."}
+
+concepts:
+  - id: lx.enc.what
+    name: {it: "Codifica non e cifratura", en: "Encoding is not encryption"}
+    desc: {it: "Una codifica cambia la forma del dato senza chiave: e reversibile da chiunque, non protegge nulla.", en: "An encoding changes the data's shape with no key: anyone can reverse it, it protects nothing."}
+    links: [lx.enc.base64, lx.enc.notsecurity, net.crypto.hashvsenc]
+  - id: lx.enc.base64
+    name: {it: "base64", en: "base64"}
+    desc: {it: "Rappresenta byte col charset A-Za-z0-9+/ e padding =; reversibile con base64 -d.", en: "Represents bytes with the A-Za-z0-9+/ charset and = padding; reversible with base64 -d."}
+    links: [lx.enc.recognise]
+  - id: lx.enc.recognise
+    name: {it: "Riconoscere la codifica", en: "Recognising the encoding"}
+    desc: {it: "Il charset e il padding rivelano il tipo: = per base64, coppie 0-9a-f per hex, %xx per URL.", en: "The charset and padding reveal the type: = for base64, 0-9a-f pairs for hex, %xx for URL."}
+    links: [lx.enc.layers]
+  - id: lx.enc.layers
+    name: {it: "Strati multipli", en: "Multiple layers"}
+    desc: {it: "Un segreto puo essere codificato piu volte: si sbuccia uno strato alla volta fino al testo in chiaro.", en: "A secret may be encoded several times: peel one layer at a time down to cleartext."}
+    links: [lx.enc.tools]
+  - id: lx.enc.tools
+    name: {it: "Strumenti", en: "Tools"}
+    desc: {it: "base64 -d, xxd -r -p e tr coprono base64, hex e rot13 dalla riga di comando.", en: "base64 -d, xxd -r -p and tr cover base64, hex and rot13 from the command line."}
+    links: []
+  - id: lx.enc.notsecurity
+    name: {it: "Offuscamento, non sicurezza", en: "Obfuscation, not security"}
+    desc: {it: "Codificare un segreto non lo protegge; per la riservatezza serve cifratura con chiave.", en: "Encoding a secret does not protect it; confidentiality needs encryption with a key."}
+    links: [net.crypto.symmetric, linux.hash.what]

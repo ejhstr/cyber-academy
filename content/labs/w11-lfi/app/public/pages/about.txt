@@ -1,0 +1,9 @@
+about — minicms
+
+IT. minicms e' un esempio didattico di portale documentale. Le pagine pubbliche
+sono semplici file di testo nella radice del sito (/app/public/pages). Nessun
+dato riservato dovrebbe mai trovarsi in un albero servito dal web.
+
+EN. minicms is a teaching example of a document portal. Public pages are plain
+text files in the site web root (/app/public/pages). No confidential data should
+ever live in a web-served tree.

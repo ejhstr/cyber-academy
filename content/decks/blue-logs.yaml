@@ -1,0 +1,163 @@
+id: blue-logs
+kind: challenge
+area: blue
+level: facile
+order: 8
+minutes: 6
+title: {it: "Sfida · Leggere i log", en: "Challenge · Reading the logs"}
+summary:
+  it: "Sei il difensore. Leggi righe di log reali, riconosci l'attacco in corso e scegli la risposta giusta."
+  en: "You are the defender. Read real log lines, recognise the attack in progress and pick the right response."
+
+slides:
+  - type: scenario
+    title: {it: "Sei tu a difendere", en: "You're on defence"}
+    text:
+      it: "Un allarme è scattato sui server della Ditta Verardi. Apri i log e capisci cosa sta succedendo prima di agire."
+      en: "An alert fired on Ditta Verardi's servers. Open the logs and work out what's happening before you act."
+
+  - type: concept
+    title: {it: "Come si leggono", en: "How to read them"}
+    text:
+      it: "Guarda frequenza, IP di origine e codici di stato. Il normale è ripetitivo e lento; l'attacco è anomalo: tanti tentativi, sequenze, percorsi strani."
+      en: "Watch frequency, source IP and status codes. Normal is repetitive and slow; an attack is anomalous: many attempts, sequences, odd paths."
+
+quiz:
+  - id: bruteforce
+    kind: output
+    prompt: {it: "In 2 secondi /var/log/auth.log registra questo. Cosa sta succedendo?", en: "In 2 seconds /var/log/auth.log records this. What is happening?"}
+    output: |
+      Failed password for root from 203.0.113.9
+      Failed password for root from 203.0.113.9
+      Failed password for admin from 203.0.113.9
+      Failed password for operatore from 203.0.113.9
+      Failed password for root from 203.0.113.9
+    options:
+      - {it: "Un utente ha dimenticato la password", en: "A user forgot their password"}
+      - {it: "Un brute force SSH da un singolo IP", en: "An SSH brute force from a single IP"}
+      - {it: "Il server è spento", en: "The server is down"}
+      - {it: "Un aggiornamento di sistema", en: "A system update"}
+      - {it: "Traffico normale", en: "Normal traffic"}
+    correct: 1
+    why: {it: "Tanti 'Failed password' in pochi secondi, su utenti diversi, dallo stesso IP: è un attacco a forza bruta su SSH.", en: "Many 'Failed password' in seconds, across different users, from the same IP: it's an SSH brute-force attack."}
+    why_opt:
+      - {it: "Un umano non fa cinque tentativi su tre account in due secondi.", en: "A human doesn't make five attempts on three accounts in two seconds."}
+      - {it: "Giusto: raffica di tentativi falliti da un unico IP.", en: "Correct: a burst of failed attempts from one IP."}
+      - {it: "Il server risponde, altrimenti non registrerebbe i tentativi.", en: "The server is answering, or it wouldn't log the attempts."}
+      - {it: "Gli aggiornamenti non generano login SSH falliti.", en: "Updates don't produce failed SSH logins."}
+      - {it: "La frequenza e i fallimenti non sono affatto normali.", en: "The rate and failures are not normal at all."}
+
+  - id: bruteforce-response
+    kind: approach
+    prompt: {it: "Hai confermato il brute force dall'IP 203.0.113.9. Risposta immediata migliore?", en: "You confirmed the brute force from 203.0.113.9. Best immediate response?"}
+    options:
+      - {it: "Ignorare: tanto fallisce", en: "Ignore it: it's failing anyway"}
+      - {it: "Spegnere il server", en: "Shut the server down"}
+      - {it: "Bloccare l'IP (firewall/fail2ban) e passare a sole chiavi", en: "Block the IP (firewall/fail2ban) and move to key-only auth"}
+      - {it: "Cambiare la password di root ogni ora a mano", en: "Rotate root's password by hand every hour"}
+      - {it: "Rispondere con un brute force all'attaccante", en: "Brute-force the attacker back"}
+    correct: 2
+    why: {it: "Si taglia la sorgente (blocco IP, fail2ban) e si toglie il bersaglio (password disattivate, solo chiavi). Spegnere è un autogol; contrattaccare è illegale.", en: "Cut the source (IP block, fail2ban) and remove the target (passwords off, keys only). Shutting down is self-harm; hacking back is illegal."}
+    why_opt:
+      - {it: "Oggi fallisce, ma basta una password debole per riuscire.", en: "It fails today, but one weak password is enough to succeed."}
+      - {it: "Fermi anche il servizio legittimo: è ciò che vuole l'attaccante.", en: "You also stop the legitimate service: exactly what the attacker wants."}
+      - {it: "Giusto: blocchi la sorgente e togli il bersaglio.", en: "Correct: block the source and remove the target."}
+      - {it: "Non scala e non ferma l'IP che martella.", en: "It doesn't scale and doesn't stop the hammering IP."}
+      - {it: "Attaccare a tua volta è illegale e inutile.", en: "Hacking back is illegal and pointless."}
+
+  - id: idor
+    kind: output
+    prompt: {it: "Nel log di accesso web, un cliente autenticato fa questo. Cosa stai vedendo?", en: "In the web access log, one authenticated customer does this. What are you seeing?"}
+    output: |
+      200 GET /fattura?id=5101   user=mrossi
+      200 GET /fattura?id=5102   user=mrossi
+      200 GET /fattura?id=5100   user=mrossi
+      200 GET /fattura?id=5099   user=mrossi
+      200 GET /fattura?id=5098   user=mrossi
+    options:
+      - {it: "Navigazione normale delle proprie fatture", en: "Normal browsing of their own invoices"}
+      - {it: "Un attacco SQL injection", en: "A SQL injection attack"}
+      - {it: "Un brute force della password", en: "A password brute force"}
+      - {it: "Un errore del server", en: "A server error"}
+      - {it: "Enumerazione di id per leggere fatture altrui (IDOR)", en: "Enumerating ids to read other people's invoices (IDOR)"}
+    correct: 4
+    why: {it: "Un utente che scorre id sequenziali vicini ai propri, tutti con esito 200, sta provando ad accedere a documenti non suoi: è l'abuso di una IDOR.", en: "A user walking sequential ids near their own, all returning 200, is trying to reach documents that aren't theirs: an IDOR being abused."}
+    why_opt:
+      - {it: "Nessuno apre le proprie fatture a ritroso una per una così.", en: "Nobody opens their own invoices backwards one by one like this."}
+      - {it: "Non c'è alcun payload SQL in queste richieste.", en: "There's no SQL payload in these requests."}
+      - {it: "Sono richieste autenticate con esito 200, non login falliti.", en: "These are authenticated 200s, not failed logins."}
+      - {it: "Un errore del server darebbe 500, non 200 ripetuti.", en: "A server error would be 500, not repeated 200s."}
+      - {it: "Giusto: enumerazione di id = IDOR sfruttata.", en: "Correct: id enumeration = IDOR being exploited."}
+
+  - id: traversal
+    kind: identify
+    prompt: {it: "Quale attacco rappresenta questa riga del log web?", en: "Which attack does this web log line represent?"}
+    output: |
+      400 GET /view?p=../../../../etc/passwd
+    options:
+      - {it: "XSS", en: "XSS"}
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "Brute force", en: "Brute force"}
+      - {it: "Path traversal / LFI", en: "Path traversal / LFI"}
+      - {it: "CSRF", en: "CSRF"}
+    correct: 3
+    why: {it: "I `../` che risalgono fino a /etc/passwd sono il segno inconfondibile di un tentativo di path traversal (local file inclusion).", en: "The `../` climbing up to /etc/passwd is the unmistakable sign of a path traversal (local file inclusion) attempt."}
+    why_opt:
+      - {it: "L'XSS contiene tag/script, non percorsi di file.", en: "XSS carries tags/scripts, not file paths."}
+      - {it: "Non c'è sintassi SQL qui.", en: "There's no SQL syntax here."}
+      - {it: "Una sola richiesta mirata non è un brute force.", en: "A single targeted request isn't a brute force."}
+      - {it: "Giusto: `../` verso /etc/passwd = path traversal.", en: "Correct: `../` toward /etc/passwd = path traversal."}
+      - {it: "Il CSRF abusa di una sessione, non legge file di sistema.", en: "CSRF abuses a session, it doesn't read system files."}
+
+  - id: authlog
+    kind: identify
+    prompt: {it: "Su Debian, quale file registra i tentativi di autenticazione SSH?", en: "On Debian, which file records SSH authentication attempts?"}
+    options:
+      - {it: "/var/log/auth.log", en: "/var/log/auth.log"}
+      - {it: "/var/log/syslog", en: "/var/log/syslog"}
+      - {it: "/var/log/nginx/access.log", en: "/var/log/nginx/access.log"}
+      - {it: "/etc/passwd", en: "/etc/passwd"}
+      - {it: "/var/log/dmesg", en: "/var/log/dmesg"}
+    correct: 0
+    why: {it: "Su Debian/Ubuntu gli eventi di autenticazione (login, sudo, SSH) finiscono in /var/log/auth.log. syslog è generico, access.log è del web server.", en: "On Debian/Ubuntu, authentication events (login, sudo, SSH) go to /var/log/auth.log. syslog is generic, access.log belongs to the web server."}
+    why_opt:
+      - {it: "Giusto: auth.log è il registro dell'autenticazione.", en: "Correct: auth.log is the authentication log."}
+      - {it: "syslog raccoglie eventi generici, non specificamente l'auth.", en: "syslog gathers generic events, not auth specifically."}
+      - {it: "Quello è il log del web server, non di SSH.", en: "That's the web server log, not SSH."}
+      - {it: "/etc/passwd elenca gli account, non i tentativi.", en: "/etc/passwd lists accounts, not attempts."}
+      - {it: "dmesg riguarda il kernel, non i login.", en: "dmesg is about the kernel, not logins."}
+
+  - id: adminaccess
+    kind: output
+    prompt: {it: "Un account cliente normale ottiene questo. Perché è un allarme?", en: "A normal customer account gets this. Why is it an alert?"}
+    output: |
+      200 GET /admin          user=mrossi
+      200 GET /admin/export   user=mrossi
+    options:
+      - {it: "Non lo è: 200 significa tutto a posto", en: "It isn't: 200 means all good"}
+      - {it: "Un cliente usa funzioni da admin: controllo accessi rotto", en: "A customer reaches admin functions: broken access control"}
+      - {it: "È un errore di battitura nell'URL", en: "It's a typo in the URL"}
+      - {it: "Il server sta facendo backup", en: "The server is running a backup"}
+      - {it: "È traffico dell'amministratore", en: "It's the administrator's traffic"}
+    correct: 1
+    why: {it: "L'utente è il cliente mrossi, non un admin, eppure /admin e /admin/export rispondono 200: il controllo del ruolo manca. È controllo degli accessi rotto da gestire subito.", en: "The user is customer mrossi, not an admin, yet /admin and /admin/export return 200: the role check is missing. That's broken access control to handle at once."}
+    why_opt:
+      - {it: "200 qui è il problema: la funzione riservata ha risposto.", en: "200 is the problem here: the restricted function answered."}
+      - {it: "Giusto: un cliente nel pannello admin = accesso non autorizzato.", en: "Correct: a customer in the admin panel = unauthorised access."}
+      - {it: "L'URL è esatto e ha funzionato: non è un refuso.", en: "The URL is exact and worked: it's not a typo."}
+      - {it: "Un backup non passa dalle richieste web di un cliente.", en: "A backup doesn't come through a customer's web requests."}
+      - {it: "L'utente è mrossi, un cliente, non l'amministratore.", en: "The user is mrossi, a customer, not the administrator."}
+
+concepts:
+  - id: blue.logs.read
+    name: {it: "Leggere i log", en: "Reading the logs"}
+    desc: {it: "auth.log e access.log raccontano chi ha provato cosa: e' la base del rilevamento.", en: "auth.log and access.log tell who tried what: it is the basis of detection."}
+    links: [blue.logs.bruteforce, blue.logs.webattacks]
+  - id: blue.logs.bruteforce
+    name: {it: "Riconoscere il brute force", en: "Spotting brute force"}
+    desc: {it: "Molti tentativi falliti dallo stesso IP seguiti da un successo sono il segno di un attacco a dizionario.", en: "Many failed attempts from one IP followed by a success are the sign of a dictionary attack."}
+    links: []
+  - id: blue.logs.webattacks
+    name: {it: "Attacchi web nei log", en: "Web attacks in the logs"}
+    desc: {it: "Richieste con ../ o parametri manomessi tradiscono path traversal e IDOR negli access log.", en: "Requests with ../ or tampered parameters reveal path traversal and IDOR in the access logs."}
+    links: [web.traversal.what]

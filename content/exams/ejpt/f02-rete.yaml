@@ -1,0 +1,108 @@
+# Lab f02-rete: internal network 10.66.12.0/24 with four hosts (web, mail, NAS, monitor).
+questions:
+  - id: j-f02-01
+    lab: f02-rete
+    domain: "1.0"
+    prompt: How many live hosts are on 10.66.12.0/24, not counting your own machine?
+    answers: ["4", "four", "re:4 hosts?"]
+    show: "4"
+    placeholder: number
+    why: >-
+      A ping sweep (nmap -sn 10.66.12.0/24) finds four hosts besides yours: .7, .23, .41
+      and .88.
+    refs: [lab:f02-rete, deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-f02-02
+    lab: f02-rete
+    domain: "1.0"
+    prompt: On which TCP port does SSH listen on 10.66.12.88?
+    answers: ["2222", "re:2222/tcp"]
+    show: "2222"
+    placeholder: port
+    why: >-
+      Port 22 is closed on the NAS; a full scan (-p-) with version detection shows OpenSSH
+      on the non-standard port 2222.
+    refs: [deck:nmap-basics, concept:net.nmap.version]
+
+  - id: j-f02-03
+    lab: f02-rete
+    domain: "1.0"
+    prompt: Which mail transfer agent does the SMTP banner of 10.66.12.41 announce?
+    answers: ["postfix"]
+    show: Postfix
+    placeholder: software
+    why: >-
+      Connecting to port 25 (nc 10.66.12.41 25) returns a 220 banner that names Postfix.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: j-f02-04
+    lab: f02-rete
+    domain: "1.0"
+    prompt: Which POP3 server software does 10.66.12.41 announce on port 110?
+    answers: ["dovecot"]
+    show: Dovecot
+    placeholder: software
+    why: >-
+      The POP3 greeting is "+OK Dovecot ready.": banner grabbing identifies the software
+      without logging in.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: j-f02-05
+    lab: f02-rete
+    domain: "1.0"
+    prompt: >-
+      Which fully qualified host name does the mail server give in its SMTP banner?
+    answers: ["posta.lumen.local"]
+    show: posta.lumen.local
+    placeholder: host name
+    why: >-
+      The 220 greeting starts with the server's FQDN, posta.lumen.local, which also reveals
+      the internal domain lumen.local.
+    refs: [deck:osint-recon, concept:netx.osint.dns]
+
+  - id: j-f02-06
+    lab: f02-rete
+    domain: "1.0"
+    prompt: Which IP address runs the forgotten monitoring service?
+    answers: ["10.66.12.7"]
+    show: 10.66.12.7
+    placeholder: IP address
+    why: >-
+      Only a full port scan shows it: 10.66.12.7 has a single open port, far outside the
+      top 1000 that nmap checks by default.
+    refs: [lab:f02-rete, deck:nmap-basics, concept:net.nmap.scantypes]
+
+  - id: j-f02-07
+    lab: f02-rete
+    domain: "1.0"
+    prompt: On which TCP port does the monitoring service listen?
+    answers: ["47001", "re:47001/tcp"]
+    show: "47001"
+    placeholder: port
+    why: >-
+      nmap -p- 10.66.12.7 finds 47001/tcp open; a default scan of the top 1000 ports
+      reports the host with no open ports at all.
+    refs: [deck:nmap-basics, concept:net.nmap.scantypes]
+
+  - id: j-f02-08
+    lab: f02-rete
+    domain: "1.0"
+    prompt: What is the name of the monitoring agent, as given in its banner?
+    answers: ["legacymon", "re:legacymon( agent)?( 0\\.9)?"]
+    show: LegacyMon
+    placeholder: name
+    why: >-
+      Connecting to port 47001 prints "LegacyMon agent 0.9 - status OK". Unknown ports
+      often identify themselves as soon as you connect.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: j-f02-09
+    lab: f02-rete
+    domain: "1.0"
+    prompt: Besides SSH, which service runs on the NAS at 10.66.12.88?
+    answers: ["ftp", "re:ftp.*", "re:21(/tcp)?"]
+    show: FTP (port 21)
+    placeholder: service
+    why: >-
+      The NAS exposes FTP on 21/tcp ("220 NAS FTP server ready") next to SSH on 2222.
+    refs: [deck:net-ports, concept:net.ports.know]

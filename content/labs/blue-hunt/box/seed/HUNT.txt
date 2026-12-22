@@ -1,0 +1,57 @@
+==================================================================
+  SOC - THREAT HUNTING / INCARICO DI CACCIA
+  Caso / Case: INC-2026-1207
+==================================================================
+
+IT
+--
+Host: shop01 (10.66.42.10) - web server e-commerce di Nuvola Retail srl.
+Questa e una COPIA FORENSE: analizzala, non modificarla. Nessun servizio e
+attivo (ne' web, ne' cron, ne' systemd): i file dell'attaccante sono reperti
+INERTI. Sei l'hunter (utente 'hunter'): gruppo 'adm' (leggi i log) e 'sudo'.
+
+IPOTESI DI CACCIA
+  Il NOC ha notato traffico in uscita "a orologeria" da shop01 verso un host
+  esterno sconosciuto, a intervalli regolari, anche di notte. Sospettiamo un
+  BEACON C2 (command-and-control). Conferma o smentisci, e ricostruisci la
+  catena: come sono entrati, come restano, cosa si sono portati via.
+
+RISPONDI identificando gli IOC:
+  1. da quale IP e partito l'attacco (accesso iniziale)?
+  2. ogni quanto "chiama casa" il beacon (intervallo)?
+  3. qual e il meccanismo di persistenza (nome dell'unita' che lo rilancia)?
+  4. in quale cartella nascosta sono stati preparati i dati da esfiltrare?
+  5. quale tecnica MITRE ATT&CK descrive le chiamate periodiche al C2?
+
+Trova poi:
+  - il TOKEN dell'agente dell'impianto (lo raggiungi seguendo il beacon fino
+    al programma che lo genera); e' la flag "beacon".
+  - i dati preparati per l'esfiltrazione nella cartella di staging; il file di
+    nota contiene il token del reperto = la flag "exfil".
+
+Infine compila il REPORT: per ogni problema -> cosa, dove, perche e grave,
+come si corregge.
+
+Log utili (estratti):
+  /var/log/auth.log            (accessi SSH, uso di sudo)
+  /var/log/nginx/access.log    (traffico web in ingresso)
+  /var/log/proxy/access.log    (traffico in USCITA via proxy -> il beacon)
+
+EN
+--
+Host shop01 (10.66.42.10) is a forensic copy - analyse, do not change it.
+Nothing is running (no web, no cron, no systemd): the attacker's files are
+INERT evidence. You are the hunter (user 'hunter'): group 'adm' (read logs)
+and 'sudo'.
+
+HUNT HYPOTHESIS: the NOC saw clockwork outbound traffic from shop01 to an
+unknown external host at regular intervals, day and night. We suspect a C2
+BEACON. Confirm it and reconstruct the chain: entry, persistence, what was
+taken. Identify the IOCs (attacker IP, beacon interval, persistence unit,
+staging folder, MITRE technique), recover the implant's agent token (the
+"beacon" flag) by following the beacon to the program that emits it, and the
+staged data (the "exfil" flag), then write the report.
+
+Useful logs: /var/log/auth.log , /var/log/nginx/access.log ,
+/var/log/proxy/access.log
+==================================================================

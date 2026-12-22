@@ -1,0 +1,10 @@
+blank_issues_enabled: true
+
+# The link below needs "Private vulnerability reporting" enabled in the repository's
+# Security settings (Settings -> Security -> Private vulnerability reporting).
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/ejhstr/cyber-academy/security/advisories/new
+    about: >-
+      Please report security issues privately via a GitHub Security advisory, not as a public
+      issue. See SECURITY.md for what counts as a security issue.

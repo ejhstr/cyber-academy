@@ -1,0 +1,157 @@
+id: linux-triage
+kind: challenge
+area: privesc
+level: facile
+order: 2
+minutes: 5
+title: {it: "Sfida · Triage su Linux", en: "Challenge · Linux triage"}
+summary:
+  it: "Hai una shell da utente. Leggi gli output reali e scegli il comando, l'approccio o la lettura giusta per salire a root."
+  en: "You have a user shell. Read real outputs and pick the right command, approach or reading to climb to root."
+
+slides:
+  - type: scenario
+    title: {it: "Lo scenario", en: "The scenario"}
+    text:
+      it: "Sei entrato come utente operatore su un host Linux. Obiettivo: capire come diventare root leggendo ciò che il sistema ti mostra."
+      en: "You landed as user operatore on a Linux host. Goal: work out how to become root by reading what the system shows you."
+
+  - type: concept
+    title: {it: "Il metodo", en: "The method"}
+    text:
+      it: "Prima ti orienti (chi sei, cosa puoi fare), poi cerchi permessi sbagliati: sudo, bit SUID, lavori pianificati. Nessun comando distruttivo."
+      en: "First get oriented (who you are, what you can do), then hunt for wrong permissions: sudo, SUID bits, scheduled jobs. No destructive commands."
+
+quiz:
+  - id: first-move
+    kind: approach
+    prompt: {it: "Appena ottieni la shell da utente, qual è un buon primo comando per orientarti?", en: "Right after getting the user shell, which is a good first command to get oriented?"}
+    options:
+      - {it: "id", en: "id"}
+      - {it: "rm -rf /", en: "rm -rf /"}
+      - {it: "shutdown now", en: "shutdown now"}
+      - {it: "passwd root", en: "passwd root"}
+      - {it: "clear", en: "clear"}
+    correct: 0
+    why: {it: "id ti dice utente e gruppi: la prima cosa da sapere per cercare la strada verso root.", en: "id tells you your user and groups: the first thing to know when looking for a path to root."}
+    why_opt:
+      - {it: "Giusto: mostra uid e gruppi, da cui parte ogni ricognizione.", en: "Correct: shows uid and groups, the start of any recon."}
+      - {it: "Distruttivo e inutile: cancella il sistema, non ti dà root.", en: "Destructive and useless: wipes the system, gives you no root."}
+      - {it: "Spegne la macchina: perdi l'accesso.", en: "Shuts the box down: you lose access."}
+      - {it: "Chiede la password di root, che non hai.", en: "Asks for root's password, which you don't have."}
+      - {it: "Pulisce solo lo schermo, non informa.", en: "Only clears the screen, tells you nothing."}
+
+  - id: sudo-l
+    kind: output
+    prompt: {it: "Esegui sudo -l e ottieni questo. Come lo sfrutti?", en: "You run sudo -l and get this. How do you abuse it?"}
+    output: |
+      User operatore may run the following commands on opbox:
+          (root) NOPASSWD: /usr/bin/find
+    options:
+      - {it: "Non posso fare nulla senza la password di root", en: "I can't do anything without root's password"}
+      - {it: "Posso solo cercare file, niente privilegi", en: "I can only search files, no privileges"}
+      - {it: "Eseguo find come root e da lì apro una shell", en: "I run find as root and spawn a shell from it"}
+      - {it: "Devo prima cambiare la password con passwd", en: "I must change the password with passwd first"}
+      - {it: "find è innocuo, lo ignoro", en: "find is harmless, I ignore it"}
+    correct: 2
+    why: {it: "Puoi eseguire find come root senza password: find ha una funzione -exec, quindi sudo find . -exec /bin/sh \\; -quit ti dà una shell di root.", en: "You can run find as root with no password: find has an -exec feature, so sudo find . -exec /bin/sh \\; -quit gives you a root shell."}
+    why_opt:
+      - {it: "NOPASSWD significa proprio che non serve password.", en: "NOPASSWD means exactly that no password is needed."}
+      - {it: "find può eseguire comandi con -exec: non è solo ricerca.", en: "find can run commands with -exec: it's not just searching."}
+      - {it: 'Giusto: sudo find . -exec /bin/sh \; -quit gira come root.', en: 'Correct: sudo find . -exec /bin/sh \; -quit runs as root.'}
+      - {it: "Non serve: hai già l'esecuzione come root via sudo.", en: "Not needed: you already have root execution via sudo."}
+      - {it: "Proprio find è la chiave: è nei comandi sudo.", en: "find is exactly the key: it's in the sudo commands."}
+
+  - id: which-cmd
+    kind: identify
+    prompt: {it: "Quale comando ha prodotto questo output?", en: "Which command produced this output?"}
+    output: |
+      PORT    STATE SERVICE
+      22/tcp  open  ssh
+      80/tcp  open  http
+      445/tcp open  microsoft-ds
+    options:
+      - {it: "ls -l", en: "ls -l"}
+      - {it: "ps aux", en: "ps aux"}
+      - {it: "cat /etc/passwd", en: "cat /etc/passwd"}
+      - {it: "df -h", en: "df -h"}
+      - {it: "nmap", en: "nmap"}
+    correct: 4
+    why: {it: "Le colonne PORT/STATE/SERVICE con porte aperte sono il formato tipico di una scansione nmap.", en: "The PORT/STATE/SERVICE columns with open ports are the typical format of an nmap scan."}
+    why_opt:
+      - {it: "ls elenca file e permessi, non porte.", en: "ls lists files and permissions, not ports."}
+      - {it: "ps elenca processi, non porte di rete.", en: "ps lists processes, not network ports."}
+      - {it: "Quel comando stampa account utente, non porte.", en: "That command prints user accounts, not ports."}
+      - {it: "df mostra lo spazio dei dischi.", en: "df shows disk space."}
+      - {it: "Giusto: è l'output di una scansione delle porte nmap.", en: "Correct: it's the output of an nmap port scan."}
+
+  - id: port445
+    kind: ports
+    prompt: {it: "Nella scansione, la porta 445 indica tipicamente quale servizio?", en: "In the scan, port 445 typically points to which service?"}
+    options:
+      - {it: "HTTPS", en: "HTTPS"}
+      - {it: "DNS", en: "DNS"}
+      - {it: "RDP (desktop remoto)", en: "RDP (remote desktop)"}
+      - {it: "SMB / condivisioni Windows", en: "SMB / Windows shares"}
+      - {it: "MySQL", en: "MySQL"}
+    correct: 3
+    why: {it: "445 è microsoft-ds: SMB, le condivisioni di file in stile Windows. (HTTPS 443, DNS 53, RDP 3389, MySQL 3306.)", en: "445 is microsoft-ds: SMB, Windows-style file sharing. (HTTPS 443, DNS 53, RDP 3389, MySQL 3306.)"}
+    why_opt:
+      - {it: "HTTPS è la 443.", en: "HTTPS is 443."}
+      - {it: "DNS è la 53.", en: "DNS is 53."}
+      - {it: "RDP è la 3389.", en: "RDP is 3389."}
+      - {it: "Giusto: 445 = SMB (microsoft-ds).", en: "Correct: 445 = SMB (microsoft-ds)."}
+      - {it: "MySQL è la 3306.", en: "MySQL is 3306."}
+
+  - id: suid-read
+    kind: output
+    prompt: {it: "Guardando i permessi, quale file merita attenzione per l'escalation e perché?", en: "Looking at the permissions, which file deserves attention for escalation, and why?"}
+    output: |
+      -rwsr-xr-x 1 root root  59K /usr/bin/passwd
+      -rwxr-xr-x 1 root root  142K /usr/bin/ls
+    options:
+      - {it: "ls, perché è più grande", en: "ls, because it's bigger"}
+      - {it: "passwd, perché ha il bit SUID (s) e gira da root", en: "passwd, because it has the SUID bit (s) and runs as root"}
+      - {it: "Nessuno dei due", en: "Neither of them"}
+      - {it: "Entrambi, sono scrivibili da tutti", en: "Both, they're world-writable"}
+      - {it: "ls, perché è eseguibile", en: "ls, because it's executable"}
+    correct: 1
+    why: {it: "La s al posto della x nei permessi del proprietario è il bit SUID: il programma gira con i privilegi di root. I binari SUID sono una classica via di escalation.", en: "The s in place of x in the owner's permissions is the SUID bit: the program runs with root's privileges. SUID binaries are a classic escalation path."}
+    why_opt:
+      - {it: "La dimensione non c'entra con i privilegi.", en: "Size has nothing to do with privileges."}
+      - {it: "Giusto: rwsr-xr-x, la s è il bit SUID di root.", en: "Correct: rwsr-xr-x, the s is root's SUID bit."}
+      - {it: "Uno dei due ha il bit SUID: guarda meglio la s.", en: "One of them has the SUID bit: look again at the s."}
+      - {it: "Nessuno dei due è scrivibile da tutti (manca la w finale).", en: "Neither is world-writable (no trailing w)."}
+      - {it: "Essere eseguibile non basta: conta il bit SUID.", en: "Being executable isn't enough: the SUID bit is what matters."}
+
+  - id: find-suid
+    kind: command
+    prompt: {it: "Quale comando elenca tutti i binari con bit SUID sul sistema?", en: "Which command lists every SUID binary on the system?"}
+    options:
+      - {it: "ls -R /", en: "ls -R /"}
+      - {it: "find / -perm -4000 -type f 2>/dev/null", en: "find / -perm -4000 -type f 2>/dev/null"}
+      - {it: "grep -r suid /etc", en: "grep -r suid /etc"}
+      - {it: "cat /etc/sudoers", en: "cat /etc/sudoers"}
+      - {it: "ps aux | grep root", en: "ps aux | grep root"}
+    correct: 1
+    why: {it: "Il bit SUID vale 4000 nei permessi: find / -perm -4000 cerca in tutto il filesystem i file che lo hanno. 2>/dev/null nasconde gli errori di accesso.", en: "The SUID bit is 4000 in the permissions: find / -perm -4000 searches the whole filesystem for files that have it. 2>/dev/null hides access errors."}
+    why_opt:
+      - {it: "ls elenca tutto ma non filtra per bit SUID.", en: "ls lists everything but doesn't filter by SUID bit."}
+      - {it: "Giusto: -perm -4000 seleziona esattamente i file SUID.", en: "Correct: -perm -4000 selects exactly the SUID files."}
+      - {it: "Il bit SUID non è una stringa 'suid' nei file di /etc.", en: "The SUID bit isn't a 'suid' string in /etc files."}
+      - {it: "sudoers riguarda sudo, non i bit SUID.", en: "sudoers is about sudo, not SUID bits."}
+      - {it: "Mostra processi di root, non file SUID.", en: "Shows root processes, not SUID files."}
+
+concepts:
+  - id: privesc.triage.method
+    name: {it: "Il metodo del triage", en: "The triage method"}
+    desc: {it: "Appena dentro un sistema: chi sono, cosa posso fare, cosa gira. Prima enumerare, poi agire.", en: "As soon as you are on a system: who am I, what can I do, what is running. Enumerate first, act later."}
+    links: [privesc.triage.sudo, privesc.linux.sudol]
+  - id: privesc.triage.sudo
+    name: {it: "Partire da sudo -l", en: "Start from sudo -l"}
+    desc: {it: "Vedere cosa si puo' eseguire come root e' spesso la via piu' rapida da controllare.", en: "Seeing what you may run as root is often the quickest thing to check."}
+    links: []
+  - id: privesc.triage.suid
+    name: {it: "Cercare i binari SUID", en: "Finding SUID binaries"}
+    desc: {it: "Elencare i binari che girano con i diritti di root individua i candidati all'abuso.", en: "Listing the binaries that run with root rights pinpoints the candidates for abuse."}
+    links: [privesc.linux.findsuid]

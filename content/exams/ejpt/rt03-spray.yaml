@@ -1,0 +1,110 @@
+# Lab rt03-spray: internal server 10.66.73.10 (HTTP staff page + SSH), scope 10.66.73.0/24.
+questions:
+  - id: j-rt03-01
+    lab: rt03-spray
+    domain: "1.0"
+    prompt: How many TCP ports are open on 10.66.73.10?
+    answers: ["2", "two", "re:2 ports?"]
+    show: "2"
+    placeholder: number
+    why: >-
+      A full scan finds SSH on 22 and the staff directory over HTTP on 80.
+    refs: [lab:rt03-spray, deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-rt03-02
+    lab: rt03-spray
+    domain: "1.0"
+    prompt: Which email domain does the company staff directory use?
+    answers: ["vantor.local", "re:@vantor\\.local"]
+    show: vantor.local
+    placeholder: domain
+    why: >-
+      Every address on the page ends in @vantor.local, and the page says the same id is
+      the login for internal services.
+    refs: [deck:osint-recon, concept:netx.osint.surface]
+
+  - id: j-rt03-03
+    lab: rt03-spray
+    domain: "1.0"
+    prompt: >-
+      Which service account, not listed in the staff table, is named in the page source?
+    answers: ["svc_backup"]
+    show: svc_backup
+    placeholder: username
+    why: >-
+      An HTML comment mentions svc_backup, the account the nightly backup uses over SSH.
+      Comments belong in every user list you build.
+    refs: [deck:rt-password-spray, concept:rt.spray.patterns]
+
+  - id: j-rt03-04
+    lab: rt03-spray
+    domain: "3.0"
+    prompt: Which account falls to the password spray?
+    answers: ["rlopez"]
+    show: rlopez
+    placeholder: username
+    why: >-
+      Trying one seasonal password against every user (netexec ssh or hydra with -L users
+      and a single -p) opens only rlopez.
+    refs: [lab:rt03-spray, deck:rt-password-spray, concept:rt.spray.what]
+
+  - id: j-rt03-05
+    lab: rt03-spray
+    domain: "3.0"
+    prompt: What is the password of that account?
+    answers: ["Autumn2026!"]
+    show: Autumn2026!
+    placeholder: password
+    why: >-
+      Season plus year plus a symbol passes most complexity rules and is still among the
+      first guesses of any spray.
+    refs: [deck:rt-password-spray, concept:rt.spray.patterns]
+
+  - id: j-rt03-06
+    lab: rt03-spray
+    domain: "3.0"
+    prompt: >-
+      What is the name of the attack that tries one password against many accounts?
+    answers: ["re:password ?spray(ing)?", "re:spray(ing)?"]
+    show: password spraying
+    placeholder: technique
+    why: >-
+      Password spraying stays under per-account lockout thresholds, unlike a brute force
+      on a single user.
+    refs: [deck:rt-password-spray, concept:rt.spray.vsbrute]
+
+  - id: j-rt03-07
+    lab: rt03-spray
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.73.10?
+    answers: ["vantor"]
+    show: vantor
+    placeholder: hostname
+    why: >-
+      Once logged in, hostname prints vantor.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-rt03-08
+    lab: rt03-spray
+    domain: "2.0"
+    prompt: How many accounts other than root have /bin/bash as their login shell?
+    answers: ["5", "five"]
+    show: "5"
+    placeholder: number
+    why: >-
+      grep bash /etc/passwd lists admin, jbauer, mchen, rlopez and svc_backup besides root:
+      five more targets for the same password.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-rt03-09
+    lab: rt03-spray
+    domain: "2.0"
+    prompt: >-
+      Which department is written in the comment (GECOS) field of the account you
+      compromised?
+    answers: ["marketing"]
+    show: Marketing
+    placeholder: department
+    why: >-
+      getent passwd rlopez shows "R. Lopez - Marketing" in the comment field.
+    refs: [deck:linux-triage, concept:privesc.triage.method]

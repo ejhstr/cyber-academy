@@ -1,0 +1,169 @@
+id: incident-response
+kind: learn
+area: blue
+level: medio
+order: 33
+minutes: 6
+title: {it: "Risposta agli incidenti", en: "Incident response"}
+summary:
+  it: "Quando l'attacco è già dentro: le fasi per contenerlo senza distruggere le prove, ripartire puliti e imparare la lezione."
+  en: "When the attack is already inside: the phases to contain it without destroying evidence, restart clean and learn the lesson."
+
+slides:
+  - type: concept
+    title: {it: "Metodo, non istinto", en: "Method, not instinct"}
+    text:
+      it: "Un incidente si gestisce con un piano. Le mosse impulsive, come spegnere tutto o cancellare file, spesso distruggono le prove e allungano i danni."
+      en: "An incident is handled with a plan. Impulsive moves, like shutting everything down or deleting files, often destroy evidence and extend the damage."
+
+  - type: diagram
+    title: {it: "Il ciclo di risposta (NIST)", en: "The response cycle (NIST)"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Preparazione", en: "Preparation"}
+          note: {it: "piano, contatti, backup, log attivi", en: "plan, contacts, backups, logging on"}
+          icon: shield
+        - label: {it: "Rilevamento e analisi", en: "Detection and analysis"}
+          note: {it: "è un vero incidente? quanto è esteso?", en: "is it a real incident? how far does it reach?"}
+          icon: search
+        - label: {it: "Contenimento", en: "Containment"}
+          note: {it: "isola senza distruggere le prove", en: "isolate without destroying evidence"}
+          icon: firewall
+          tone: warn
+        - label: {it: "Eradicazione e ripristino", en: "Eradication and recovery"}
+          note: {it: "togli la causa, ripristina da backup puliti", en: "remove the cause, restore from clean backups"}
+          icon: server
+          tone: ok
+        - label: {it: "Lezioni apprese", en: "Lessons learned"}
+          note: {it: "cosa cambiare perché non si ripeta", en: "what to change so it won't happen again"}
+          icon: flag
+
+  - type: diagram
+    title: {it: "Isolare, non spegnere", en: "Isolate, don't power off"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Spegnere", en: "Power off"}
+        icon: clock
+        tone: bad
+        text: {it: "Perdi la RAM e le connessioni attive: le prove migliori spariscono.", en: "You lose RAM and live connections: the best evidence disappears."}
+      right:
+        label: {it: "Isolare dalla rete", en: "Isolate from the network"}
+        icon: firewall
+        tone: ok
+        text: {it: "L'attaccante è tagliato fuori e le prove restano.", en: "The attacker is cut off and the evidence stays."}
+
+  - type: concept
+    title: {it: "L'ordine di volatilità", en: "Order of volatility"}
+    text:
+      it: "Raccogli prima ciò che sparisce prima: memoria e connessioni attive, poi processi, poi il disco, infine log remoti e backup."
+      en: "Collect first what vanishes first: memory and live connections, then processes, then the disk, finally remote logs and backups."
+
+  - type: concept
+    title: {it: "Catena di custodia", en: "Chain of custody"}
+    text:
+      it: "Annota chi ha raccolto ogni prova, quando e come, e calcola l'hash dei file raccolti. Così puoi dimostrare che nessuno li ha alterati."
+      en: "Record who collected each piece of evidence, when and how, and compute the hash of collected files. That way you can prove nobody altered them."
+
+  - type: concept
+    title: {it: "Ripartire puliti", en: "Restart clean"}
+    text:
+      it: "Chiudi la falla usata per entrare, reimposta le password coinvolte e ripristina da backup verificati. Se ripristini senza chiudere l'ingresso, l'attaccante rientra."
+      en: "Close the hole used to get in, reset the affected passwords and restore from verified backups. Restore without closing the way in, and the attacker walks back in."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Un server è compromesso. Prima mossa: spegnerlo o isolarlo?", en: "A server is compromised. First move: power it off or isolate it?"}
+    answer: {it: "Isolarlo dalla rete: fermi l'attaccante e conservi la memoria come prova.", en: "Isolate it from the network: you stop the attacker and keep memory as evidence."}
+
+quiz:
+  - id: phase-order
+    kind: identify
+    prompt: {it: "Quale fase viene subito prima del contenimento?", en: "Which phase comes right before containment?"}
+    options:
+      - {it: "Lezioni apprese", en: "Lessons learned"}
+      - {it: "Ripristino", en: "Recovery"}
+      - {it: "Rilevamento e analisi", en: "Detection and analysis"}
+      - {it: "Eradicazione", en: "Eradication"}
+      - {it: "Nessuna: si contiene subito", en: "None: you contain at once"}
+    correct: 2
+    why: {it: "Prima devi capire se è un vero incidente e quanto è esteso: contenere alla cieca rischia di lasciare fuori le macchine colpite o fermare quelle sane.", en: "First you must work out whether it's a real incident and how far it reaches: containing blindly risks missing hit machines or stopping healthy ones."}
+
+  - id: isolate
+    kind: approach
+    prompt: {it: "Un PC infetto comunica con un IP sconosciuto. Prima mossa?", en: "An infected PC talks to an unknown IP. First move?"}
+    options:
+      - {it: "Isolarlo dalla rete e preservare la memoria", en: "Isolate it and preserve its memory"}
+      - {it: "Spegnerlo subito", en: "Power it off at once"}
+      - {it: "Formattarlo", en: "Wipe it"}
+      - {it: "Aspettare lunedì", en: "Wait until Monday"}
+      - {it: "Disinstallare l'antivirus", en: "Uninstall the antivirus"}
+    correct: 0
+    why: {it: "Isolare taglia la comunicazione con l'attaccante senza perdere la RAM. Spegnere o formattare cancellano le prove; aspettare lascia correre il danno.", en: "Isolating cuts the attacker's channel without losing RAM. Powering off or wiping destroys evidence; waiting lets the damage run."}
+
+  - id: volatility
+    kind: identify
+    prompt: {it: "Secondo l'ordine di volatilità, cosa raccogli per primo?", en: "By order of volatility, what do you collect first?"}
+    options:
+      - {it: "I backup dell'anno scorso", en: "Last year's backups"}
+      - {it: "Il contenuto della RAM", en: "The contents of RAM"}
+      - {it: "Le stampe in ufficio", en: "The office printouts"}
+      - {it: "I log archiviati", en: "Archived logs"}
+      - {it: "Il manuale del server", en: "The server's manual"}
+    correct: 1
+    why: {it: "La RAM sparisce al primo riavvio e contiene processi, connessioni e talvolta chiavi. I backup e i log archiviati restano dove sono.", en: "RAM vanishes at the first reboot and holds processes, connections and sometimes keys. Backups and archived logs stay where they are."}
+
+  - id: custody
+    kind: approach
+    prompt: {it: "Come dimostri che una prova raccolta non è stata alterata?", en: "How do you prove collected evidence wasn't altered?"}
+    options:
+      - {it: "La copio su una chiavetta qualsiasi", en: "Copy it to any USB stick"}
+      - {it: "La rinomino con la data", en: "Rename it with the date"}
+      - {it: "La comprimo in uno zip", en: "Zip it"}
+      - {it: "La mando per email", en: "Email it"}
+      - {it: "Ne calcolo l'hash e annoto chi l'ha gestita", en: "Hash it and record who handled it"}
+    correct: 4
+    why: {it: "L'hash è un'impronta: se ricalcolato dà lo stesso valore, il file è identico. Il registro di chi l'ha toccato completa la catena di custodia.", en: "The hash is a fingerprint: if recomputing it gives the same value, the file is identical. The log of who handled it completes the chain of custody."}
+
+  - id: recovery
+    kind: approach
+    prompt: {it: "Il ransomware è stato rimosso. Da dove ripristini i dati?", en: "The ransomware has been removed. Where do you restore data from?"}
+    options:
+      - {it: "Dai file cifrati, pagando il riscatto", en: "From the encrypted files, paying the ransom"}
+      - {it: "Dal Cestino", en: "From the Recycle Bin"}
+      - {it: "Da una copia sul PC infetto", en: "From a copy on the infected PC"}
+      - {it: "Da backup offline verificati", en: "From verified offline backups"}
+      - {it: "Da nessuna parte: si ricomincia da zero", en: "Nowhere: start from scratch"}
+    correct: 3
+    why: {it: "I backup offline non sono raggiungibili dal ransomware, ma vanno verificati prima dell'uso. Pagare non garantisce nulla e finanzia il crimine.", en: "Offline backups are out of the ransomware's reach, but must be verified before use. Paying guarantees nothing and funds crime."}
+
+  - id: lessons
+    kind: identify
+    prompt: {it: "A cosa serve la fase delle lezioni apprese?", en: "What is the lessons-learned phase for?"}
+    options:
+      - {it: "A trovare un colpevole da punire", en: "Finding a culprit to punish"}
+      - {it: "A capire cosa cambiare perché non si ripeta", en: "Working out what to change so it won't recur"}
+      - {it: "A cancellare i log", en: "Deleting the logs"}
+      - {it: "A chiudere la pratica in fretta", en: "Closing the case quickly"}
+      - {it: "A comprare un firewall nuovo", en: "Buying a new firewall"}
+    correct: 1
+    why: {it: "Si ricostruisce cosa è successo e cosa ha funzionato o no, per migliorare piano, controlli e formazione. Cercare un colpevole fa solo nascondere i problemi.", en: "You rebuild what happened and what worked or didn't, to improve plans, controls and training. Hunting a culprit only makes people hide problems."}
+
+concepts:
+  - id: blue.ir.cycle
+    name: {it: "Il ciclo di risposta (NIST)", en: "The response cycle (NIST)"}
+    desc: {it: "Preparazione, identificazione, contenimento, eradicazione, ripristino, lezioni apprese: un metodo ripetibile.", en: "Preparation, identification, containment, eradication, recovery, lessons learned: a repeatable method."}
+    links: [blue.ir.isolate, blue.ir.volatility, redteam.phases.order]
+  - id: blue.ir.isolate
+    name: {it: "Isolare, non spegnere", en: "Isolate, do not power off"}
+    desc: {it: "Staccare la rete conserva le prove in memoria; spegnere la macchina le distrugge.", en: "Pulling the network preserves evidence in memory; powering the machine off destroys it."}
+    links: []
+  - id: blue.ir.volatility
+    name: {it: "Ordine di volatilita'", en: "Order of volatility"}
+    desc: {it: "Raccogliere prima cio' che svanisce (RAM, connessioni) e poi i dati sul disco.", en: "Collect what vanishes first (RAM, connections) and the data on disk afterwards."}
+    links: [blue.ir.custody]
+  - id: blue.ir.custody
+    name: {it: "Catena di custodia", en: "Chain of custody"}
+    desc: {it: "Documentare chi tocca cosa e quando rende le prove affidabili e utilizzabili.", en: "Documenting who touches what and when makes the evidence trustworthy and usable."}
+    links: []

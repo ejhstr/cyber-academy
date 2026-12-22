@@ -1,0 +1,31 @@
+Dec  2 23:46:10 shop01 sshd[18122]: Invalid user admin from 203.0.113.47 port 54122
+Dec  2 23:46:10 shop01 sshd[18122]: Failed password for invalid user admin from 203.0.113.47 port 54122 ssh2
+Dec  2 23:46:12 shop01 sshd[18124]: Invalid user deploy from 203.0.113.47 port 54140
+Dec  2 23:46:12 shop01 sshd[18124]: Failed password for invalid user deploy from 203.0.113.47 port 54140 ssh2
+Dec  2 23:46:15 shop01 sshd[18126]: Failed password for root from 203.0.113.47 port 54166 ssh2
+Dec  2 23:46:31 shop01 sshd[18130]: Failed password for svc-deploy from 203.0.113.47 port 54210 ssh2
+Dec  2 23:46:48 shop01 sshd[18133]: Failed password for svc-deploy from 203.0.113.47 port 54258 ssh2
+Dec  2 23:47:05 shop01 sshd[18137]: Failed password for svc-deploy from 203.0.113.47 port 54302 ssh2
+Dec  2 23:47:22 shop01 sshd[18140]: Failed password for svc-deploy from 203.0.113.47 port 54350 ssh2
+Dec  2 23:47:39 shop01 sshd[18144]: Failed password for svc-deploy from 203.0.113.47 port 54398 ssh2
+Dec  2 23:47:56 shop01 sshd[18148]: Failed password for svc-deploy from 203.0.113.47 port 54444 ssh2
+Dec  2 23:48:13 shop01 sshd[18151]: Failed password for svc-deploy from 203.0.113.47 port 54490 ssh2
+Dec  2 23:48:30 shop01 sshd[18155]: Failed password for svc-deploy from 203.0.113.47 port 54536 ssh2
+Dec  2 23:49:01 shop01 sshd[18160]: Failed password for svc-deploy from 203.0.113.47 port 54602 ssh2
+Dec  2 23:49:44 shop01 sshd[18166]: Failed password for svc-deploy from 203.0.113.47 port 54690 ssh2
+Dec  2 23:50:27 shop01 sshd[18173]: Failed password for svc-deploy from 203.0.113.47 port 54788 ssh2
+Dec  2 23:51:03 shop01 sshd[18201]: Accepted password for svc-deploy from 203.0.113.47 port 55010 ssh2
+Dec  2 23:51:03 shop01 sshd[18201]: pam_unix(sshd:session): session opened for user svc-deploy(uid=1002) by (uid=0)
+Dec  2 23:55:21 shop01 sudo:   svc-deploy : TTY=pts/0 ; PWD=/home/svc-deploy ; USER=root ; COMMAND=/usr/bin/install -m 0755 /tmp/.x/sync-telemetry /usr/local/sbin/sync-telemetry
+Dec  2 23:55:21 shop01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by svc-deploy(uid=1002)
+Dec  2 23:55:40 shop01 sudo:   svc-deploy : TTY=pts/0 ; PWD=/home/svc-deploy ; USER=root ; COMMAND=/usr/bin/tee /etc/systemd/system/sync-telemetry.service
+Dec  2 23:55:58 shop01 sudo:   svc-deploy : TTY=pts/0 ; PWD=/home/svc-deploy ; USER=root ; COMMAND=/usr/bin/tee /etc/systemd/system/sync-telemetry.timer
+Dec  2 23:56:05 shop01 sudo:   svc-deploy : TTY=pts/0 ; PWD=/home/svc-deploy ; USER=root ; COMMAND=/bin/systemctl enable --now sync-telemetry.timer
+Dec  2 23:59:12 shop01 sshd[18201]: pam_unix(sshd:session): session closed for user svc-deploy
+Dec  3 08:32:50 shop01 sshd[22140]: Accepted publickey for lrossi from 10.66.42.5 port 48820 ssh2: ED25519 SHA256:Kp9mE2fQ8nUab0T1xJr7cVh5LsWd3oYgPz6Nq4Bt2Rk
+Dec  3 08:32:50 shop01 sshd[22140]: pam_unix(sshd:session): session opened for user lrossi(uid=1000) by (uid=0)
+Dec  3 09:10:04 shop01 sshd[22140]: pam_unix(sshd:session): session closed for user lrossi
+Dec  5 02:14:39 shop01 sshd[30455]: Accepted password for svc-deploy from 203.0.113.47 port 41120 ssh2
+Dec  5 02:14:39 shop01 sshd[30455]: pam_unix(sshd:session): session opened for user svc-deploy(uid=1002) by (uid=0)
+Dec  5 02:18:22 shop01 sudo:   svc-deploy : TTY=pts/1 ; PWD=/var/tmp/.sys-cache/.stage ; USER=root ; COMMAND=/bin/tar czf /var/tmp/.sys-cache/.stage/shop-db.tgz /var/lib/shopdb
+Dec  5 02:41:55 shop01 sshd[30455]: pam_unix(sshd:session): session closed for user svc-deploy

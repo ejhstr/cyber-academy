@@ -1,0 +1,366 @@
+id: news-ir-drupal
+path: blue
+area: blue
+level: medio
+score: 6
+order: 5
+tags: [incident-response, log-analysis, kev, missing-auth, drupal, cve]
+guides: [linux-base, metodo, report]
+cves: ["CVE-2026-132165"]
+cwes: [306]
+title: {it: "BLUE05 · Risposta all'incidente: Drupal, autenticazione mancante (CVE-2026-132165)", en: "BLUE05 · Incident response: Drupal missing authentication (CVE-2026-132165)"}
+summary:
+  it: "Un web server Drupal del Comune ha avuto attivita' sospette di notte. Niente attacchi: leggi i log, scopri che una funzione critica era raggiungibile SENZA autenticazione (CVE-2026-132165, KEV), estrai gli IOC, conferma l'admin abusivo creato dall'attaccante e recupera i reperti. Poi scrivi detection + risposta."
+  en: "A municipal Drupal web server had suspicious activity overnight. No attacks: read the logs, find that a critical function was reachable WITHOUT authentication (CVE-2026-132165, KEV), extract the IOCs, confirm the rogue admin the attacker created and recover the evidence. Then write detection + response."
+lesson:
+  it: |
+    ## Che cos'e' l'incident response (lato difensivo)
+    Quando un sistema viene compromesso il difensore non attacca: **indaga**. Qui lavori su una **copia
+    forense** di sola lettura. L'obiettivo e' rispondere a *chi, come, quando, cosa ha toccato* e poi
+    **rimediare**. Su questa copia non c'e' Drupal, non c'e' PHP, non c'e' database: i log e i reperti
+    sono **inerti**, e tutto si analizza con i **coreutils** (grep, awk, sort, uniq, cut) - niente altro.
+
+    ## Autenticazione mancante per una funzione critica (CWE-306)
+    Un difetto **CWE-306** (*Missing Authentication for Critical Function*) non e' un controllo *sbagliato*:
+    e' un controllo **assente**. Una funzione che dovrebbe essere riservata (creare utenti, esportare la
+    configurazione, cambiare impostazioni) viene servita a **chiunque**, anche a un utente **anonimo**. In
+    Drupal ogni percorso ha un requisito di accesso (un *permesso*, es. `administer users`): se quel
+    requisito e' configurato male, il percorso resta raggiungibile **senza login**.
+
+    ## Il caso reale: CVE-2026-132165 (Drupal core, KEV)
+    **CVE-2026-132165** (CVSS **9.8 CRITICAL**, CWE-306; advisory **SA-CORE-2026-017**) e' nel catalogo
+    **CISA KEV** perche' **sfruttata in-the-wild**. In Drupal core una funzione critica era raggiungibile
+    **senza autenticazione** per un controllo di accesso configurato male: un anonimo poteva arrivare alla
+    pagina di **creazione utenti** e crearsi un account con ruolo **administrator**. Da li', pieno controllo
+    del sito (contenuti, configurazione, segreti).
+
+    ## Come si vede nei log: 403 contro 200
+    Il segnale piu' pulito e' il **contrasto degli stati HTTP**. Un sito sano risponde **403** (o un
+    redirect al login) quando un anonimo tocca un percorso riservato. Qui l'attaccante prova diversi
+    percorsi admin e prende **403** (il controllo funziona)... tranne su **uno**, che torna **200**: e'
+    la funzione con l'autenticazione mancante.
+    ```
+    awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn   # chi fa piu' rumore
+    grep ' 403 ' /var/log/incident/access.log      # cosa viene correttamente negato
+    grep ' 200 ' /var/log/incident/access.log | grep -i admin   # cosa passa e non dovrebbe
+    ```
+
+    ## Correlare i due log
+    L'access log dice *cosa e' stato chiesto*; il **watchdog** di Drupal (il suo registro applicativo,
+    `dblog`) dice *cosa e' successo dentro*. Se nell'access log vedi un `POST` andato a buon fine su una
+    pagina admin da un IP esterno, nel watchdog trovi il **fatto**: *nuovo utente creato da Anonimo*,
+    *ruolo administrator aggiunto*. Un utente creato **da una sessione anonima** e' la prova della CWE-306.
+
+    ## IOC e risposta
+    Ogni traccia utile - l'**IP**, l'**endpoint** abusato, i **timestamp**, il nome dell'**admin abusivo**,
+    la **CVE** - e' un **IOC**. Il report di IR li elenca e, per ciascuno, dice **come si risponde**:
+    aggiornare alla versione corretta, rimuovere l'account abusivo, revocare le sessioni, bloccare l'IP,
+    segnalare entro la **scadenza KEV**. La guida *Report* ti da' la struttura.
+  en: |
+    ## What incident response is (on the defensive side)
+    When a system is compromised the defender does not attack: they **investigate**. Here you work on a
+    read-only **forensic copy**. The goal is to answer *who, how, when, what did they touch* and then
+    **fix it**. On this copy there is no Drupal, no PHP, no database: the logs and evidence are **inert**,
+    and everything is analysed with **coreutils** (grep, awk, sort, uniq, cut) - nothing else.
+
+    ## Missing authentication for a critical function (CWE-306)
+    A **CWE-306** flaw (*Missing Authentication for Critical Function*) is not a *wrong* check: it is a
+    **missing** one. A function that should be restricted (create users, export configuration, change
+    settings) is served to **anyone**, including an **anonymous** user. In Drupal every path has an access
+    requirement (a *permission*, e.g. `administer users`): if that requirement is misconfigured, the path
+    stays reachable **without logging in**.
+
+    ## The real case: CVE-2026-132165 (Drupal core, KEV)
+    **CVE-2026-132165** (CVSS **9.8 CRITICAL**, CWE-306; advisory **SA-CORE-2026-017**) is on the **CISA
+    KEV** catalog because it is **exploited in the wild**. In Drupal core a critical function was reachable
+    **without authentication** due to an incorrectly configured access control: an anonymous user could
+    reach the **user-creation** page and create an account with the **administrator** role. From there,
+    full control of the site (content, configuration, secrets).
+
+    ## How it looks in the logs: 403 versus 200
+    The cleanest signal is the **contrast of HTTP statuses**. A healthy site answers **403** (or a redirect
+    to login) when an anonymous user touches a restricted path. Here the attacker tries several admin paths
+    and gets **403** (the check works)... except on **one**, which returns **200**: that is the function
+    with the missing authentication.
+    ```
+    awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn   # who is noisiest
+    grep ' 403 ' /var/log/incident/access.log      # what is correctly denied
+    grep ' 200 ' /var/log/incident/access.log | grep -i admin   # what passes and should not
+    ```
+
+    ## Correlating the two logs
+    The access log says *what was requested*; Drupal's **watchdog** (its application log, `dblog`) says
+    *what happened inside*. If the access log shows a successful `POST` to an admin page from an external
+    IP, the watchdog has the **fact**: *new user created by Anonymous*, *administrator role added*. A user
+    created **by an anonymous session** is the proof of CWE-306.
+
+    ## IOCs and response
+    Every useful trace - the **IP**, the abused **endpoint**, the **timestamps**, the name of the **rogue
+    admin**, the **CVE** - is an **IOC**. The IR report lists them and, for each, states **how to respond**:
+    upgrade to the fixed version, remove the rogue account, revoke sessions, block the IP, report by the
+    **KEV due date**. The *Report* guide gives you the structure.
+briefing:
+  it: |
+    **Caso INC-2026-1251 - risposta all'incidente.** Il web server **web-edge** (**10.66.53.10**), portale
+    Drupal del *Comune di Valmarina* (portale-valmarina.example), ha avuto **attivita' sospette** nella notte del
+    16 dicembre. Il server e' stato isolato e ne e' stata fatta una **copia forense** per te.
+
+    Accedi via SSH con **analyst / analyst**. Sei nel gruppo `adm` (leggi i log in
+    `/var/log/incident/` e la nota di analisi in `/var/evidence/`) e hai `sudo`. Nessun servizio e' attivo
+    (solo sshd): niente web, niente PHP, niente Drupal, niente database, niente cron. Le tracce lasciate
+    sono **reperti inerti** - non si esegue e non si clicca nulla. Tutta l'analisi si fa con i **coreutils**.
+
+    **Sospetto:** e' appena uscita **CVE-2026-132165** (Drupal core, advisory **SA-CORE-2026-017**), gia'
+    nel catalogo **CISA KEV** perche' **sfruttata in-the-wild**: una **funzione critica raggiungibile SENZA
+    autenticazione** per un controllo di accesso configurato male. Verifica nei log se e' stato questo il
+    punto di ingresso e conferma gli IOC.
+
+    Rispondi alle domande identificando gli **IOC** (CVE sfruttata, classe di vulnerabilita', IP
+    dell'attaccante, endpoint abusato), poi:
+    1. recupera l'**indicatore chiave** isolato dal SOC (flag `indicator`): `sudo cat /var/evidence/ioc.txt`;
+    2. recupera il **token dell'analisi di causa** legato alla CVE (flag `rootcause`):
+       `sudo cat /var/evidence/rootcause.txt`;
+    3. compila il **report**: per ogni problema - cosa, dove, perche' e' grave, **come si risponde**
+       (aggiornare Drupal alla versione corretta, rimuovere l'admin abusivo, revocare le sessioni,
+       bloccare l'IP, segnalare entro la scadenza KEV).
+
+    Log utili: `/var/log/incident/access.log` (accessi), `/var/log/incident/watchdog.log` (eventi Drupal).
+    Nota di analisi del SOC: `/var/evidence/analysis.txt`.
+  en: |
+    **Case INC-2026-1251 - incident response.** The **web-edge** web server (**10.66.53.10**), the Drupal
+    portal of the *Town of Valmarina* (portale-valmarina.example), had **suspicious activity** overnight on
+    16 December. The server was isolated and a **forensic copy** was made for you.
+
+    Log in over SSH with **analyst / analyst**. You are in the `adm` group (you can read the logs in
+    `/var/log/incident/` and the analysis note in `/var/evidence/`) and you have `sudo`. Nothing is running
+    (only sshd): no web, no PHP, no Drupal, no database, no cron. The traces left behind are **inert
+    evidence** - nothing is executed or clicked. All the analysis is done with **coreutils**.
+
+    **Suspicion:** **CVE-2026-132165** (Drupal core, advisory **SA-CORE-2026-017**) has just been published
+    and is already on the **CISA KEV** catalog because it is **exploited in the wild**: a **critical
+    function reachable WITHOUT authentication** due to an incorrectly configured access control. Check in
+    the logs whether that was the way in, and confirm the IOCs.
+
+    Answer the questions by identifying the **IOCs** (exploited CVE, vulnerability class, attacker IP,
+    abused endpoint), then:
+    1. recover the **key indicator** isolated by the SOC (flag `indicator`): `sudo cat /var/evidence/ioc.txt`;
+    2. recover the **root-cause analysis token** tied to the CVE (flag `rootcause`):
+       `sudo cat /var/evidence/rootcause.txt`;
+    3. write the **report**: for each issue - what, where, why it matters, **how to respond** (upgrade
+       Drupal to the fixed version, remove the rogue admin, revoke sessions, block the IP, report by the
+       KEV due date).
+
+    Useful logs: `/var/log/incident/access.log` (access), `/var/log/incident/watchdog.log` (Drupal events).
+    SOC analysis note: `/var/evidence/analysis.txt`.
+networks:
+  - {name: lan, subnet: 10.66.53.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: web-edge, ips: {lan: 10.66.53.10}, mem_mb: 80, cpus: 0.5}
+flags:
+  - {id: indicator, title: {it: "Indicatore chiave di compromissione recuperato", en: "Recovered key indicator of compromise"}, points: 35, host: box, path: /var/evidence/ioc.txt, owner: "root:root", mode: "0640"}
+  - {id: rootcause, title: {it: "Token dell'analisi di causa principale (CVE)", en: "Root-cause analysis token (CVE)"}, points: 25, host: box, path: /var/evidence/rootcause.txt, owner: "root:root", mode: "0640"}
+questions:
+  - {id: cve, points: 10, prompt: {it: "Quale CVE e' stata sfruttata nell'incidente?", en: "Which CVE was exploited in the incident?"}, answers: ['CVE-2026-132165', 're:CVE.?2026.?132165', 're:2026.?132165'], placeholder: "es. CVE-2026-00000"}
+  - {id: classe, points: 10, prompt: {it: "A quale classe di vulnerabilita' appartiene il difetto (CWE-306)?", en: "Which vulnerability class does the flaw belong to (CWE-306)?"}, answers: ['missing authentication', 'autenticazione mancante', 'broken access control', 'missing auth', 'cwe-306', 're:missing.?auth|authentication|autenticazione|access.?control|controllo.?di.?accesso|cwe.?306'], placeholder: "es. nome della classe"}
+  - {id: srcip, points: 10, prompt: {it: "Da quale indirizzo IP e' partito l'attacco (lo vedi nei log)?", en: "From which IP address did the attack come (visible in the logs)?"}, answers: ['203.0.113.66', 're:203\.0\.113\.66'], placeholder: "0.0.0.0"}
+  - {id: endpoint, points: 10, prompt: {it: "Quale endpoint e' stato abusato (tornava 200 da anonimo dove serviva l'autenticazione)?", en: "Which endpoint was abused (it returned 200 to an anonymous user where authentication was required)?"}, answers: ['/admin/people/create', 'admin/people/create', 'user.admin_create', 're:/?admin/people/create', 're:user\.admin_create'], placeholder: "es. /admin/..."}
+findings:
+  - id: exploited-endpoint
+    points: 15
+    title: {it: "Endpoint critico sfruttato: creazione utenti senza autenticazione", en: "Exploited critical endpoint: user creation without authentication"}
+    keywords: ['admin/people/create|user\.admin_create|creazione utent|user creation|crea utente|add user|endpoint critic|critical endpoint|funzione critica|critical function', '200|403|senza auten|without auth|non autenticat|unauthenticated|anonim|anonymous|raggiungibil|reachable|access\.log']
+  - id: attacker-ip-timeline
+    points: 15
+    title: {it: "IP dell'attaccante e cronologia dell'attacco", en: "Attacker IP and attack timeline"}
+    keywords: ['203\.0\.113\.66|attaccant|attacker|ip sorgente|source ip|python-requests|user-agent|user agent', 'timeline|cronologia|sequenza|sequence|02:1|timestamp|orari|finestra|window|watchdog|access\.log|notte|overnight']
+  - id: missing-auth-rootcause
+    points: 15
+    title: {it: "Causa principale: autenticazione mancante (CVE-2026-132165, CWE-306, KEV)", en: "Root cause: missing authentication (CVE-2026-132165, CWE-306, KEV)"}
+    keywords: ['cve-2026-132165|sa-core-2026-017|cwe-306|cwe 306|306|missing.?auth|autenticazione mancant|access.?control|controllo di accesso|drupal|kev', 'administer users|permesso|permission|non applicat|not enforced|configurat.? male|misconfigur|anonim|anonymous|administrator|cms_support|rogue admin|admin abusiv']
+  - id: response-containment
+    points: 15
+    title: {it: "Risposta e contenimento: aggiornare, rimuovere l'admin, revocare le sessioni, bloccare l'IP", en: "Response and containment: upgrade, remove the admin, revoke sessions, block the IP"}
+    keywords: ['cms_support|rogue admin|admin abusiv|sessione|session|token|203\.0\.113\.66|drupal|incidente|incident|contenimento|containment|export|esportazione|config', 'aggiorn|upgrade|update|patch|versione corretta|fixed version|rimuov|remove|elimin|disabilit|disable|revoc|revoke|invalid|reset|blocc|block|denylist|firewall|segnal|report|kev|scadenza|due date|ruota|rotate']
+hints:
+  - {cost: 3, text: {it: "Parti dall'access log e trova **l'unico IP rumoroso**. Conta le richieste per IP: `awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn`. Un IP esterno (**203.0.113.66**) spicca su tutti gli altri: e' l'attaccante. Guarda solo le sue righe con `grep 203.0.113.66 /var/log/incident/access.log`.", en: "Start from the access log and find **the single noisy IP**. Count requests per IP: `awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn`. One external IP (**203.0.113.66**) stands out above all the rest: that is the attacker. Look only at its lines with `grep 203.0.113.66 /var/log/incident/access.log`."}}
+  - {cost: 5, text: {it: "Guarda gli **stati HTTP** dell'attaccante: `/admin/config` e `/admin/people` tornano **403** (controllo corretto), ma **`/admin/people/create`** torna **200** da anonimo - e ci sono anche dei `POST` a 200. Quello e' l'**endpoint abusato**: una funzione critica **senza autenticazione** (`grep ' 200 ' /var/log/incident/access.log | grep -i admin`).", en: "Look at the attacker's **HTTP statuses**: `/admin/config` and `/admin/people` return **403** (correct check), but **`/admin/people/create`** returns **200** to an anonymous user - and there are `POST`s at 200 too. That is the **abused endpoint**: a critical function **without authentication** (`grep ' 200 ' /var/log/incident/access.log | grep -i admin`)."}}
+  - {cost: 6, text: {it: "Conferma nel **watchdog** di Drupal: `grep -Ei 'cms_support|administrator|anonimo' /var/log/incident/watchdog.log` mostra l'**admin abusivo `cms_support`** creato **da una sessione anonima** (uid 0) e promosso **administrator** - e' la firma della **CVE-2026-132165** (CWE-306, KEV). La nota del SOC lo riassume: `cat /var/evidence/analysis.txt`. Le flag si recuperano con **sudo**: `sudo cat /var/evidence/ioc.txt` (indicator) e `sudo cat /var/evidence/rootcause.txt` (rootcause).", en: "Confirm in Drupal's **watchdog**: `grep -Ei 'cms_support|administrator|anonimo' /var/log/incident/watchdog.log` shows the **rogue admin `cms_support`** created **by an anonymous session** (uid 0) and promoted to **administrator** - the signature of **CVE-2026-132165** (CWE-306, KEV). The SOC note sums it up: `cat /var/evidence/analysis.txt`. Recover the flags with **sudo**: `sudo cat /var/evidence/ioc.txt` (indicator) and `sudo cat /var/evidence/rootcause.txt` (rootcause)."}}
+solution:
+  it: |
+    > Lab **difensivo**: non si sfrutta e non si clicca nulla, si **analizza** una copia forense e si
+    > documenta. Tutti i comandi qui sotto sono di sola lettura e usano solo **coreutils** (niente python).
+
+    ## 1. Accesso e orientamento
+    ```
+    ssh analyst@10.66.53.10       # password: analyst
+    cat ~/INCIDENT.txt            # l'incarico: caso INC-2026-1251
+    id                            # sei in adm (leggi i log/reperti) e in sudo
+    ls -l /var/log/incident/      # access.log + watchdog.log
+    ```
+
+    ## 2. L'unico IP rumoroso (access.log)
+    ```
+    awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn
+    ```
+    Un solo IP esterno, **203.0.113.66**, domina il conteggio; gli altri (visitatori, Googlebot, l'editor
+    interno 10.66.53.40) compaiono poche volte. Isola le sue richieste:
+    ```
+    grep '203.0.113.66' /var/log/incident/access.log
+    ```
+    User-agent `python-requests/2.31.0` (tool automatico), attivita' alle **02:11-02:17 del 16/Dec** (di
+    notte). Parte leggendo `GET /CHANGELOG.txt` (riconosce la versione di Drupal). -> risposta: IP
+    **203.0.113.66**.
+
+    ## 3. L'endpoint abusato: 403 contro 200
+    ```
+    grep '203.0.113.66' /var/log/incident/access.log | awk '{print $9, $7}'   # stato  percorso
+    ```
+    L'attaccante prova diversi percorsi admin: `/admin/config` e `/admin/people` tornano **403** (il
+    controllo di accesso funziona). Ma **`/admin/people/create`** torna **200** da anonimo, seguito da due
+    **`POST`** sempre a **200**. E' la funzione critica con l'**autenticazione mancante**. -> risposte:
+    endpoint **/admin/people/create** (route `user.admin_create`), classe **autenticazione mancante /
+    missing authentication** (CWE-306).
+
+    ## 4. Cosa e' successo dentro (watchdog.log)
+    ```
+    grep -Ei 'cms_support|administrator|anonimo|admin_create' /var/log/incident/watchdog.log
+    ```
+    Il registro applicativo di Drupal conferma, agli **stessi orari e dallo stesso IP**:
+    - `Percorso critico raggiunto SENZA autenticazione: route user.admin_create ... permesso 'administer
+      users' non applicato` (02:11:55);
+    - `Nuovo utente creato: cms_support (uid 7)` **da Anonimo (0)** - un utente creato da una sessione
+      anonima: impossibile su un sito sano (02:12:18);
+    - `Ruoli modificati ... aggiunto il ruolo "administrator"` a **cms_support** (02:12:19);
+    - `Sessione aperta per l'utente cms_support` (02:13:27) e poi `Esportazione completa della
+      configurazione scaricata` (02:14:05) - nell'access log e' il `GET ...export-download` da **266 KB**.
+    -> **admin abusivo `cms_support`**; post-exploitation: **export della configurazione** (possibile
+    esfiltrazione di chiavi/segreti del sito).
+
+    ## 5. La CVE e la causa principale
+    Mettendo insieme: una **funzione critica** (creazione utenti) **raggiungibile senza autenticazione**
+    per un controllo di accesso configurato male. E' esattamente **CVE-2026-132165** (CVSS **9.8**,
+    **CWE-306** *Missing Authentication for Critical Function*; advisory Drupal **SA-CORE-2026-017**; nel
+    catalogo **CISA KEV**, sfruttata in-the-wild). La nota del SOC lo riassume:
+    ```
+    cat /var/evidence/analysis.txt
+    ```
+
+    ## 6. I reperti e le flag
+    Il SOC ha isolato i reperti in `/var/evidence/`. La nota `analysis.txt` e' leggibile dal gruppo `adm`
+    (la leggi direttamente); i due token sono `root:root 0640`, quindi si leggono con **sudo**:
+    ```
+    sudo cat /var/evidence/ioc.txt         # indicatore chiave recuperato = flag "indicator"
+    sudo cat /var/evidence/rootcause.txt   # token dell'analisi di causa (CVE) = flag "rootcause"
+    ```
+
+    ## 7. Il report: detection + risposta
+    Per ogni problema: cosa, dove, perche', **come si risponde**.
+    - **Detection - endpoint sfruttato.** `/admin/people/create` (route `user.admin_create`) tornava **200**
+      da anonimo mentre gli altri percorsi admin davano **403**: funzione critica senza autenticazione.
+      *Detection:* regola che allerta su `2xx` verso percorsi `/admin/*` da sessioni **anonime**, e sul
+      contrasto 403->200 sullo stesso percorso.
+    - **Attaccante e timeline.** IP **203.0.113.66** (UA `python-requests/2.31.0`), finestra
+      **16/Dec 02:11-02:17 UTC**: recon (`CHANGELOG.txt`) -> `GET`/`POST` su `/admin/people/create` (200)
+      -> login -> export della configurazione.
+    - **Causa principale.** **CVE-2026-132165** (CWE-306, SA-CORE-2026-017, **KEV**): autenticazione
+      mancante su una funzione critica. *Risposta:* **aggiornare Drupal core alla versione corretta**
+      indicata nell'advisory (priorita' massima: e' in KEV).
+    - **Risposta e contenimento.** **Rimuovere** l'admin abusivo **`cms_support`** (e qualsiasi altro
+      account/ruolo inatteso); **revocare/invalidare tutte le sessioni** e ruotare le credenziali degli
+      amministratori; **valutare l'export della configurazione scaricato** e **ruotare i segreti** che
+      poteva contenere (chiavi API, hash, credenziali DB); **bloccare l'IP 203.0.113.66** (firewall/WAF,
+      denylist); ripristinare da backup pulito se serve; **segnalare** l'incidente e applicare la patch
+      **entro la scadenza prevista dal KEV**; attivare il monitoraggio dell'integrita' e la detection sopra.
+
+    *Lezione:* la **CWE-306** trasforma una pagina riservata in una porta aperta. Nei log la firma e' il
+    **403 che diventa 200** per un anonimo; il report del difensore deve **aggiornare, bonificare e
+    contenere**, non solo annotare l'IP.
+  en: |
+    > A **defensive** lab: nothing is exploited and nothing is clicked, you **analyse** a forensic copy and
+    > document it. Every command below is read-only and uses only **coreutils** (no python).
+
+    ## 1. Access and orientation
+    ```
+    ssh analyst@10.66.53.10       # password: analyst
+    cat ~/INCIDENT.txt            # the tasking: case INC-2026-1251
+    id                            # you are in adm (read logs/evidence) and in sudo
+    ls -l /var/log/incident/      # access.log + watchdog.log
+    ```
+
+    ## 2. The single noisy IP (access.log)
+    ```
+    awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn
+    ```
+    One external IP, **203.0.113.66**, dominates the count; the others (visitors, Googlebot, the internal
+    editor 10.66.53.40) appear only a few times. Isolate its requests:
+    ```
+    grep '203.0.113.66' /var/log/incident/access.log
+    ```
+    User-agent `python-requests/2.31.0` (an automated tool), activity at **02:11-02:17 on 16 Dec**
+    (overnight). It starts with `GET /CHANGELOG.txt` (fingerprinting the Drupal version). -> answer: IP
+    **203.0.113.66**.
+
+    ## 3. The abused endpoint: 403 versus 200
+    ```
+    grep '203.0.113.66' /var/log/incident/access.log | awk '{print $9, $7}'   # status  path
+    ```
+    The attacker tries several admin paths: `/admin/config` and `/admin/people` return **403** (the access
+    check works). But **`/admin/people/create`** returns **200** to an anonymous user, followed by two
+    **`POST`**s also at **200**. That is the critical function with the **missing authentication**.
+    -> answers: endpoint **/admin/people/create** (route `user.admin_create`), class **missing
+    authentication** (CWE-306).
+
+    ## 4. What happened inside (watchdog.log)
+    ```
+    grep -Ei 'cms_support|administrator|anonimo|admin_create' /var/log/incident/watchdog.log
+    ```
+    Drupal's application log confirms it, at the **same times and from the same IP**:
+    - `Critical path reached WITHOUT authentication: route user.admin_create ... 'administer users'
+      permission not enforced` (02:11:55);
+    - `New user created: cms_support (uid 7)` **by Anonymous (0)** - a user created by an anonymous
+      session: impossible on a healthy site (02:12:18);
+    - `Roles changed ... added the "administrator" role` to **cms_support** (02:12:19);
+    - `Session opened for user cms_support` (02:13:27) and then `Full configuration export downloaded`
+      (02:14:05) - in the access log that is the `GET ...export-download` of **266 KB**.
+    -> **rogue admin `cms_support`**; post-exploitation: **configuration export** (possible exfiltration of
+    site keys/secrets).
+
+    ## 5. The CVE and the root cause
+    Putting it together: a **critical function** (user creation) **reachable without authentication** due to
+    an incorrectly configured access control. That is exactly **CVE-2026-132165** (CVSS **9.8**, **CWE-306**
+    *Missing Authentication for Critical Function*; Drupal advisory **SA-CORE-2026-017**; on the **CISA KEV**
+    catalog, exploited in the wild). The SOC note sums it up:
+    ```
+    cat /var/evidence/analysis.txt
+    ```
+
+    ## 6. The evidence and the flags
+    The SOC isolated the evidence in `/var/evidence/`. The `analysis.txt` note is readable by the `adm`
+    group (you read it directly); the two tokens are `root:root 0640`, so you read them with **sudo**:
+    ```
+    sudo cat /var/evidence/ioc.txt         # recovered key indicator = flag "indicator"
+    sudo cat /var/evidence/rootcause.txt   # root-cause (CVE) token = flag "rootcause"
+    ```
+
+    ## 7. The report: detection + response
+    For each issue: what, where, why, **how to respond**.
+    - **Detection - exploited endpoint.** `/admin/people/create` (route `user.admin_create`) returned
+      **200** to an anonymous user while the other admin paths gave **403**: a critical function without
+      authentication. *Detection:* a rule that alerts on `2xx` to `/admin/*` paths from **anonymous**
+      sessions, and on the 403->200 contrast on the same path.
+    - **Attacker and timeline.** IP **203.0.113.66** (UA `python-requests/2.31.0`), window
+      **16 Dec 02:11-02:17 UTC**: recon (`CHANGELOG.txt`) -> `GET`/`POST` on `/admin/people/create` (200)
+      -> login -> configuration export.
+    - **Root cause.** **CVE-2026-132165** (CWE-306, SA-CORE-2026-017, **KEV**): missing authentication on a
+      critical function. *Response:* **upgrade Drupal core to the fixed version** from the advisory (top
+      priority: it is on KEV).
+    - **Response and containment.** **Remove** the rogue admin **`cms_support`** (and any other unexpected
+      account/role); **revoke/invalidate all sessions** and rotate the administrators' credentials;
+      **assess the configuration export that was downloaded** and **rotate the secrets** it may have held
+      (API keys, hashes, DB credentials); **block IP 203.0.113.66** (firewall/WAF, denylist); restore from
+      a clean backup if needed; **report** the incident and apply the patch **by the KEV due date**; enable
+      file-integrity monitoring and the detection above.
+
+    *Lesson:* **CWE-306** turns a restricted page into an open door. In the logs the signature is the
+    **403 that becomes 200** for an anonymous user; the defender's report must **upgrade, remediate and
+    contain**, not just note the IP.

@@ -1,0 +1,122 @@
+id: web-recon
+order: 20
+area: web
+level: facile
+minutes: 8
+title: {it: "Analizzare un'applicazione web", en: "Analysing a web application"}
+summary:
+  it: "Header, codice sorgente, cartelle nascoste, cookie e parametri: come guardare un sito con gli occhi di un attaccante."
+  en: "Headers, page source, hidden folders, cookies and parameters: looking at a website through an attacker's eyes."
+body:
+  it: |
+    Il browser ti mostra solo una parte di quello che il server manda. Con `curl` vedi tutto.
+
+    ## 1. La risposta completa
+    ```
+    curl -i http://10.66.14.10/          # -i: anche gli header
+    curl -s http://10.66.14.10/ | less   # solo il corpo, da leggere con calma
+    ```
+    Negli **header** cerca: `Server` (software e versione), `Set-Cookie` (come gestisce le sessioni),
+    header personalizzati (`X-...`) lasciati da debug.
+
+    Nel **codice sorgente** cerca: commenti `<!-- -->`, link a pagine non visibili, file `.js`
+    (spesso contengono URL di API, chiavi, note degli sviluppatori), campi `hidden` nei form.
+
+    ## 2. I file standard
+    ```
+    curl http://10.66.14.10/robots.txt       # percorsi che "non vanno indicizzati"
+    curl http://10.66.14.10/sitemap.xml
+    curl http://10.66.14.10/.git/HEAD        # repository dimenticato?
+    ```
+
+    ## 3. Cartelle e file nascosti
+    ```
+    gobuster dir -u http://10.66.14.10/ -w /usr/share/wordlists/dirb/common.txt
+    gobuster dir -u http://10.66.14.10/ -w /usr/share/wordlists/dirb/common.txt -x php,txt,bak
+    ffuf -u http://10.66.14.10/FUZZ -w /usr/share/wordlists/dirb/common.txt -fc 404
+    ```
+    Codici di risposta: **200** esiste, **301/302** reindirizza (segui!), **403** esiste ma è vietato
+    (interessante), **404** non esiste.
+
+    ## 4. Cookie e sessioni
+    Un cookie che sembra testo casuale spesso è solo codificato:
+    ```
+    echo 'eyJ1c2VyIjoiZ3Vlc3QifQ==' | base64 -d
+    ```
+    Se dentro c'è un ruolo o un nome utente e il cookie **non è firmato**, puoi cambiarlo tu. Prova a
+    rimandarlo modificato:
+    ```
+    curl -b "sessione=NUOVO_VALORE" http://10.66.14.10/admin
+    ```
+
+    ## 5. Parametri: dove nascono le vulnerabilità
+    Ogni valore che mandi al server (`?id=3`, campi dei form, cookie, header) è un possibile punto
+    d'ingresso. Prova caratteri "speciali" e guarda se la risposta cambia o dà errori:
+    | Prova | Cosa può rivelare |
+    |---|---|
+    | `'` oppure `"` | SQL injection (errore del database) |
+    | `../../../../etc/passwd` | path traversal / lettura di file |
+    | `; id` oppure `$(id)` | command injection |
+    | `<b>x</b>` | XSS (il testo viene interpretato come HTML) |
+
+    ## 6. Inviare dati
+    ```
+    curl -X POST -d 'user=admin&pass=prova' http://10.66.21.10/login
+    curl --data-urlencode "q=' OR 1=1-- -" http://10.66.21.10/cerca   # codifica i caratteri speciali
+    ```
+  en: |
+    The browser shows you only part of what the server sends. With `curl` you see everything.
+
+    ## 1. The full response
+    ```
+    curl -i http://10.66.14.10/          # -i: headers too
+    curl -s http://10.66.14.10/ | less   # body only, to read calmly
+    ```
+    In the **headers** look for `Server` (software and version), `Set-Cookie` (how sessions work) and
+    custom headers (`X-...`) left on for debugging.
+
+    In the **page source** look for `<!-- -->` comments, links to invisible pages, `.js` files (they often
+    hold API URLs, keys, developer notes) and `hidden` form fields.
+
+    ## 2. Standard files
+    ```
+    curl http://10.66.14.10/robots.txt       # paths that "should not be indexed"
+    curl http://10.66.14.10/sitemap.xml
+    curl http://10.66.14.10/.git/HEAD        # forgotten repository?
+    ```
+
+    ## 3. Hidden folders and files
+    ```
+    gobuster dir -u http://10.66.14.10/ -w /usr/share/wordlists/dirb/common.txt
+    gobuster dir -u http://10.66.14.10/ -w /usr/share/wordlists/dirb/common.txt -x php,txt,bak
+    ffuf -u http://10.66.14.10/FUZZ -w /usr/share/wordlists/dirb/common.txt -fc 404
+    ```
+    Status codes: **200** exists, **301/302** redirects (follow it!), **403** exists but forbidden
+    (interesting), **404** does not exist.
+
+    ## 4. Cookies and sessions
+    A cookie that looks random is often just encoded:
+    ```
+    echo 'eyJ1c2VyIjoiZ3Vlc3QifQ==' | base64 -d
+    ```
+    If it contains a role or a user name and the cookie is **not signed**, you can change it yourself.
+    Send it back modified:
+    ```
+    curl -b "sessione=NEW_VALUE" http://10.66.14.10/admin
+    ```
+
+    ## 5. Parameters: where vulnerabilities live
+    Every value you send to the server (`?id=3`, form fields, cookies, headers) is a possible entry point.
+    Try "special" characters and watch whether the response changes or errors out:
+    | Try | What it may reveal |
+    |---|---|
+    | `'` or `"` | SQL injection (database error) |
+    | `../../../../etc/passwd` | path traversal / file read |
+    | `; id` or `$(id)` | command injection |
+    | `<b>x</b>` | XSS (text is interpreted as HTML) |
+
+    ## 6. Sending data
+    ```
+    curl -X POST -d 'user=admin&pass=test' http://10.66.21.10/login
+    curl --data-urlencode "q=' OR 1=1-- -" http://10.66.21.10/cerca   # encodes special characters
+    ```

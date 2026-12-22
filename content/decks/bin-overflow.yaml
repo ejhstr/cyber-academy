@@ -1,0 +1,181 @@
+id: bin-overflow
+kind: learn
+area: binary
+level: medio
+order: 41
+minutes: 5
+title: {it: "Stack buffer overflow", en: "Stack buffer overflow"}
+summary:
+  it: "Un buffer fisso e un input senza limite: sfori, copri l'indirizzo di ritorno e dirotti il programma su win()."
+  en: "A fixed buffer and unbounded input: you overrun it, cover the return address, and redirect the program to win()."
+
+slides:
+  - type: concept
+    title: {it: "L'ingrediente del bug", en: "The bug's ingredient"}
+    text:
+      it: "Prendi un buffer di dimensione fissa sullo stack, per esempio 64 byte. Poi un input letto senza controllare quanto è lungo. Se scrivi più di 64 byte, il resto finisce oltre il buffer, dentro al frame."
+      en: "Take a fixed-size buffer on the stack, say 64 bytes. Then an input read without checking its length. If you write more than 64 bytes, the rest lands past the buffer, inside the frame."
+
+  - type: concept
+    title: {it: "Si copre il ritorno", en: "The return gets covered"}
+    text:
+      it: "Scrivendo oltre il buffer vai verso l'alto: prima copri il base pointer salvato, poi l'indirizzo di ritorno. Al ret la CPU usa quel valore. Se l'hai scelto tu, salti dove vuoi: hai dirottato il flusso."
+      en: "Writing past the buffer you go upward: first you cover the saved base pointer, then the return address. On ret the CPU uses that value. If you chose it, you jump where you want: you hijacked the flow."
+
+  - type: diagram
+    title: {it: "Input senza limite", en: "Input with no limit"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Sicura", en: "Safe"}
+        tone: ok
+        code: |
+          fgets(buf, 64, stdin);
+        text: {it: "Legge al massimo 63 byte: non sfora.", en: "Reads at most 63 bytes: no overrun."}
+      right:
+        label: {it: "Vulnerabile", en: "Vulnerable"}
+        tone: bad
+        code: |
+          gets(buf);
+        text: {it: "Legge senza limite: l'input sborda.", en: "Reads with no limit: the input spills over."}
+
+  - type: concept
+    title: {it: "L'offset", en: "The offset"}
+    text:
+      it: "L'offset è quanti byte servono dall'inizio del buffer per arrivare all'indirizzo di ritorno. Con un buffer di 64 e un rbp salvato di 8 byte, l'offset è 72. I primi 72 byte sono solo riempimento."
+      en: "The offset is how many bytes it takes from the start of the buffer to reach the return address. With a 64-byte buffer and an 8-byte saved rbp, the offset is 72. The first 72 bytes are just padding."
+
+  - type: concept
+    title: {it: "ret2win", en: "ret2win"}
+    text:
+      it: "Molte sfide hanno una funzione win() o print_flag() che non viene mai chiamata. Ti basta mettere il suo indirizzo al posto del ritorno: al ret la CPU ci salta e la funzione gira per te."
+      en: "Many challenges have a win() or print_flag() function that is never called. You just put its address in place of the return: on ret the CPU jumps there and the function runs for you."
+
+  - type: code
+    title: {it: "Lo schema del payload", en: "The payload sketch"}
+    code: |
+      # offset al ret = 72 byte
+      win_addr = 0x401236
+      payload = b"A"*72 + p64(win_addr)
+    caption:
+      it: "72 byte di riempimento, poi l'indirizzo a 8 byte. p64 lo scrive little-endian: 36 12 40 00 00 00 00 00."
+      en: "72 bytes of padding, then the 8-byte address. p64 writes it little-endian: 36 12 40 00 00 00 00 00."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Due livelli. Primo: leggere con un limite (fgets al posto di gets), così l'input non sfora. Secondo: lo stack canary, un valore messo prima del ritorno e controllato al ret; se è stato toccato, il programma si ferma."
+      en: "Two layers. First: read with a limit (fgets instead of gets), so input cannot overrun. Second: the stack canary, a value placed before the return and checked at ret; if it was touched, the program aborts."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Perché p64 e non p32 per l'indirizzo di win()?", en: "Why p64 and not p32 for the address of win()?"}
+    answer: {it: "Su x86-64 gli indirizzi sono di 8 byte e si scrivono little-endian: p64 impacchetta 8 byte nell'ordine giusto.", en: "On x86-64 addresses are 8 bytes and written little-endian: p64 packs 8 bytes in the right order."}
+
+quiz:
+  - id: cause
+    kind: approach
+    prompt: {it: "Cosa rende possibile l'overflow classico sullo stack?", en: "What makes the classic stack overflow possible?"}
+    options:
+      - {it: "Input più grande del buffer, senza controllo di lunghezza", en: "Input larger than the buffer, with no length check"}
+      - {it: "Un errore di rete", en: "A network error"}
+      - {it: "Una password debole", en: "A weak password"}
+      - {it: "Un file troppo grande sul disco", en: "A file too large on disk"}
+    correct: 0
+    why: {it: "Serve un buffer fisso più un input che nessuno limita: il resto finisce oltre il buffer, sul frame.", en: "You need a fixed buffer plus input nobody bounds: the rest lands past the buffer, on the frame."}
+
+  - id: unsafefn
+    kind: command
+    prompt: {it: "Quale funzione C è pericolosa perché non ha un limite di dimensione?", en: "Which C function is dangerous because it has no size limit?"}
+    options:
+      - {it: "gets()", en: "gets()"}
+      - {it: "fgets()", en: "fgets()"}
+      - {it: "strncpy()", en: "strncpy()"}
+      - {it: "snprintf()", en: "snprintf()"}
+    correct: 0
+    why: {it: "gets() non sa quanto è grande il buffer e legge finché vuole l'utente: sfora sempre, se glielo chiedi.", en: "gets() has no idea how big the buffer is and reads as much as the user wants: it always overruns if asked."}
+
+  - id: offset
+    kind: output
+    prompt: {it: "buf[64], frame standard. Quanti byte per arrivare all'indirizzo di ritorno?", en: "buf[64], standard frame. How many bytes to reach the return address?"}
+    output: |
+      char buf[64];
+      gets(buf);
+      frame: [buf 64][saved rbp 8][ret]
+    options:
+      - {it: "64", en: "64"}
+      - {it: "68", en: "68"}
+      - {it: "72", en: "72"}
+      - {it: "80", en: "80"}
+      - {it: "8", en: "8"}
+    correct: 2
+    why: {it: "64 byte di buffer più 8 del base pointer salvato fanno 72: lì inizia l'indirizzo di ritorno.", en: "64 bytes of buffer plus 8 of saved base pointer make 72: there the return address begins."}
+    why_opt:
+      - {it: "64 copre solo il buffer, non ancora rbp.", en: "64 covers only the buffer, not yet rbp."}
+      - {it: "68 è a metà del base pointer salvato.", en: "68 is halfway through the saved base pointer."}
+      - {it: "Giusto: 64 + 8 = 72.", en: "Right: 64 + 8 = 72."}
+      - {it: "80 va già 8 byte dentro il ritorno.", en: "80 is already 8 bytes into the return."}
+      - {it: "8 è solo la dimensione di rbp.", en: "8 is only the size of rbp."}
+
+  - id: endian
+    kind: approach
+    prompt: {it: "In b\"A\"*72 + p64(win), perché p64 e little-endian?", en: "In b\"A\"*72 + p64(win), why p64 and little-endian?"}
+    options:
+      - {it: "L'indirizzo è di 8 byte e x86-64 lo salva little-endian", en: "The address is 8 bytes and x86-64 stores it little-endian"}
+      - {it: "Perché le lettere A sono 8", en: "Because the A letters are 8"}
+      - {it: "Per cifrare l'indirizzo", en: "To encrypt the address"}
+      - {it: "Per allungare il payload a caso", en: "To pad the payload at random"}
+    correct: 0
+    why: {it: "Un indirizzo a 64 bit occupa 8 byte e in memoria va col byte basso per primo: p64 fa esattamente questo.", en: "A 64-bit address is 8 bytes and in memory the low byte comes first: p64 does exactly that."}
+
+  - id: ret2win
+    kind: approach
+    prompt: {it: "Nel ret2win, con cosa sovrascrivi l'indirizzo di ritorno?", en: "In ret2win, what do you overwrite the return address with?"}
+    options:
+      - {it: "Con l'indirizzo della funzione win()/print_flag()", en: "With the address of win()/print_flag()"}
+      - {it: "Con una password valida", en: "With a valid password"}
+      - {it: "Con l'indirizzo dello heap", en: "With the heap's address"}
+      - {it: "Con tutti zeri (NULL)", en: "With all zeros (NULL)"}
+    correct: 0
+    why: {it: "Metti l'indirizzo della funzione che vuoi: al ret la CPU ci salta e quella funzione viene eseguita.", en: "You put the address of the function you want: on ret the CPU jumps there and that function runs."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Qual è la difesa diretta contro questo overflow?", en: "What is the direct defence against this overflow?"}
+    options:
+      - {it: "Nascondere i messaggi di errore", en: "Hiding error messages"}
+      - {it: "Rinominare la funzione win()", en: "Renaming the win() function"}
+      - {it: "Input con limite (fgets) e stack canary", en: "Bounded input (fgets) and a stack canary"}
+      - {it: "Usare HTTPS", en: "Using HTTPS"}
+    correct: 2
+    why: {it: "fgets limita la lettura e il canary rileva la sovrascrittura prima del ret. Nascondere o rinominare non tolgono il bug.", en: "fgets bounds the read and the canary detects the overwrite before ret. Hiding or renaming does not remove the bug."}
+
+concepts:
+  - id: bin.bof.what
+    name: {it: "Il bug", en: "The bug"}
+    desc: {it: "Un buffer di dimensione fissa riempito con un input che nessuno limita: l'eccesso finisce sul frame.", en: "A fixed-size buffer filled with input nobody bounds: the excess lands on the frame."}
+    links: [bin.bof.overwrite, bin.bof.unsafefn]
+  - id: bin.bof.overwrite
+    name: {it: "Sovrascrivere oltre il buffer", en: "Overwriting past the buffer"}
+    desc: {it: "Scrivendo oltre il buffer copri prima il base pointer salvato, poi l'indirizzo di ritorno.", en: "Writing past the buffer you cover first the saved base pointer, then the return address."}
+    links: [bin.bof.offset]
+  - id: bin.bof.offset
+    name: {it: "L'offset", en: "The offset"}
+    desc: {it: "I byte dall'inizio del buffer al ritorno, per esempio 72 = 64 di buffer + 8 di rbp salvato.", en: "The bytes from the start of the buffer to the return, e.g. 72 = 64 of buffer + 8 of saved rbp."}
+    links: [bin.bof.ret2win]
+  - id: bin.bof.ret2win
+    name: {it: "ret2win", en: "ret2win"}
+    desc: {it: "Metti al posto del ritorno l'indirizzo di win()/print_flag(): al ret la CPU la esegue.", en: "Put win()/print_flag()'s address in place of the return: on ret the CPU runs it."}
+    links: [bin.bof.payload, privesc.triage.suid]
+  - id: bin.bof.payload
+    name: {it: "Il payload", en: "The payload"}
+    desc: {it: "Riempimento fino all'offset, poi l'indirizzo: b\"A\"*72 + p64(win), 8 byte little-endian.", en: "Padding up to the offset, then the address: b\"A\"*72 + p64(win), 8 bytes little-endian."}
+    links: []
+  - id: bin.bof.unsafefn
+    name: {it: "Funzioni senza limite", en: "Unbounded functions"}
+    desc: {it: "gets() legge senza limite ed è la causa classica; fgets() legge entro una dimensione.", en: "gets() reads with no limit and is the classic cause; fgets() reads within a size."}
+    links: [bin.bof.defense]
+  - id: bin.bof.defense
+    name: {it: "La difesa", en: "The defence"}
+    desc: {it: "Lettura con limite più stack canary, che rileva la sovrascrittura del frame prima del ret.", en: "Bounded reads plus a stack canary, which detects the frame overwrite before ret."}
+    links: [blue.harden.mindset, blue.harden.leastpriv]

@@ -1,0 +1,142 @@
+id: cmdi
+kind: learn
+area: web
+level: facile
+order: 5
+minutes: 4
+title: {it: "Command injection", en: "Command injection"}
+summary:
+  it: "Quando il tuo input finisce in una shell: gli operatori che concatenano comandi, il caso cieco e la difesa."
+  en: "When your input lands in a shell: the operators that chain commands, the blind case, and the defence."
+
+slides:
+  - type: concept
+    title: {it: "Command injection", en: "Command injection"}
+    text:
+      it: "L'app passa il tuo input a una shell del sistema: puoi aggiungere comandi tuoi che girano sul server."
+      en: "The app hands your input to a system shell: you can append your own commands, which run on the server."
+
+  - type: diagram
+    title: {it: "Come nasce", en: "How it happens"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Il tuo input", en: "Your input"}
+          note: {it: "es. un indirizzo da pingare", en: "e.g. an address to ping"}
+        - label: {it: "Concatenato in un comando di shell", en: "Concatenated into a shell command"}
+          note: {it: "system(\"ping -c1 \" + host)", en: "system(\"ping -c1 \" + host)"}
+          tone: bad
+        - label: {it: "La shell esegue tutto", en: "The shell runs it all"}
+          note: {it: "anche ciò che aggiungi tu", en: "including what you add"}
+          tone: bad
+
+  - type: code
+    title: {it: "L'input diventa comando", en: "Input becomes command"}
+    code: |
+      host = "127.0.0.1; id"
+      → ping -c1 127.0.0.1; id
+    caption:
+      it: "Il punto e virgola chiude il ping e avvia `id`, eseguito con i privilegi del server web."
+      en: "The semicolon ends the ping and starts `id`, run with the web server's privileges."
+
+  - type: concept
+    title: {it: "Operatori che concatenano", en: "Operators that chain"}
+    text:
+      it: "`;` esegue il secondo comando · `|` incanala · `&&` se il primo riesce · `$(...)` e backtick sostituiscono con l'output."
+      en: "`;` runs the second command · `|` pipes · `&&` if the first succeeds · `$(...)` and backticks substitute with the output."
+
+  - type: concept
+    title: {it: "Quando non vedi l'output (cieco)", en: "When you can't see output (blind)"}
+    text:
+      it: "Se la risposta non mostra nulla, confermi col tempo: `; sleep 5` e guardi se la pagina tarda cinque secondi."
+      en: "If the response shows nothing, confirm with time: `; sleep 5` and see whether the page lags five seconds."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Non costruire comandi di shell dai dati utente: chiama il programma direttamente con una lista di argomenti, e usa una allowlist."
+      en: "Don't build shell commands from user data: call the program directly with an argument list, and use an allowlist."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "In `127.0.0.1; id`, quale carattere avvia il secondo comando?", en: "In `127.0.0.1; id`, which character starts the second command?"}
+    answer: {it: "Il punto e virgola `;` separa ed esegue il comando successivo.", en: "The semicolon `;` separates and runs the next command."}
+
+quiz:
+  - id: payload
+    kind: command
+    prompt: {it: "In un campo 'host' passato a `ping`, quale input esegue anche `id`?", en: "In a 'host' field passed to `ping`, which input also runs `id`?"}
+    options:
+      - {it: "127.0.0.1", en: "127.0.0.1"}
+      - {it: "127.0.0.1 AND id", en: "127.0.0.1 AND id"}
+      - {it: "ping=id", en: "ping=id"}
+      - {it: "127.0.0.1; id", en: "127.0.0.1; id"}
+      - {it: "<id>", en: "<id>"}
+    correct: 3
+    why: {it: "Il `;` chiude il ping e la shell esegue `id` subito dopo.", en: "The `;` ends the ping and the shell runs `id` right after."}
+
+  - id: blind
+    kind: approach
+    prompt: {it: "La pagina non mostra output. Come confermi un'iniezione 'cieca'?", en: "The page shows no output. How do you confirm a 'blind' injection?"}
+    options:
+      - {it: "Rinunci, non è sfruttabile", en: "Give up, it's not exploitable"}
+      - {it: "Ricarichi la pagina più volte", en: "Reload the page a few times"}
+      - {it: "Inietti `; sleep 5` e osservi il ritardo", en: "Inject `; sleep 5` and watch for the delay"}
+      - {it: "Cambi browser", en: "Switch browsers"}
+      - {it: "Aspetti che si risolva da solo", en: "Wait for it to fix itself"}
+    correct: 2
+    why: {it: "Se non vedi l'output, usa un effetto misurabile: un ritardo (`sleep`) o una richiesta out-of-band dimostra l'esecuzione.", en: "If you can't see output, use a measurable effect: a delay (`sleep`) or an out-of-band request proves execution."}
+
+  - id: subst
+    kind: identify
+    prompt: {it: "Cosa fa `$(whoami)` dentro un comando?", en: "What does `$(whoami)` do inside a command?"}
+    options:
+      - {it: "Niente, è testo", en: "Nothing, it's text"}
+      - {it: "Sostituisce sé stesso con l'output di whoami", en: "Replaces itself with the output of whoami"}
+      - {it: "Commenta la riga", en: "Comments out the line"}
+      - {it: "Apre un file", en: "Opens a file"}
+      - {it: "Imposta una variabile", en: "Sets a variable"}
+    correct: 1
+    why: {it: "`$(...)` è la sostituzione di comando: la shell esegue whoami e ne inserisce l'output. I backtick fanno lo stesso.", en: "`$(...)` is command substitution: the shell runs whoami and inserts its output. Backticks do the same."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Qual è la correzione più solida contro la command injection?", en: "What is the most solid fix against command injection?"}
+    options:
+      - {it: "Filtrare gli spazi dall'input", en: "Filtering spaces from the input"}
+      - {it: "Usare HTTPS", en: "Using HTTPS"}
+      - {it: "Nascondere gli errori", en: "Hiding errors"}
+      - {it: "Rinominare il binario", en: "Renaming the binary"}
+      - {it: "Chiamare il programma direttamente, senza shell", en: "Calling the program directly, without a shell"}
+    correct: 4
+    why: {it: "Se non c'è una shell a interpretare `;` o `|`, non c'è iniezione: esegui il programma con una lista di argomenti. Filtrare caratteri si aggira sempre.", en: "With no shell to interpret `;` or `|`, there's no injection: run the program with an argument list. Filtering characters is always bypassable."}
+
+  - id: whichvuln
+    kind: identify
+    prompt: {it: "Il campo risponde con l'output di `id` del server. Che difetto è?", en: "The field responds with the server's `id` output. Which flaw is it?"}
+    options:
+      - {it: "Command injection", en: "Command injection"}
+      - {it: "XSS", en: "XSS"}
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "Path traversal", en: "Path traversal"}
+      - {it: "CSRF", en: "CSRF"}
+    correct: 0
+    why: {it: "Eseguire comandi di sistema (`id`) tramite un input è command injection. XSS gira nel browser, SQLi nel database.", en: "Running system commands (`id`) through an input is command injection. XSS runs in the browser, SQLi in the database."}
+
+concepts:
+  - id: web.cmdi.what
+    name: {it: "Command injection", en: "Command injection"}
+    desc: {it: "L'input viene concatenato in un comando di shell e la shell esegue anche i comandi aggiunti dall'attaccante.", en: "Input is concatenated into a shell command, and the shell also runs the commands the attacker appended."}
+    links: [web.cmdi.operators, web.cmdi.blind, web.cmdi.defense]
+  - id: web.cmdi.operators
+    name: {it: "Operatori di shell", en: "Shell operators"}
+    desc: {it: "Caratteri come ; | && uniscono piu comandi: e cio che permette di aggiungerne uno proprio.", en: "Characters like ; | && chain commands together: that's what lets an extra one be added."}
+    links: []
+  - id: web.cmdi.blind
+    name: {it: "Command injection cieca", en: "Blind command injection"}
+    desc: {it: "Quando l'output non torna nella pagina, si conferma l'esecuzione per vie indirette (ritardi, richieste in uscita).", en: "When no output comes back, execution is confirmed indirectly (delays, outbound requests)."}
+    links: []
+  - id: web.cmdi.defense
+    name: {it: "Difesa: evitare la shell", en: "Defense: avoid the shell"}
+    desc: {it: "Non passare input alla shell: usare API dirette e liste di valori consentiti invece di costruire comandi.", en: "Don't pass input to a shell: use direct APIs and allow-lists instead of building command strings."}
+    links: []

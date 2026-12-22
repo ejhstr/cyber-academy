@@ -1,0 +1,52 @@
+# INE eJPT (Junior Penetration Tester), 2026 update: a 48-hour hands-on exam with
+# 45 questions answered from a live lab. Here every question is answered on an
+# academy lab: a simulation picks about 9 labs (5 questions each) so that the
+# domains get close to their official weights, one lab at a time.
+id: ejpt
+code: eJPT
+name: Junior Penetration Tester (eJPT)
+vendor: INE Security
+kind: practical
+order: 2
+summary:
+  it: >-
+    Simulazione pratica dell'eJPT (aggiornamento 2026): 45 domande a risposta
+    scritta su circa 9 lab dell'accademia, un lab alla volta, in 48 ore che puoi
+    mettere in pausa.
+  en: >-
+    Hands-on eJPT simulation (2026 update): 45 typed-answer questions on about 9
+    academy labs, one lab at a time, within 48 hours you can pause.
+note:
+  it: >-
+    L'esame vero si svolge in una rete di INE che comprende anche macchine Windows;
+    qui le domande riguardano i lab dell'accademia, che sono Linux. Ogni domanda chiede
+    un fatto fisso del lab (una porta, un utente, un percorso), mai la flag casuale.
+  en: >-
+    The real exam runs in an INE network that also includes Windows machines; here
+    the questions are about the academy labs, which run Linux. Each question asks
+    for a fixed fact of the lab (a port, a user, a path), never the random flag.
+practice_size: 5
+simulation:
+  questions: 45
+  minutes: 2880
+  per_lab: 5
+  pausable: true
+  ready_pct: 70
+  ready_domain_pct: 60
+  score_note:
+    it: >-
+      INE non pubblica la soglia di superamento né un minimo per dominio: "pronto" è
+      un criterio dell'accademia (almeno 70% e nessun dominio sotto il 60%).
+    en: >-
+      INE does not publish the passing score or a per-domain minimum: "ready" is an
+      academy rule (at least 70% and no domain under 60%).
+links:
+  - label: {it: "Pagina ufficiale dell'eJPT (INE)", en: "Official eJPT page (INE)"}
+    url: https://ine.com/security/certifications/ejpt-certification
+  - label: {it: "Annuncio dell'aggiornamento 2026", en: "2026 update announcement"}
+    url: https://ine.com/newsroom/ine-security-launches-updated-ejpt-certification-with-expanded-web-app-testing-recon-training-and-offensive-ai
+domains:
+  - {id: "1.0", name: Assessment Methodologies, weight: 25}
+  - {id: "2.0", name: Host and Network Auditing, weight: 25}
+  - {id: "3.0", name: Host and Network Penetration Testing, weight: 35}
+  - {id: "4.0", name: Web Application Penetration Testing, weight: 15}

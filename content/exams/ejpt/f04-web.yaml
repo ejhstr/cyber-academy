@@ -1,0 +1,122 @@
+# Lab f04-web: customer portal at http://10.66.14.10/, scope 10.66.14.0/24.
+questions:
+  - id: j-f04-01
+    lab: f04-web
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.14.10 report?
+    answers: ["re:lumenportal(/2\\.1)?"]
+    show: LumenPortal/2.1
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.14.10/ shows Server LumenPortal/2.1, a custom application
+      banner (HEAD is not implemented, so use a GET).
+    refs: [lab:f04-web, deck:http-headers]
+
+  - id: j-f04-02
+    lab: f04-web
+    domain: "1.0"
+    prompt: Which build number appears in an HTML comment on the home page?
+    answers: ["2.1.4", "re:build 2\\.1\\.4"]
+    show: 2.1.4
+    placeholder: version
+    why: >-
+      The page source ends with the comment build 2.1.4. Reading the source is part of
+      every web recon.
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-f04-03
+    lab: f04-web
+    domain: "4.0"
+    prompt: Which non-standard response header leaks a secret on every page?
+    answers: ["x-debug-token"]
+    show: X-Debug-Token
+    placeholder: header name
+    why: >-
+      Every response carries X-Debug-Token, a debugging header left on in production. The
+      browser never shows it; curl -i (a GET with headers) or a proxy does.
+    refs: [lab:f04-web, deck:http-headers]
+
+  - id: j-f04-04
+    lab: f04-web
+    domain: "4.0"
+    prompt: Which path does robots.txt ask crawlers to avoid?
+    answers: ["re:/?admin/?"]
+    show: /admin
+    placeholder: /path
+    why: >-
+      robots.txt contains Disallow /admin: a list of what someone wants hidden is a map for
+      an attacker.
+    refs: [deck:rt-enum, concept:rt.enum.robots]
+
+  - id: j-f04-05
+    lab: f04-web
+    domain: "4.0"
+    prompt: >-
+      Which unlinked directory does a content discovery scan with a common wordlist find?
+    answers: ["re:/?dev/?"]
+    show: /dev/
+    placeholder: /path/
+    why: >-
+      gobuster or ffuf with common.txt finds /dev/, a page of developer notes that nothing
+      links to.
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-f04-06
+    lab: f04-web
+    domain: "4.0"
+    prompt: Which old API endpoint is mentioned in the site's JavaScript?
+    answers: ["re:/?api/v0/utenti/?"]
+    show: /api/v0/utenti
+    placeholder: /path
+    why: >-
+      A TODO comment in /static/app.js names /api/v0/utenti, an endpoint that was supposed
+      to be removed.
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-f04-07
+    lab: f04-web
+    domain: "4.0"
+    prompt: Which HTTP status code does that old endpoint return today?
+    answers: ["410", "re:410 gone"]
+    show: "410"
+    placeholder: status code
+    why: >-
+      /api/v0/utenti answers 410 Gone: the endpoint is retired, unlike a 404 for a path
+      that never existed.
+    refs: [deck:http-headers]
+
+  - id: j-f04-08
+    lab: f04-web
+    domain: "4.0"
+    prompt: What is the name of the session cookie the portal sets at login?
+    answers: ["sessione"]
+    show: sessione
+    placeholder: cookie name
+    why: >-
+      /login answers with Set-Cookie sessione=..., visible in the response headers or the
+      browser's storage tab.
+    refs: [deck:http-headers, concept:web.headers.cookie]
+
+  - id: j-f04-09
+    lab: f04-web
+    domain: "4.0"
+    prompt: Which encoding wraps the JSON inside the session cookie?
+    answers: ["base64", "base-64", "b64"]
+    show: Base64
+    placeholder: encoding
+    why: >-
+      Decoding the cookie with base64 -d gives plain JSON. Encoding is not protection:
+      without a signature anyone can edit it.
+    refs: [deck:linux-codifiche, concept:lx.enc.notsecurity]
+
+  - id: j-f04-10
+    lab: f04-web
+    domain: "4.0"
+    prompt: Which field of the session cookie decides the user's permissions?
+    answers: ["ruolo", "role"]
+    show: ruolo
+    placeholder: field name
+    why: >-
+      The JSON holds utente and ruolo. Setting ruolo to admin and re-encoding it opens
+      /admin, because the server trusts the unsigned cookie.
+    refs: [lab:f04-web, deck:http-headers, concept:web.headers.cookie]

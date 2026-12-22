@@ -1,0 +1,263 @@
+id: blue-ir
+path: blue
+area: blue
+level: medio
+score: 6
+order: 1
+tags: [blue-team, incident-response, log-analysis, forensics, persistence, ioc]
+guides: [linux-base, metodo, report]
+cwes: [434, 78, 269, 284]
+title: {it: "BLUE01 · Server compromesso: risposta all'incidente", en: "BLUE01 · Compromised server: incident response"}
+summary:
+  it: "Ti arriva la copia forense di un web server bucato. Niente attacchi: devi leggere i log, ricostruire cosa è successo, trovare le tracce lasciate dall'attaccante e scrivere il report con le correzioni."
+  en: "You receive the forensic copy of a breached web server. No attacks: you read the logs, reconstruct what happened, find the traces the attacker left and write a report with the fixes."
+lesson:
+  it: |
+    ## Il lavoro del difensore
+    Quando un sistema viene compromesso, il difensore non attacca: **indaga**. L'obiettivo è rispondere a
+    cinque domande — *chi, come, quando, cosa ha toccato, come rientrerebbe* — e poi **rimediare**.
+
+    ## Dove si guarda, su Linux
+    - **Chi e come**: i log di autenticazione (`/var/log/auth.log`) e del web server
+      (`/var/log/nginx/access.log`). Un IP che compare in centinaia di errori e poi in un accesso riuscito
+      è il primo indizio. Nel web, una raffica di `404` (qualcuno cerca cartelle) seguita da richieste
+      ripetute a un singolo file `.php` è il segno di una **webshell**.
+      ```
+      grep -Ei "accepted|failed" /var/log/auth.log | awk '{print $NF,$0}' | sort | uniq -c
+      awk '$9=="404"{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
+      ```
+    - **Cosa è rimasto (persistenza)**: gli attaccanti lasciano modi per rientrare. I posti classici:
+      ```
+      awk -F: '$3==0{print $1}' /etc/passwd      # account con UID 0 (= root) oltre a root
+      ls -la /etc/cron.d /etc/cron.*/             # lavori pianificati sospetti
+      cat /root/.ssh/authorized_keys             # chiavi SSH non autorizzate
+      find / -newermt "2026-11-18" -type f 2>/dev/null   # file toccati in quel giorno
+      ```
+    - **Cosa si è portato via**: cerca file nascosti e archivi in `/tmp`, `/var/tmp`, `/dev/shm`. La
+      **bash history** degli account (anche quelli creati dall'attaccante) spesso racconta tutto:
+      ```
+      cat /home/*/.bash_history /root/.bash_history 2>/dev/null
+      ```
+
+    ## IOC (Indicatori di Compromissione)
+    Ogni traccia utile — un IP, un file, un account, una chiave — è un **IOC**. Elencarli e poi dire,
+    per ciascuno, **come si corregge** è il cuore del report di incident response. La guida *Report* ti
+    dà la struttura.
+  en: |
+    ## The defender's job
+    When a system is compromised, the defender does not attack: they **investigate**. The goal is to answer
+    five questions — *who, how, when, what did they touch, how would they get back in* — and then **fix it**.
+
+    ## Where to look, on Linux
+    - **Who and how**: the authentication logs (`/var/log/auth.log`) and the web server logs
+      (`/var/log/nginx/access.log`). An IP that appears in hundreds of errors and then in a successful login
+      is the first clue. On the web, a burst of `404`s (someone searching for folders) followed by repeated
+      requests to a single `.php` file is the sign of a **webshell**.
+      ```
+      grep -Ei "accepted|failed" /var/log/auth.log | awk '{print $NF,$0}' | sort | uniq -c
+      awk '$9=="404"{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
+      ```
+    - **What was left behind (persistence)**: attackers leave ways to get back in. The classic spots:
+      ```
+      awk -F: '$3==0{print $1}' /etc/passwd      # accounts with UID 0 (= root) besides root
+      ls -la /etc/cron.d /etc/cron.*/             # suspicious scheduled jobs
+      cat /root/.ssh/authorized_keys             # unauthorized SSH keys
+      find / -newermt "2026-11-18" -type f 2>/dev/null   # files touched that day
+      ```
+    - **What they took**: look for hidden files and archives in `/tmp`, `/var/tmp`, `/dev/shm`. The
+      **bash history** of accounts (including the ones the attacker created) often tells the whole story:
+      ```
+      cat /home/*/.bash_history /root/.bash_history 2>/dev/null
+      ```
+
+    ## IOCs (Indicators of Compromise)
+    Every useful trace — an IP, a file, an account, a key — is an **IOC**. Listing them and then stating,
+    for each, **how to fix it** is the heart of an incident-response report. The *Report* guide gives you
+    the structure.
+briefing:
+  it: |
+    **Caso INC-2026-1142.** Il web server *WEB01* della *Rossi Logistica srl* (**10.66.41.10**) è stato
+    compromesso. Il team ne ha fatto una **copia forense** e l'ha messa in rete perché tu la analizzi:
+    accedi via SSH con **soc / soc**. Sei nel gruppo `adm` (leggi i log) e hai `sudo`.
+
+    Il sistema è una copia da esaminare: non c'è nessun servizio web attivo e il cron non gira. I file
+    lasciati dall'attaccante sono **reperti inerti**.
+
+    Rispondi alle domande identificando gli **IOC**, poi:
+    1. trova i dati che l'attaccante aveva **preparato per l'esfiltrazione** (un file nascosto: contiene
+       il token del reperto, è la tua "flag");
+    2. compila il **report** qui sotto: per ogni problema scrivi cosa hai trovato, dove, perché è grave
+       e **come si corregge**. Il controllo automatico verifica che tu abbia documentato tutte le tracce.
+
+    Log utili: `/var/log/auth.log` e `/var/log/nginx/access.log`.
+  en: |
+    **Case INC-2026-1142.** The *WEB01* web server of *Rossi Logistica srl* (**10.66.41.10**) was
+    compromised. The team made a **forensic copy** and put it on the network for you to analyse:
+    log in over SSH with **soc / soc**. You are in the `adm` group (you can read logs) and you have `sudo`.
+
+    The system is a copy for examination: there is no live web service and cron is not running. The files
+    the attacker left are **inert evidence**.
+
+    Answer the questions by identifying the **IOCs**, then:
+    1. find the data the attacker had **staged for exfiltration** (a hidden file: it holds the evidence
+       token, your "flag");
+    2. fill in the **report** below: for each issue write what you found, where, why it matters and
+       **how to fix it**. The automatic check verifies you documented every trace.
+
+    Useful logs: `/var/log/auth.log` and `/var/log/nginx/access.log`.
+networks:
+  - {name: lan, subnet: 10.66.41.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: web01, ips: {lan: 10.66.41.10}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: exfil, title: {it: "Dati preparati per l'esfiltrazione", en: "Data staged for exfiltration"}, points: 30, host: box, path: /var/tmp/.cache/.s/loot.txt, owner: "root:root", mode: "0600"}
+questions:
+  - {id: srcip, points: 10, prompt: {it: "Da quale indirizzo IP è partito l'attacco (lo vedi nei log)?", en: "From which IP address did the attack come (visible in the logs)?"}, answers: ["10.66.66.66", "re:10\\.66\\.66\\.66"], placeholder: "10.0.0.0"}
+  - {id: shell, points: 10, prompt: {it: "Qual è il percorso completo della webshell lasciata nella webroot?", en: "What is the full path of the webshell left in the web root?"}, answers: ["/var/www/html/uploads/img0x9.php", "re:/var/www/html/uploads/img0x9\\.php", "re:img0x9\\.php"]}
+  - {id: backdoor, points: 10, prompt: {it: "Come si chiama l'account con UID 0 aggiunto dall'attaccante?", en: "What is the name of the UID-0 account the attacker added?"}, answers: ["backupsvc", "re:backupsvc"]}
+  - {id: cron, points: 10, prompt: {it: "Qual è il nome del file usato per la persistenza via cron (in /etc/cron.d)?", en: "What is the name of the file used for cron persistence (in /etc/cron.d)?"}, answers: ["apache-maint", "/etc/cron.d/apache-maint", "re:apache-maint"]}
+  - {id: sshkey, points: 10, prompt: {it: "In quale file l'attaccante ha lasciato una chiave SSH per rientrare come root?", en: "In which file did the attacker leave an SSH key to get back in as root?"}, answers: ["/root/.ssh/authorized_keys", "re:/root/\\.ssh/authorized_keys", "re:authorized_keys"]}
+findings:
+  - id: upload
+    points: 15
+    title: {it: "Caricamento file senza controlli → webshell", en: "Unrestricted file upload → webshell"}
+    keywords: ["upload|caricament|caricato|webshell|web shell|434", "img0x9|/uploads|estension|validaz|mime|tipo di file|type"]
+  - id: backdoor
+    points: 15
+    title: {it: "Account backdoor con UID 0", en: "UID-0 backdoor account"}
+    keywords: ["uid 0|uid0|uid=0|backdoor|account|utente", "backupsvc|/etc/passwd|rimuov|rimozion|elimin|disab"]
+  - id: cron
+    points: 15
+    title: {it: "Persistenza tramite cron non autorizzato", en: "Persistence via unauthorized cron job"}
+    keywords: ["cron|persistenza|persistence|pianificat|scheduled", "apache-maint|/etc/cron|rimuov|elimin"]
+  - id: sshkey
+    points: 15
+    title: {it: "Chiave SSH non autorizzata in authorized_keys di root", en: "Unauthorized SSH key in root's authorized_keys"}
+    keywords: ["ssh|chiave|key", "authorized_keys|rimuov|revoc|rotaz|ruota|permitrootlogin|root login"]
+hints:
+  - {cost: 3, text: {it: "Parti dai log. `grep -i accepted /var/log/auth.log` ti dà gli accessi riusciti; conta gli IP con più errori con `grep -i failed ... | awk '{print $NF}' | sort | uniq -c`.", en: "Start from the logs. `grep -i accepted /var/log/auth.log` gives successful logins; count the IPs with the most errors with `grep -i failed ... | awk '{print $NF}' | sort | uniq -c`."}}
+  - {cost: 5, text: {it: "Nel log del web, una raffica di 404 e poi richieste ripetute a `/uploads/img0x9.php` sono la webshell. Nel web root `ls -la /var/www/html/uploads`.", en: "In the web log, a burst of 404s and then repeated requests to `/uploads/img0x9.php` is the webshell. In the web root `ls -la /var/www/html/uploads`."}}
+  - {cost: 6, text: {it: "Persistenza: `awk -F: '$3==0{print $1}' /etc/passwd`, `cat /etc/cron.d/*`, `sudo cat /root/.ssh/authorized_keys`. La bash history dell'account aggiunto (`sudo cat /home/backupsvc/.bash_history`) rivela dove ha nascosto i dati.", en: "Persistence: `awk -F: '$3==0{print $1}' /etc/passwd`, `cat /etc/cron.d/*`, `sudo cat /root/.ssh/authorized_keys`. The added account's bash history (`sudo cat /home/backupsvc/.bash_history`) reveals where it hid the data."}}
+solution:
+  it: |
+    > Questo è un lab **difensivo**: non si sfrutta nulla, si **analizza** una copia e si documenta. Tutti i
+    > comandi qui sotto sono di sola lettura.
+
+    ## 1. Accesso e orientamento
+    Dal terminale attaccante:
+    ```
+    ssh soc@10.66.41.10        # password: soc
+    cat ~/INCIDENT.txt         # la richiesta del SOC: caso INC-2026-1142
+    id                         # sei in adm (log) e in sudo
+    ```
+
+    ## 2. Chi e come (i log)
+    ```
+    grep -i "accepted" /var/log/auth.log
+    grep -i "failed"   /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    ```
+    Centinaia di tentativi falliti da **10.66.66.66** (brute force SSH andato a vuoto), e più tardi un
+    **accesso riuscito dell'account `backupsvc` dallo stesso IP** — un account che non dovrebbe esistere.
+    Nel log del web:
+    ```
+    awk '$9=="404"{print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn   # ricerca di cartelle
+    grep "img0x9.php" /var/log/nginx/access.log
+    ```
+    Una raffica di `404` da 10.66.66.66 (cercava cartelle), poi un `POST` di caricamento e decine di
+    richieste a **`/uploads/img0x9.php`**: è stata caricata una **webshell**. → risposte: IP `10.66.66.66`,
+    webshell `/var/www/html/uploads/img0x9.php`.
+
+    ## 3. Cosa è rimasto (persistenza)
+    ```
+    awk -F: '$3==0{print $1}' /etc/passwd        # root  E  backupsvc  -> account backdoor con UID 0
+    cat /etc/cron.d/apache-maint                 # un cron di root che "telefona a casa" ogni 10 minuti
+    sudo cat /root/.ssh/authorized_keys          # una chiave ssh-ed25519 "attacker@kali" non autorizzata
+    ```
+    → risposte: account backdoor `backupsvc`, cron `/etc/cron.d/apache-maint`, chiave in
+    `/root/.ssh/authorized_keys`.
+
+    ## 4. Cosa si è portato via (la flag)
+    La history dell'account aggiunto racconta tutto:
+    ```
+    sudo cat /home/backupsvc/.bash_history
+    ```
+    Si vede che ha creato `/var/tmp/.cache/.s/` e ci ha copiato dei dati (`loot.txt`). Leggilo:
+    ```
+    sudo cat /var/tmp/.cache/.s/loot.txt         # il token del reperto = la flag
+    ```
+
+    ## 5. Il report (cosa correggere)
+    Il controllo cerca quattro problemi. Per ognuno: cosa, dove, perché, **come si corregge**.
+    - **Caricamento file senza controlli** (CWE-434): l'app accettava un `.php` spacciato per immagine,
+      finito eseguibile in `/uploads`. *Fix:* validare tipo/estensione lato server, rinominare i file,
+      servire la cartella upload **senza esecuzione** (niente interprete PHP lì).
+    - **Account backdoor UID 0** `backupsvc` (CWE-269): un secondo utente con UID 0 è root a tutti gli
+      effetti. *Fix:* rimuovere l'account, verificare `/etc/passwd` e `/etc/shadow`, allertare su nuovi UID 0.
+    - **Persistenza via cron** `/etc/cron.d/apache-maint` (CWE-284): un lavoro di root che contatta
+      10.66.66.66. *Fix:* rimuovere il file, controllare tutti i `cron.*`, attivare il monitoraggio
+      dell'integrità dei file.
+    - **Chiave SSH non autorizzata** in `/root/.ssh/authorized_keys`: accesso diretto come root. *Fix:*
+      rimuovere la chiave, `PermitRootLogin no`, passare a sole chiavi note e ruotarle.
+
+    *Lezione:* l'attacco è una **catena** — upload → webshell → persistenza. Il report del difensore deve
+    chiudere **ogni anello**, non solo il primo.
+  en: |
+    > This is a **defensive** lab: nothing is exploited, you **analyse** a copy and document it. Every
+    > command below is read-only.
+
+    ## 1. Access and orientation
+    From the attacker terminal:
+    ```
+    ssh soc@10.66.41.10        # password: soc
+    cat ~/INCIDENT.txt         # the SOC request: case INC-2026-1142
+    id                         # you are in adm (logs) and in sudo
+    ```
+
+    ## 2. Who and how (the logs)
+    ```
+    grep -i "accepted" /var/log/auth.log
+    grep -i "failed"   /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    ```
+    Hundreds of failed attempts from **10.66.66.66** (a failed SSH brute force), and later a **successful
+    login by the `backupsvc` account from the same IP** — an account that should not exist. In the web log:
+    ```
+    awk '$9=="404"{print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn   # folder hunting
+    grep "img0x9.php" /var/log/nginx/access.log
+    ```
+    A burst of `404`s from 10.66.66.66 (hunting for folders), then an upload `POST` and dozens of requests
+    to **`/uploads/img0x9.php`**: a **webshell** was uploaded. → answers: IP `10.66.66.66`, webshell
+    `/var/www/html/uploads/img0x9.php`.
+
+    ## 3. What was left behind (persistence)
+    ```
+    awk -F: '$3==0{print $1}' /etc/passwd        # root  AND  backupsvc  -> a UID-0 backdoor account
+    cat /etc/cron.d/apache-maint                 # a root cron that "phones home" every 10 minutes
+    sudo cat /root/.ssh/authorized_keys          # an unauthorized ssh-ed25519 "attacker@kali" key
+    ```
+    → answers: backdoor account `backupsvc`, cron `/etc/cron.d/apache-maint`, key in
+    `/root/.ssh/authorized_keys`.
+
+    ## 4. What they took (the flag)
+    The added account's history tells the whole story:
+    ```
+    sudo cat /home/backupsvc/.bash_history
+    ```
+    It shows it created `/var/tmp/.cache/.s/` and copied data there (`loot.txt`). Read it:
+    ```
+    sudo cat /var/tmp/.cache/.s/loot.txt         # the evidence token = the flag
+    ```
+
+    ## 5. The report (what to fix)
+    The check looks for four issues. For each: what, where, why, **how to fix it**.
+    - **Unrestricted file upload** (CWE-434): the app accepted a `.php` disguised as an image, which ended
+      up executable in `/uploads`. *Fix:* validate type/extension server-side, rename files, serve the
+      upload folder **with execution disabled** (no PHP interpreter there).
+    - **UID-0 backdoor account** `backupsvc` (CWE-269): a second user with UID 0 is root in all but name.
+      *Fix:* remove the account, audit `/etc/passwd` and `/etc/shadow`, alert on new UID-0 entries.
+    - **Persistence via cron** `/etc/cron.d/apache-maint` (CWE-284): a root job that contacts 10.66.66.66.
+      *Fix:* remove the file, review every `cron.*`, enable file-integrity monitoring.
+    - **Unauthorized SSH key** in `/root/.ssh/authorized_keys`: direct root access. *Fix:* remove the key,
+      set `PermitRootLogin no`, move to known keys only and rotate them.
+
+    *Lesson:* the attack is a **chain** — upload → webshell → persistence. The defender's report must close
+    **every link**, not just the first.

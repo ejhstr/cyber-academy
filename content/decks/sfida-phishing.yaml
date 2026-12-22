@@ -1,0 +1,159 @@
+id: sfida-phishing
+kind: challenge
+area: blue
+level: facile
+order: 34
+minutes: 5
+title: {it: "Sfida · Phishing o legittima?", en: "Challenge · Phishing or legit?"}
+summary:
+  it: "Leggi mittenti, controlli antispoofing, link e allegati di email vere e decidi: fidarsi o segnalare?"
+  en: "Read senders, anti-spoofing checks, links and attachments of real emails and decide: trust or report?"
+
+slides:
+  - type: scenario
+    title: {it: "Sei l'ultima difesa", en: "You're the last line"}
+    text:
+      it: "Alla Ditta Verardi arrivano email sospette che il filtro antispam non ha fermato. Tocca a te leggerle e decidere prima che qualcuno clicchi."
+      en: "Suspicious emails that the spam filter missed are reaching Ditta Verardi. It's up to you to read them and decide before someone clicks."
+
+  - type: concept
+    title: {it: "Dove guardare", en: "Where to look"}
+    text:
+      it: "Il nome visualizzato si falsifica: conta l'indirizzo vero. Poi guarda il dominio dei link, l'urgenza del messaggio e i risultati di SPF, DKIM e DMARC."
+      en: "The display name is easy to fake: the real address is what counts. Then check the link domain, the message's urgency and the SPF, DKIM and DMARC results."
+
+quiz:
+  - id: sender
+    kind: output
+    prompt: {it: "Il dominio aziendale vero è verardi.example. Ti fidi di questa email?", en: "The real company domain is verardi.example. Do you trust this email?"}
+    output: |
+      From: Ufficio IT <it@verardi-supporto.example>
+    options:
+      - {it: "Sì, il nome dice Ufficio IT", en: "Yes, the name says IT Office"}
+      - {it: "No: il dominio non è verardi.example", en: "No: the domain isn't verardi.example"}
+      - {it: "Sì, il dominio contiene il nome dell'azienda", en: "Yes, the domain contains the company's name"}
+      - {it: "Sì, se l'italiano è corretto", en: "Yes, if the Italian is correct"}
+      - {it: "Dal mittente non si può capire", en: "You can't tell from the sender"}
+    correct: 1
+    why: {it: "Il nome visualizzato lo sceglie chi scrive. Conta l'indirizzo: verardi-supporto.example è un altro dominio, registrabile da chiunque, che imita quello vero.", en: "Whoever writes picks the display name. The address is what counts: verardi-supporto.example is another domain, anyone could register it, imitating the real one."}
+    why_opt:
+      - {it: "Il nome visualizzato si falsifica in un secondo.", en: "A display name is faked in a second."}
+      - {it: "Giusto: il dominio è un altro, solo somigliante.", en: "Correct: it's a different, look-alike domain."}
+      - {it: "Chiunque può registrare un dominio che contiene il nome di un altro.", en: "Anyone can register a domain that contains somebody else's name."}
+      - {it: "Molti phishing oggi sono scritti benissimo.", en: "Many phishing emails today are very well written."}
+      - {it: "Il mittente è proprio il primo indizio da controllare.", en: "The sender is exactly the first clue to check."}
+
+  - id: auth-results
+    kind: output
+    prompt: {it: "L'email dichiara di arrivare da verardi.example. Cosa dicono questi controlli?", en: "The email claims to come from verardi.example. What do these checks say?"}
+    output: |
+      Authentication-Results: mx.verardi.example;
+       spf=fail dkim=none dmarc=fail
+    options:
+      - {it: "L'email è cifrata", en: "The email is encrypted"}
+      - {it: "Il destinatario è sbagliato", en: "The recipient is wrong"}
+      - {it: "La casella è piena", en: "The mailbox is full"}
+      - {it: "Mittente non autorizzato per il dominio: probabile falso", en: "Sender not authorised for the domain: likely spoofed"}
+      - {it: "È un'email interna sicura", en: "It's a safe internal email"}
+    correct: 3
+    why: {it: "SPF fallito: il server che l'ha spedita non è tra quelli autorizzati da verardi.example. Nessuna firma DKIM e DMARC fallito: qualcun altro sta usando il dominio.", en: "SPF failed: the sending server isn't among those verardi.example authorises. No DKIM signature and DMARC failed: someone else is using the domain."}
+    why_opt:
+      - {it: "Questi controlli verificano il mittente, non la cifratura.", en: "These checks verify the sender, not encryption."}
+      - {it: "Riguardano chi ha spedito, non chi riceve.", en: "They're about who sent it, not who receives it."}
+      - {it: "Lo spazio della casella non c'entra con SPF e DKIM.", en: "Mailbox space has nothing to do with SPF and DKIM."}
+      - {it: "Giusto: tre controlli falliti su un dominio aziendale sono un allarme.", en: "Correct: three failed checks on a company domain are an alarm."}
+      - {it: "Un'email interna vera passerebbe tutti i controlli.", en: "A genuine internal email would pass every check."}
+
+  - id: link
+    kind: output
+    prompt: {it: "Il link nel messaggio punta qui. Su quale dominio finisci davvero?", en: "The link in the message points here. Which domain do you really land on?"}
+    output: |
+      https://verardi.example.login-check.example/reset
+    options:
+      - {it: "verardi.example", en: "verardi.example"}
+      - {it: "reset", en: "reset"}
+      - {it: "login-check.example", en: "login-check.example"}
+      - {it: "it.login", en: "it.login"}
+      - {it: "Nessuno, è un link interno", en: "None, it's an internal link"}
+    correct: 2
+    why: {it: "Il dominio si legge da destra, fino alla prima barra: qui è login-check.example. verardi.example è solo un sottodominio messo davanti per ingannare l'occhio.", en: "Read the domain from the right, up to the first slash: here it's login-check.example. verardi.example is just a subdomain placed in front to fool the eye."}
+    why_opt:
+      - {it: "verardi.example è solo l'inizio del nome: il dominio vero è alla fine.", en: "verardi.example is just the start of the name: the real domain is at the end."}
+      - {it: "reset è un percorso dopo la barra, non un dominio.", en: "reset is a path after the slash, not a domain."}
+      - {it: "Giusto: il dominio registrato è login-check.example.", en: "Correct: the registered domain is login-check.example."}
+      - {it: "it.login non è un dominio: è un pezzo del nome.", en: "it.login isn't a domain: it's a piece of the name."}
+      - {it: "Porta a un sito esterno, non all'intranet.", en: "It leads to an outside site, not the intranet."}
+
+  - id: urgency
+    kind: approach
+    prompt: {it: "Il messaggio dice: il tuo account verrà chiuso entro 2 ore, conferma la password. Cosa fai?", en: "The message says: your account will be closed within 2 hours, confirm your password. What do you do?"}
+    options:
+      - {it: "Inserisco subito la password", en: "Enter my password right away"}
+      - {it: "Rispondo chiedendo spiegazioni", en: "Reply asking for details"}
+      - {it: "Non clicco e lo segnalo alla sicurezza", en: "Don't click and report it to security"}
+      - {it: "Lo inoltro a tutti per avvisarli", en: "Forward it to everyone as a warning"}
+      - {it: "Clicco, ma dal telefono", en: "Click, but from my phone"}
+    correct: 2
+    why: {it: "Urgenza e richiesta di password sono la firma del phishing: nessun servizio serio chiede la password via email. Segnalarlo permette di bloccarlo per tutti.", en: "Urgency plus a password request is phishing's signature: no serious service asks for your password by email. Reporting it lets it be blocked for everyone."}
+    why_opt:
+      - {it: "È esattamente ciò che vuole l'attaccante.", en: "That's exactly what the attacker wants."}
+      - {it: "Rispondi a chi ti inganna e confermi che la casella è attiva.", en: "You reply to the scammer and confirm the mailbox is live."}
+      - {it: "Giusto: non interagire e avvisa chi può bloccarlo.", en: "Correct: don't engage, and alert who can block it."}
+      - {it: "Diffondi il link: qualcuno finirà per cliccarlo.", en: "You spread the link: someone will end up clicking it."}
+      - {it: "Il telefono non ti protegge da una pagina falsa.", en: "A phone doesn't protect you from a fake page."}
+
+  - id: attachment
+    kind: output
+    prompt: {it: "Arriva una fattura con questo allegato. Perché è sospetto?", en: "An invoice arrives with this attachment. Why is it suspicious?"}
+    output: |
+      Fattura_0412.pdf.html
+    options:
+      - {it: "È un PDF normale", en: "It's a normal PDF"}
+      - {it: "La vera estensione è .html: può aprire una pagina trappola", en: "The real extension is .html: it can open a trap page"}
+      - {it: "Il nome è troppo lungo", en: "The name is too long"}
+      - {it: "Le fatture non hanno numeri", en: "Invoices have no numbers"}
+      - {it: "I PDF non si possono allegare", en: "PDFs can't be attached"}
+    correct: 1
+    why: {it: "Conta l'ultima estensione: è un file HTML travestito da PDF. Aperto, mostra spesso una finta pagina di login che ruba le credenziali.", en: "The last extension is what counts: it's an HTML file dressed as a PDF. Opened, it often shows a fake login page that steals credentials."}
+    why_opt:
+      - {it: "Il .pdf in mezzo è un travestimento: il file è HTML.", en: "The .pdf in the middle is a disguise: the file is HTML."}
+      - {it: "Giusto: doppia estensione, la vera è .html.", en: "Correct: a double extension, the real one is .html."}
+      - {it: "La lunghezza del nome non è il problema.", en: "The name's length isn't the problem."}
+      - {it: "Un numero nel nome è normale per una fattura.", en: "A number in the name is normal for an invoice."}
+      - {it: "I PDF si allegano senza problemi: questo non lo è.", en: "PDFs attach just fine: this isn't one."}
+
+  - id: legit
+    kind: output
+    prompt: {it: "Questa email annuncia il cedolino del mese. Come la valuti?", en: "This email announces the monthly payslip. How do you judge it?"}
+    output: |
+      From: Paghe <paghe@verardi.example>
+      spf=pass dkim=pass dmarc=pass
+      https://intranet.verardi.example/cedolini
+    options:
+      - {it: "Sembra legittima: dominio giusto e controlli superati", en: "Looks legitimate: right domain, checks passed"}
+      - {it: "Phishing di sicuro: parla di soldi", en: "Phishing for sure: it mentions money"}
+      - {it: "Phishing: contiene un link", en: "Phishing: it has a link"}
+      - {it: "Falsa: SPF fallito", en: "Fake: SPF failed"}
+      - {it: "Non si può mai dire", en: "You can never tell"}
+    correct: 0
+    why: {it: "Dominio esatto, SPF, DKIM e DMARC superati, link verso l'intranet vera: tutto torna. Nel dubbio, apri l'intranet a mano invece di cliccare.", en: "Exact domain, SPF, DKIM and DMARC passed, a link to the real intranet: it all adds up. When in doubt, open the intranet by hand instead of clicking."}
+    why_opt:
+      - {it: "Giusto: riconoscere il legittimo conta quanto scovare il falso.", en: "Correct: recognising the genuine matters as much as spotting the fake."}
+      - {it: "Parlare di soldi non basta: gli indizi tecnici sono puliti.", en: "Mentioning money isn't enough: the technical clues are clean."}
+      - {it: "Un link da solo non è una prova: conta dove porta.", en: "A link alone proves nothing: where it leads matters."}
+      - {it: "Rileggi: spf=pass, non fail.", en: "Read again: spf=pass, not fail."}
+      - {it: "Si può dire, leggendo dominio e controlli.", en: "You can tell, by reading the domain and the checks."}
+
+concepts:
+  - id: blue.phish.signals
+    name: {it: "Segnali di phishing", en: "Phishing signals"}
+    desc: {it: "Mittente falsificato, urgenza forzata e link mascherati sono le spie classiche.", en: "A spoofed sender, forced urgency and masked links are the classic tells."}
+    links: [blue.phish.auth, blue.phish.link]
+  - id: blue.phish.auth
+    name: {it: "SPF, DKIM, DMARC", en: "SPF, DKIM, DMARC"}
+    desc: {it: "I risultati di autenticazione del messaggio dicono se il mittente e' davvero chi dichiara.", en: "The message's authentication results tell whether the sender really is who they claim."}
+    links: []
+  - id: blue.phish.link
+    name: {it: "Controllare link e allegati", en: "Checking links and attachments"}
+    desc: {it: "L'URL reale e il tipo di allegato rivelano l'inganno prima del clic.", en: "The real URL and the attachment type reveal the trick before the click."}
+    links: []

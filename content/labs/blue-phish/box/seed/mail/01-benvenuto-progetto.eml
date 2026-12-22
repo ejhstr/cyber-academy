@@ -1,0 +1,23 @@
+Return-Path: <l.bianchi@delfino-logistica.example>
+Received: from mail.delfino-logistica.example (mail.delfino-logistica.example [10.66.44.5])
+	by mailsec.delfino-logistica.example (Postfix) with ESMTPS id A1B2C3D4
+	for <m.rossi@delfino-logistica.example>; Wed, 09 Dec 2026 09:14:02 +0100 (CET)
+Received-SPF: pass (mailsec.delfino-logistica.example: domain of l.bianchi@delfino-logistica.example designates 10.66.44.5 as permitted sender)
+Authentication-Results: mailsec.delfino-logistica.example; dkim=pass; spf=pass; dmarc=pass
+From: Laura Bianchi <l.bianchi@delfino-logistica.example>
+To: Marco Rossi <m.rossi@delfino-logistica.example>
+Subject: Kick-off progetto "Magazzino 2027" - lunedi ore 10
+Date: Wed, 09 Dec 2026 09:14:00 +0100
+Message-ID: <20261209091400.A1B2C3D4@delfino-logistica.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Ciao Marco,
+
+lunedi alle 10 in sala Adige facciamo il kick-off del progetto "Magazzino 2027".
+Porta la stima dei costi di dicembre, cosi la rivediamo insieme. Ti giro l'agenda
+in mattinata.
+
+Grazie,
+Laura Bianchi
+Delfino Logistica S.p.A. - Amministrazione

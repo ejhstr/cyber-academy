@@ -1,0 +1,60 @@
+==================================================================
+  AUDIT DI HARDENING / HARDENING REVIEW
+  Incarico / Tasking: AUD-2026-0312
+==================================================================
+
+IT
+--
+Host: srv-app (10.66.43.10) - application server consegnato da un
+fornitore esterno prima del go-live. Ti e' stato chiesto di fare la
+revisione di HARDENING: NON si attacca nulla, si ISPEZIONA la macchina
+e si documenta. Accedi come utente 'auditor' (gruppo 'adm' + 'sudo').
+
+Il server e' stato configurato in fretta. Cerca gli errori classici:
+  1. PERMESSI troppo aperti su file sensibili (leggibili da tutti) e
+     bit SUID non necessari;
+  2. CONFIGURAZIONE SSH insicura (/etc/ssh/sshd_config);
+  3. SEGRETI (password del DB, chiavi API) in file leggibili da tutti;
+  4. PRIVILEGI eccessivi: account che non dovrebbero avere 'sudo'.
+
+RISPONDI alle domande, poi:
+  - leggi il SEGRETO esposto nel file di configurazione leggibile da
+    tutti  ->  flag "exposed";
+  - leggi il TOKEN nel backup degli hash leggibile da tutti  ->  flag
+    "hashleak";
+  - compila il REPORT: per ogni debolezza -> cosa, dove, perche' e'
+    grave, COME SI CORREGGE.
+
+Comandi di partenza:
+  find /opt /var/backups -type f -perm -o+r -ls   # file leggibili da tutti
+  find / -perm -4000 -type f 2>/dev/null          # binari SUID
+  grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config
+  getent group sudo                               # chi puo' diventare root
+
+EN
+--
+Host srv-app (10.66.43.10) is an application server handed over by an
+external contractor before go-live. You are asked to run the HARDENING
+review: nothing is attacked, you INSPECT the machine and document it.
+Log in as user 'auditor' (group 'adm' + 'sudo').
+
+The server was set up in a hurry. Look for the classic mistakes:
+  1. PERMISSIONS that are too open on sensitive files (world readable)
+     and unnecessary SUID bits;
+  2. an insecure SSH config (/etc/ssh/sshd_config);
+  3. SECRETS (DB password, API keys) in world-readable files;
+  4. EXCESS privilege: accounts that should not have 'sudo'.
+
+Answer the questions, then:
+  - read the secret exposed in the world-readable config file  ->  flag
+    "exposed";
+  - read the token in the world-readable hash backup  ->  flag "hashleak";
+  - write the REPORT: for each weakness -> what, where, why it matters,
+    HOW TO FIX IT.
+
+Starter commands:
+  find /opt /var/backups -type f -perm -o+r -ls
+  find / -perm -4000 -type f 2>/dev/null
+  grep -Ei 'permitrootlogin|passwordauthentication' /etc/ssh/sshd_config
+  getent group sudo
+==================================================================

@@ -1,0 +1,184 @@
+id: ad02-spray
+path: ad
+area: ad
+level: medio
+score: 5
+order: 2
+tags: [ad, active-directory, password-spray, autenticazione, riuso-password]
+guides: [metodo, password]
+cwes: [521, 522]
+title: {it: "AD · Password spraying", en: "AD · Password spraying"}
+summary:
+  it: "Hai una lista di dipendenti ma nessuna password. Prova un'unica password plausibile su tutti gli account: a qualcuno non e' mai stata cambiata."
+  en: "You have a list of employees but no password. Try a single plausible password against every account: someone never changed theirs."
+lesson:
+  it: |
+    ## Password spraying
+
+    Il *brute force* classico prova molte password su un solo account — e fa scattare subito il
+    blocco (lockout). Il **password spraying** ribalta l'idea: **una sola** password, provata su
+    **tutti** gli account. Con molti utenti, basta che *uno* usi una password debole o di default.
+
+    Le password vincenti sono quasi sempre prevedibili: nome dell'azienda + anno + simbolo
+    (`Verix2026!`), la stagione (`Autunno2025!`), `Password1`, `Benvenuto1`. Sono spesso le password
+    di *onboarding* che qualcuno non ha mai cambiato.
+
+    Il rischio e' il **lockout**: troppi tentativi bloccano gli account e fanno rumore. In un test
+    reale si spruzza *low and slow* (una password per giro, rispettando la finestra di
+    osservazione). In questo lab il blocco e' disattivato, cosi' puoi concentrarti sulla tecnica.
+
+    Difesa: password lunghe e non prevedibili, autenticazione a piu' fattori, e soprattutto
+    **cambiare le password di default** al primo accesso.
+  en: |
+    ## Password spraying
+
+    Classic *brute force* tries many passwords against one account — and trips the lockout right
+    away. **Password spraying** flips it around: **one** password, tried against **every** account.
+    With many users, you only need *one* to use a weak or default password.
+
+    Winning passwords are almost always predictable: company name + year + symbol (`Verix2026!`),
+    the season (`Autunno2025!`), `Password1`, `Welcome1`. They are often *onboarding* passwords
+    nobody ever changed.
+
+    The risk is **lockout**: too many attempts lock accounts and make noise. In a real test you
+    spray *low and slow* (one password per round, respecting the observation window). In this lab
+    lockout is disabled so you can focus on the technique.
+
+    Defense: long, unpredictable passwords, multi-factor authentication, and above all **change
+    default passwords** on first login.
+briefing:
+  it: |
+    **Incarico.** Sei sulla rete aziendale **corp 10.66.102.0/24** di *Verix*. Il domain controller
+    **dc1** e' a **10.66.102.10** (dominio **verix.local**). Non hai ancora nessuna password, ma da
+    una fase precedente (OSINT sui profili pubblici) hai ricostruito l'elenco dei dipendenti:
+
+    ```
+    gfontana
+    tesposito
+    rmarino
+    cdeluca
+    pvilla
+    sgallo
+    frizzo
+    ```
+
+    C'e' anche un jump host, **srv-jump** a **10.66.102.20** (SSH).
+
+    **Obiettivo.** Trova, con il *password spraying*, un account che usa ancora una password debole o
+    di default, e usala per accedere a **srv-jump**. La flag e' in `/home/<utente>/user.txt`.
+
+    > Pensa a come un'azienda assegna la prima password: nome + anno + simbolo.
+  en: |
+    **Engagement.** You are on *Verix*'s corporate network **corp 10.66.102.0/24**. The domain
+    controller **dc1** is at **10.66.102.10** (domain **verix.local**). You have no password yet,
+    but from an earlier phase (OSINT on public profiles) you rebuilt the staff list:
+
+    ```
+    gfontana
+    tesposito
+    rmarino
+    cdeluca
+    pvilla
+    sgallo
+    frizzo
+    ```
+
+    There is also a jump host, **srv-jump** at **10.66.102.20** (SSH).
+
+    **Objective.** Use *password spraying* to find an account that still uses a weak or default
+    password, and use it to log in to **srv-jump**. The flag is in `/home/<user>/user.txt`.
+
+    > Think about how a company assigns the first password: name + year + symbol.
+networks:
+  - {name: corp, subnet: 10.66.102.0/24, attacker: true}
+hosts:
+  - {name: dc, build: dc, hostname: dc1, ips: {corp: 10.66.102.10}, mem_mb: 640, cpus: 1}
+  - {name: srv, build: srv, hostname: srv-jump, ips: {corp: 10.66.102.20}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: foothold, title: {it: "Accesso a srv-jump", en: "Foothold on srv-jump"}, points: 70, host: srv, path: /home/tesposito/user.txt, owner: "tesposito:tesposito", mode: "0600"}
+questions:
+  - id: sprayed-user
+    points: 15
+    prompt: {it: "Quale account usava ancora la password di default?", en: "Which account still used the default password?"}
+    answers: ["tesposito", "re:(?i)t\\.?esposito"]
+    placeholder: "utente"
+  - id: lockout
+    points: 15
+    prompt: {it: "Qual e' il rischio principale del password spraying fatto troppo in fretta? (una parola)", en: "What is the main risk of spraying too fast? (one word)"}
+    answers: ["lockout", "blocco", "re:(?i)account.?lockout"]
+    placeholder: "..."
+solution:
+  it: |
+    Parti dalla macchina d'attacco sulla rete **corp** (10.66.102.0/24).
+
+    ## 1. Prepara la lista utenti
+    ```
+    cat > users.txt <<'EOF'
+    gfontana
+    tesposito
+    rmarino
+    cdeluca
+    pvilla
+    sgallo
+    frizzo
+    EOF
+    ```
+
+    ## 2. Spruzza un'unica password plausibile su tutti
+    Prova il classico *azienda + anno + simbolo*, `Verix2026!`:
+    ```
+    nxc smb 10.66.102.10 -u users.txt -p 'Verix2026!' --continue-on-success
+    ```
+    Un solo account risponde `[+]`: **tesposito** usa ancora `Verix2026!`.
+
+    > Se la prima password non funziona, prova le altre tipiche (`Autunno2025!`, `Password1`,
+    > `Benvenuto1`), **una per giro**.
+
+    ## 3. Riusa la credenziale su srv-jump (flag)
+    La stessa password apre l'account locale su **srv-jump**:
+    ```
+    nxc ssh 10.66.102.20 -u tesposito -p 'Verix2026!' -x 'cat /home/tesposito/user.txt'
+    # oppure: ssh tesposito@10.66.102.20
+    ```
+
+    ## Perche' e' grave / come si corregge
+    - **Password debole / di default mai cambiata** (CWE-521): un solo account prevedibile apre il
+      dominio. *Fix:* forzare il cambio al primo accesso, politiche di complessita' e lunghezza, MFA.
+    - **Riuso della stessa password** sul server (CWE-522). *Fix:* credenziali distinte per servizio.
+  en: |
+    Start from the attacker box on the **corp** network (10.66.102.0/24).
+
+    ## 1. Build the user list
+    ```
+    cat > users.txt <<'EOF'
+    gfontana
+    tesposito
+    rmarino
+    cdeluca
+    pvilla
+    sgallo
+    frizzo
+    EOF
+    ```
+
+    ## 2. Spray a single plausible password against everyone
+    Try the classic *company + year + symbol*, `Verix2026!`:
+    ```
+    nxc smb 10.66.102.10 -u users.txt -p 'Verix2026!' --continue-on-success
+    ```
+    Exactly one account answers `[+]`: **tesposito** still uses `Verix2026!`.
+
+    > If the first password fails, try the other usual ones (`Autunno2025!`, `Password1`,
+    > `Welcome1`), **one per round**.
+
+    ## 3. Reuse the credential on srv-jump (flag)
+    The same password opens the local account on **srv-jump**:
+    ```
+    nxc ssh 10.66.102.20 -u tesposito -p 'Verix2026!' -x 'cat /home/tesposito/user.txt'
+    # or: ssh tesposito@10.66.102.20
+    ```
+
+    ## Why it matters / how to fix
+    - **Weak / never-changed default password** (CWE-521): one predictable account opens the domain.
+      *Fix:* force a change on first login, complexity and length policies, MFA.
+    - **Password reuse** on the server (CWE-522). *Fix:* distinct credentials per service.

@@ -1,0 +1,171 @@
+id: bin-rop
+kind: learn
+area: binary
+level: difficile
+order: 43
+minutes: 6
+title: {it: "Return-Oriented Programming", en: "Return-Oriented Programming"}
+summary:
+  it: "NX vieta lo shellcode sullo stack: allora riusi pezzi di codice già presenti, i gadget, concatenati dai ret."
+  en: "NX forbids shellcode on the stack: so you reuse pieces of existing code, the gadgets, chained by their rets."
+
+slides:
+  - type: concept
+    title: {it: "NX blocca lo shellcode", en: "NX blocks shellcode"}
+    text:
+      it: "Con l'overflow metti i tuoi byte sullo stack. Il passo ovvio sarebbe scriverci shellcode e saltarci. Ma NX (o DEP) marca lo stack come non eseguibile: la CPU rifiuta di eseguire quei byte. Il piano classico cade."
+      en: "With the overflow you place your bytes on the stack. The obvious next step would be to write shellcode there and jump to it. But NX (or DEP) marks the stack non-executable: the CPU refuses to run those bytes. The classic plan fails."
+
+  - type: concept
+    title: {it: "Riusa il codice esistente", en: "Reuse existing code"}
+    text:
+      it: "Se non puoi portare codice tuo, usa quello già nel binario e nelle librerie: quello è eseguibile. Non controlli più i byte eseguiti, ma controlli ancora lo stack, cioè gli indirizzi di ritorno. E quelli guidano la CPU."
+      en: "If you cannot bring your own code, use what is already in the binary and the libraries: that is executable. You no longer control the bytes that run, but you still control the stack, that is the return addresses. And those steer the CPU."
+
+  - type: concept
+    title: {it: "Il gadget", en: "The gadget"}
+    text:
+      it: "Un gadget è una brevissima sequenza di istruzioni che finisce con ret. Per esempio pop rdi ; ret. Il pop fa qualcosa di utile, il ret passa al gadget dopo. Metti in fila molti gadget e costruisci un comportamento nuovo."
+      en: "A gadget is a very short instruction sequence ending in ret. For example pop rdi ; ret. The pop does something useful, the ret moves to the next gadget. Line up many gadgets and you build new behaviour."
+
+  - type: concept
+    title: {it: "Impostare gli argomenti", en: "Setting the arguments"}
+    text:
+      it: "Su x86-64 (SysV) gli argomenti vanno nei registri: 1o rdi, 2o rsi, 3o rdx. Il gadget pop rdi ; ret prende il valore subito dopo sullo stack e lo mette in rdi: così scegli il primo argomento della funzione che chiamerai."
+      en: "On x86-64 (SysV) arguments go in registers: 1st rdi, 2nd rsi, 3rd rdx. The gadget pop rdi ; ret takes the value right after it on the stack into rdi: that is how you choose the first argument of the function you will call."
+
+  - type: diagram
+    title: {it: "Una catena a 3 anelli", en: "A 3-link chain"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Ret sul gadget", en: "Ret into the gadget"}
+          note: {it: "pop rdi ; ret", en: "pop rdi ; ret"}
+          tone: bad
+        - label: {it: "Carica rdi", en: "Load rdi"}
+          note: {it: "indirizzo di \"/bin/sh\"", en: "address of \"/bin/sh\""}
+          tone: warn
+        - label: {it: "Chiama system", en: "Call system"}
+          note: {it: "esegue system(\"/bin/sh\")", en: "runs system(\"/bin/sh\")"}
+          tone: bad
+
+  - type: code
+    title: {it: "La catena sullo stack", en: "The chain on the stack"}
+    code: |
+      # NX on: niente shellcode, si concatena
+      pop_rdi = 0x401293   # pop rdi ; ret
+      payload = b"A"*72
+      payload += p64(pop_rdi)
+      payload += p64(binsh)
+      payload += p64(system)
+    caption:
+      it: "72 byte fino al ret, poi il gadget, poi l'indirizzo di \"/bin/sh\", poi system: parte system(\"/bin/sh\")."
+      en: "72 bytes to the ret, then the gadget, then the address of \"/bin/sh\", then system: system(\"/bin/sh\") runs."
+
+  - type: concept
+    title: {it: "ASLR in una riga", en: "ASLR in one line"}
+    text:
+      it: "ASLR sposta a ogni esecuzione gli indirizzi di stack, heap e librerie, così non sai dove sono i gadget della libc. Lo batti con un leak di un indirizzo a runtime, oppure sfrutti il binario stesso se è compilato No PIE (indirizzi fissi)."
+      en: "ASLR moves stack, heap and library addresses on every run, so you do not know where the libc gadgets are. You beat it with a leak of a runtime address, or you use the binary itself if it is built No PIE (fixed addresses)."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Perché NX ti costringe a usare la ROP invece dello shellcode?", en: "Why does NX force you into ROP instead of shellcode?"}
+    answer: {it: "NX rende lo stack non eseguibile: non puoi lanciare byte tuoi, quindi riusi codice già eseguibile via gadget.", en: "NX makes the stack non-executable: you cannot run your own bytes, so you reuse already-executable code via gadgets."}
+
+quiz:
+  - id: noshell
+    kind: approach
+    prompt: {it: "Perché non puoi eseguire shellcode iniettato sullo stack?", en: "Why can't you run shellcode injected on the stack?"}
+    options:
+      - {it: "NX/DEP rende lo stack non eseguibile", en: "NX/DEP makes the stack non-executable"}
+      - {it: "Lo stack è troppo piccolo", en: "The stack is too small"}
+      - {it: "Il canary cancella lo shellcode", en: "The canary erases the shellcode"}
+      - {it: "ASLR cifra lo stack", en: "ASLR encrypts the stack"}
+    correct: 0
+    why: {it: "NX marca lo stack non eseguibile: la CPU non esegue i byte che ci metti, qualunque essi siano.", en: "NX marks the stack non-executable: the CPU will not run the bytes you place there, whatever they are."}
+
+  - id: gadget
+    kind: identify
+    prompt: {it: "Cos'è un gadget ROP?", en: "What is a ROP gadget?"}
+    options:
+      - {it: "Una breve sequenza di istruzioni che finisce con ret", en: "A short instruction sequence ending in ret"}
+      - {it: "Un programma esterno da scaricare", en: "An external program to download"}
+      - {it: "Un registro speciale della CPU", en: "A special CPU register"}
+      - {it: "Una libreria di shellcode pronta", en: "A ready-made shellcode library"}
+    correct: 0
+    why: {it: "Un gadget sono poche istruzioni già presenti che terminano con ret, l'unità base di una catena ROP.", en: "A gadget is a few already-present instructions ending in ret, the basic unit of a ROP chain."}
+
+  - id: whyret
+    kind: approach
+    prompt: {it: "Perché ogni gadget finisce con ret?", en: "Why does every gadget end in ret?"}
+    options:
+      - {it: "ret prende il prossimo indirizzo e passa al gadget dopo", en: "ret takes the next address and moves to the next gadget"}
+      - {it: "Perché ret è più veloce", en: "Because ret is faster"}
+      - {it: "Per liberare memoria", en: "To free memory"}
+      - {it: "Per azzerare i registri", en: "To zero the registers"}
+    correct: 0
+    why: {it: "Il ret pesca dallo stack l'indirizzo che hai messo: così la catena scorre di gadget in gadget.", en: "The ret pulls from the stack the address you placed: that is how the chain flows gadget to gadget."}
+
+  - id: setarg
+    kind: identify
+    prompt: {it: "Su x86-64 (SysV), pop rdi ; ret imposta quale argomento?", en: "On x86-64 (SysV), pop rdi ; ret sets which argument?"}
+    options:
+      - {it: "Il primo argomento", en: "The first argument"}
+      - {it: "Il secondo argomento", en: "The second argument"}
+      - {it: "Il valore di ritorno", en: "The return value"}
+      - {it: "Il puntatore allo stack", en: "The stack pointer"}
+    correct: 0
+    why: {it: "Nella convenzione SysV il primo argomento sta in rdi; rsi sarebbe il secondo, rdx il terzo.", en: "In the SysV convention the first argument is in rdi; rsi would be the second, rdx the third."}
+
+  - id: order
+    kind: approach
+    prompt: {it: "Per eseguire system(\"/bin/sh\"), qual è l'ordine sullo stack?", en: "To run system(\"/bin/sh\"), what is the order on the stack?"}
+    options:
+      - {it: "gadget pop rdi, indirizzo di \"/bin/sh\", poi system", en: "pop rdi gadget, address of \"/bin/sh\", then system"}
+      - {it: "system, poi \"/bin/sh\", poi pop rdi", en: "system, then \"/bin/sh\", then pop rdi"}
+      - {it: "\"/bin/sh\", poi system, senza gadget", en: "\"/bin/sh\", then system, with no gadget"}
+      - {it: "solo l'indirizzo di system", en: "just the address of system"}
+    correct: 0
+    why: {it: "Prima il gadget carica \"/bin/sh\" in rdi, poi il suo ret salta a system, che trova già l'argomento pronto.", en: "First the gadget loads \"/bin/sh\" into rdi, then its ret jumps to system, which finds the argument ready."}
+
+  - id: aslr
+    kind: approach
+    prompt: {it: "ASLR è attivo e il binario è PIE. Cosa ti serve prima di tutto?", en: "ASLR is on and the binary is PIE. What do you need first of all?"}
+    options:
+      - {it: "Un leak di un indirizzo a runtime per battere la casualità", en: "A leak of a runtime address to beat the randomness"}
+      - {it: "Disattivare NX", en: "To disable NX"}
+      - {it: "Un canary valido", en: "A valid canary"}
+      - {it: "Un buffer più grande", en: "A bigger buffer"}
+    correct: 0
+    why: {it: "Con ASLR e PIE gli indirizzi cambiano a ogni run: senza un leak non sai dove sono gadget e libc.", en: "With ASLR and PIE addresses change every run: without a leak you do not know where gadgets and libc are."}
+
+concepts:
+  - id: bin.rop.nx
+    name: {it: "NX / DEP", en: "NX / DEP"}
+    desc: {it: "Lo stack e i dati sono marcati non eseguibili: lo shellcode iniettato non parte.", en: "The stack and data are marked non-executable: injected shellcode will not run."}
+    links: [bin.rop.reuse, blue.harden.mindset]
+  - id: bin.rop.reuse
+    name: {it: "Riuso del codice", en: "Code reuse"}
+    desc: {it: "Invece di iniettare codice tuo, riusi quello già presente nel binario e nelle librerie.", en: "Instead of injecting your own code, you reuse what already exists in the binary and the libraries."}
+    links: [bin.rop.gadget]
+  - id: bin.rop.gadget
+    name: {it: "Gadget", en: "Gadget"}
+    desc: {it: "Una brevissima sequenza che finisce con ret, per esempio pop rdi ; ret.", en: "A very short sequence ending in ret, for example pop rdi ; ret."}
+    links: [bin.rop.chain]
+  - id: bin.rop.chain
+    name: {it: "La catena sullo stack", en: "The chain on the stack"}
+    desc: {it: "Una fila di indirizzi di gadget scritta sullo stack, di solito con un overflow: ogni ret salta al successivo.", en: "A row of gadget addresses written on the stack, usually via an overflow: each ret jumps to the next."}
+    links: [bin.rop.setarg, bin.rop.ret2libc]
+  - id: bin.rop.setarg
+    name: {it: "Impostare gli argomenti", en: "Setting arguments"}
+    desc: {it: "pop rdi ; ret carica il primo argomento in rdi (SysV: rdi, rsi, rdx ...).", en: "pop rdi ; ret loads the first argument into rdi (SysV: rdi, rsi, rdx ...)."}
+    links: [bin.rop.ret2libc]
+  - id: bin.rop.ret2libc
+    name: {it: "ret2libc", en: "ret2libc"}
+    desc: {it: "Chiamare funzioni esistenti come system(\"/bin/sh\") o print_flag(key) riusando il codice della libc.", en: "Call existing functions like system(\"/bin/sh\") or print_flag(key) by reusing libc code."}
+    links: [privesc.triage.suid, privesc.linux.gtfo]
+  - id: bin.rop.aslr
+    name: {it: "ASLR", en: "ASLR"}
+    desc: {it: "Gli indirizzi cambiano a ogni esecuzione: servono un leak a runtime o un binario No PIE.", en: "Addresses change every run: you need a runtime leak or a No PIE binary."}
+    links: [bin.rop.chain]

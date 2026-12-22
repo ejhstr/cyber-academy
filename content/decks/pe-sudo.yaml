@@ -1,0 +1,153 @@
+id: pe-sudo
+kind: learn
+area: privesc
+level: medio
+order: 51
+minutes: 5
+title: {it: "sudo mal configurato", en: "Misconfigured sudo"}
+summary:
+  it: "sudo -l mostra cosa puoi eseguire come root. Una sola voce sfruttabile, e con GTFOBins diventi root."
+  en: "sudo -l shows what you may run as root. A single abusable entry, and GTFOBins turns it into root."
+
+slides:
+  - type: concept
+    title: {it: "Leggere sudo -l", en: "Reading sudo -l"}
+    text:
+      it: "sudo -l elenca cosa puoi eseguire con sudo su questa macchina, e con quali privilegi. Leggilo per primo: una sola voce sfruttabile può valere una shell di root."
+      en: "sudo -l lists what you may run with sudo on this machine, and with which privileges. Read it first: a single abusable entry can be worth a root shell."
+
+  - type: code
+    title: {it: "Un output di sudo -l", en: "A sudo -l output"}
+    code: |
+      User bob may run the following commands:
+        (root) NOPASSWD: /usr/bin/find
+    caption:
+      it: "bob può eseguire find come root. NOPASSWD significa che non serve nemmeno la sua password."
+      en: "bob can run find as root. NOPASSWD means not even his own password is needed."
+
+  - type: concept
+    title: {it: "Cosa dice la riga", en: "What the line says"}
+    text:
+      it: "(root) è l'utente con cui girerà il comando. NOPASSWD toglie la richiesta di password. /usr/bin/find è il solo binario concesso: ma se quel binario sa aprire una shell, ottieni root pieno."
+      en: "(root) is the user the command will run as. NOPASSWD drops the password prompt. /usr/bin/find is the only allowed binary: but if that binary can open a shell, you get full root."
+
+  - type: code
+    title: {it: "La fuga con GTFOBins", en: "The GTFOBins escape"}
+    code: |
+      sudo find . -exec /bin/sh \; -quit
+    caption:
+      it: "find eseguito con sudo lancia /bin/sh: la shell eredita root da sudo. Ora sei root."
+      en: "find run through sudo launches /bin/sh: the shell inherits root from sudo. Now you are root."
+
+  - type: concept
+    title: {it: "Binari pericolosi", en: "Dangerous binaries"}
+    text:
+      it: "Molti programmi comuni sanno aprire una shell o eseguire comandi: find, vim, less, awk, env, nano, persino man. Se uno di questi finisce in sudo, spesso è game over. GTFOBins elenca la fuga esatta per ciascuno."
+      en: "Many common programs can open a shell or run commands: find, vim, less, awk, env, nano, even man. If one of these ends up in sudo, it is often game over. GTFOBins lists the exact escape for each."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale comando ti dice cosa puoi eseguire con sudo?", en: "Which command tells you what you may run with sudo?"}
+    answer: {it: "sudo -l. Legge le regole sudo valide per te: utente di destinazione e NOPASSWD inclusi.", en: "sudo -l. It reads the sudo rules that apply to you: target user and NOPASSWD included."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "In sudo concedi solo comandi precisi e non interattivi, mai binari che sanno aprire una shell (find, vim, awk, env). Evita NOPASSWD dove puoi e applica il minimo privilegio. Rivedi spesso le regole."
+      en: "In sudo grant only precise, non-interactive commands, never binaries that can open a shell (find, vim, awk, env). Avoid NOPASSWD where you can and apply least privilege. Review the rules often."
+
+quiz:
+  - id: read-sudol
+    kind: output
+    prompt: {it: "Leggi questo sudo -l. Via più rapida a root?", en: "Read this sudo -l. Fastest way to root?"}
+    output: |
+      User alice may run the following:
+        (root) NOPASSWD: /usr/bin/awk
+    options:
+      - {it: "Sfruttare awk per aprire una shell root", en: "Abuse awk to open a root shell"}
+      - {it: "Forzare la password di root", en: "Brute-force the root password"}
+      - {it: "Leggere /etc/shadow con cat", en: "Read /etc/shadow with cat"}
+      - {it: "Non si può fare nulla", en: "Nothing can be done"}
+    correct: 0
+    why: {it: "awk può eseguire comandi di sistema e aprire una shell. Con NOPASSWD gira come root senza password; GTFOBins dà la sintassi.", en: "awk can run system commands and open a shell. With NOPASSWD it runs as root with no password; GTFOBins gives the syntax."}
+
+  - id: what-sudol
+    kind: command
+    prompt: {it: "Cosa fa sudo -l?", en: "What does sudo -l do?"}
+    options:
+      - {it: "Elenca i comandi che puoi eseguire con sudo", en: "Lists the commands you may run with sudo"}
+      - {it: "Esegue l'ultimo comando come root", en: "Runs the last command as root"}
+      - {it: "Mostra i log di sudo", en: "Shows the sudo logs"}
+      - {it: "Blocca sudo per l'utente", en: "Locks sudo for the user"}
+    correct: 0
+    why: {it: "sudo -l interroga le regole e stampa cosa l'utente corrente può eseguire, e con quale utente di destinazione.", en: "sudo -l queries the rules and prints what the current user may run, and as which target user."}
+
+  - id: nopasswd-mean
+    kind: approach
+    prompt: {it: "In (root) NOPASSWD: /usr/bin/vim, cosa significa NOPASSWD?", en: "In (root) NOPASSWD: /usr/bin/vim, what does NOPASSWD mean?"}
+    options:
+      - {it: "Esegui vim come root senza inserire password", en: "Run vim as root without entering a password"}
+      - {it: "vim non chiede password per aprire i file", en: "vim asks no password to open files"}
+      - {it: "La password di root è vuota", en: "The root password is empty"}
+      - {it: "Devi inserire la password due volte", en: "You must enter the password twice"}
+    correct: 0
+    why: {it: "NOPASSWD dice a sudo di non chiedere la tua password per quella regola: lanci vim come root direttamente.", en: "NOPASSWD tells sudo not to ask your password for that rule: you launch vim as root directly."}
+
+  - id: escape-find
+    kind: approach
+    prompt: {it: "sudo concede (root) /usr/bin/find. Come ottieni una shell root?", en: "sudo grants (root) /usr/bin/find. How do you get a root shell?"}
+    options:
+      - {it: "sudo find . -exec /bin/sh \\; -quit", en: "sudo find . -exec /bin/sh \\; -quit"}
+      - {it: "sudo find / -name shadow", en: "sudo find / -name shadow"}
+      - {it: "find . -perm -4000", en: "find . -perm -4000"}
+      - {it: "sudo find --root", en: "sudo find --root"}
+    correct: 0
+    why: {it: "find esegue comandi con -exec; dentro sudo quel /bin/sh parte come root. Cercare un file (shadow) non dà la shell.", en: "find runs commands with -exec; inside sudo that /bin/sh starts as root. Searching for a file (shadow) gives no shell."}
+
+  - id: pick-dangerous
+    kind: identify
+    prompt: {it: "Quale regola sudo è la più pericolosa?", en: "Which sudo rule is the most dangerous?"}
+    options:
+      - {it: "(root) NOPASSWD: /usr/bin/vim", en: "(root) NOPASSWD: /usr/bin/vim"}
+      - {it: "(root) /usr/bin/id", en: "(root) /usr/bin/id"}
+      - {it: "(root) /bin/date", en: "(root) /bin/date"}
+      - {it: "(root) /usr/bin/uptime", en: "(root) /usr/bin/uptime"}
+    correct: 0
+    why: {it: "vim può aprire una shell con :!sh e girerebbe come root. id, date e uptime stampano solo informazioni e non sono piegabili.", en: "vim can open a shell with :!sh and would run as root. id, date and uptime only print information and cannot be bent."}
+
+  - id: sudo-defense
+    kind: approach
+    prompt: {it: "Come riduci il rischio di una regola sudo?", en: "How do you reduce the risk of a sudo rule?"}
+    options:
+      - {it: "Concedere solo comandi fissi e non interattivi", en: "Grant only fixed, non-interactive commands"}
+      - {it: "Mettere NOPASSWD su tutto", en: "Put NOPASSWD on everything"}
+      - {it: "Concedere (ALL) ALL a tutti", en: "Grant (ALL) ALL to everyone"}
+      - {it: "Dare sudo su /bin/bash al team", en: "Give sudo on /bin/bash to the team"}
+    correct: 0
+    why: {it: "Minimo privilegio: comandi precisi che non sanno aprire una shell. NOPASSWD ovunque e shell in sudo spalancano la porta a root.", en: "Least privilege: precise commands that cannot open a shell. NOPASSWD everywhere and a shell in sudo throw the door to root wide open."}
+
+concepts:
+  - id: pe.sudo.what
+    name: {it: "sudo come altro utente", en: "sudo as another user"}
+    desc: {it: "sudo esegue un comando con l'identità di un altro utente, di solito root, secondo regole definite dall'amministratore.", en: "sudo runs a command as another user, usually root, according to rules the administrator defines."}
+    links: [pe.sudo.list, pe.sudo.nopasswd]
+  - id: pe.sudo.list
+    name: {it: "Leggere sudo -l", en: "Reading sudo -l"}
+    desc: {it: "sudo -l mostra le voci concesse all'utente: utente di destinazione, NOPASSWD e binario. Primo passo del privesc.", en: "sudo -l shows the entries granted to the user: target user, NOPASSWD and binary. First step of privesc."}
+    links: [pe.sudo.nopasswd, pe.sudo.dangerous, privesc.linux.sudol, privesc.triage.sudo]
+  - id: pe.sudo.nopasswd
+    name: {it: "NOPASSWD", en: "NOPASSWD"}
+    desc: {it: "La parola NOPASSWD toglie la richiesta di password per quella regola: il comando parte come root senza ostacoli.", en: "The NOPASSWD keyword drops the password prompt for that rule: the command starts as root with no hurdle."}
+    links: [pe.sudo.gtfo]
+  - id: pe.sudo.gtfo
+    name: {it: "Fuga con GTFOBins", en: "GTFOBins escape"}
+    desc: {it: "Un binario sfruttabile concesso in sudo apre una shell: es. sudo find . -exec /bin/sh \\; -quit.", en: "An abusable binary granted via sudo opens a shell: e.g. sudo find . -exec /bin/sh \\; -quit."}
+    links: [pe.sudo.dangerous, pe.sudo.defense, privesc.linux.gtfo]
+  - id: pe.sudo.dangerous
+    name: {it: "Binari che aprono shell", en: "Shell-capable binaries"}
+    desc: {it: "find, vim, less, awk, env, man e simili sanno eseguire comandi: in sudo diventano una via diretta a root.", en: "find, vim, less, awk, env, man and the like can run commands: in sudo they become a direct path to root."}
+    links: [pe.sudo.defense]
+  - id: pe.sudo.defense
+    name: {it: "Difesa: regole minime", en: "Defence: minimal rules"}
+    desc: {it: "Concedi solo comandi fissi e non interattivi, evita NOPASSWD e i binari che aprono shell. Minimo privilegio.", en: "Grant only fixed, non-interactive commands, avoid NOPASSWD and shell-capable binaries. Least privilege."}
+    links: []

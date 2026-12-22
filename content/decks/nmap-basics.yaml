@@ -1,0 +1,155 @@
+id: nmap-basics
+kind: learn
+area: network
+level: facile
+order: 3
+minutes: 4
+title: {it: "Nmap: le basi dello scanning", en: "Nmap: scanning basics"}
+summary:
+  it: "Trovare host e porte aperte, riconoscere i servizi dalle porte e leggere l'output di una scansione."
+  en: "Find hosts and open ports, recognise services from ports, and read a scan's output."
+
+slides:
+  - type: concept
+    title: {it: "A cosa serve", en: "What it's for"}
+    text:
+      it: "Nmap mappa la superficie d'attacco: quali host sono vivi, quali porte sono aperte e quali servizi girano."
+      en: "Nmap maps the attack surface: which hosts are alive, which ports are open, and what services run."
+
+  - type: diagram
+    title: {it: "Il flusso della ricognizione", en: "The recon flow"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "L'host risponde?", en: "Is the host up?"}
+          note: {it: "host discovery", en: "host discovery"}
+        - label: {it: "Quali porte sono aperte?", en: "Which ports are open?"}
+          note: {it: "port scan", en: "port scan"}
+        - label: {it: "Quale servizio e versione?", en: "Which service and version?"}
+          note: {it: "-sV", en: "-sV"}
+        - label: {it: "Superficie d'attacco", en: "Attack surface"}
+          note: {it: "da qui parte il resto", en: "everything else starts here"}
+          tone: ok
+
+  - type: code
+    title: {it: "Una scansione tipica", en: "A typical scan"}
+    code: |
+      nmap -sV 10.66.0.5
+    caption:
+      it: "Scansiona le porte comuni e prova a riconoscere servizio e versione."
+      en: "Scans the common ports and tries to identify service and version."
+
+  - type: diagram
+    title: {it: "Due modi di scansionare", en: "Two ways to scan"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "-sS (SYN)", en: "-sS (SYN)"}
+        tone: ok
+        text: {it: "Mezza connessione, veloce e discreta. Richiede root.", en: "Half-open, fast and quiet. Needs root."}
+      right:
+        label: {it: "-sT (connect)", en: "-sT (connect)"}
+        text: {it: "Handshake completo, più rumorosa. Non serve root.", en: "Full handshake, noisier. No root needed."}
+
+  - type: concept
+    title: {it: "Porte da ricordare", en: "Ports worth remembering"}
+    text:
+      it: "22 SSH · 80 HTTP · 443 HTTPS · 53 DNS · 445 SMB · 3306 MySQL · 3389 RDP."
+      en: "22 SSH · 80 HTTP · 443 HTTPS · 53 DNS · 445 SMB · 3306 MySQL · 3389 RDP."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale opzione di nmap riconosce il servizio e la sua versione?", en: "Which nmap option identifies the service and its version?"}
+    answer: {it: "`-sV` (service/version detection).", en: "`-sV` (service/version detection)."}
+
+  - type: concept
+    title: {it: "Stati di una porta", en: "Port states"}
+    text:
+      it: "open risponde un servizio · closed nessun servizio · filtered un firewall blocca la risposta."
+      en: "open a service answers · closed no service · filtered a firewall blocks the reply."
+
+quiz:
+  - id: port443
+    kind: ports
+    prompt: {it: "Quale servizio gira tipicamente sulla porta 443?", en: "Which service typically runs on port 443?"}
+    options:
+      - {it: "HTTPS", en: "HTTPS"}
+      - {it: "SSH", en: "SSH"}
+      - {it: "HTTP", en: "HTTP"}
+      - {it: "DNS", en: "DNS"}
+      - {it: "SMB", en: "SMB"}
+    correct: 0
+    why: {it: "443 è HTTPS (HTTP su TLS). HTTP in chiaro è la 80, SSH la 22, DNS la 53, SMB la 445.", en: "443 is HTTPS (HTTP over TLS). Plain HTTP is 80, SSH 22, DNS 53, SMB 445."}
+
+  - id: version
+    kind: command
+    prompt: {it: "Quale opzione chiede a nmap servizio e versione?", en: "Which option asks nmap for service and version?"}
+    options:
+      - {it: "-p-", en: "-p-"}
+      - {it: "-A soltanto per gli OS", en: "-A, OS only"}
+      - {it: "-sV", en: "-sV"}
+      - {it: "-Pn", en: "-Pn"}
+      - {it: "-oN", en: "-oN"}
+    correct: 2
+    why: {it: "`-sV` interroga i servizi per dedurne nome e versione. `-p-` apre tutte le porte, `-Pn` salta il ping, `-oN` salva su file.", en: "`-sV` probes services to deduce name and version. `-p-` scans all ports, `-Pn` skips the ping, `-oN` saves to file."}
+
+  - id: countopen
+    kind: output
+    prompt: {it: "Quante porte aperte mostra questa scansione?", en: "How many open ports does this scan show?"}
+    output: |
+      PORT     STATE    SERVICE
+      22/tcp   open     ssh
+      80/tcp   open     http
+      139/tcp  filtered netbios-ssn
+      443/tcp  open     https
+      3306/tcp closed   mysql
+    options:
+      - {it: "5", en: "5"}
+      - {it: "3", en: "3"}
+      - {it: "2", en: "2"}
+      - {it: "4", en: "4"}
+      - {it: "1", en: "1"}
+    correct: 1
+    why: {it: "Solo le righe 'open' contano: 22, 80 e 443 → 3. 'filtered' e 'closed' non sono aperte.", en: "Only the 'open' lines count: 22, 80 and 443 → 3. 'filtered' and 'closed' are not open."}
+
+  - id: filtered
+    kind: approach
+    prompt: {it: "Una scansione riporta quasi tutte le porte 'filtered'. Cosa suggerisce?", en: "A scan reports almost every port as 'filtered'. What does that suggest?"}
+    options:
+      - {it: "L'host è spento", en: "The host is off"}
+      - {it: "Tutti i servizi sono in esecuzione", en: "Every service is running"}
+      - {it: "La rete è troppo veloce", en: "The network is too fast"}
+      - {it: "Un firewall sta bloccando le risposte", en: "A firewall is blocking the replies"}
+      - {it: "Nmap ha un bug", en: "Nmap has a bug"}
+    correct: 3
+    why: {it: "'filtered' significa che qualcosa (di solito un firewall) scarta i pacchetti, così nmap non sa se la porta è aperta o chiusa.", en: "'filtered' means something (usually a firewall) drops the packets, so nmap can't tell whether the port is open or closed."}
+
+  - id: whichcmd
+    kind: identify
+    prompt: {it: "Quale comando ha prodotto un output con colonne PORT / STATE / SERVICE?", en: "Which command produced output with PORT / STATE / SERVICE columns?"}
+    options:
+      - {it: "ss -tlnp", en: "ss -tlnp"}
+      - {it: "ls -l", en: "ls -l"}
+      - {it: "whoami", en: "whoami"}
+      - {it: "ifconfig", en: "ifconfig"}
+      - {it: "nmap", en: "nmap"}
+    correct: 4
+    why: {it: "Quelle tre colonne sono il formato classico dell'output di nmap. `ss` mostra le socket locali con un formato diverso.", en: "Those three columns are nmap's classic output format. `ss` shows local sockets in a different layout."}
+
+concepts:
+  - id: net.nmap.flow
+    name: {it: "Il flusso della ricognizione", en: "The recon flow"}
+    desc: {it: "Scoprire gli host, poi le porte, poi i servizi e le versioni: dal largo al dettaglio.", en: "Discover the hosts, then the ports, then the services and versions: from broad to detailed."}
+    links: [net.nmap.states, net.nmap.version, web.pentest.recon]
+  - id: net.nmap.states
+    name: {it: "Stati di una porta", en: "Port states"}
+    desc: {it: "Aperta, chiusa, filtrata: 'filtrata' di solito significa un firewall di mezzo.", en: "Open, closed, filtered: 'filtered' usually means a firewall in the way."}
+    links: [net.fw.policy]
+  - id: net.nmap.version
+    name: {it: "Rilevare servizi e versioni", en: "Service and version detection"}
+    desc: {it: "Identificare software e versione di un servizio e' il primo passo per cercare vulnerabilita' note.", en: "Identifying a service's software and version is the first step toward finding known vulnerabilities."}
+    links: []
+  - id: net.nmap.scantypes
+    name: {it: "SYN contro connect", en: "SYN versus connect"}
+    desc: {it: "Due modi di sondare le porte, con compromessi diversi tra discrezione e permessi richiesti.", en: "Two ways to probe ports, with different trade-offs between stealth and the privileges required."}
+    links: []

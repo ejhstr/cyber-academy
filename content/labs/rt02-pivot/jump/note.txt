@@ -1,0 +1,14 @@
+Nota operativa / Operations note - jump host
+=============================================
+
+IT: Questa macchina ha DUE schede di rete: una verso la DMZ/esterno (edge) e una
+    verso la rete interna 10.66.72.0/24. Il pannello di amministrazione interno
+    gira su http://10.66.72.20:8080 ed e raggiungibile SOLO da questa rete interna
+    (nessuna password: l'unico "controllo" e la posizione in rete). Usare questo
+    host come ponte per la manutenzione dei sistemi interni.
+
+EN: This machine has TWO network cards: one to the DMZ/outside (edge) and one to
+    the internal network 10.66.72.0/24. The internal admin panel runs on
+    http://10.66.72.20:8080 and is reachable ONLY from that internal network
+    (no password: the only "control" is the network location). Use this host as a
+    bridge to maintain the internal systems.

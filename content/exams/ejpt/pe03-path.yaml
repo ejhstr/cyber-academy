@@ -1,0 +1,87 @@
+# Lab pe03-path: monitoring node 10.66.33.10, SSH access given (utente).
+questions:
+  - id: j-pe03-01
+    lab: pe03-path
+    domain: "3.0"
+    prompt: Which non-standard SUID root binary is installed on the server?
+    answers: ["/usr/local/bin/sysreport", "sysreport"]
+    show: /usr/local/bin/sysreport
+    placeholder: /path/binary
+    why: >-
+      find / -perm -4000 -type f 2>/dev/null lists the usual system binaries plus
+      /usr/local/bin/sysreport, which no package installs.
+    refs: [lab:pe03-path, deck:pe-suid, concept:pe.suid.find]
+
+  - id: j-pe03-02
+    lab: pe03-path
+    domain: "3.0"
+    prompt: Which external command does that binary call without an absolute path?
+    answers: ["tar"]
+    show: tar
+    placeholder: command
+    why: >-
+      strings /usr/local/bin/sysreport shows "tar -czf /tmp/sysreport.tgz ...": tar is
+      looked up through PATH.
+    refs: [deck:privesc-linux, concept:privesc.linux.findsuid]
+
+  - id: j-pe03-03
+    lab: pe03-path
+    domain: "3.0"
+    prompt: Which environment variable do you change to hijack that command?
+    answers: ["path", "$path"]
+    show: PATH
+    placeholder: variable
+    why: >-
+      Put a directory you control first (export PATH=/tmp:$PATH) with an executable named
+      tar, then run sysreport: your tar runs as root.
+    refs: [deck:privesc-linux, concept:privesc.linux.what]
+
+  - id: j-pe03-04
+    lab: pe03-path
+    domain: "2.0"
+    prompt: Which archive does the tool write when it runs normally?
+    answers: ["/tmp/sysreport.tgz"]
+    show: /tmp/sysreport.tgz
+    placeholder: /path/file
+    why: >-
+      Running sysreport prints that it saved /tmp/sysreport.tgz; the same path appears in
+      its strings.
+    refs: [deck:linux-triage, concept:privesc.triage.suid]
+
+  - id: j-pe03-05
+    lab: pe03-path
+    domain: "2.0"
+    prompt: Which file in utente's home mentions the diagnostic tool?
+    answers: ["leggimi.txt", "re:(/home/utente/)?leggimi\\.txt"]
+    show: LEGGIMI.txt
+    placeholder: file name
+    why: >-
+      LEGGIMI.txt suggests sysreport for quick host diagnostics: a hint that the tool is
+      worth a look.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-pe03-06
+    lab: pe03-path
+    domain: "2.0"
+    prompt: Which octal mode does the SUID binary have?
+    answers: ["4755", "re:-?rwsr-xr-x"]
+    show: "4755"
+    placeholder: mode
+    why: >-
+      ls -l shows -rwsr-xr-x root root: 4755, the s in the owner's execute slot is the SUID
+      bit.
+    refs: [deck:pe-suid, concept:pe.suid.sbit]
+
+  - id: j-pe03-07
+    lab: pe03-path
+    domain: "3.0"
+    prompt: >-
+      Besides a PATH hijack, which kind of path in the source would have prevented this
+      attack?
+    answers: ["re:(an )?absolute( path)?", "re:full( path)?"]
+    show: absolute path
+    placeholder: kind of path
+    why: >-
+      Calling /usr/bin/tar instead of tar (and resetting PATH) closes the hole; dropping
+      SUID would be better still.
+    refs: [deck:pe-suid, concept:pe.suid.defense]

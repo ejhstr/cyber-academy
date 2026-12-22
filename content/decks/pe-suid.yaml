@@ -1,0 +1,170 @@
+id: pe-suid
+kind: learn
+area: privesc
+level: facile
+order: 50
+minutes: 4
+title: {it: "Binari SUID", en: "SUID binaries"}
+summary:
+  it: "Un file col bit SUID gira coi privilegi del proprietario: se è root e il binario è sfruttabile, diventi root."
+  en: "A file with the SUID bit runs with the owner's privileges: if that is root and the binary is abusable, you become root."
+
+slides:
+  - type: concept
+    title: {it: "Il bit SUID", en: "The SUID bit"}
+    text:
+      it: "Un file con il bit SUID viene eseguito coi privilegi del proprietario, non i tuoi. Se il proprietario è root, il programma gira come root anche quando lo lanci da utente normale."
+      en: "A file with the SUID bit runs with the owner's privileges, not yours. If the owner is root, the program runs as root even when a normal user launches it."
+
+  - type: code
+    title: {it: "Cercare i SUID", en: "Finding SUID files"}
+    code: |
+      find / -perm -4000 -type f 2>/dev/null
+    caption:
+      it: "Cerchi in tutto il sistema i file col bit SUID. 2>/dev/null nasconde gli errori di permesso negato."
+      en: "You search the whole system for files with the SUID bit. 2>/dev/null hides permission-denied errors."
+
+  - type: code
+    title: {it: "Riconoscere il bit", en: "Spotting the bit"}
+    code: |
+      -rwsr-xr-x 1 root root 55K /usr/bin/find
+    caption:
+      it: "La s al posto della x nei permessi del proprietario è il bit SUID. Qui find gira come root."
+      en: "The s in place of x in the owner's permissions is the SUID bit. Here find runs as root."
+
+  - type: diagram
+    title: {it: "Dalla ricerca a root", en: "From search to root"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Trovi i binari SUID", en: "Find SUID binaries"}
+          note: {it: "find -perm -4000", en: "find -perm -4000"}
+          icon: terminal
+        - label: {it: "Controlli su GTFOBins", en: "Check GTFOBins"}
+          note: {it: "il binario è sfruttabile?", en: "is the binary abusable?"}
+          tone: warn
+          icon: file
+        - label: {it: "Abusi la sua funzione", en: "Abuse its feature"}
+          note: {it: "shell o lettura file", en: "shell or file read"}
+          tone: bad
+          icon: key
+        - label: {it: "Shell di root", en: "Root shell"}
+          note: {it: "uid 0", en: "uid 0"}
+          tone: bad
+          icon: lock
+
+  - type: code
+    title: {it: "Abuso con GTFOBins", en: "Abuse via GTFOBins"}
+    code: |
+      find . -exec /bin/sh -p \; -quit
+    caption:
+      it: "Se find ha il SUID, -exec lancia una shell coi privilegi di root. L'opzione -p evita che la shell li lasci cadere."
+      en: "If find has the SUID bit, -exec launches a shell with root privileges. The -p flag stops the shell from dropping them."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Con quale comando elenchi tutti i file SUID?", en: "Which command lists every SUID file?"}
+    answer: {it: "find / -perm -4000 -type f 2>/dev/null. Il filtro -perm -4000 isola il bit SUID.", en: "find / -perm -4000 -type f 2>/dev/null. The -perm -4000 filter isolates the SUID bit."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Togli il SUID dai binari che non ne hanno bisogno con chmod u-s. Tieni solo lo stretto necessario ed evita binari interattivi. Meno SUID, meno strade verso root."
+      en: "Remove the SUID bit from binaries that do not need it with chmod u-s. Keep only the strict minimum and avoid interactive binaries. Less SUID means fewer paths to root."
+
+quiz:
+  - id: spot-suid
+    kind: output
+    prompt: {it: "Quale file ha il bit SUID di root?", en: "Which file carries the root SUID bit?"}
+    output: |
+      -rwxr-xr-x 1 root root 27K /usr/bin/id
+      -rwsr-xr-x 1 root root 55K /usr/bin/find
+      -rw-r--r-- 1 root root 2K /etc/passwd
+    options:
+      - {it: "/usr/bin/id", en: "/usr/bin/id"}
+      - {it: "/usr/bin/find", en: "/usr/bin/find"}
+      - {it: "/etc/passwd", en: "/etc/passwd"}
+      - {it: "Nessuno dei tre", en: "None of the three"}
+    correct: 1
+    why: {it: "La s nei permessi del proprietario (-rws) indica il bit SUID. Solo find ce l'ha; id ha x normale e passwd non è eseguibile.", en: "The s in the owner's permissions (-rws) marks the SUID bit. Only find has it; id has a normal x and passwd is not executable."}
+
+  - id: find-cmd
+    kind: command
+    prompt: {it: "Come elenchi i binari SUID del sistema?", en: "How do you list the system's SUID binaries?"}
+    options:
+      - {it: "find / -perm -4000 -type f 2>/dev/null", en: "find / -perm -4000 -type f 2>/dev/null"}
+      - {it: "find / -type d -name suid", en: "find / -type d -name suid"}
+      - {it: "ls -laR /", en: "ls -laR /"}
+      - {it: "chmod 4000 /bin/bash", en: "chmod 4000 /bin/bash"}
+    correct: 0
+    why: {it: "-perm -4000 filtra i file col bit SUID. ls non lo filtra e chmod 4000 lo imposterebbe, non lo cerca.", en: "-perm -4000 filters files with the SUID bit. ls does not filter it and chmod 4000 would set it, not search for it."}
+
+  - id: whose-priv
+    kind: approach
+    prompt: {it: "Lanci da utente normale un binario -rwsr-xr-x di root. Con quali privilegi gira?", en: "As a normal user you run a root-owned -rwsr-xr-x binary. With which privileges does it run?"}
+    options:
+      - {it: "root, il proprietario del file", en: "root, the file owner"}
+      - {it: "il tuo utente", en: "your own user"}
+      - {it: "nobody", en: "nobody"}
+      - {it: "dipende dalla password", en: "it depends on the password"}
+    correct: 0
+    why: {it: "Il SUID fa girare il programma coi privilegi del proprietario del file, qui root, non coi tuoi.", en: "SUID runs the program with the file owner's privileges, here root, not yours."}
+
+  - id: abuse-find
+    kind: approach
+    prompt: {it: "find è SUID root ed è su GTFOBins. Via più rapida a una shell root?", en: "find is SUID root and listed on GTFOBins. Fastest way to a root shell?"}
+    options:
+      - {it: "find . -exec /bin/sh -p \\; -quit", en: "find . -exec /bin/sh -p \\; -quit"}
+      - {it: "sudo find /", en: "sudo find /"}
+      - {it: "chmod 777 /etc/shadow", en: "chmod 777 /etc/shadow"}
+      - {it: "find / -name root", en: "find / -name root"}
+    correct: 0
+    why: {it: "find con SUID può lanciare una shell via -exec; -p mantiene i privilegi di root. GTFOBins elenca questa sintassi.", en: "SUID find can launch a shell via -exec; -p keeps the root privileges. GTFOBins lists this syntax."}
+
+  - id: remove-suid
+    kind: approach
+    prompt: {it: "Come togli il rischio da un binario SUID inutile?", en: "How do you remove the risk from a needless SUID binary?"}
+    options:
+      - {it: "chmod u-s sul binario", en: "chmod u-s on the binary"}
+      - {it: "chmod 777 sul binario", en: "chmod 777 on the binary"}
+      - {it: "spostarlo in /tmp", en: "move it to /tmp"}
+      - {it: "rinominarlo", en: "rename it"}
+    correct: 0
+    why: {it: "chmod u-s toglie il bit SUID: il programma torna a girare coi privilegi di chi lo lancia.", en: "chmod u-s removes the SUID bit: the program goes back to running with the caller's privileges."}
+
+  - id: why-devnull
+    kind: command
+    prompt: {it: "Perché si usa 2>/dev/null in find / -perm -4000?", en: "Why use 2>/dev/null in find / -perm -4000?"}
+    options:
+      - {it: "Per nascondere gli errori di permesso negato", en: "To hide permission-denied errors"}
+      - {it: "Per eseguire come root", en: "To run as root"}
+      - {it: "Per salvare l'output su file", en: "To save the output to a file"}
+      - {it: "Per cercare più velocemente", en: "To search faster"}
+    correct: 0
+    why: {it: "2>/dev/null manda gli errori (molte cartelle non leggibili) nel nulla, lasciando solo i risultati utili.", en: "2>/dev/null sends errors (many unreadable directories) to nowhere, leaving only the useful results."}
+
+concepts:
+  - id: pe.suid.what
+    name: {it: "Cos'è il bit SUID", en: "What the SUID bit is"}
+    desc: {it: "Un file col bit SUID gira coi privilegi del proprietario. Se il proprietario è root, parte come root.", en: "A file with the SUID bit runs with the owner's privileges. If the owner is root, it starts as root."}
+    links: [pe.suid.find, pe.suid.sbit, pe.suid.defense, privesc.linux.what]
+  - id: pe.suid.find
+    name: {it: "Trovare i binari SUID", en: "Finding SUID binaries"}
+    desc: {it: "find / -perm -4000 -type f 2>/dev/null elenca tutti i file col bit SUID da esaminare.", en: "find / -perm -4000 -type f 2>/dev/null lists every file with the SUID bit to examine."}
+    links: [pe.suid.sbit, pe.suid.gtfo, privesc.linux.findsuid]
+  - id: pe.suid.sbit
+    name: {it: "La s nei permessi", en: "The s in the permissions"}
+    desc: {it: "In ls -l la s al posto della x del proprietario segnala il bit SUID attivo sul file.", en: "In ls -l the s in place of the owner's x signals that the SUID bit is set on the file."}
+    links: [pe.suid.gtfo]
+  - id: pe.suid.gtfo
+    name: {it: "Abuso con GTFOBins", en: "Abuse via GTFOBins"}
+    desc: {it: "Se il binario SUID è su GTFOBins (find, vim, cp) una sua funzione apre una shell root o legge file di root.", en: "If the SUID binary is on GTFOBins (find, vim, cp) one of its features opens a root shell or reads root files."}
+    links: [pe.suid.root, privesc.linux.gtfo, privesc.triage.suid]
+  - id: pe.suid.root
+    name: {it: "Shell di root", en: "Root shell"}
+    desc: {it: "L'abuso del binario SUID consegna una shell con uid 0: controllo pieno della macchina.", en: "Abusing the SUID binary hands over a shell with uid 0: full control of the machine."}
+    links: [pe.suid.defense]
+  - id: pe.suid.defense
+    name: {it: "Difesa: meno SUID", en: "Defence: fewer SUID"}
+    desc: {it: "Rimuovi il SUID superfluo con chmod u-s e applica il minimo privilegio: meno binari, meno rischio.", en: "Remove needless SUID with chmod u-s and apply least privilege: fewer binaries, less risk."}
+    links: []

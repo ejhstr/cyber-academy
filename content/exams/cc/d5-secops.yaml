@@ -1,0 +1,938 @@
+# ISC2 CC Domain 5 - Security Operations and Incident Response (17.3%). Original questions
+# mapped to the public objective codes 5.1-5.5; no real exam item is reproduced. English only.
+questions:
+  # ---- 5.1 Data security ----
+  - id: c5-001
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: What is the purpose of data classification?
+    options:
+      - To label data by sensitivity so it gets the right protection
+      - To decide how long each record must be kept by law
+      - To find duplicate files and free up storage space
+      - To record the name of everyone who opened a document, and when
+    correct: 0
+    why: Classification sorts data by sensitivity (such as public, internal, confidential) so handling, access and protection match the value and risk of each level.
+    why_opt:
+      - Correct - classification matches protection to sensitivity.
+      - This is retention, which classification may influence.
+      - This is storage management.
+      - This is access logging.
+
+  - id: c5-002
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: What is data labeling?
+    options:
+      - Marking data with its classification for correct handling
+      - Encrypting data so that only its owner can read it
+      - Sorting data into folders by the date on which it was created
+      - Replacing sensitive values with invented ones
+    correct: 0
+    why: Labeling applies the classification to the data (headers, tags, markings) so users and systems know how it must be handled and protected.
+    why_opt:
+      - Correct - labeling marks data with its classification for handling.
+      - A label states sensitivity and does not protect by itself.
+      - Dates say nothing about sensitivity.
+      - This is masking.
+
+  - id: c5-003
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: What does data masking do?
+    options:
+      - Hides parts of sensitive data while keeping it usable
+      - Replaces data with a hash value that nobody can ever reverse
+      - Moves sensitive data to an encrypted server
+      - Marks data with the level of protection it needs
+    correct: 0
+    why: Masking replaces or obscures sensitive values (showing only the last four digits of a card, for example) so data can be used or tested without full exposure.
+    why_opt:
+      - Correct - masking obscures sensitive parts yet keeps data usable.
+      - This is hashing, and the data would lose its meaning.
+      - This changes the location, not what is shown.
+      - This is labeling.
+
+  - id: c5-004
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: Why is securely sanitizing a drive important before it is disposed of or reused?
+    options:
+      - Deleted files can often be recovered unless truly wiped
+      - A new operating system cannot be installed otherwise
+      - The warranty is valid only if the drive is empty
+      - Old data makes the drive slower for its next user
+    correct: 0
+    why: Ordinary deletion leaves recoverable data behind; sanitization (secure wipe, degaussing or physical destruction) ensures sensitive data cannot be retrieved.
+    why_opt:
+      - Correct - normal deletion leaves data recoverable without a wipe.
+      - It can be installed over old data.
+      - Warranty is not the security reason.
+      - Speed is not the concern.
+
+  - id: c5-005
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: What is the defining feature of symmetric encryption?
+    options:
+      - The same secret key both encrypts and decrypts the data
+      - A different public and private key are used for each step
+      - It never requires any key to be kept secret at all
+      - It can only ever protect data while it is in transit
+    correct: 0
+    why: Symmetric encryption uses one shared secret key for both operations; it is fast but requires a secure way to share that key. Asymmetric uses a key pair.
+    why_opt:
+      - Correct - symmetric uses one shared secret key for both.
+      - A public and private key pair describes asymmetric encryption.
+      - Symmetric relies on keeping its single key secret.
+      - Symmetric can protect data both in transit and at rest.
+    refs: [deck:crypto-basi, concept:net.crypto.symmetric]
+
+  - id: c5-006
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: In asymmetric encryption, which key does a sender use to encrypt a message only the recipient can read?
+    options:
+      - The recipient's public key
+      - The recipient's private key
+      - The sender's own private key
+      - A single key shared by everyone
+    correct: 0
+    why: Data encrypted with the recipient's public key can be decrypted only with their matching private key, so only they can read it.
+    why_opt:
+      - Correct - encrypt with the recipient's public key.
+      - The private key is kept secret by the recipient to decrypt.
+      - The sender's private key is used for signing, not this.
+      - Asymmetric encryption does not use one shared key.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: c5-007
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: What is a hash function used for in security?
+    options:
+      - Producing a fixed-size fingerprint to verify integrity
+      - Reversibly encrypting data so it can be decrypted later
+      - Compressing files so that they take up less storage
+      - Generating a random password for every new user
+    correct: 0
+    why: A cryptographic hash maps input to a fixed-size digest; the same input always gives the same digest, so a change in data changes the hash, proving integrity.
+    why_opt:
+      - Correct - a hash is a fixed-size fingerprint for integrity.
+      - Hashing is one-way; it is not reversible like encryption.
+      - Hashing verifies integrity; it is not a compression tool.
+      - A hash is not a password generator.
+    refs: [deck:hashes, concept:linux.hash.what]
+
+  - id: c5-008
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: Why is hashing described as a one-way function?
+    options:
+      - You cannot feasibly recover the original input from the hash
+      - You can always decrypt the hash back again with the right key
+      - Each input can be hashed only once in its lifetime
+      - The hash can be read only by the person who created it
+    correct: 0
+    why: A good hash cannot be feasibly reversed to its input; you can only verify by hashing a candidate and comparing, which is why hashing suits password storage.
+    why_opt:
+      - Correct - the input cannot feasibly be recovered from the hash.
+      - A hash has no key and is not decrypted like a cipher.
+      - The same input can be hashed any number of times.
+      - Anyone can read a hash or compute it again.
+    refs: [deck:hashes, concept:linux.hash.what]
+
+  - id: c5-009
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: Why is "quantum-resistant" cryptography being developed?
+    options:
+      - Future quantum computers could break some current algorithms
+      - Quantum computers are already needed to run modern encryption
+      - Classical computers have become far too slow to encrypt
+      - Current algorithms stop working after a fixed date
+    correct: 0
+    why: Large quantum computers could break some widely used public-key algorithms, so quantum-resistant (post-quantum) algorithms are being standardized to stay secure.
+    why_opt:
+      - Correct - quantum computers threaten some current algorithms.
+      - Today's encryption runs on normal computers.
+      - Classical machines are not the reason for this work.
+      - They do not expire, but they may become breakable.
+
+  - id: c5-010
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: A shop stores a random value in place of each card number, and only the payment provider can map it back. What is this?
+    options:
+      - Tokenization
+      - Data masking
+      - Hashing
+      - Steganography
+    correct: 0
+    why: A token stands in for the real value, so systems that hold only tokens have little worth stealing. The mapping is kept in a protected vault.
+    why_opt:
+      - Correct - The token is useless to a thief without the provider's mapping.
+      - Masking hides part of a value and keeps no mapping.
+      - A hash is computed from the value, while a token is random.
+      - This hides data inside another file.
+
+  # ---- 5.2 Security operations ----
+  - id: c5-011
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: Why is centralized logging and monitoring valuable for security?
+    options:
+      - It brings events together so suspicious patterns stand out
+      - It blocks known attacks before they can reach any server
+      - It removes the need to apply security patches to systems
+      - It lets all users read the logs of their own devices
+    correct: 0
+    why: Collecting logs centrally lets analysts correlate events across systems to spot attacks that any single log would miss; it is detective, not preventive.
+    why_opt:
+      - Correct - central logs reveal patterns across many systems.
+      - Blocking is preventive, while monitoring is detective.
+      - Logging complements patching; it does not replace it.
+      - Logs are sensitive, so access is restricted.
+
+  - id: c5-012
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: What is the purpose of security event triage?
+    options:
+      - To prioritize and sort events so the worst are handled first
+      - To store every event for as long as the law requires
+      - To write the rules that create new alerts
+      - To close events in the exact order in which they have arrived
+    correct: 0
+    why: Triage sorts and prioritizes alerts (by severity, correlation and context) so limited analyst time goes to the events that matter most.
+    why_opt:
+      - Correct - triage prioritizes events so the worst go first.
+      - This is log retention.
+      - This is detection engineering.
+      - Arrival order ignores severity.
+
+  - id: c5-013
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: In event triage, what does "correlation" mean?
+    options:
+      - Linking related events to reveal a single larger incident
+      - Comparing each event with a list of known malware files
+      - Renaming events so they appear in chronological order
+      - Deleting duplicate events to save space on the disk
+    correct: 0
+    why: Correlation connects separate events (a login, a privilege change, a data transfer) that together signal one attack, which isolated alerts would not reveal.
+    why_opt:
+      - Correct - correlation links related events into one picture.
+      - This is signature matching.
+      - Correlation finds relationships, not just time order.
+      - Correlation connects events; de-duplication is a separate step.
+
+  - id: c5-014
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: Which description best fits an "insider threat"?
+    options:
+      - A current or former member who misuses legitimate access
+      - A faraway attacker with no connection to the organization
+      - An outsider who sends phishing emails to all of the staff
+      - A supplier whose product contains a hidden flaw
+    correct: 0
+    why: An insider threat comes from someone with authorized access (employee, contractor, former staff) who misuses it, maliciously or by negligence.
+    why_opt:
+      - Correct - an insider misuses access they are trusted with.
+      - An unrelated remote attacker is an external threat.
+      - The attacker is external, even if the targets are inside.
+      - This is a supply chain risk.
+
+  - id: c5-015
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: Which motivation most characterizes a "hacktivist" threat actor?
+    options:
+      - Advancing a political or social cause
+      - Stealing money through fraud or ransom
+      - Testing systems with the owner's written permission
+      - Collecting secrets for a foreign government
+    correct: 0
+    why: Hacktivists act to promote a political or social agenda, often through defacement or leaks, rather than for money or authorized testing.
+    why_opt:
+      - Correct - hacktivists pursue a political or social cause.
+      - This describes organized crime.
+      - Permissioned testing describes an ethical hacker, not this.
+      - This describes a nation-state actor.
+
+  - id: c5-016
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: What generally distinguishes an Advanced Persistent Threat (APT)?
+    options:
+      - A well-resourced actor that stays hidden for a long time
+      - An automated scan that tries every address only once
+      - A beginner who runs attack tools written by others
+      - An employee who repeats the same mistake for a long time
+    correct: 0
+    why: APTs are typically well-funded, skilled actors (often nation-state linked) who gain access and remain stealthy for months to meet long-term objectives.
+    why_opt:
+      - Correct - an APT is a resourced actor that persists stealthily.
+      - This is opportunistic and not persistent.
+      - This is often called a script kiddie.
+      - This is human error.
+
+  - id: c5-017
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: What is cyber threat intelligence (CTI)?
+    options:
+      - Analyzed information about threats that informs defense
+      - A raw unfiltered dump of every log the network ever produced
+      - A list of the company's own unpatched systems
+      - A test that simulates an attack on the company
+    correct: 0
+    why: CTI is collected and analyzed information about adversaries, their tactics and indicators, used to anticipate and defend against relevant threats.
+    why_opt:
+      - Correct - CTI is analyzed threat information guiding defense.
+      - An unprocessed log dump is raw data, not intelligence.
+      - This is vulnerability data about yourself.
+      - This is a penetration test or a red team exercise.
+
+  - id: c5-018
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: What is the main purpose of a threat framework such as a kill chain or ATT&CK-style model?
+    options:
+      - To describe attacker tactics so defenders can map coverage
+      - To tell the police which group carried out an attack
+      - To rate the severity of each software flaw from 0 to 10
+      - To list the legal duties that follow after a data breach
+    correct: 0
+    why: Threat frameworks catalog the stages and techniques attackers use, giving defenders a common language to assess detection coverage and plan improvements.
+    why_opt:
+      - Correct - such frameworks map attacker tactics for defenders.
+      - Attribution needs evidence beyond a framework.
+      - This is what CVSS does.
+      - These come from laws and contracts.
+
+  # ---- 5.3 Incident response ----
+  - id: c5-019
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: What is the main purpose of an Incident Response Plan (IRP)?
+    options:
+      - To define roles and steps for handling an incident
+      - To describe how to rebuild a destroyed data center
+      - To list the insurance coverage for each type of loss
+      - To replace the need for backups and security monitoring
+    correct: 0
+    why: An IRP sets out who does what and how during an incident, so the team responds quickly and consistently instead of improvising under pressure.
+    why_opt:
+      - Correct - an IRP predefines roles and steps for incidents.
+      - This is disaster recovery.
+      - This is found in the insurance contract.
+      - An IRP works alongside backups and monitoring, not instead.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: c5-020
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: During incident response, what does "containment" aim to do?
+    options:
+      - Stop the incident from spreading to other systems
+      - Remove the malware and the flaw that it used to get in
+      - Return the repaired systems to production
+      - Find out what happened and write the report
+    correct: 0
+    why: Containment limits the damage by isolating affected systems or accounts so the incident cannot spread while responders work toward eradication and recovery.
+    why_opt:
+      - Correct - containment stops the incident spreading further.
+      - This is eradication.
+      - This is recovery.
+      - This is analysis and post-incident work.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: c5-021
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: What is the value of a tabletop exercise?
+    options:
+      - The team walks through a scenario to test the plan safely
+      - It launches a real attack against the live production network
+      - It measures how quickly the backups can be restored
+      - It replaces the written incident response plan completely
+    correct: 0
+    why: A tabletop exercise is a discussion-based walkthrough of a scenario that reveals gaps in the plan, roles and communication without touching production.
+    why_opt:
+      - Correct - a tabletop safely rehearses the plan in discussion.
+      - A tabletop is discussion-based, not a live attack.
+      - This needs a technical recovery test.
+      - An exercise validates the plan; it does not replace it.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: c5-022
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: Why is a post-incident "lessons learned" review important?
+    options:
+      - It improves defenses and the plan for next time
+      - It is only used to decide which employee to blame and fire
+      - It is the moment when the malware is finally removed
+      - It proves to customers that no data was lost
+    correct: 0
+    why: The review captures what worked and what failed, feeding fixes back into controls and the plan; it is about improvement, not blame.
+    why_opt:
+      - Correct - the review feeds improvements back into defenses.
+      - A blameless review seeks improvement, not someone to fire.
+      - Removal happens earlier, during eradication.
+      - A review looks for the facts, whatever they are.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: c5-023
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: Why should responders preserve logs and evidence during an incident?
+    options:
+      - To support investigation and any later legal action
+      - To restore the affected servers more quickly
+      - To show customers proof that they were not affected
+      - To teach the antivirus to block the same malware
+    correct: 0
+    why: Preserved, unaltered evidence lets investigators understand the attack and supports legal or regulatory follow-up; destroying it hampers both.
+    why_opt:
+      - Correct - evidence supports investigation and legal needs.
+      - Backups restore servers, while evidence explains the incident.
+      - Evidence stays confidential during an investigation.
+      - This may follow later, but it is not the main reason.
+
+  # ---- 5.4 Asset protection ----
+  - id: c5-024
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: Why is running End-Of-Life (EOL) software a security risk?
+    options:
+      - It no longer receives security patches for new flaws
+      - It can no longer be installed on new computers
+      - It loses its license on the day that support ends
+      - It stops working as soon as the vendor ends support
+    correct: 0
+    why: Once software reaches end of life the vendor stops issuing security updates, so newly found vulnerabilities stay unpatched and exploitable.
+    why_opt:
+      - Correct - EOL software stops getting security patches.
+      - It often can, which is part of the problem.
+      - The license usually stays valid.
+      - It keeps running, but without fixes.
+
+  - id: c5-025
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: What is the purpose of configuration management?
+    options:
+      - To keep systems in a known, consistent and secure state
+      - To let every user change settings without any record
+      - To give each department its own choice of server settings
+      - To replace the hardware every three years
+    correct: 0
+    why: Configuration management defines and maintains approved, documented settings, so systems stay consistent and drift (including insecure drift) is caught.
+    why_opt:
+      - Correct - it keeps systems in a known, secure baseline.
+      - Uncontrolled changes are what configuration management prevents.
+      - Uncontrolled variety makes systems harder to secure.
+      - This is lifecycle planning.
+
+  - id: c5-026
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: Why is a change management process important for security?
+    options:
+      - Reviewed changes are less likely to introduce new weaknesses
+      - It lets anyone push changes to production without any review
+      - It guarantees that no change will ever need to be undone
+      - It removes the need to test changes before they go live
+    correct: 0
+    why: Change management requires changes to be reviewed, approved, tested and documented, reducing the chance a hasty change opens a security hole or outage.
+    why_opt:
+      - Correct - reviewed changes introduce fewer new weaknesses.
+      - Unreviewed production pushes are what the process prevents.
+      - No process can guarantee a change never needs rollback.
+      - Change management adds testing rather than removing it.
+
+  - id: c5-027
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: What does asset lifecycle management track?
+    options:
+      - An asset from acquisition through use to secure disposal
+      - Only the purchase price of each device
+      - The number of attacks that were blocked on each single asset
+      - The warranty terms offered by each supplier
+    correct: 0
+    why: Lifecycle management follows each asset from purchase and deployment through maintenance to retirement and secure disposal, so nothing is lost or left unmanaged.
+    why_opt:
+      - Correct - it tracks an asset from acquisition to disposal.
+      - Cost is one detail, not the whole life of the asset.
+      - This is security monitoring.
+      - Warranty is only one detail of the record.
+
+  - id: c5-028
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: Why keep an accurate inventory of hardware and software assets?
+    options:
+      - You cannot protect or patch what you do not know you have
+      - It lets the company negotiate a lower price for its insurance
+      - It replaces the need for regular vulnerability scans
+      - It stops employees from installing new software
+    correct: 0
+    why: An accurate inventory is the foundation of security; unknown or forgotten assets (shadow IT, EOL devices) go unpatched and unmonitored.
+    why_opt:
+      - Correct - unknown assets cannot be protected or patched.
+      - This may happen, but it is not the security reason.
+      - Scans and inventory support each other.
+      - An inventory records, it does not block.
+
+  # ---- 5.5 Security testing ----
+  - id: c5-029
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: In security testing, what does the "red team" do?
+    options:
+      - Simulates realistic attacks to test the defenses
+      - Checks that the company meets legal requirements
+      - Writes the company's security policies
+      - Monitors alerts and responds to incidents
+    correct: 0
+    why: The red team plays the adversary, emulating real attack techniques to find weaknesses, while the blue team defends and detects.
+    why_opt:
+      - Correct - the red team emulates attackers to test defenses.
+      - This is a compliance audit.
+      - This is a governance task.
+      - This describes the blue team.
+
+  - id: c5-030
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: What does the "blue team" do in security testing?
+    options:
+      - Defends systems and detects or responds to attacks
+      - Breaks into systems to demonstrate their weaknesses
+      - Decides how much risk the company is willing to accept
+      - Reviews the source code written by the developers
+    correct: 0
+    why: The blue team is the defensive side, doing monitoring, detection, response and hardening, in contrast to the offensive red team.
+    why_opt:
+      - Correct - the blue team defends, detects and responds.
+      - Breaking in to show weaknesses is the red team's role.
+      - This is a leadership decision.
+      - This is a code review, part of application security.
+
+  - id: c5-031
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: What characterizes a "purple team" approach?
+    options:
+      - Red and blue teams collaborate to improve detection
+      - An external team tests without telling anyone inside
+      - The blue team attacks while the red team defends
+      - One person performs every security role alone
+    correct: 0
+    why: Purple teaming has the offensive (red) and defensive (blue) sides work together, so each attack technique directly drives a detection or control improvement.
+    why_opt:
+      - Correct - purple means red and blue collaborating directly.
+      - This is an unannounced red team exercise.
+      - Swapping roles is not the idea.
+      - Purple teaming is about cooperation.
+
+  - id: c5-032
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: What does a vulnerability scan do?
+    options:
+      - Checks systems for known weaknesses and misconfigurations
+      - Guarantees that a system has absolutely no weaknesses left
+      - Permanently fixes every flaw that it happens to find
+      - Exploits each flaw to show how far an attacker could go
+    correct: 0
+    why: A vulnerability scanner compares systems against a database of known issues and flags them; it finds problems but does not fix them or prove perfection.
+    why_opt:
+      - Correct - a scan identifies known weaknesses to be fixed.
+      - A scan finds issues; it cannot guarantee none remain.
+      - A scanner reports flaws; remediation is a separate step.
+      - This is penetration testing.
+    refs: [deck:nmap-basics, concept:net.nmap.version]
+
+  - id: c5-033
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: How does static application testing (SAST) differ from dynamic testing (DAST)?
+    options:
+      - SAST examines source code; DAST tests the running application
+      - SAST tests the running application; DAST examines source code
+      - SAST is done by attackers; DAST is done by developers
+      - SAST looks at networks; DAST looks at applications
+    correct: 0
+    why: Static testing analyzes source or binaries without running them; dynamic testing exercises the live application to find flaws that appear at runtime.
+    why_opt:
+      - Correct - SAST reads code, DAST tests the running app.
+      - This swaps the two definitions.
+      - Both are used by defenders.
+      - Both look at applications.
+
+  - id: c5-034
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: What is the goal of threat modeling during design?
+    options:
+      - To find likely threats early so the design can address them
+      - To exploit the finished product shortly before it is released
+      - To find out who attacked the company last year
+      - To measure how fast the application answers under load
+    correct: 0
+    why: Threat modeling systematically identifies potential threats and weaknesses in a design so they can be mitigated before code ships, when fixes are cheapest.
+    why_opt:
+      - Correct - threat modeling finds threats early in design.
+      - This is penetration testing.
+      - This is attribution.
+      - This is performance testing.
+
+  - id: c5-035
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: A tester tries to enter a building by tailgating and impersonating staff. Which kind of test is this?
+    options:
+      - A physical penetration test
+      - A wireless penetration test
+      - A vulnerability scan
+      - A tabletop exercise
+    correct: 0
+    why: Physical penetration testing probes physical and human defenses (tailgating, impersonation, phishing on-site) to see whether an attacker could gain physical access.
+    why_opt:
+      - Correct - testing physical entry is a physical pen test.
+      - This targets Wi-Fi networks.
+      - This is an automated check of systems.
+      - This is a discussion, with no real action.
+
+  - id: c5-036
+    domain: "5.0"
+    objective: "5.1"
+    type: multi
+    prompt: Which TWO protect data while it travels across a network? (Choose TWO.)
+    options:
+      - TLS between a browser and a website
+      - An IPsec VPN between two offices
+      - Full disk encryption on a laptop
+      - Access permissions on a shared folder
+    correct: [0, 1]
+    why: Data in transit needs encryption on the connection. Disk encryption and permissions protect data where it is stored.
+    why_opt:
+      - Correct - TLS encrypts the connection.
+      - Correct - IPsec encrypts the packets on their way.
+      - This protects data at rest.
+      - These control access to stored data.
+    refs: [deck:crypto-basi]
+
+  - id: c5-037
+    domain: "5.0"
+    objective: "5.3"
+    type: multi
+    prompt: Which TWO are sound actions during incident response? (Choose TWO.)
+    options:
+      - Contain affected systems to stop the spread
+      - Preserve logs and evidence for investigation
+      - Restore all systems before finding the cause
+      - Tell the attacker that they were detected
+    correct: [0, 1]
+    why: Containment and evidence come first. Restoring too early or alerting the attacker makes the incident harder to control.
+    why_opt:
+      - Correct - containment limits the damage.
+      - Correct - preserved evidence supports investigation.
+      - The attacker could return through the same path.
+      - This gives them time to hide or cause damage.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: c5-038
+    domain: "5.0"
+    objective: "5.5"
+    type: multi
+    prompt: Which TWO activities help to find security flaws before software is released? (Choose TWO.)
+    options:
+      - Code review by a second developer
+      - Automated security tests at each build
+      - A bug bounty on the live product
+      - Alerts from the production servers
+    correct: [0, 1]
+    why: Fixing flaws early is cheaper and safer. Bug bounties and monitoring remain useful, but they work on software that is already in use.
+    why_opt:
+      - Correct - Another person notices mistakes that the author missed.
+      - Correct - Flaws are caught as soon as they are added.
+      - This is useful, but it starts after release.
+      - These reveal problems after release.
+
+  - id: c5-039
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: Two users chose the same password, yet their stored hashes are different. What explains this?
+    options:
+      - A unique salt was added to each password
+      - The hash function gives random results
+      - One of the hashes has been corrupted
+      - The passwords are stored encrypted
+    correct: 0
+    why: A salt is random data stored with each hash. It defeats precomputed tables and hides the fact that two users share a password.
+    why_opt:
+      - Correct - The salt changes the input, so the hash changes.
+      - Hash functions always give the same output for the same input.
+      - Nothing suggests damage, this is expected.
+      - Encryption is reversible and is not hashing.
+    refs: [deck:hashes, concept:linux.hash.salt]
+
+  - id: c5-040
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: Anna digitally signs a document. Which key does the recipient use to verify the signature?
+    options:
+      - Anna's public key
+      - Anna's private key
+      - The recipient's private key
+      - A secret key they both share
+    correct: 0
+    why: Signing uses the sender's private key and verifying uses the sender's public key. Encryption for confidentiality uses the recipient's keys instead.
+    why_opt:
+      - Correct - Anyone can use it to check what her private key signed.
+      - Only Anna has it, and she uses it to sign.
+      - This decrypts messages sent to the recipient.
+      - A shared key could not prove which one of them signed.
+    refs: [deck:crypto-basi, concept:net.crypto.asymmetric]
+
+  - id: c5-041
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: A record is being edited in an application's memory. Which state is the data in?
+    options:
+      - In use
+      - At rest
+      - In transit
+      - Archived
+    correct: 0
+    why: Data in use is the hardest state to protect, because it is usually decrypted. Access control and screen locks matter here.
+    why_opt:
+      - Correct - It is being processed, normally unencrypted.
+      - This is data stored on a disk or tape.
+      - This is data moving across a network.
+      - This is a kind of storage, so data at rest.
+
+  - id: c5-042
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: Which method makes data on a self-encrypting SSD unreadable in seconds before reuse?
+    options:
+      - Destroying its encryption key
+      - Degaussing it with a strong magnet
+      - Emptying the recycle bin
+      - Doing a quick format
+    correct: 0
+    why: This is cryptographic erasure. Degaussing works on magnetic media only, and overwriting an SSD can miss hidden areas.
+    why_opt:
+      - Correct - Without the key the remaining data is useless.
+      - SSDs are not magnetic, so this has no effect.
+      - The data stays on the drive.
+      - This removes the index, not the data.
+
+  - id: c5-043
+    domain: "5.0"
+    objective: "5.1"
+    type: single
+    prompt: A company keeps customer records for ten years, although the law asks for two. What is the main downside?
+    options:
+      - More data is exposed if a breach occurs
+      - Older data cannot be encrypted
+      - The records lose their integrity
+      - The data can no longer serve as evidence
+    correct: 0
+    why: A retention schedule keeps data as long as needed and no longer. What has been securely destroyed cannot leak.
+    why_opt:
+      - Correct - Old records add risk without adding value.
+      - Age does not prevent encryption.
+      - Keeping data does not alter it.
+      - Age alone does not prevent this.
+
+  - id: c5-044
+    domain: "5.0"
+    objective: "5.2"
+    type: single
+    prompt: An alert fires for an attack, but analysts find it was a normal backup job. What was the alert?
+    options:
+      - A false positive
+      - A false negative
+      - A true positive
+      - A true negative
+    correct: 0
+    why: Too many false positives tire analysts and hide real attacks, so rules are tuned. False negatives are the ones nobody sees.
+    why_opt:
+      - Correct - It reported a problem that did not exist.
+      - This is a real attack that raised no alert.
+      - This is a real attack correctly reported.
+      - This is normal activity that raised no alert.
+
+  - id: c5-045
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: A server's settings no longer match the approved secure baseline after months of small fixes. What is this called?
+    options:
+      - Configuration drift
+      - Privilege creep
+      - Patch rollback
+      - Data remanence
+    correct: 0
+    why: Regular comparison with the baseline reveals drift. Automated configuration tools can restore the approved state.
+    why_opt:
+      - Correct - Small undocumented changes add up over time.
+      - This concerns user rights, not settings.
+      - This is the deliberate removal of an update.
+      - This is data left behind on media.
+
+  - id: c5-046
+    domain: "5.0"
+    objective: "5.4"
+    type: single
+    prompt: What should be prepared before installing an urgent patch on a critical server?
+    options:
+      - A way to roll back if it fails
+      - A public announcement of the flaw
+      - A risk assessment of the whole company
+      - A new contract with the software vendor
+    correct: 0
+    why: Even emergency changes need a quick test and a rollback plan, such as a snapshot. The normal paperwork can follow shortly after.
+    why_opt:
+      - Correct - A bad patch can cause an outage of its own.
+      - This would help attackers.
+      - This takes too long for an urgent patch.
+      - Installing a patch does not need this.
+
+  - id: c5-047
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: Malware is confirmed on one laptop. In which order should the team act?
+    options:
+      - Contain, eradicate, recover
+      - Recover, contain, eradicate
+      - Eradicate, recover, contain
+      - Contain, recover, eradicate
+    correct: 0
+    why: Preparation and detection come before these steps, and lessons learned come after. Skipping containment lets the incident grow.
+    why_opt:
+      - Correct - Stop the spread, remove the cause, then restore.
+      - Restoring first could reinfect the system.
+      - Without containment it spreads meanwhile.
+      - Restoring before removal leaves the cause in place.
+
+  - id: c5-048
+    domain: "5.0"
+    objective: "5.3"
+    type: single
+    prompt: What records who handled a piece of evidence, when, and why?
+    options:
+      - The chain of custody
+      - The incident severity matrix
+      - The recovery plan
+      - The asset inventory
+    correct: 0
+    why: If there is a gap in custody, someone can argue the evidence was altered. Every transfer is therefore written down.
+    why_opt:
+      - Correct - It shows the evidence was controlled at all times.
+      - This ranks how serious an incident is.
+      - This describes how to restore services.
+      - This lists what the organization owns.
+
+  - id: c5-049
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: What must be in place before a penetration test starts?
+    options:
+      - Written permission that defines the scope
+      - The report of a recent vulnerability scan
+      - An approved budget for fixing the findings
+      - A message to all employees about the test
+    correct: 0
+    why: Authorization makes the test legal, and scope says what may be touched, when and how. A vulnerability scan by an outsider needs permission too.
+    why_opt:
+      - Correct - Without it, the test may be a crime.
+      - It can help, but it gives no permission.
+      - This is useful later, but not needed to start.
+      - Staff are often not told, to keep the test realistic.
+
+  - id: c5-050
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: A tester sends huge amounts of random input to a program to see if it crashes. What is this technique?
+    options:
+      - Fuzzing
+      - Code review
+      - Regression testing
+      - Threat modeling
+    correct: 0
+    why: Fuzzing finds crashes that can hide security flaws such as buffer overflows. It needs no knowledge of the source code.
+    why_opt:
+      - Correct - Unexpected input reveals handling errors.
+      - This means reading the source code.
+      - This checks that old features still work.
+      - This is done at design time, on paper.
+
+  - id: c5-051
+    domain: "5.0"
+    objective: "5.5"
+    type: single
+    prompt: Testers receive the source code, network diagrams and user accounts before starting. Which kind of test is this?
+    options:
+      - Known environment (white box)
+      - Unknown environment (black box)
+      - Partially known environment (gray box)
+      - Blind test of the defenders
+    correct: 0
+    why: Full knowledge allows deeper coverage in less time. An unknown environment test is closer to what an outside attacker experiences.
+    why_opt:
+      - Correct - They have full information.
+      - They would start with almost nothing.
+      - They would have only some information.
+      - This is about what the defenders know.

@@ -1,0 +1,31 @@
+# CompTIA CySA+ CS0-004 (V4, launched 2026-06-23). Original practice questions written for
+# the academy and mapped to the public domain names and objective codes; no real exam item
+# is reproduced. English only, like the real exam.
+id: cysa
+code: CS0-004
+name: CompTIA CySA+
+vendor: CompTIA
+kind: theory
+order: 4
+summary:
+  it: "Analista di cybersecurity: operazioni di sicurezza, gestione delle vulnerabilita, risposta agli incidenti e reporting. Domande originali mappate sugli obiettivi ufficiali CS0-004."
+  en: "The cybersecurity analyst certification: security operations, vulnerability management, incident response and reporting. Original questions mapped to the official CS0-004 objectives."
+practice_size: 10
+simulation:
+  questions: 85
+  minutes: 165
+  ready_pct: 80
+  ready_domain_pct: 70
+  score_note:
+    it: "Non e il punteggio ufficiale: l'esame vero usa una scala da 100 a 900 (si passa con 750) e CompTIA non pubblica come converte le risposte in punti. Qui vedi la percentuale di risposte giuste."
+    en: "Not the official score: the real exam uses a 100-900 scale (750 to pass) and CompTIA does not publish how answers are converted. Here you see the percentage of correct answers."
+links:
+  - label: { it: "Pagina della certificazione (V4)", en: "Certification page (V4)" }
+    url: https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/
+  - label: { it: "CySA+ (CompTIA)", en: "CySA+ (CompTIA)" }
+    url: https://www.comptia.org/en-us/certifications/cybersecurity-analyst/
+domains:
+  - { id: "1.0", name: "Security Operations", weight: 34 }
+  - { id: "2.0", name: "Vulnerability Management", weight: 26 }
+  - { id: "3.0", name: "Incident Response and Management", weight: 24 }
+  - { id: "4.0", name: "Reporting and Communication", weight: 16 }

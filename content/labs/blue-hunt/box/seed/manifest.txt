@@ -1,0 +1,7 @@
+# REPERTO - caso INC-2026-1207: contenuto preparato per l'esfiltrazione (staging).
+# Elenco dei dati che l'attaccante aveva raccolto in questa cartella nascosta
+# prima di inviarli sul canale C2. EVIDENCE ONLY / solo prova.
+shop-db.tgz      # dump completo del database clienti (/var/lib/shopdb)
+shadow.copy      # copia di /etc/shadow (hash delle password locali)
+app.env          # variabili d'ambiente dell'app (chiavi API, credenziali DB)
+stage.dat        # nota del reperto / token di staging

@@ -1,0 +1,113 @@
+id: nmap
+order: 10
+area: network
+level: base
+minutes: 8
+title: {it: "nmap in pratica", en: "nmap in practice"}
+summary:
+  it: "Trovare host, porte e servizi: le opzioni che servono davvero, come leggere l'output e come non perdere niente."
+  en: "Finding hosts, ports and services: the options that really matter, how to read the output and how not to miss anything."
+body:
+  it: |
+    ## Il flusso standard
+    ```
+    nmap -sn 10.66.12.0/24                 # 1. host discovery: chi è vivo?
+    nmap 10.66.12.23                       # 2. le 1000 porte TCP più comuni
+    nmap -p- 10.66.12.23                   # 3. TUTTE le 65535 porte TCP
+    nmap -sV -sC -p 22,80,47001 10.66.12.23 # 4. versioni e script sulle porte trovate
+    ```
+    Il punto 3 è quello che i principianti saltano: un servizio su una porta insolita (es. 47001) non
+    compare mai nella scansione di default.
+
+    ## Le opzioni da ricordare
+    | Opzione | Cosa fa |
+    |---|---|
+    | `-sn` | solo scoperta degli host, nessuna porta |
+    | `-p-` | tutte le porte TCP (1-65535) |
+    | `-p 21,22,80` | solo le porte indicate |
+    | `--top-ports 200` | le 200 porte più comuni |
+    | `-sV` | chiede a ogni porta che software e versione è |
+    | `-sC` | lancia gli script di base (titoli web, FTP anonimo, SMB…) |
+    | `-sU` | porte **UDP** (lento: usalo con `--top-ports 20`) |
+    | `-T4` | più veloce (in una rete reale è più rumoroso) |
+    | `-oN file.txt` | salva l'output in un file leggibile |
+    | `-Pn` | considera l'host vivo anche se non risponde al ping |
+
+    ## Leggere l'output
+    ```
+    PORT      STATE  SERVICE VERSION
+    22/tcp    open   ssh     OpenSSH 9.2p1 Debian
+    80/tcp    open   http    Python http.server 3.13
+    47001/tcp open   unknown
+    ```
+    - **open**: c'è un servizio in ascolto. **closed**: l'host risponde ma lì non c'è niente.
+      **filtered**: un firewall blocca, non si sa.
+    - `unknown` o un `?` nel servizio: nmap non l'ha riconosciuto. Collegati a mano e guarda cosa dice:
+      ```
+      nc 10.66.12.23 47001
+      ```
+
+    ## Gli script NSE
+    nmap ha centinaia di script per servizio: `ls /usr/share/nmap/scripts | grep smb`.
+    ```
+    nmap --script ftp-anon -p 21 10.66.13.10
+    nmap --script "http-enum,http-headers" -p 80 10.66.14.10
+    ```
+
+    ## Errori tipici
+    - Fermarsi alle 1000 porte di default.
+    - Non salvare l'output e doverlo rifare.
+    - Fidarsi ciecamente della versione: `-sV` a volte sbaglia. Conferma con il banner o con il servizio stesso.
+    - Scansioni aggressive in una rete reale: fanno scattare gli allarmi. Prima veloce e mirata, poi a fondo
+      solo dove serve.
+  en: |
+    ## The standard flow
+    ```
+    nmap -sn 10.66.12.0/24                 # 1. host discovery: who is alive?
+    nmap 10.66.12.23                       # 2. the 1000 most common TCP ports
+    nmap -p- 10.66.12.23                   # 3. ALL 65535 TCP ports
+    nmap -sV -sC -p 22,80,47001 10.66.12.23 # 4. versions and scripts on the ports found
+    ```
+    Step 3 is the one beginners skip: a service on an unusual port (e.g. 47001) never shows up in the
+    default scan.
+
+    ## Options worth remembering
+    | Option | What it does |
+    |---|---|
+    | `-sn` | host discovery only, no ports |
+    | `-p-` | all TCP ports (1-65535) |
+    | `-p 21,22,80` | only those ports |
+    | `--top-ports 200` | the 200 most common ports |
+    | `-sV` | asks each port which software and version it runs |
+    | `-sC` | runs the default scripts (web titles, anonymous FTP, SMB…) |
+    | `-sU` | **UDP** ports (slow: use it with `--top-ports 20`) |
+    | `-T4` | faster (noisier on a real network) |
+    | `-oN file.txt` | saves readable output to a file |
+    | `-Pn` | treat the host as alive even if it ignores ping |
+
+    ## Reading the output
+    ```
+    PORT      STATE  SERVICE VERSION
+    22/tcp    open   ssh     OpenSSH 9.2p1 Debian
+    80/tcp    open   http    Python http.server 3.13
+    47001/tcp open   unknown
+    ```
+    - **open**: a service is listening. **closed**: the host answers but nothing is there.
+      **filtered**: a firewall blocks it, no way to tell.
+    - `unknown` or a `?` in the service: nmap did not recognise it. Connect by hand and see what it says:
+      ```
+      nc 10.66.12.23 47001
+      ```
+
+    ## NSE scripts
+    nmap ships hundreds of scripts per service: `ls /usr/share/nmap/scripts | grep smb`.
+    ```
+    nmap --script ftp-anon -p 21 10.66.13.10
+    nmap --script "http-enum,http-headers" -p 80 10.66.14.10
+    ```
+
+    ## Common mistakes
+    - Stopping at the default 1000 ports.
+    - Not saving output and having to run it again.
+    - Trusting the version blindly: `-sV` is sometimes wrong. Confirm with the banner or the service.
+    - Aggressive scans on a real network: they trigger alarms. Fast and targeted first, deep only where needed.

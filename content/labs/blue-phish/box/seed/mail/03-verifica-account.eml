@@ -1,0 +1,47 @@
+Return-Path: <bounce@secure-mail-recovery.example>
+Received: from unknown (HELO mail.micr0soft-secure.example) (203.0.113.14)
+	by mailsec.delfino-logistica.example (Postfix) with ESMTP id 66F00BAD
+	for <m.rossi@delfino-logistica.example>; Tue, 15 Dec 2026 03:11:47 +0100 (CET)
+Received-SPF: fail (mailsec.delfino-logistica.example: domain of micr0soft-secure.example does not designate 203.0.113.14 as permitted sender)
+Authentication-Results: mailsec.delfino-logistica.example; dkim=none; spf=fail; dmarc=fail
+From: IT Support <support@micr0soft-secure.example>
+To: m.rossi@delfino-logistica.example
+Reply-To: it-helpdesk@secure-mail-recovery.example
+Subject: [URGENTE] Verifica richiesta: il tuo account Microsoft 365 sara' disattivato
+Date: Tue, 15 Dec 2026 03:11:40 +0100
+Message-ID: <reset-8f3a1c9e2b@micr0soft-secure.example>
+X-Mailer: PHPMailer 6.1
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==BOUNDARY_PH1SH=="
+
+--==BOUNDARY_PH1SH==
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>Gentile utente,</p>
+<p>abbiamo rilevato un accesso sospetto al tuo profilo. Il tuo account
+<b>Microsoft 365</b> sara' <b>disattivato entro 24 ore</b> se non confermi
+immediatamente le tue credenziali di accesso.</p>
+<p><a href="http://account-verify-login.example/reset?token=8f3a1c9e2b">
+Clicca qui per verificare subito il tuo account</a></p>
+<p>In allegato trovi la fattura scaduta collegata al tuo abbonamento: aprila per
+i dettagli.</p>
+<p>Cordiali saluti,<br>Supporto IT - Microsoft 365</p>
+</body></html>
+
+--==BOUNDARY_PH1SH==
+Content-Type: text/html; name="Fattura_scaduta.html"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Fattura_scaduta.html"
+
+PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9Iml0Ij4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0
+Zi04Ij4KPG1ldGEgaHR0cC1lcXVpdj0icmVmcmVzaCIgY29udGVudD0iMDsgdXJsPWh0dHA6Ly9j
+ZG4tdXBkYXRlLWNoZWNrLmV4YW1wbGUvd2luL3VwZGF0ZS5odGEiPgo8dGl0bGU+RmF0dHVyYSBz
+Y2FkdXRhPC90aXRsZT4KPC9oZWFkPgo8Ym9keT4KPHA+UHJlcGFyYXppb25lIGRlbCBkb2N1bWVu
+dG8gaW4gY29yc28uIEF0dGVuZGVyZS4uLjwvcD4KPHNjcmlwdD4KLy8gc2NhcmljYSBlZCBlc2Vn
+dWUgaWwgc2Vjb25kbyBzdGFkaW8gZGFsIHNlcnZlciBkaSBjb21hbmRvIGUgY29udHJvbGxvIChD
+MikKd2luZG93LmxvY2F0aW9uLmhyZWYgPSAiaHR0cDovL2Nkbi11cGRhdGUtY2hlY2suZXhhbXBs
+ZS93aW4vdXBkYXRlLmh0YSI7Cjwvc2NyaXB0Pgo8L2JvZHk+CjwvaHRtbD4K
+
+--==BOUNDARY_PH1SH==--

@@ -1,0 +1,156 @@
+id: sfida-firewall
+kind: challenge
+area: network
+level: medio
+order: 36
+minutes: 6
+title: {it: "Sfida · Regole del firewall", en: "Challenge · Firewall rules"}
+summary:
+  it: "Leggi le regole di ufw su un server Linux e trova le porte esposte per errore, l'ordine sbagliato e la politica di default pericolosa."
+  en: "Read the ufw rules on a Linux server and find ports exposed by mistake, the wrong order and the dangerous default policy."
+
+slides:
+  - type: scenario
+    title: {it: "Prima di andare online", en: "Before going live"}
+    text:
+      it: "Un amministratore ha configurato in fretta il firewall del nuovo server web della Ditta Verardi. Prima della messa online, controlli tu le regole."
+      en: "An admin hastily configured the firewall on Ditta Verardi's new web server. Before it goes live, you check the rules."
+
+  - type: concept
+    title: {it: "Come ragiona ufw", en: "How ufw thinks"}
+    text:
+      it: "Le regole si leggono dall'alto e vince la prima che corrisponde. Se nessuna corrisponde, decide la politica di default: per il traffico in entrata la scelta sicura è deny."
+      en: "Rules are read top-down and the first match wins. If none matches, the default policy decides: for incoming traffic the safe choice is deny."
+
+quiz:
+  - id: exposed-db
+    kind: output
+    prompt: {it: "Il server ospita solo un sito web. Quale regola è un errore grave?", en: "The server only hosts a website. Which rule is a serious mistake?"}
+    output: |
+      To          Action  From
+      22/tcp      ALLOW   192.168.1.0/24
+      80,443/tcp  ALLOW   Anywhere
+      3306/tcp    ALLOW   Anywhere
+    options:
+      - {it: "22/tcp dalla rete 192.168.1.0/24", en: "22/tcp from 192.168.1.0/24"}
+      - {it: "80,443/tcp da ovunque", en: "80,443/tcp from anywhere"}
+      - {it: "3306/tcp da ovunque", en: "3306/tcp from anywhere"}
+      - {it: "Nessuna, sono tutte corrette", en: "None, they're all fine"}
+      - {it: "Tutte e tre", en: "All three"}
+    correct: 2
+    why: {it: "3306 è MySQL: il database non deve essere raggiungibile da Internet, solo dall'applicazione (localhost) o da IP precisi. 80 e 443 aperti sono normali per un sito; SSH è già ristretto alla rete interna.", en: "3306 is MySQL: the database must not be reachable from the Internet, only from the app (localhost) or specific IPs. Open 80 and 443 are normal for a website; SSH is already limited to the internal network."}
+    why_opt:
+      - {it: "SSH limitato alla rete interna è una buona pratica.", en: "SSH limited to the internal network is good practice."}
+      - {it: "Un sito web deve essere raggiungibile su 80 e 443.", en: "A website must be reachable on 80 and 443."}
+      - {it: "Giusto: il database è esposto a tutto Internet.", en: "Correct: the database is exposed to the whole Internet."}
+      - {it: "La regola su 3306 espone il database.", en: "The 3306 rule exposes the database."}
+      - {it: "Due regole su tre sono corrette.", en: "Two rules out of three are fine."}
+
+  - id: default-policy
+    kind: output
+    prompt: {it: "Questa è la politica di default. Perché è pericolosa?", en: "This is the default policy. Why is it dangerous?"}
+    output: |
+      Default: allow (incoming), allow (outgoing)
+    options:
+      - {it: "Tutto ciò che non è vietato entra: ogni nuovo servizio è esposto", en: "Anything not denied gets in: every new service is exposed"}
+      - {it: "Non lo è: è la scelta standard", en: "It isn't: it's the standard choice"}
+      - {it: "Blocca la navigazione in uscita", en: "It blocks outgoing browsing"}
+      - {it: "Impedisce gli aggiornamenti", en: "It prevents updates"}
+      - {it: "Disattiva SSH", en: "It disables SSH"}
+    correct: 0
+    why: {it: "Con allow in entrata, ogni servizio avviato su una nuova porta è subito raggiungibile, anche per sbaglio. La base giusta è ufw default deny incoming, poi si apre solo ciò che serve.", en: "With allow on incoming, any service started on a new port is reachable at once, even by mistake. The right base is ufw default deny incoming, then open only what's needed."}
+    why_opt:
+      - {it: "Giusto: con allow, la protezione dipende dal non dimenticare nulla.", en: "Correct: with allow, protection depends on forgetting nothing."}
+      - {it: "Il default sicuro per l'entrata è deny.", en: "The safe default for incoming is deny."}
+      - {it: "In uscita è permesso: la navigazione funziona.", en: "Outgoing is allowed: browsing works."}
+      - {it: "Gli aggiornamenti usano il traffico in uscita, consentito.", en: "Updates use outgoing traffic, which is allowed."}
+      - {it: "SSH resta raggiungibile, anzi lo è da tutti.", en: "SSH stays reachable, from everyone in fact."}
+
+  - id: rule-order
+    kind: output
+    prompt: {it: "Vuoi bloccare l'IP che fa brute force su SSH. Perché queste regole non funzionano?", en: "You want to block the IP brute-forcing SSH. Why don't these rules work?"}
+    output: |
+      [1] 22/tcp  ALLOW IN  Anywhere
+      [2] 22/tcp  DENY IN   203.0.113.9
+    options:
+      - {it: "Funzionano benissimo", en: "They work perfectly"}
+      - {it: "DENY non esiste in ufw", en: "DENY doesn't exist in ufw"}
+      - {it: "Gli IP non si possono bloccare", en: "IPs can't be blocked"}
+      - {it: "La regola 1 accetta tutti prima che si arrivi alla 2", en: "Rule 1 accepts everyone before rule 2 is reached"}
+      - {it: "Serve riavviare il server", en: "The server needs a reboot"}
+    correct: 3
+    why: {it: "Vince la prima regola che corrisponde: la 1 accetta SSH da chiunque, 203.0.113.9 compreso, quindi la 2 non viene mai valutata. Il blocco va messo sopra.", en: "The first matching rule wins: rule 1 accepts SSH from anyone, 203.0.113.9 included, so rule 2 is never evaluated. The block must go above it."}
+    why_opt:
+      - {it: "L'IP passa comunque grazie alla regola 1.", en: "The IP still gets through thanks to rule 1."}
+      - {it: "DENY esiste: il problema è la posizione.", en: "DENY exists: the problem is its position."}
+      - {it: "Si possono bloccare, ma nella posizione giusta.", en: "They can be blocked, in the right position."}
+      - {it: "Giusto: l'ordine conta, vince la prima corrispondenza.", en: "Correct: order matters, the first match wins."}
+      - {it: "ufw applica le regole subito, senza riavvio.", en: "ufw applies rules at once, no reboot."}
+
+  - id: insert-rule
+    kind: command
+    prompt: {it: "Come metti il blocco in cima alla lista?", en: "How do you put the block at the top of the list?"}
+    options:
+      - {it: "ufw deny from 203.0.113.9", en: "ufw deny from 203.0.113.9"}
+      - {it: "ufw insert 1 deny from 203.0.113.9", en: "ufw insert 1 deny from 203.0.113.9"}
+      - {it: "ufw delete 203.0.113.9", en: "ufw delete 203.0.113.9"}
+      - {it: "ufw disable", en: "ufw disable"}
+      - {it: "ufw reset", en: "ufw reset"}
+    correct: 1
+    why: {it: "ufw insert 1 mette la regola in posizione 1, prima dell'ALLOW. Un semplice ufw deny la aggiungerebbe in fondo, dove non verrebbe mai raggiunta.", en: "ufw insert 1 puts the rule in position 1, ahead of the ALLOW. A plain ufw deny would append it at the bottom, where it's never reached."}
+    why_opt:
+      - {it: "Senza insert finisce in fondo, dopo l'ALLOW: inutile.", en: "Without insert it lands at the bottom, after the ALLOW: useless."}
+      - {it: "Giusto: in posizione 1 viene valutata per prima.", en: "Correct: in position 1 it's evaluated first."}
+      - {it: "delete rimuove regole, e questa sintassi non è valida.", en: "delete removes rules, and this syntax isn't valid."}
+      - {it: "Disattiva tutto il firewall: peggio di prima.", en: "It turns the whole firewall off: worse than before."}
+      - {it: "Cancella tutte le regole: perdi la configurazione.", en: "It wipes every rule: you lose the configuration."}
+
+  - id: ssh-office
+    kind: approach
+    prompt: {it: "SSH serve solo agli amministratori dall'ufficio (192.168.1.0/24). Quale regola scegli?", en: "SSH is only for admins in the office (192.168.1.0/24). Which rule do you pick?"}
+    options:
+      - {it: "ufw allow 22/tcp", en: "ufw allow 22/tcp"}
+      - {it: "ufw deny 22/tcp", en: "ufw deny 22/tcp"}
+      - {it: "ufw disable", en: "ufw disable"}
+      - {it: "ufw allow from any", en: "ufw allow from any"}
+      - {it: "ufw allow from 192.168.1.0/24 to any port 22 proto tcp", en: "ufw allow from 192.168.1.0/24 to any port 22 proto tcp"}
+    correct: 4
+    why: {it: "Apre la 22 solo alla rete dell'ufficio: da Internet SSH non è nemmeno raggiungibile, e il brute force da fuori sparisce.", en: "It opens 22 only to the office network: from the Internet SSH isn't even reachable, and outside brute force disappears."}
+    why_opt:
+      - {it: "Apre SSH a tutto Internet.", en: "It opens SSH to the whole Internet."}
+      - {it: "Blocca anche gli amministratori.", en: "It blocks the admins too."}
+      - {it: "Spegne il firewall.", en: "It switches the firewall off."}
+      - {it: "Apre ogni porta a chiunque.", en: "It opens every port to anyone."}
+      - {it: "Giusto: SSH solo dalla rete fidata.", en: "Correct: SSH only from the trusted network."}
+
+  - id: verify
+    kind: approach
+    prompt: {it: "Hai sistemato le regole. Come verifichi cosa è davvero esposto?", en: "You've fixed the rules. How do you check what's really exposed?"}
+    options:
+      - {it: "Mi fido della configurazione", en: "I trust the configuration"}
+      - {it: "Riavvio il server", en: "Reboot the server"}
+      - {it: "Scansione nmap da una rete esterna", en: "An nmap scan from an outside network"}
+      - {it: "Apro il sito dal browser", en: "Open the site in a browser"}
+      - {it: "Chiedo all'amministratore", en: "Ask the admin"}
+    correct: 2
+    why: {it: "Le regole dicono cosa dovrebbe succedere; una scansione da fuori mostra cosa succede davvero. Se 3306 risulta ancora aperta, qualcosa non va.", en: "The rules say what should happen; a scan from outside shows what really happens. If 3306 still shows open, something is wrong."}
+    why_opt:
+      - {it: "Fidarsi senza verificare ha prodotto gli errori di prima.", en: "Trusting without checking produced the earlier mistakes."}
+      - {it: "Riavviare non dice nulla sulle porte esposte.", en: "Rebooting tells you nothing about exposed ports."}
+      - {it: "Giusto: verifichi dal punto di vista di chi attacca.", en: "Correct: you check from the attacker's point of view."}
+      - {it: "Il browser controlla solo il sito, non le altre porte.", en: "A browser only checks the site, not the other ports."}
+      - {it: "È proprio la sua configurazione che stai verificando.", en: "It's exactly their configuration you're checking."}
+
+concepts:
+  - id: net.fw.policy
+    name: {it: "Policy di default: nega", en: "Default policy: deny"}
+    desc: {it: "Bloccare tutto e aprire solo il necessario e' la base di un firewall sano.", en: "Block everything and open only what is needed: the basis of a sound firewall."}
+    links: [net.fw.order]
+  - id: net.fw.order
+    name: {it: "L'ordine delle regole conta", en: "Rule order matters"}
+    desc: {it: "La prima regola che combacia vince: una regola larga messa prima annulla quelle successive.", en: "The first matching rule wins: a broad rule placed first cancels the ones after it."}
+    links: []
+  - id: net.fw.expose
+    name: {it: "Non esporre i database", en: "Do not expose databases"}
+    desc: {it: "Un database raggiungibile da Internet e' un errore grave: va confinato alla rete interna.", en: "A database reachable from the Internet is a serious mistake: it must be confined to the internal network."}
+    links: []

@@ -1,0 +1,90 @@
+name: CI
+
+# Fast per-change checks: build the embedded Svelte UI, then vet, test and compile the Go binary.
+# No Docker here — the unit tests do not need it. The slow lab build/boot check lives in labs.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Mondays: a vulnerability can be published when nothing here has changed.
+    - cron: '43 4 * * 1'
+
+permissions:
+  contents: read
+
+# Actions are pinned to a commit: a tag can be moved to other code, a commit cannot.
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # SQLite (go-sqlite3) is C code, so the build and tests need CGO. gcc is preinstalled on
+      # ubuntu-latest, so there is nothing extra to install.
+      CGO_ENABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # nothing here needs the token after this step
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # The UI is embedded in the binary, so it must be built before any go step (vet/test/build).
+      - name: Build the Svelte UI
+        run: |
+          cd web
+          npm ci
+          npm run build
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+      - name: Build the academy binary
+        run: go build ./cmd/academy
+
+  # Published vulnerabilities in Go, in the Go modules (only in code we really call) and in the npm
+  # packages. Not on pull requests: a new advisory says nothing about somebody's change.
+  known-vulnerabilities:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # nothing here needs the token after this step
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Go
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+      - name: npm
+        run: npm audit --prefix web

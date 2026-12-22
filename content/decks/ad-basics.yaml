@@ -1,0 +1,143 @@
+id: ad-basics
+kind: learn
+area: ad
+level: medio
+order: 10
+minutes: 5
+title: {it: "Active Directory: le basi", en: "Active Directory: the basics"}
+summary:
+  it: "Cos'è un dominio Windows, chi comanda, come funziona il login con Kerberos e perché l'AD è il bersaglio numero uno."
+  en: "What a Windows domain is, who's in charge, how Kerberos login works, and why AD is the number-one target."
+
+slides:
+  - type: concept
+    title: {it: "Il dominio", en: "The domain"}
+    text:
+      it: "In azienda i PC Windows non sono isolati: sono in un dominio, gestito da un server centrale. Un account vale su tutte le macchine."
+      en: "In a company, Windows PCs aren't isolated: they're in a domain, run by a central server. One account works on every machine."
+
+  - type: diagram
+    title: {it: "Chi comanda", en: "Who's in charge"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Domain Controller (DC)", en: "Domain Controller (DC)"}
+          note: {it: "il server che custodisce utenti e password", en: "the server holding users and passwords"}
+        - label: {it: "Utenti, gruppi, computer", en: "Users, groups, computers"}
+          note: {it: "tutti registrati nel dominio", en: "all registered in the domain"}
+        - label: {it: "Domain Admins", en: "Domain Admins"}
+          note: {it: "il gruppo che controlla tutto", en: "the group that controls everything"}
+          tone: bad
+
+  - type: concept
+    title: {it: "Kerberos in breve", en: "Kerberos in short"}
+    text:
+      it: "Fai il login una volta e il DC ti dà un 'biglietto' (TGT). Con quello chiedi biglietti per i singoli servizi, senza ridigitare la password."
+      en: "You log in once and the DC gives you a 'ticket' (TGT). With it you request tickets for individual services, without retyping the password."
+
+  - type: diagram
+    title: {it: "Due parole che sentirai", en: "Two words you'll hear"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Autenticazione", en: "Authentication"}
+        text: {it: "Chi sei: il DC verifica la tua identità e ti dà il TGT.", en: "Who you are: the DC verifies your identity and issues the TGT."}
+      right:
+        label: {it: "Autorizzazione", en: "Authorisation"}
+        text: {it: "Cosa puoi fare: dipende dai gruppi a cui appartieni.", en: "What you can do: depends on the groups you belong to."}
+
+  - type: concept
+    title: {it: "Perché è il bersaglio n.1", en: "Why it's target #1"}
+    text:
+      it: "Chi controlla il dominio controlla tutte le macchine. L'obiettivo di un attacco è quasi sempre arrivare a Domain Admin."
+      en: "Whoever controls the domain controls every machine. An attack's goal is almost always to reach Domain Admin."
+
+  - type: concept
+    title: {it: "Come ci si muove dentro", en: "How you move inside"}
+    text:
+      it: "Si entra con un account qualsiasi, si enumera (utenti, gruppi, permessi) e ci si sposta di macchina in macchina (lateral movement) verso il DC."
+      en: "You get in with any account, enumerate (users, groups, permissions) and move machine to machine (lateral movement) toward the DC."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Come si chiama il server che custodisce utenti e password di un dominio?", en: "What's the server that holds a domain's users and passwords called?"}
+    answer: {it: "Il Domain Controller (DC).", en: "The Domain Controller (DC)."}
+
+quiz:
+  - id: dc
+    kind: identify
+    prompt: {it: "Qual è il server centrale che gestisce un dominio Active Directory?", en: "Which is the central server that runs an Active Directory domain?"}
+    options:
+      - {it: "Il web server", en: "The web server"}
+      - {it: "Il firewall", en: "The firewall"}
+      - {it: "Il DNS pubblico", en: "The public DNS"}
+      - {it: "Il Domain Controller", en: "The Domain Controller"}
+      - {it: "Il router", en: "The router"}
+    correct: 3
+    why: {it: "Il Domain Controller (DC) custodisce il database del dominio (utenti, gruppi, password) e autentica i login. È il cuore dell'AD.", en: "The Domain Controller (DC) holds the domain database (users, groups, passwords) and authenticates logins. It's the heart of AD."}
+
+  - id: tgt
+    kind: identify
+    prompt: {it: "Cos'è il TGT in Kerberos?", en: "What is the TGT in Kerberos?"}
+    options:
+      - {it: "Il biglietto iniziale che provi la tua identità", en: "The initial ticket that proves your identity"}
+      - {it: "Un virus", en: "A virus"}
+      - {it: "Una porta di rete", en: "A network port"}
+      - {it: "Un tipo di firewall", en: "A kind of firewall"}
+      - {it: "Il nome del dominio", en: "The domain name"}
+    correct: 0
+    why: {it: "Il Ticket Granting Ticket è il biglietto che il DC ti dà dopo il login: con quello chiedi l'accesso ai singoli servizi senza riautenticarti.", en: "The Ticket Granting Ticket is what the DC gives you after login: with it you request access to individual services without re-authenticating."}
+
+  - id: goal
+    kind: approach
+    prompt: {it: "In un attacco a un dominio, qual è di solito l'obiettivo finale?", en: "In an attack on a domain, what's usually the final goal?"}
+    options:
+      - {it: "Spegnere un singolo PC", en: "Turn off one PC"}
+      - {it: "Cambiare lo sfondo del desktop", en: "Change the desktop wallpaper"}
+      - {it: "Disinstallare un programma", en: "Uninstall a program"}
+      - {it: "Riavviare il router", en: "Reboot the router"}
+      - {it: "Diventare Domain Admin", en: "Become Domain Admin"}
+    correct: 4
+    why: {it: "Domain Admin controlla ogni macchina del dominio: è il massimo privilegio e quindi l'obiettivo. Il resto sono effetti minori.", en: "Domain Admin controls every machine in the domain: it's the highest privilege and so the objective. The rest are minor effects."}
+
+  - id: lateral
+    kind: identify
+    prompt: {it: "Spostarsi da una macchina compromessa a un'altra per avvicinarsi al DC: come si chiama?", en: "Moving from a compromised machine to another to get closer to the DC: what's it called?"}
+    options:
+      - {it: "Phishing", en: "Phishing"}
+      - {it: "Lateral movement", en: "Lateral movement"}
+      - {it: "Denial of service", en: "Denial of service"}
+      - {it: "Patching", en: "Patching"}
+      - {it: "Sandboxing", en: "Sandboxing"}
+    correct: 1
+    why: {it: "Il movimento laterale è spostarsi tra host interni usando credenziali o ticket raccolti, per arrivare a sistemi più preziosi come il DC.", en: "Lateral movement is hopping between internal hosts using gathered credentials or tickets, to reach more valuable systems like the DC."}
+
+  - id: authz
+    kind: approach
+    prompt: {it: "Hai un account valido ma pochi permessi. Cosa determina cosa puoi fare nel dominio?", en: "You have a valid account but few permissions. What decides what you can do in the domain?"}
+    options:
+      - {it: "Il colore dell'icona utente", en: "The colour of the user icon"}
+      - {it: "La velocità della rete", en: "The network speed"}
+      - {it: "I gruppi a cui appartiene l'account", en: "The groups the account belongs to"}
+      - {it: "Il nome del computer", en: "The computer's name"}
+      - {it: "L'ora del login", en: "The login time"}
+    correct: 2
+    why: {it: "In AD i permessi derivano dall'appartenenza ai gruppi: per questo gli attaccanti cercano account in gruppi potenti (come Domain Admins).", en: "In AD, permissions come from group membership: that's why attackers hunt for accounts in powerful groups (like Domain Admins)."}
+
+concepts:
+  - id: ad.basics.domain
+    name: {it: "Il dominio", en: "The domain"}
+    desc: {it: "Active Directory centralizza utenti e computer di un'azienda sotto un'unica autorita'.", en: "Active Directory centralizes a company's users and computers under a single authority."}
+    links: [ad.basics.dc, ad.basics.kerberos]
+  - id: ad.basics.dc
+    name: {it: "Il domain controller", en: "The domain controller"}
+    desc: {it: "Il DC e' il cuore: chi lo controlla controlla il dominio, per questo e' il bersaglio numero uno.", en: "The DC is the heart: whoever controls it controls the domain, which is why it is the number-one target."}
+    links: [ad.basics.goal]
+  - id: ad.basics.kerberos
+    name: {it: "Kerberos e il TGT", en: "Kerberos and the TGT"}
+    desc: {it: "L'autenticazione si basa su ticket: il TGT e' il biglietto che apre l'accesso agli altri servizi.", en: "Authentication is ticket-based: the TGT is the ticket that unlocks access to the other services."}
+    links: []
+  - id: ad.basics.goal
+    name: {it: "Movimento laterale e obiettivo", en: "Lateral movement and the goal"}
+    desc: {it: "L'attaccante si sposta da macchina a macchina per salire fino ai privilegi di dominio.", en: "The attacker moves from host to host to climb up to domain privileges."}
+    links: [ad.attack.enum]

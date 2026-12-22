@@ -1,0 +1,7 @@
+Benvenuta in Lumen Grafica, Giulia!
+
+Le tue credenziali iniziali per il server (SSH):
+  utente:   giulia
+  password: LumenStart!24
+
+Ti chiediamo di cambiarla al primo accesso con il comando passwd.

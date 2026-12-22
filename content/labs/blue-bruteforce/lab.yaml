@@ -1,0 +1,284 @@
+id: blue-bruteforce
+path: blue
+area: blue
+level: facile
+score: 4
+order: 6
+tags: [blue-team, log-analysis, brute-force, ssh, detection]
+guides: [metodo, report]
+cwes: [307]
+title: {it: "BLUE06 · Brute-force SSH: trova l'attaccante nei log", en: "BLUE06 · SSH brute-force: find the attacker in the logs"}
+summary:
+  it: "Il monitoraggio ha segnalato un picco di login SSH falliti su un server interno. Niente attacchi: leggi /var/log/auth.log con i coreutils, conta i tentativi, trova l'IP in testa alla classifica, scopri l'unico accesso riuscito e il nome dell'account compromesso. Poi scrivi detection + risposta."
+  en: "Monitoring flagged a spike of failed SSH logins on an internal server. No attacks: read /var/log/auth.log with coreutils, count the attempts, find the top-ranked IP, discover the single successful login and the name of the compromised account. Then write detection + response."
+lesson:
+  it: |
+    ## Che cos'e' un brute-force SSH
+    In un attacco **brute-force** (o *password guessing*) l'attaccante prova migliaia di password
+    contro il servizio SSH, spesso su tanti nomi utente diversi, finche' una non funziona. La firma nei
+    log e' inconfondibile: **moltissime righe `Failed password`** dallo **stesso IP** in pochi minuti,
+    poi - se ha fortuna - **una riga `Accepted password`** dallo **stesso IP**. Questa classe di difetto
+    e' la **CWE-307** (*Improper Restriction of Excessive Authentication Attempts*): il servizio non
+    limita i tentativi.
+
+    ## Dove si guarda, su Linux
+    Su Debian/Ubuntu l'autenticazione (SSH, `sudo`, `cron`, PAM) finisce in **`/var/log/auth.log`**. Il
+    difensore non attacca: **conta e ordina**. Tutto si fa con i **coreutils** - niente python.
+
+    ## Il formato di una riga sshd
+    ```
+    Dec 16 02:11:03 app-01 sshd[8001]: Failed password for invalid user admin from 203.0.113.77 port 50100 ssh2
+    Dec 16 02:17:29 app-01 sshd[9042]: Accepted password for deploy from 203.0.113.77 port 51999 ssh2
+    ```
+    Contando i campi **dalla fine**: `ssh2` e' l'ultimo, `50100` il penultimo, `port` il terz'ultimo e
+    **l'IP e' il quart'ultimo** (`$(NF-3)` in awk). Nella riga `Accepted`, **l'utente** e' il campo
+    **subito prima di `from`**.
+
+    ## La pipeline del difensore
+    ```
+    grep -c "Failed password" /var/log/auth.log                                  # quanti falliti in tutto
+    grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' \
+         | sort | uniq -c | sort -rn                                             # classifica degli IP sorgente
+    grep "Accepted password" /var/log/auth.log                                   # l'unico (o i pochi) successi
+    ```
+    `sort | uniq -c` conta le occorrenze; `sort -rn` le mette **in ordine decrescente**: l'IP in cima e'
+    l'attaccante. Poi si incrocia: c'e' un `Accepted password` **da quello stesso IP**? Se si', il nome
+    utente in quella riga e' **l'account compromesso**.
+
+    ## Detection e risposta
+    Ogni traccia utile - l'**IP** sorgente, il **numero** di tentativi, l'**account** caduto, la
+    **finestra oraria** - e' un **IOC**. Il report dice, per ciascuno, **come si risponde**: bloccare
+    l'IP (fail2ban/rate-limiting), passare all'**autenticazione a sola chiave**, attivare la **MFA**,
+    **disattivare la password auth** e **allertare** sui picchi di login falliti. La guida *Report* ti
+    da' la struttura.
+  en: |
+    ## What an SSH brute-force is
+    In a **brute-force** (or *password-guessing*) attack the attacker tries thousands of passwords against
+    the SSH service, often across many different usernames, until one works. The signature in the logs is
+    unmistakable: **a huge number of `Failed password` lines** from the **same IP** within minutes, then -
+    if lucky - **one `Accepted password` line** from the **same IP**. This class of flaw is **CWE-307**
+    (*Improper Restriction of Excessive Authentication Attempts*): the service does not limit the attempts.
+
+    ## Where to look, on Linux
+    On Debian/Ubuntu authentication (SSH, `sudo`, `cron`, PAM) lands in **`/var/log/auth.log`**. The
+    defender does not attack: they **count and sort**. Everything is done with **coreutils** - no python.
+
+    ## The format of an sshd line
+    ```
+    Dec 16 02:11:03 app-01 sshd[8001]: Failed password for invalid user admin from 203.0.113.77 port 50100 ssh2
+    Dec 16 02:17:29 app-01 sshd[9042]: Accepted password for deploy from 203.0.113.77 port 51999 ssh2
+    ```
+    Counting fields **from the end**: `ssh2` is last, `50100` second-last, `port` third-last and **the IP
+    is the fourth-last** (`$(NF-3)` in awk). In the `Accepted` line, **the user** is the field **right
+    before `from`**.
+
+    ## The defender's pipeline
+    ```
+    grep -c "Failed password" /var/log/auth.log                                  # how many failures in total
+    grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' \
+         | sort | uniq -c | sort -rn                                             # ranking of source IPs
+    grep "Accepted password" /var/log/auth.log                                   # the single (or few) successes
+    ```
+    `sort | uniq -c` counts occurrences; `sort -rn` puts them in **descending order**: the IP on top is the
+    attacker. Then you cross-check: is there an `Accepted password` **from that same IP**? If so, the
+    username on that line is **the compromised account**.
+
+    ## Detection and response
+    Every useful trace - the source **IP**, the **number** of attempts, the fallen **account**, the **time
+    window** - is an **IOC**. The report states, for each, **how to respond**: block the IP
+    (fail2ban/rate-limiting), move to **key-only authentication**, enable **MFA**, **disable password auth**
+    and **alert** on failed-login spikes. The *Report* guide gives you the structure.
+briefing:
+  it: |
+    **Caso INC-2026-1259 - risposta all'incidente.** Il server applicativo interno **app-01**
+    (**10.66.45.10**) ha fatto scattare un'allerta: un **picco di login SSH falliti** nella notte del
+    16 dicembre. Il server e' stato isolato e ne e' stata fatta una **copia forense** per te.
+
+    Accedi via SSH con **analyst / analyst**. Sei nel gruppo `adm` (leggi i log in `/var/log/` e i
+    reperti in `/var/evidence/`) e hai `sudo`. Nessun servizio e' attivo (solo sshd): niente app, niente
+    web, niente cron. Le tracce lasciate sono **reperti inerti**. Tutta l'analisi si fa con i
+    **coreutils** (grep, awk, sort, uniq, wc, cut) - su questa copia **non c'e' python**.
+
+    Rispondi alle domande identificando gli **IOC** (tipo di attacco, IP sorgente, account compromesso,
+    metodo con cui hai trovato l'IP in testa), poi:
+    1. recupera il token dell'**IP attaccante** (flag `attacker`): `sudo cat /var/evidence/attacker.txt`;
+    2. recupera il token dell'**account compromesso** (flag `compromise`): `sudo cat /var/evidence/compromise.txt`;
+    3. compila il **report**: per ogni problema - cosa, dove, perche' e' grave, **come si risponde**
+       (fail2ban/rate-limiting, autenticazione a sola chiave, MFA, disattivare la password auth, alert
+       sui picchi di login falliti).
+
+    Log utile: `/var/log/auth.log`. Nota di triage del SOC: `/var/evidence/analysis.txt`.
+  en: |
+    **Case INC-2026-1259 - incident response.** The internal application server **app-01**
+    (**10.66.45.10**) raised an alert: a **spike of failed SSH logins** overnight on 16 December. The
+    server was isolated and a **forensic copy** was made for you.
+
+    Log in over SSH with **analyst / analyst**. You are in the `adm` group (you can read the logs in
+    `/var/log/` and the evidence in `/var/evidence/`) and you have `sudo`. Nothing is running (only sshd):
+    no app, no web, no cron. The traces left behind are **inert evidence**. All the analysis is done with
+    **coreutils** (grep, awk, sort, uniq, wc, cut) - there is **no python** on this copy.
+
+    Answer the questions by identifying the **IOCs** (attack type, source IP, compromised account, the
+    method you used to find the top IP), then:
+    1. recover the **attacker-IP** token (flag `attacker`): `sudo cat /var/evidence/attacker.txt`;
+    2. recover the **compromised-account** token (flag `compromise`): `sudo cat /var/evidence/compromise.txt`;
+    3. write the **report**: for each issue - what, where, why it matters, **how to respond**
+       (fail2ban/rate-limiting, key-only auth, MFA, disable password auth, alert on failed-login spikes).
+
+    Useful log: `/var/log/auth.log`. SOC triage note: `/var/evidence/analysis.txt`.
+networks:
+  - {name: lan, subnet: 10.66.45.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: app-01, ips: {lan: 10.66.45.10}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: attacker, title: {it: "Token dell'IP attaccante confermato", en: "Confirmed attacker-IP token"}, points: 25, host: box, path: /var/evidence/attacker.txt, owner: "root:root", mode: "0640"}
+  - {id: compromise, title: {it: "Token dell'account compromesso", en: "Compromised-account token"}, points: 25, host: box, path: /var/evidence/compromise.txt, owner: "root:root", mode: "0640"}
+questions:
+  - {id: attacktype, points: 10, prompt: {it: "Di che tipo di attacco si tratta (centinaia di login falliti da un solo IP)?", en: "What type of attack is it (hundreds of failed logins from a single IP)?"}, answers: ['brute force', 'brute-force', 'password guessing', 're:brute.?force|brute-force|password.?guess'], placeholder: "es. ..."}
+  - {id: srcip, points: 10, prompt: {it: "Da quale indirizzo IP e' partito l'attacco (quello con piu' tentativi falliti)?", en: "From which IP address did the attack come (the one with the most failed attempts)?"}, answers: ['203.0.113.77', 're:203\.0\.113\.77'], placeholder: "0.0.0.0"}
+  - {id: account, points: 10, prompt: {it: "Quale account e' stato compromesso (login riuscito da quell'IP)?", en: "Which account was compromised (successful login from that IP)?"}, answers: ['deploy', 're:^deploy$|\bdeploy\b']}
+  - {id: method, points: 10, prompt: {it: "Con quale comando/pipeline hai individuato l'IP sorgente in testa alla classifica?", en: "With which command/pipeline did you find the top-ranked source IP?"}, answers: ['re:grep.*Failed|sort.*uniq|awk'], placeholder: "es. grep ... | sort | uniq -c | sort -rn"}
+findings:
+  - id: detection
+    points: 15
+    title: {it: "Detection: picco di login falliti da un unico IP e l'accesso riuscito", en: "Detection: a spike of failed logins from a single IP and the successful login"}
+    keywords: ['failed password|login fallit|tentativ|attempt|picco|spike|brute.?force|password.?guess|203\.0\.113\.77', 'accepted password|login riuscit|successful|deploy|auth\.log|grep|sort|uniq|awk|conteggio|count|rate|soglia|threshold|alert']
+  - id: response
+    points: 15
+    title: {it: "Risposta: bloccare la sorgente e rafforzare l'autenticazione SSH", en: "Response: block the source and harden SSH authentication"}
+    keywords: ['fail2ban|rate.?limit|rate limiting|blocc|block|denylist|firewall|deploy|credenzial|credential|sessione|session', 'chiave|key|key-only|solo chiave|mfa|2fa|multi.?factor|disabilit|disable|password.?auth|permitrootlogin|alert|monitor|segnal|report|reset|ruota|rotate']
+hints:
+  - {cost: 2, text: {it: "Parti dal totale e dal pattern: `grep -c \"Failed password\" /var/log/auth.log` ti dice **quanti** tentativi falliti ci sono. Centinaia di `Failed password` in pochi minuti = brute-force.", en: "Start from the total and the pattern: `grep -c \"Failed password\" /var/log/auth.log` tells you **how many** failed attempts there are. Hundreds of `Failed password` in minutes = brute-force."}}
+  - {cost: 3, text: {it: "Classifica gli IP sorgente. Nelle righe `Failed password` l'IP e' il **quart'ultimo** campo: `grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn`. L'IP in cima (di gran lunga) e' l'attaccante.", en: "Rank the source IPs. In `Failed password` lines the IP is the **fourth-last** field: `grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn`. The IP on top (by far) is the attacker."}}
+  - {cost: 4, text: {it: "Trova l'unico successo da quell'IP: `grep \"Accepted password\" /var/log/auth.log | grep 203.0.113.77`. Il nome subito prima di `from` e' l'account compromesso. Le flag: `sudo cat /var/evidence/attacker.txt` e `sudo cat /var/evidence/compromise.txt`.", en: "Find the single success from that IP: `grep \"Accepted password\" /var/log/auth.log | grep 203.0.113.77`. The name right before `from` is the compromised account. The flags: `sudo cat /var/evidence/attacker.txt` and `sudo cat /var/evidence/compromise.txt`."}}
+solution:
+  it: |
+    > Lab **difensivo**: non si sfrutta e non si clicca nulla, si **analizza** una copia forense e si
+    > documenta. Tutti i comandi qui sotto sono di sola lettura e usano solo **coreutils** (niente python).
+
+    ## 1. Accesso e orientamento
+    ```
+    ssh analyst@10.66.45.10       # password: analyst
+    cat ~/INCIDENT.txt            # l'incarico: caso INC-2026-1259
+    id                            # sei in adm (leggi i log/reperti) e in sudo
+    cat /var/evidence/analysis.txt   # la nota di triage del SOC
+    ```
+
+    ## 2. Quanti falliti e che pattern (auth.log)
+    ```
+    grep -c "Failed password" /var/log/auth.log
+    ```
+    Centinaia di `Failed password` concentrati tra le **02:11 e le 02:18** del 16/Dec: non e' un utente
+    distratto, e' un **brute-force SSH** (password guessing). -> risposta tipo attacco: **brute-force**.
+
+    ## 3. Chi: l'IP in testa alla classifica
+    Nelle righe `Failed password` l'IP e' il **quart'ultimo** campo (`... from <IP> port <n> ssh2`):
+    ```
+    grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
+    ```
+    Il conteggio e' nettissimo: **203.0.113.77** con ~187 tentativi, tutti gli altri IP con 1-2 (tipici
+    errori di battitura di utenti legittimi dalla LAN 10.66.45.x). L'attaccante domina la classifica.
+    -> risposta IP sorgente: **203.0.113.77**; metodo: `grep "Failed password" ... | awk ... | sort | uniq -c | sort -rn`.
+
+    ## 4. Cosa ha ottenuto: l'unico accesso riuscito
+    ```
+    grep "Accepted password" /var/log/auth.log                 # tutti i successi
+    grep "Accepted password" /var/log/auth.log | grep 203.0.113.77   # solo dall'attaccante
+    ```
+    Gli altri `Accepted` sono logins normali dalla LAN (marco, laura). **Dall'IP dell'attaccante c'e' un
+    solo successo**:
+    ```
+    Dec 16 02:17:29 app-01 sshd[9042]: Accepted password for deploy from 203.0.113.77 port 51999 ssh2
+    ```
+    Il nome **subito prima di `from`** e' l'account caduto. -> risposta account compromesso: **deploy**.
+
+    ## 5. I reperti e le flag
+    Il SOC ha isolato i reperti in `/var/evidence/`. La nota `analysis.txt` e' leggibile dal gruppo `adm`
+    (la leggi direttamente); i due token sono `root:root 0640`, quindi si leggono con **sudo**:
+    ```
+    sudo cat /var/evidence/attacker.txt      # token dell'IP attaccante = flag "attacker"
+    sudo cat /var/evidence/compromise.txt    # token dell'account compromesso = flag "compromise"
+    ```
+
+    ## 6. Il report: detection + risposta
+    Per ogni problema: cosa, dove, perche', **come si risponde**.
+    - **Detection - picco di login falliti.** ~187 `Failed password` da **203.0.113.77** tra le
+      02:11 e le 02:18 (CWE-307, tentativi di autenticazione non limitati). *Detection:* regola che
+      allerta quando i `Failed password` da uno stesso IP superano una **soglia** in una finestra breve, e
+      - segnale forte - quando a quella raffica segue un `Accepted password` **dallo stesso IP**.
+    - **Account compromesso.** `deploy` ha avuto un **login riuscito** da 203.0.113.77 (02:17:29): la
+      password e' stata indovinata. *Risposta:* **resettare subito la credenziale** di `deploy`, revocare
+      le sue sessioni, e verificare cosa ha fatto quella sessione.
+    - **Risposta e contenimento.** **Bloccare 203.0.113.77** (fail2ban/rate-limiting, denylist su
+      firewall/WAF); passare all'**autenticazione a sola chiave** (`PasswordAuthentication no`) e/o alla
+      **MFA**; tenere `PermitRootLogin no`; attivare l'**alerting sui picchi di login falliti**; limitare
+      l'esposizione di SSH (solo rete di gestione / VPN).
+
+    *Lezione:* il brute-force e' **rumoroso** - e proprio per questo si **individua contando**. La firma
+    e' la raffica di `Failed password` da un IP, e il campanello d'allarme e' l'`Accepted password` che la
+    chiude: il report del difensore deve **bloccare la sorgente** e **togliere di mezzo la password**.
+  en: |
+    > A **defensive** lab: nothing is exploited and nothing is clicked, you **analyse** a forensic copy and
+    > document it. Every command below is read-only and uses only **coreutils** (no python).
+
+    ## 1. Access and orientation
+    ```
+    ssh analyst@10.66.45.10       # password: analyst
+    cat ~/INCIDENT.txt            # the tasking: case INC-2026-1259
+    id                            # you are in adm (read logs/evidence) and in sudo
+    cat /var/evidence/analysis.txt   # the SOC triage note
+    ```
+
+    ## 2. How many failures and what pattern (auth.log)
+    ```
+    grep -c "Failed password" /var/log/auth.log
+    ```
+    Hundreds of `Failed password` packed between **02:11 and 02:18** on 16 Dec: this is not a careless
+    user, it is an **SSH brute-force** (password guessing). -> answer attack type: **brute-force**.
+
+    ## 3. Who: the top-ranked IP
+    In `Failed password` lines the IP is the **fourth-last** field (`... from <IP> port <n> ssh2`):
+    ```
+    grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
+    ```
+    The count is overwhelming: **203.0.113.77** with ~187 attempts, every other IP with 1-2 (ordinary
+    typos from legitimate users on the LAN 10.66.45.x). The attacker dominates the ranking.
+    -> answer source IP: **203.0.113.77**; method: `grep "Failed password" ... | awk ... | sort | uniq -c | sort -rn`.
+
+    ## 4. What they got: the single successful login
+    ```
+    grep "Accepted password" /var/log/auth.log                 # every success
+    grep "Accepted password" /var/log/auth.log | grep 203.0.113.77   # only from the attacker
+    ```
+    The other `Accepted` lines are normal LAN logins (marco, laura). **From the attacker's IP there is a
+    single success**:
+    ```
+    Dec 16 02:17:29 app-01 sshd[9042]: Accepted password for deploy from 203.0.113.77 port 51999 ssh2
+    ```
+    The name **right before `from`** is the fallen account. -> answer compromised account: **deploy**.
+
+    ## 5. The evidence and the flags
+    The SOC isolated the evidence in `/var/evidence/`. The `analysis.txt` note is readable by the `adm`
+    group (you read it directly); the two tokens are `root:root 0640`, so you read them with **sudo**:
+    ```
+    sudo cat /var/evidence/attacker.txt      # attacker-IP token = flag "attacker"
+    sudo cat /var/evidence/compromise.txt    # compromised-account token = flag "compromise"
+    ```
+
+    ## 6. The report: detection + response
+    For each issue: what, where, why, **how to respond**.
+    - **Detection - failed-login spike.** ~187 `Failed password` from **203.0.113.77** between 02:11 and
+      02:18 (CWE-307, authentication attempts not restricted). *Detection:* a rule that alerts when
+      `Failed password` from a single IP crosses a **threshold** in a short window, and - a strong signal -
+      when that burst is followed by an `Accepted password` **from the same IP**.
+    - **Compromised account.** `deploy` had a **successful login** from 203.0.113.77 (02:17:29): the
+      password was guessed. *Response:* **immediately reset** `deploy`'s credential, revoke its sessions,
+      and review what that session did.
+    - **Response and containment.** **Block 203.0.113.77** (fail2ban/rate-limiting, firewall/WAF denylist);
+      move to **key-only authentication** (`PasswordAuthentication no`) and/or **MFA**; keep
+      `PermitRootLogin no`; enable **alerting on failed-login spikes**; reduce SSH exposure (management
+      network / VPN only).
+
+    *Lesson:* a brute-force is **noisy** - and that is exactly why you **find it by counting**. The
+    signature is the burst of `Failed password` from one IP, and the alarm bell is the `Accepted password`
+    that closes it: the defender's report must **block the source** and **take the password out of play**.

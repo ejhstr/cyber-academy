@@ -1,0 +1,104 @@
+# Lab w05-upload: staff portal at http://10.66.25.10/ with a file upload, scope 10.66.25.0/24.
+questions:
+  - id: j-w05-01
+    lab: w05-upload
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.25.10 report?
+    answers: ["re:portale(/1\\.2)?"]
+    show: Portale/1.2
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.25.10/ shows Server Portale/1.2.
+    refs: [lab:w05-upload, deck:http-headers]
+
+  - id: j-w05-02
+    lab: w05-upload
+    domain: "4.0"
+    prompt: Which endpoint receives the uploaded file?
+    answers: ["re:/?upload/?", "re:post /upload"]
+    show: /upload
+    placeholder: /path
+    why: >-
+      The form posts multipart/form-data to /upload, with the file in the field named
+      file.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w05-03
+    lab: w05-upload
+    domain: "4.0"
+    prompt: Which file extension does the upload filter reject?
+    answers: [".py", "py"]
+    show: .py
+    placeholder: extension
+    why: >-
+      Names ending in .py are refused. A blacklist of one extension is easy to sidestep.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w05-04
+    lab: w05-upload
+    domain: "4.0"
+    prompt: Which extension makes the preview execute the uploaded file?
+    answers: [".cgi", "cgi"]
+    show: .cgi
+    placeholder: extension
+    why: >-
+      GET /uploads/name.cgi runs the file with python3 and returns its output; any other
+      file is served as plain bytes.
+    refs: [lab:w05-upload, deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w05-05
+    lab: w05-upload
+    domain: "3.0"
+    prompt: In which language must the uploaded payload be written to run?
+    answers: ["python", "re:python ?3?"]
+    show: Python
+    placeholder: language
+    why: >-
+      The preview starts python3 on the file, so a .cgi with
+      import os; print(os.popen("id").read()) runs on the server.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w05-06
+    lab: w05-upload
+    domain: "3.0"
+    prompt: As which user does your uploaded code run?
+    answers: ["web"]
+    show: web
+    placeholder: username
+    why: >-
+      Running id from the payload returns the web service account.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w05-07
+    lab: w05-upload
+    domain: "2.0"
+    prompt: In which directory on the server are uploaded files saved?
+    answers: ["re:/app/uploads/?"]
+    show: /app/uploads
+    placeholder: /path
+    why: >-
+      os.getcwd() or ls from the payload shows the uploads in /app/uploads, served under
+      the URL /uploads/.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-w05-08
+    lab: w05-upload
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.25.10?
+    answers: ["caricamenti"]
+    show: caricamenti
+    placeholder: hostname
+    why: >-
+      socket.gethostname() or the hostname command from the payload prints caricamenti.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-w05-09
+    lab: w05-upload
+    domain: "2.0"
+    prompt: Which Python minor version runs your uploaded code?
+    answers: ["3.11", "re:python ?3\\.11(\\.\\d+)?", "re:3\\.11\\.\\d+"]
+    show: "3.11"
+    placeholder: version
+    why: >-
+      print(sys.version) returns 3.11.x, the python3 of Debian 12.
+    refs: [deck:linux-servizi, concept:lx.svc.surface]

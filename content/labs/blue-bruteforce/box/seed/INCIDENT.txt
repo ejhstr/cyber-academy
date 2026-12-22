@@ -1,0 +1,53 @@
+==================================================================
+  SOC - RICHIESTA DI INTERVENTO / INCIDENT RESPONSE REQUEST
+  Caso / Case: INC-2026-1259
+==================================================================
+
+IT
+--
+Host: app-01 (10.66.45.10) - server applicativo interno. Il monitoraggio ha
+segnalato un PICCO di login SSH FALLITI nella notte del 16/Dec. Il server e'
+stato isolato e questa e' una COPIA FORENSE: analizzala, non modificarla.
+Nessun servizio e' attivo (solo sshd): le tracce sono REPERTI INERTI.
+Sei l'analista (utente 'analyst'): sei nel gruppo 'adm' (leggi i log e i
+reperti) e hai 'sudo'. Tutta l'analisi si fa con i COREUTILS (grep, awk, sort,
+uniq, cut): su questa copia NON c'e' python.
+
+RISPONDI identificando gli IOC:
+  1. di che TIPO di attacco si tratta?
+  2. da quale indirizzo IP e' partito (quello con piu' tentativi falliti)?
+  3. quale ACCOUNT e' stato compromesso (login riuscito da quell'IP)?
+  4. COME hai individuato l'IP sorgente in testa alla classifica?
+
+Trova poi (il SOC ha gia' isolato i reperti in /var/evidence/):
+  - il token dell'IP attaccante     -> flag "attacker"   (sudo cat /var/evidence/attacker.txt);
+  - il token dell'account compromesso -> flag "compromise" (sudo cat /var/evidence/compromise.txt).
+
+Infine compila il REPORT: per ogni problema -> cosa, dove, perche' e' grave,
+COME SI RISPONDE (fail2ban/rate-limiting, autenticazione a sola chiave, MFA,
+disattivare la password auth, alert sui picchi di login falliti).
+
+Log utile (sola lettura): /var/log/auth.log
+Nota di triage:           /var/evidence/analysis.txt
+
+EN
+--
+Host app-01 (10.66.45.10) is an internal application server. Monitoring flagged
+a SPIKE of FAILED SSH logins overnight on 16 Dec. The server was isolated and
+this is a FORENSIC COPY: analyse it, do not change it. Nothing is running (only
+sshd): the traces are INERT EVIDENCE. You are the analyst (user 'analyst'):
+group 'adm' (read logs and evidence) and 'sudo'. All analysis is done with
+COREUTILS (grep, awk, sort, uniq, cut): there is NO python on this copy.
+
+Identify the IOCs (the attack type; the source IP with the most failed
+attempts; the compromised account that had a successful login from that IP; and
+HOW you found the top source IP), then recover the attacker-IP token (flag
+"attacker", sudo cat /var/evidence/attacker.txt) and the compromised-account
+token (flag "compromise", sudo cat /var/evidence/compromise.txt), and write the
+report: for each issue - what, where, why it matters, HOW TO RESPOND
+(fail2ban/rate-limiting, key-only auth, MFA, disable password auth, alert on
+failed-login spikes).
+
+Useful log (read-only): /var/log/auth.log
+Triage note:            /var/evidence/analysis.txt
+==================================================================

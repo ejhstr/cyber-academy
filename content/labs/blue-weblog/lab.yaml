@@ -1,0 +1,401 @@
+id: blue-weblog
+path: blue
+area: blue
+level: medio
+score: 6
+order: 7
+tags: [blue-team, log-analysis, web, detection, forensics]
+guides: [metodo, report, web-recon]
+cwes: [22]
+title: {it: "BLUE07 · Analisi dell'access log: scansione e path traversal", en: "BLUE07 · Access-log analysis: scanning and path traversal"}
+summary:
+  it: "Hai un solo reperto: l'access log di un web server. Niente attacchi: conti le richieste per IP, scopri l'unico IP che genera una valanga di 404 con uno User-Agent da scanner, e trovi la richiesta che, dopo tutti quei 404, torna 200 con un corpo enorme - un path traversal che ha letto file di sistema e sfilato il DB clienti. Tutto con i soli coreutils."
+  en: "You have a single piece of evidence: a web server access log. No attacks: you count requests per IP, find the one IP that produces an avalanche of 404s with a scanner User-Agent, and locate the request that - after all those 404s - returns 200 with a huge body: a path traversal that read system files and siphoned the customer DB. All with coreutils only."
+lesson:
+  it: |
+    ## Leggere un access log (lato difensivo)
+    Un **access log** in formato *combined* (Apache/nginx) ha campi fissi, uno per colonna:
+    ```
+    IP - - [data] "METODO percorso HTTP/1.1" STATO BYTE "referer" "User-Agent"
+    $1                 $6    $7              $9    $10
+    ```
+    Con `awk` puoi isolare qualsiasi colonna. Le tre domande del difensore sono sempre le stesse:
+    **chi fa piu' rumore, cosa gli viene negato, cosa gli passa e non dovrebbe.**
+
+    ## 1. Chi: classificare per volume
+    Un attaccante automatico fa molte piu' richieste di un utente vero. Conta le richieste per IP:
+    ```
+    awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
+    ```
+    L'IP in cima, molto sopra gli altri, e' il primo sospetto.
+
+    ## 2. La firma della scansione: una valanga di 404
+    Chi cerca cartelle e file a caso (`/admin`, `/.git/config`, `/.env`, `/backup.sql`) colleziona
+    **404** (Not Found). Un picco di 404 da un solo IP e' una **ricognizione**:
+    ```
+    awk '$9=="404"{print $1}' access.log | sort | uniq -c | sort -rn     # chi genera i 404
+    ```
+
+    ## 3. Lo User-Agent anomalo
+    I browser hanno User-Agent lunghi e noti (`Mozilla/5.0 ... Firefox/133.0`). Gli scanner spesso si
+    firmano (`Nikto`, `sqlmap`, `Nmap`, `curl`, `python-requests`). Cerca chi non e' un browser:
+    ```
+    awk -F\" '{print $6}' access.log | sort | uniq -c | sort -rn     # il campo User-Agent ($6 tra apici)
+    ```
+
+    ## 4. Cosa e' passato: lo stato 200 con un corpo grande
+    La ricognizione e' rumore; il **successo** e' il contrasto. Dopo decine di 404, una richiesta che
+    torna **200** con un **numero di byte molto grande** significa che il server ha **servito dei dati**.
+    Nei dati c'e' spesso la stringa d'attacco nel parametro (`?file=`, `?id=`, `UNION`, `../`):
+    ```
+    awk '$9=="200"{print $10, $7}' access.log | sort -rn | head     # i 200 piu' "pesanti"
+    grep 'file=\.\./' access.log | grep ' 200 '                     # traversal andati a segno
+    ```
+
+    ## Path traversal / LFI (CWE-22)
+    Una funzione che restituisce un file in base a un parametro (`/download?file=brochure.pdf`) e'
+    vulnerabile se non **canonicalizza** il percorso: con `file=../../../../etc/passwd` l'attaccante
+    **esce** dalla cartella consentita e legge file di sistema. E' **CWE-22** *(Path Traversal)*. La
+    firma nei log: tentativi a profondita' crescente (`../`, `../../`, ...) che tornano 404, poi quello
+    con la profondita' giusta che torna **200**.
+
+    ## IOC e detection
+    Ogni traccia utile - l'**IP**, lo **User-Agent**, l'**endpoint/parametro** abusato, la **riga 200**
+    che prova l'esfiltrazione - e' un **IOC**. Il report li elenca e dice, per ciascuno, **come si
+    rimedia e come si allerta**. La guida *Report* ti da' la struttura.
+  en: |
+    ## Reading an access log (on the defensive side)
+    A *combined* access log (Apache/nginx) has fixed fields, one per column:
+    ```
+    IP - - [date] "METHOD path HTTP/1.1" STATUS BYTES "referer" "User-Agent"
+    $1                $6   $7            $9     $10
+    ```
+    With `awk` you can isolate any column. The defender's three questions are always the same:
+    **who is noisiest, what is denied to them, what gets through that should not.**
+
+    ## 1. Who: rank by volume
+    An automated attacker makes far more requests than a real user. Count requests per IP:
+    ```
+    awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
+    ```
+    The IP at the top, far above the rest, is the first suspect.
+
+    ## 2. The scan signature: an avalanche of 404s
+    Someone hunting for random folders and files (`/admin`, `/.git/config`, `/.env`, `/backup.sql`)
+    collects **404** (Not Found). A spike of 404s from a single IP is **reconnaissance**:
+    ```
+    awk '$9=="404"{print $1}' access.log | sort | uniq -c | sort -rn     # who produces the 404s
+    ```
+
+    ## 3. The anomalous User-Agent
+    Browsers have long, well-known User-Agents (`Mozilla/5.0 ... Firefox/133.0`). Scanners often sign
+    themselves (`Nikto`, `sqlmap`, `Nmap`, `curl`, `python-requests`). Look for who is not a browser:
+    ```
+    awk -F\" '{print $6}' access.log | sort | uniq -c | sort -rn     # the User-Agent field ($6 between quotes)
+    ```
+
+    ## 4. What got through: status 200 with a large body
+    Recon is noise; **success** is the contrast. After dozens of 404s, a request that returns **200**
+    with a **very large byte count** means the server **served data**. The data often shows the attack
+    string in the parameter (`?file=`, `?id=`, `UNION`, `../`):
+    ```
+    awk '$9=="200"{print $10, $7}' access.log | sort -rn | head     # the heaviest 200s
+    grep 'file=\.\./' access.log | grep ' 200 '                     # traversals that landed
+    ```
+
+    ## Path traversal / LFI (CWE-22)
+    A function that returns a file based on a parameter (`/download?file=brochure.pdf`) is vulnerable if
+    it does not **canonicalize** the path: with `file=../../../../etc/passwd` the attacker **escapes**
+    the allowed folder and reads system files. That is **CWE-22** *(Path Traversal)*. The signature in
+    the logs: attempts at increasing depth (`../`, `../../`, ...) returning 404, then the one at the
+    right depth returning **200**.
+
+    ## IOCs and detection
+    Every useful trace - the **IP**, the **User-Agent**, the abused **endpoint/parameter**, the **200
+    line** proving exfiltration - is an **IOC**. The report lists them and states, for each, **how to
+    fix it and how to alert**. The *Report* guide gives you the structure.
+briefing:
+  it: |
+    **Caso INC-2026-1308 - analisi dei log.** Il web server **web-shop** (**10.66.46.10**), il negozio
+    online di *Borin Forniture srl* (borin-forniture.example), e' stato isolato dopo che l'IDS ha segnalato,
+    nella notte del 16 dicembre, un **picco di errori 404** da un singolo IP seguito da **download
+    anomali**. Ne e' stata fatta una **copia forense** per te.
+
+    Accedi via SSH con **analyst / analyst**. Sei nel gruppo `adm` (leggi il log in
+    `/var/log/incident/` e la nota di analisi in `/var/evidence/`) e hai `sudo`. Nessun servizio e'
+    attivo (solo sshd): niente web, niente PHP, niente database, niente cron. Le tracce sono **reperti
+    inerti** - non si esegue e non si clicca nulla. Tutta l'analisi si fa con i **coreutils**
+    (grep, awk, sort, uniq, cut, wc): **non c'e' python**.
+
+    Hai **un solo log**: `/var/log/incident/access.log` (formato *combined* di Apache/nginx). La storia
+    e' tutta li': traffico benigno di tutto il giorno e, di notte, un attaccante che prima **scansiona**
+    (tanti 404, User-Agent da scanner) e poi **riesce**.
+
+    Rispondi alle domande identificando gli **IOC**:
+    1. da quale **IP** e' partito l'attacco;
+    2. quale **tecnica** e' stata usata;
+    3. quale **endpoint / parametro** e' stato abusato;
+    4. qual e' la **prova del successo** (stato HTTP + dimensione della risposta).
+
+    Poi recupera i reperti isolati dal SOC in `/var/evidence/`:
+    - l'**IP dell'attaccante** confermato (flag `attacker`): `sudo cat /var/evidence/attacker-ip.txt`;
+    - il **token della prova di esfiltrazione** (flag `exfil`): `sudo cat /var/evidence/exfil-proof.txt`.
+
+    Infine compila il **report**: per ogni problema - cosa, dove, perche' e' grave, **come si rimedia**
+    (validare/canonicalizzare i percorsi, WAF, query parametrizzate, rate-limit, allertare sui picchi di
+    4xx e sugli User-Agent anomali).
+
+    Log utile: `/var/log/incident/access.log`. Nota di analisi del SOC: `/var/evidence/analysis.txt`.
+  en: |
+    **Case INC-2026-1308 - log analysis.** The **web-shop** web server (**10.66.46.10**), the online
+    shop of *Borin Forniture srl* (borin-forniture.example), was isolated after the IDS flagged, overnight on
+    16 December, a **spike of 404 errors** from a single IP followed by **anomalous downloads**. A
+    **forensic copy** was made for you.
+
+    Log in over SSH with **analyst / analyst**. You are in the `adm` group (you can read the log in
+    `/var/log/incident/` and the analysis note in `/var/evidence/`) and you have `sudo`. Nothing is
+    running (only sshd): no web, no PHP, no database, no cron. The traces are **inert evidence** -
+    nothing is executed or clicked. All the analysis is done with **coreutils** (grep, awk, sort, uniq,
+    cut, wc): **there is no python**.
+
+    You have **one log**: `/var/log/incident/access.log` (Apache/nginx *combined* format). The whole
+    story is there: benign traffic all day and, overnight, an attacker that first **scans** (lots of
+    404s, a scanner User-Agent) and then **succeeds**.
+
+    Answer the questions by identifying the **IOCs**:
+    1. the **IP** the attack came from;
+    2. the **technique** used;
+    3. the abused **endpoint / parameter**;
+    4. the **proof of success** (HTTP status + response size).
+
+    Then recover the evidence the SOC isolated in `/var/evidence/`:
+    - the confirmed **attacker IP** (flag `attacker`): `sudo cat /var/evidence/attacker-ip.txt`;
+    - the **exfiltration-proof token** (flag `exfil`): `sudo cat /var/evidence/exfil-proof.txt`.
+
+    Finally write the **report**: for each issue - what, where, why it matters, **how to fix it**
+    (validate/canonicalize paths, WAF, parametrized queries, rate-limit, alert on 4xx spikes and
+    anomalous User-Agents).
+
+    Useful log: `/var/log/incident/access.log`. SOC analysis note: `/var/evidence/analysis.txt`.
+networks:
+  - {name: lan, subnet: 10.66.46.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: web-shop, ips: {lan: 10.66.46.10}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: attacker, title: {it: "IP dell'attaccante confermato", en: "Confirmed attacker IP"}, points: 30, host: box, path: /var/evidence/attacker-ip.txt, owner: "root:root", mode: "0640"}
+  - {id: exfil, title: {it: "Prova dell'esfiltrazione (traversal andato a segno)", en: "Proof of exfiltration (successful traversal)"}, points: 30, host: box, path: /var/evidence/exfil-proof.txt, owner: "root:root", mode: "0640"}
+questions:
+  - {id: srcip, points: 10, prompt: {it: "Da quale indirizzo IP e' partito l'attacco (lo vedi nei log)?", en: "From which IP address did the attack come (visible in the logs)?"}, answers: ['198.51.100.23', 're:198\.51\.100\.23'], placeholder: "0.0.0.0"}
+  - {id: tecnica, points: 10, prompt: {it: "Quale tecnica ha usato l'attaccante per leggere file di sistema?", en: "Which technique did the attacker use to read system files?"}, answers: ['path traversal', 'directory traversal', 'lfi', 'local file inclusion', 'cwe-22', 're:path.?traversal|directory.?traversal|lfi|local.?file.?inclusion|cwe.?22'], placeholder: "es. nome della tecnica"}
+  - {id: endpoint, points: 10, prompt: {it: "Quale endpoint/parametro e' stato abusato per il traversal?", en: "Which endpoint/parameter was abused for the traversal?"}, answers: ['/download?file=', '/download', 'file=', 're:/download|file=', 're:\.\./'], placeholder: "es. /percorso?parametro="}
+  - {id: successo, points: 10, prompt: {it: "Qual e' la prova che l'attacco e' riuscito (stato HTTP e/o dimensione della risposta)?", en: "What is the proof the attack succeeded (HTTP status and/or response size)?"}, answers: ['200', 'status 200', 'http 200', 'large response', 'byte', 're:200|status.?200|http.?200|large|grande|byte|284516'], placeholder: "es. stato HTTP ..."}
+findings:
+  - id: attacker-scan
+    points: 15
+    title: {it: "IP attaccante e scansione (valanga di 404 + User-Agent da scanner)", en: "Attacker IP and scan (404 avalanche + scanner User-Agent)"}
+    keywords: ['198\.51\.100\.23|attaccant|attacker|ip sorgente|source ip|unico ip|single ip', 'nikto|scanner|user-agent|user agent|404|scansione|scan|ricognizion|recon|raffica|avalanche|picco|spike|volume|uniq']
+  - id: traversal-endpoint
+    points: 15
+    title: {it: "Endpoint vulnerabile: download di file con path traversal", en: "Vulnerable endpoint: file download with path traversal"}
+    keywords: ['/download|file=|parametro file|file parameter|endpoint|download', '\.\./|path.?traversal|directory.?traversal|lfi|local file|etc/passwd|canonicaliz|cwe-22|cwe 22|22']
+  - id: exfil-proof
+    points: 15
+    title: {it: "Prova del successo: 200 con corpo grande (DB clienti esfiltrato)", en: "Proof of success: 200 with a large body (customer DB exfiltrated)"}
+    keywords: ['200|stato 200|status 200|large|grande|284516|278|byte|dimension|size|corpo', 'customers\.sql|esfiltr|exfil|dump|db clienti|customer db|passwd|config\.php|dati|data']
+  - id: response-detection
+    points: 15
+    title: {it: "Rimedio e detection: canonicalizzare i percorsi, WAF, rate-limit, allertare su 4xx/UA", en: "Fix and detection: canonicalize paths, WAF, rate-limit, alert on 4xx/UA"}
+    keywords: ['canonicaliz|valida|validation|whitelist|lista bianca|allow.?list|realpath|basename|waf|rate.?limit|blocc|block|firewall|denylist|patch|aggiorn|upgrade|rimuov|parametrizzat|parametrized', 'detection|allerta|alert|monitor|regola|rule|4xx|404|picco|spike|user-agent|user agent|anomal|segnal|report|log|siem']
+hints:
+  - {cost: 3, text: {it: "Parti dal volume: `awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn | head`. Un solo IP, **198.51.100.23**, spicca su tutti gli altri. Guarda solo le sue righe: `grep 198.51.100.23 /var/log/incident/access.log`.", en: "Start from volume: `awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn | head`. One IP, **198.51.100.23**, stands out above all the rest. Look only at its lines: `grep 198.51.100.23 /var/log/incident/access.log`."}}
+  - {cost: 5, text: {it: "Guarda i suoi **stati HTTP** e il suo **User-Agent**. Conta i 404: `awk '$9==\"404\"{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn` - quasi tutti sono suoi (scansione di cartelle). Il campo User-Agent (`awk -F\\\" '{print $6}' ...`) mostra `Nikto/2.5.0`: non e' un browser.", en: "Look at its **HTTP statuses** and its **User-Agent**. Count the 404s: `awk '$9==\"404\"{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn` - nearly all are its own (folder scanning). The User-Agent field (`awk -F\\\" '{print $6}' ...`) shows `Nikto/2.5.0`: not a browser."}}
+  - {cost: 6, text: {it: "Il successo e' dopo i 404: cerca il traversal andato a segno con `grep 'file=\\.\\./' /var/log/incident/access.log | grep ' 200 '`. L'ultima riga - `/download?file=../../../../var/www/private/customers.sql` **200 284516** - e' il DB clienti sfilato (~278 KB). La nota del SOC riassume tutto: `cat /var/evidence/analysis.txt`. Le flag: `sudo cat /var/evidence/attacker-ip.txt` e `sudo cat /var/evidence/exfil-proof.txt`.", en: "Success comes after the 404s: find the traversal that landed with `grep 'file=\\.\\./' /var/log/incident/access.log | grep ' 200 '`. The last line - `/download?file=../../../../var/www/private/customers.sql` **200 284516** - is the siphoned customer DB (~278 KB). The SOC note sums it all up: `cat /var/evidence/analysis.txt`. The flags: `sudo cat /var/evidence/attacker-ip.txt` and `sudo cat /var/evidence/exfil-proof.txt`."}}
+solution:
+  it: |
+    > Lab **difensivo**: non si sfrutta e non si clicca nulla, si **analizza** una copia forense e si
+    > documenta. Tutti i comandi qui sotto sono di sola lettura e usano solo **coreutils** (niente python).
+
+    ## 1. Accesso e orientamento
+    ```
+    ssh analyst@10.66.46.10       # password: analyst
+    cat ~/INCIDENT.txt            # l'incarico: caso INC-2026-1308
+    id                            # sei in adm (leggi log/reperti) e in sudo
+    ls -l /var/log/incident/      # un solo file: access.log
+    wc -l /var/log/incident/access.log
+    ```
+
+    ## 2. Chi fa piu' rumore (volume per IP)
+    ```
+    awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn | head
+    ```
+    Un solo IP, **198.51.100.23**, domina il conteggio (decine di richieste); gli IP benigni compaiono
+    poche volte ciascuno. Isola le sue righe:
+    ```
+    grep '198.51.100.23' /var/log/incident/access.log | less
+    ```
+    -> risposta: IP **198.51.100.23**.
+
+    ## 3. La firma della scansione: 404 e User-Agent anomalo
+    ```
+    awk '$9=="404"{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn   # chi genera i 404
+    awk -F\" '{print $6}'     /var/log/incident/access.log | sort | uniq -c | sort -rn   # gli User-Agent
+    ```
+    Quasi **tutti** i 404 sono di 198.51.100.23: una **ricognizione** di percorsi sensibili (`/admin`,
+    `/.git/config`, `/.env`, `/backup.sql`, `/phpmyadmin/`...). Il suo User-Agent e'
+    `Mozilla/5.0 (compatible; Nikto/2.5.0)` - uno **scanner**, non un browser. (I pochi 404 benigni sono
+    singoli refusi di utenti veri, con User-Agent da browser: rumore di fondo, non un pattern.)
+
+    ## 4. Cosa e' passato: lo stato 200 con corpo grande (CWE-22)
+    La ricognizione e' rumore; il **successo** e' il contrasto. Guarda cosa, tra le richieste
+    dell'attaccante, ha restituito **200**:
+    ```
+    grep '198.51.100.23' /var/log/incident/access.log | awk '{print $9, $10, $7}' | sort -rn | head
+    grep 'file=\.\./' /var/log/incident/access.log | grep ' 200 '
+    ```
+    Si vede la **tecnica**: il parametro `file=` dell'endpoint **`/download`** viene abusato con
+    sequenze `../`. I tentativi a profondita' sbagliata tornano **404**; quello alla profondita' giusta
+    torna **200**:
+    ```
+    /download?file=/etc/passwd            404
+    /download?file=../etc/passwd          404
+    /download?file=../../etc/passwd       404
+    /download?file=../../../etc/passwd    404
+    /download?file=../../../../etc/passwd 200 1401      <- LETTURA RIUSCITA
+    /download?file=../../../../etc/shadow 403           <- negato (il server non puo' leggerlo)
+    /download?file=../../../../var/www/html/config.php        200   2048
+    /download?file=../../../../var/www/private/customers.sql  200 284516  <- ESFILTRAZIONE (~278 KB)
+    ```
+    E' un **path traversal / LFI** (CWE-22): la funzione di download non canonicalizza il percorso, cosi'
+    `../../../../` esce dalla cartella dei file e legge `/etc/passwd`, poi `config.php` (segreti dell'app)
+    e infine il **dump del DB clienti** `customers.sql` - lo stato **200** con **284516 byte** e' la prova
+    che i dati sono stati **serviti ed esfiltrati**. (Confronto: `/etc/shadow` torna **403** perche' il
+    processo web non ha i permessi; la baseline benigna `/download?file=brochure.pdf` e' un 200
+    legittimo, senza `../`.)
+    -> risposte: tecnica **path traversal / LFI**, endpoint **`/download?file=`**, prova del successo
+    **HTTP 200 con corpo grande** (fino a 284516 byte) dopo decine di 404.
+
+    ## 5. La nota del SOC e le flag
+    Il SOC ha isolato i reperti in `/var/evidence/`. La nota `analysis.txt` e' leggibile dal gruppo `adm`
+    (la leggi direttamente); i due token sono `root:root 0640`, quindi si leggono con **sudo**:
+    ```
+    cat /var/evidence/analysis.txt                 # riassunto degli IOC
+    sudo cat /var/evidence/attacker-ip.txt         # IP attaccante confermato = flag "attacker"
+    sudo cat /var/evidence/exfil-proof.txt         # token della prova di esfiltrazione = flag "exfil"
+    ```
+
+    ## 6. Il report: detection + rimedio
+    Per ogni problema: cosa, dove, perche', **come si rimedia e come si allerta**.
+    - **IP e scansione.** **198.51.100.23** (UA `Nikto/2.5.0`), finestra **16/Dec 03:10-03:16 UTC**: una
+      valanga di 404 su percorsi sensibili. *Detection:* regola che allerta sui **picchi di 4xx** da un
+      singolo IP in breve tempo e sugli **User-Agent da scanner** (Nikto/sqlmap/Nmap/curl/python-requests).
+      *Risposta:* **bloccare l'IP** (firewall/WAF, denylist) e **rate-limit** sulle richieste.
+    - **Endpoint vulnerabile.** `/download?file=` serve file in base a un parametro non validato:
+      `file=../../../../etc/passwd` esce dalla cartella consentita (**CWE-22**). *Rimedio:* **canonicalizzare**
+      il percorso (`realpath`) e verificare che resti **dentro** la cartella consentita; accettare solo un
+      **nome di file** (es. `basename`) o una **whitelist**; rifiutare qualsiasi `..`; servire i file da
+      una cartella dedicata. Dove c'e' un DB, usare **query parametrizzate** (per la famiglia SQLi).
+    - **Prova del successo / esfiltrazione.** Dopo i 404, `200` con corpo grande su `file=../`: letti
+      `/etc/passwd`, `config.php` (segreti) e **284516 byte** di `customers.sql` (DB clienti). *Risposta:*
+      trattare i **dati clienti come esfiltrati** (notifica/obblighi privacy), **ruotare i segreti** letti
+      da `config.php` (credenziali DB, chiavi API), proteggere la cartella `private/` fuori dalla webroot.
+    - **Detection a regime.** Allertare su `2xx` verso `/download` con `..`/`%2e%2e` nel parametro e sul
+      **contrasto 404->200** sullo stesso endpoint; monitorare le **risposte 200 anomalmente grandi**;
+      mandare l'access log a un **SIEM**.
+
+    *Lezione:* nei log il **picco di 404** e' il rumore della ricognizione; il **200 con corpo grande**
+    e' il colpo andato a segno. Il report del difensore deve **canonicalizzare, bloccare e allertare**,
+    non solo annotare l'IP.
+  en: |
+    > A **defensive** lab: nothing is exploited and nothing is clicked, you **analyse** a forensic copy
+    > and document it. Every command below is read-only and uses only **coreutils** (no python).
+
+    ## 1. Access and orientation
+    ```
+    ssh analyst@10.66.46.10       # password: analyst
+    cat ~/INCIDENT.txt            # the tasking: case INC-2026-1308
+    id                            # you are in adm (read logs/evidence) and in sudo
+    ls -l /var/log/incident/      # a single file: access.log
+    wc -l /var/log/incident/access.log
+    ```
+
+    ## 2. Who is noisiest (volume per IP)
+    ```
+    awk '{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn | head
+    ```
+    One IP, **198.51.100.23**, dominates the count (dozens of requests); the benign IPs appear only a
+    few times each. Isolate its lines:
+    ```
+    grep '198.51.100.23' /var/log/incident/access.log | less
+    ```
+    -> answer: IP **198.51.100.23**.
+
+    ## 3. The scan signature: 404s and an anomalous User-Agent
+    ```
+    awk '$9=="404"{print $1}' /var/log/incident/access.log | sort | uniq -c | sort -rn   # who makes the 404s
+    awk -F\" '{print $6}'     /var/log/incident/access.log | sort | uniq -c | sort -rn   # the User-Agents
+    ```
+    Almost **all** the 404s are from 198.51.100.23: a **reconnaissance** of sensitive paths (`/admin`,
+    `/.git/config`, `/.env`, `/backup.sql`, `/phpmyadmin/`...). Its User-Agent is
+    `Mozilla/5.0 (compatible; Nikto/2.5.0)` - a **scanner**, not a browser. (The few benign 404s are
+    single typos by real users, with browser User-Agents: background noise, not a pattern.)
+
+    ## 4. What got through: status 200 with a large body (CWE-22)
+    Recon is noise; **success** is the contrast. Look at what, among the attacker's requests, returned
+    **200**:
+    ```
+    grep '198.51.100.23' /var/log/incident/access.log | awk '{print $9, $10, $7}' | sort -rn | head
+    grep 'file=\.\./' /var/log/incident/access.log | grep ' 200 '
+    ```
+    The **technique** is visible: the `file=` parameter of the **`/download`** endpoint is abused with
+    `../` sequences. Wrong-depth attempts return **404**; the right depth returns **200**:
+    ```
+    /download?file=/etc/passwd            404
+    /download?file=../etc/passwd          404
+    /download?file=../../etc/passwd       404
+    /download?file=../../../etc/passwd    404
+    /download?file=../../../../etc/passwd 200 1401      <- SUCCESSFUL READ
+    /download?file=../../../../etc/shadow 403           <- denied (the server cannot read it)
+    /download?file=../../../../var/www/html/config.php        200   2048
+    /download?file=../../../../var/www/private/customers.sql  200 284516  <- EXFILTRATION (~278 KB)
+    ```
+    This is a **path traversal / LFI** (CWE-22): the download function does not canonicalize the path, so
+    `../../../../` escapes the files directory and reads `/etc/passwd`, then `config.php` (app secrets)
+    and finally the **customer DB dump** `customers.sql` - the **200** status with **284516 bytes** is the
+    proof the data was **served and exfiltrated**. (Contrast: `/etc/shadow` returns **403** because the
+    web process lacks permission; the benign baseline `/download?file=brochure.pdf` is a legitimate 200,
+    with no `../`.)
+    -> answers: technique **path traversal / LFI**, endpoint **`/download?file=`**, proof of success
+    **HTTP 200 with a large body** (up to 284516 bytes) after dozens of 404s.
+
+    ## 5. The SOC note and the flags
+    The SOC isolated the evidence in `/var/evidence/`. The `analysis.txt` note is readable by the `adm`
+    group (you read it directly); the two tokens are `root:root 0640`, so you read them with **sudo**:
+    ```
+    cat /var/evidence/analysis.txt                 # the IOC summary
+    sudo cat /var/evidence/attacker-ip.txt         # confirmed attacker IP = flag "attacker"
+    sudo cat /var/evidence/exfil-proof.txt         # exfiltration-proof token = flag "exfil"
+    ```
+
+    ## 6. The report: detection + fix
+    For each issue: what, where, why, **how to fix it and how to alert**.
+    - **IP and scan.** **198.51.100.23** (UA `Nikto/2.5.0`), window **16 Dec 03:10-03:16 UTC**: an
+      avalanche of 404s on sensitive paths. *Detection:* a rule that alerts on **4xx spikes** from a
+      single IP in a short window and on **scanner User-Agents** (Nikto/sqlmap/Nmap/curl/python-requests).
+      *Response:* **block the IP** (firewall/WAF, denylist) and **rate-limit** requests.
+    - **Vulnerable endpoint.** `/download?file=` serves files from an unvalidated parameter:
+      `file=../../../../etc/passwd` escapes the allowed folder (**CWE-22**). *Fix:* **canonicalize** the
+      path (`realpath`) and verify it stays **inside** the allowed directory; accept only a **file name**
+      (e.g. `basename`) or a **whitelist**; reject any `..`; serve files from a dedicated folder. Where a
+      DB is involved, use **parametrized queries** (for the SQLi family).
+    - **Proof of success / exfiltration.** After the 404s, `200` with a large body on `file=../`: read
+      `/etc/passwd`, `config.php` (secrets) and **284516 bytes** of `customers.sql` (customer DB).
+      *Response:* treat the **customer data as exfiltrated** (privacy notification/obligations), **rotate
+      the secrets** read from `config.php` (DB credentials, API keys), move the `private/` folder outside
+      the webroot.
+    - **Standing detection.** Alert on `2xx` to `/download` with `..`/`%2e%2e` in the parameter and on
+      the **404->200 contrast** on the same endpoint; monitor **abnormally large 200 responses**; ship the
+      access log to a **SIEM**.
+
+    *Lesson:* in the logs the **404 spike** is the noise of reconnaissance; the **200 with a large body**
+    is the hit that landed. The defender's report must **canonicalize, block and alert**, not just note
+    the IP.

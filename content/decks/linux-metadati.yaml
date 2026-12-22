@@ -1,0 +1,133 @@
+id: linux-metadati
+kind: learn
+area: linux
+level: facile
+order: 58
+minutes: 4
+title: {it: "Metadati e dati nascosti", en: "Metadata and hidden data"}
+summary:
+  it: "Foto e documenti portano con se informazioni che non vedi: EXIF, autore, GPS. E dentro ogni file ci sono stringhe leggibili con strings."
+  en: "Photos and documents carry information you do not see: EXIF, author, GPS. And every file holds readable text you can pull with strings."
+
+slides:
+  - type: concept
+    title: {it: "Il file dice piu di quanto mostra", en: "A file says more than it shows"}
+    text:
+      it: "Oltre al contenuto visibile, un file porta metadati: chi lo ha creato, con quale programma, quando e a volte dove."
+      en: "Beyond the visible content, a file carries metadata: who made it, with which program, when and sometimes where."
+
+  - type: concept
+    title: {it: "EXIF nelle immagini", en: "EXIF in images"}
+    text:
+      it: "Le foto da smartphone salvano modello, data e spesso le coordinate GPS. Pubblicare l'originale puo rivelare un luogo."
+      en: "Phone photos store the model, the date and often GPS coordinates. Publishing the original can reveal a place."
+
+  - type: code
+    title: {it: "Leggere i metadati", en: "Reading the metadata"}
+    code: |
+      file foto.jpg
+      exiftool foto.jpg
+      strings -n 6 documento.pdf | less
+    caption:
+      it: "file dice il tipo, exiftool mostra l'EXIF, strings estrae il testo leggibile."
+      en: "file tells the type, exiftool shows the EXIF, strings pulls the readable text."
+
+  - type: concept
+    title: {it: "strings: testo dentro i byte", en: "strings: text inside the bytes"}
+    text:
+      it: "strings stampa le sequenze di caratteri leggibili dentro un file binario. Spesso ci trovi percorsi, URL o una flag."
+      en: "strings prints the readable character runs inside a binary file. You often find paths, URLs or a flag there."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Un'immagine CTF sembra innocua. Dove guardi per prima cosa, oltre ai pixel?", en: "A CTF image looks harmless. Where do you look first, beyond the pixels?"}
+    answer: {it: "Nei metadati EXIF e nell'output di strings: la flag e spesso li, non nell'immagine vista.", en: "In the EXIF metadata and in the strings output: the flag is often there, not in the visible image."}
+
+  - type: concept
+    title: {it: "La difesa: ripulire", en: "The defence: strip it"}
+    text:
+      it: "Prima di pubblicare, rimuovi i metadati (exiftool -all=). Cosi non regali posizione, nomi o versioni software."
+      en: "Before publishing, strip the metadata (exiftool -all=). That way you do not hand over location, names or software versions."
+
+quiz:
+  - id: gps
+    kind: identify
+    prompt: {it: "Quale dato puo nascondersi in una foto da smartphone?", en: "Which data can hide in a phone photo?"}
+    options:
+      - {it: "Le coordinate GPS del luogo dello scatto", en: "The GPS coordinates of where it was taken"}
+      - {it: "La password dell'account", en: "The account password"}
+      - {it: "La cronologia del browser", en: "The browser history"}
+      - {it: "I messaggi ricevuti", en: "The received messages"}
+    correct: 0
+    why: {it: "L'EXIF puo includere la posizione GPS, oltre a modello e data. Password e messaggi non finiscono nei metadati della foto.", en: "EXIF can include the GPS location, plus model and date. Passwords and messages do not end up in the photo metadata."}
+
+  - id: strings-use
+    kind: command
+    prompt: {it: "Quale comando estrae il testo leggibile da un file qualsiasi?", en: "Which command pulls readable text from any file?"}
+    options:
+      - {it: "strings file", en: "strings file"}
+      - {it: "chmod file", en: "chmod file"}
+      - {it: "ping file", en: "ping file"}
+      - {it: "kill file", en: "kill file"}
+    correct: 0
+    why: {it: "strings stampa le sequenze di caratteri stampabili dentro il file, utili per trovare percorsi, URL o flag.", en: "strings prints the printable character runs inside the file, handy to find paths, URLs or flags."}
+
+  - id: read-strings
+    kind: output
+    prompt: {it: "Cosa salta all'occhio in questo output di strings?", en: "What stands out in this strings output?"}
+    output: |
+      $ strings nota.bin | grep -i flag
+      note: todo backup
+      FLAG{metadata_parla_troppo}
+      libc start main
+    options:
+      - {it: "Niente di utile", en: "Nothing useful"}
+      - {it: "Una flag lasciata in chiaro nel file", en: "A flag left in cleartext in the file"}
+      - {it: "Un indirizzo IP", en: "An IP address"}
+      - {it: "Una chiave privata", en: "A private key"}
+    correct: 1
+    why: {it: "La riga FLAG{...} e leggibile nel binario: strings la tira fuori senza eseguire nulla.", en: "The FLAG{...} line is readable in the binary: strings pulls it out without running anything."}
+
+  - id: file-cmd
+    kind: approach
+    prompt: {it: "Un file si chiama dati senza estensione. Come capisci di che tipo e?", en: "A file is named dati with no extension. How do you tell its type?"}
+    options:
+      - {it: "Dal nome, e sempre testo", en: "By the name, it is always text"}
+      - {it: "Con il comando file, che legge la firma iniziale", en: "With the file command, which reads the leading signature"}
+      - {it: "Rinominandolo .txt", en: "By renaming it .txt"}
+      - {it: "Non si puo sapere", en: "It cannot be known"}
+    correct: 1
+    why: {it: "file ispeziona i primi byte (magic bytes) e riconosce JPEG, PDF, ELF e molti altri a prescindere dal nome.", en: "file inspects the first bytes (magic bytes) and recognises JPEG, PDF, ELF and many more regardless of the name."}
+
+  - id: strip
+    kind: approach
+    prompt: {it: "Prima di pubblicare online delle foto aziendali, cosa fai?", en: "Before publishing company photos online, what do you do?"}
+    options:
+      - {it: "Niente, i metadati sono invisibili", en: "Nothing, metadata is invisible"}
+      - {it: "Rimuovo i metadati con exiftool -all=", en: "Strip the metadata with exiftool -all="}
+      - {it: "Aumento la risoluzione", en: "Increase the resolution"}
+      - {it: "Le converto in bianco e nero", en: "Convert them to black and white"}
+    correct: 1
+    why: {it: "I metadati restano anche se invisibili all'occhio: rimuoverli evita di esporre luoghi, nomi e versioni software.", en: "Metadata persists even if invisible to the eye: stripping it avoids exposing places, names and software versions."}
+
+concepts:
+  - id: lx.meta.hidden
+    name: {it: "Dati oltre il contenuto", en: "Data beyond the content"}
+    desc: {it: "Ogni file porta informazioni accessorie: autore, programma, date e a volte posizione.", en: "Every file carries side information: author, program, dates and sometimes location."}
+    links: [lx.meta.exif, lx.meta.strings]
+  - id: lx.meta.exif
+    name: {it: "EXIF delle immagini", en: "Image EXIF"}
+    desc: {it: "Le foto salvano modello, data e spesso coordinate GPS: pubblicare l'originale puo rivelarle.", en: "Photos store model, date and often GPS coordinates: publishing the original can reveal them."}
+    links: [lx.meta.defense]
+  - id: lx.meta.strings
+    name: {it: "strings", en: "strings"}
+    desc: {it: "Estrae le sequenze di testo leggibile da un binario: utile per trovare percorsi, URL o flag.", en: "Extracts readable text runs from a binary: useful to find paths, URLs or flags."}
+    links: [lx.meta.filetype]
+  - id: lx.meta.filetype
+    name: {it: "Identificare il tipo", en: "Identifying the type"}
+    desc: {it: "Il comando file legge i magic bytes iniziali e riconosce il formato reale, al di la del nome.", en: "The file command reads the leading magic bytes and recognises the real format, beyond the name."}
+    links: []
+  - id: lx.meta.defense
+    name: {it: "Ripulire i metadati", en: "Strip the metadata"}
+    desc: {it: "Rimuovere i metadati prima di condividere evita di esporre luoghi, nomi e versioni.", en: "Stripping metadata before sharing avoids exposing places, names and versions."}
+    links: [web.pentest.recon, blue.iract.evidence]

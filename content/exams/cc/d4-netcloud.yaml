@@ -1,0 +1,1207 @@
+# ISC2 CC Domain 4 - Networking and Cloud Security Concepts (21.3%). Original questions
+# mapped to the public objective codes 4.1-4.3; no real exam item is reproduced. English only.
+questions:
+  # ---- 4.1 Network security ----
+  - id: c4-001
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: How many layers does the OSI reference model define?
+    options:
+      - Seven
+      - Four
+      - Five
+      - Nine
+    correct: 0
+    why: The OSI model has seven layers, from Physical (1) up to Application (7). The TCP/IP model is the one usually drawn with four layers.
+    why_opt:
+      - Correct - the OSI model defines seven layers.
+      - Four is the common layer count of the TCP/IP model, not OSI.
+      - Five is not the standard OSI layer count.
+      - Nine is not the standard OSI layer count.
+    refs: [deck:net-ports, concept:net.ports.know]
+
+  - id: c4-002
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which protocol provides reliable, connection-oriented delivery in the TCP/IP suite?
+    options:
+      - TCP
+      - UDP
+      - ICMP
+      - ARP
+    correct: 0
+    why: TCP establishes a connection and guarantees ordered, reliable delivery; UDP is connectionless and does not guarantee delivery.
+    why_opt:
+      - Correct - TCP is the reliable, connection-oriented protocol.
+      - UDP is connectionless and makes no delivery guarantee.
+      - ICMP carries control and error messages, not reliable streams.
+      - ARP maps IP addresses to MAC addresses on a LAN.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: c4-003
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which protocol is connectionless and favors speed over guaranteed delivery?
+    options:
+      - UDP
+      - TCP
+      - TLS
+      - SSH
+    correct: 0
+    why: UDP sends datagrams without a handshake or delivery guarantee, which suits streaming and DNS where speed matters more than retransmission.
+    why_opt:
+      - Correct - UDP is connectionless and prioritizes speed.
+      - TCP is connection-oriented and reliable, the opposite of this.
+      - TLS adds encryption on top of a reliable connection.
+      - SSH is a secure remote-access protocol built on TCP.
+
+  - id: c4-004
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What is the main difference between IPv4 and IPv6 addresses?
+    options:
+      - IPv6 uses larger 128-bit addresses; IPv4 uses 32-bit ones
+      - IPv6 addresses are always shorter than IPv4 addresses
+      - IPv4 is encrypted by default while IPv6 is not
+      - IPv4 is used on the internet; IPv6 only inside companies
+    correct: 0
+    why: IPv6 uses 128-bit addresses, vastly expanding the address space beyond IPv4's 32 bits, which was running out.
+    why_opt:
+      - Correct - IPv6 is 128-bit versus IPv4's 32-bit addressing.
+      - IPv6 addresses are longer, not shorter, than IPv4.
+      - Neither version is encrypted merely by being that version.
+      - Both are used on the internet.
+
+  - id: c4-005
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What does a Virtual Private Network (VPN) primarily provide?
+    options:
+      - An encrypted tunnel for traffic across an untrusted network
+      - A private physical cable that is leased between two offices
+      - A filter that blocks websites with harmful content
+      - A faster path for traffic by avoiding encryption
+    correct: 0
+    why: A VPN builds an encrypted tunnel so traffic can cross a public network (like the internet) with confidentiality and integrity, as if on a private link.
+    why_opt:
+      - Correct - a VPN encrypts traffic over an untrusted network.
+      - A leased line is physical; a VPN runs over existing networks.
+      - This is a web filter or proxy.
+      - A VPN adds encryption and some delay.
+    refs: [deck:net-tunneling, concept:netx.tun.local]
+
+  - id: c4-006
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What is the primary function of a firewall?
+    options:
+      - To allow or block network traffic based on rules
+      - To assign addresses to devices joining the network
+      - To translate website names into IP addresses
+      - To detect attacks without ever blocking them
+    correct: 0
+    why: A firewall enforces a policy that permits or denies traffic by criteria such as address, port and protocol, controlling what crosses a boundary.
+    why_opt:
+      - Correct - a firewall permits or blocks traffic by rule.
+      - This is DHCP.
+      - This is DNS.
+      - This describes an IDS.
+    refs: [deck:net-ports, concept:net.ports.expose]
+
+  - id: c4-007
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which well-known TCP port does HTTPS use by default?
+    options:
+      - "443"
+      - "80"
+      - "22"
+      - "25"
+    correct: 0
+    why: HTTPS (HTTP over TLS) listens on TCP 443 by default; plain HTTP uses 80, SSH uses 22 and SMTP uses 25.
+    why_opt:
+      - Correct - HTTPS uses TCP port 443.
+      - Port 80 is plain, unencrypted HTTP.
+      - Port 22 is SSH, not HTTPS.
+      - Port 25 is SMTP for mail transfer.
+    refs: [deck:net-ports, concept:net.ports.know]
+
+  - id: c4-008
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which port is traditionally used by plain, unencrypted HTTP?
+    options:
+      - "80"
+      - "443"
+      - "53"
+      - "3389"
+    correct: 0
+    why: HTTP uses TCP 80 by default; 443 is HTTPS, 53 is DNS and 3389 is RDP.
+    why_opt:
+      - Correct - plain HTTP uses TCP port 80.
+      - Port 443 is HTTPS, the encrypted version.
+      - Port 53 is DNS, not HTTP.
+      - Port 3389 is Remote Desktop (RDP).
+    refs: [deck:net-ports, concept:net.ports.know]
+
+  - id: c4-009
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which service normally uses UDP port 53?
+    options:
+      - DNS
+      - SSH
+      - HTTPS
+      - FTP
+    correct: 0
+    why: DNS name resolution uses port 53 (mostly UDP, TCP for large responses and zone transfers); it maps names to IP addresses.
+    why_opt:
+      - Correct - DNS uses port 53.
+      - SSH uses TCP 22.
+      - HTTPS uses TCP 443.
+      - FTP uses TCP 21 for control.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: c4-010
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Why is WPA2 or WPA3 preferred over WEP for securing Wi-Fi?
+    options:
+      - WEP is outdated and easily broken, unlike WPA2 and WPA3
+      - WEP uses much longer encryption keys than both of them do
+      - WEP works only on the newest wireless hardware
+      - WEP is the only option that supports a password
+    correct: 0
+    why: WEP's encryption is fundamentally weak and can be cracked in minutes; WPA2 and especially WPA3 provide far stronger protection and are the standard today.
+    why_opt:
+      - Correct - WEP is obsolete and quickly broken.
+      - WEP's keys are weaker, not longer, in practice.
+      - WEP is legacy, not tied to the newest hardware.
+      - WPA2 and WPA3 also support passphrases.
+
+  - id: c4-011
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which is a typical security concern with Bluetooth?
+    options:
+      - An attacker nearby could pair with or snoop on a device
+      - Its traffic is always sent in clear text by every version
+      - It gives each paired device administrator rights
+      - It replaces the Wi-Fi password of the device
+    correct: 0
+    why: Bluetooth is short-range but a nearby attacker can attempt unauthorized pairing or eavesdropping, so devices should stay non-discoverable and patched.
+    why_opt:
+      - Correct - a nearby attacker is the main Bluetooth risk.
+      - Modern versions support encryption, though settings vary.
+      - Pairing allows certain functions, not full control.
+      - Pairing and Wi-Fi are separate.
+
+  - id: c4-012
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Why are many Internet of Things (IoT) devices considered a security risk?
+    options:
+      - They often ship with weak defaults and rarely get patched
+      - They use far more bandwidth than normal office computers do
+      - They cannot be placed on a separate network
+      - They need a public IP address in order to work
+    correct: 0
+    why: IoT devices frequently use default passwords, expose services and receive few or no updates, making them easy targets and botnet recruits.
+    why_opt:
+      - Correct - weak defaults and poor patching make IoT risky.
+      - Most send very little data.
+      - They can, and this is recommended.
+      - Most sit behind NAT and use private addresses.
+
+  - id: c4-013
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What is an Industrial Control System (ICS)?
+    options:
+      - Technology that controls physical industrial processes
+      - Software that manages a manufacturer's supply orders
+      - A standard for safety inspections in factories
+      - A network reserved for industrial companies
+    correct: 0
+    why: ICS (including SCADA) runs physical processes in utilities and manufacturing; downtime or tampering can have safety and physical consequences, so it needs careful isolation.
+    why_opt:
+      - Correct - ICS monitors and controls physical industrial processes.
+      - This is business software such as an ERP.
+      - A standard is a document, not a control system.
+      - ICS is the control technology, not a private network.
+
+  - id: c4-014
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: At which OSI layer does IP addressing and routing operate?
+    options:
+      - The Network layer (Layer 3)
+      - The Physical layer (Layer 1)
+      - The Transport layer (Layer 4)
+      - The Application layer (Layer 7)
+    correct: 0
+    why: IP addressing and routing between networks are Layer 3 (Network) functions; Layer 4 handles end-to-end transport such as TCP and UDP.
+    why_opt:
+      - Correct - IP and routing live at the Network layer.
+      - The Physical layer deals with signals and media.
+      - The Transport layer handles TCP and UDP, not IP routing.
+      - The Application layer handles protocols like HTTP.
+
+  - id: c4-015
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What does Network Address Translation (NAT) do?
+    options:
+      - Maps private internal addresses to a public address
+      - Encrypts all packets that leave the internal network
+      - Assigns domain names to web servers
+      - Scans the network for open ports
+    correct: 0
+    why: NAT lets many hosts with private addresses share one or a few public addresses, conserving IPv4 space and hiding internal addressing.
+    why_opt:
+      - Correct - NAT maps private addresses to a public one.
+      - NAT changes addresses and does not encrypt.
+      - Assigning names to servers is the job of DNS.
+      - Scanning for open ports is a separate activity.
+
+  - id: c4-016
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which tool would you use to see which TCP ports are open on a host?
+    options:
+      - A port scanner such as Nmap
+      - A packet analyzer such as Wireshark
+      - A password cracker such as Hashcat
+      - A route tracer such as traceroute
+    correct: 0
+    why: A port scanner probes a host's ports to reveal which services are listening, a basic step in both defense and assessment.
+    why_opt:
+      - Correct - a port scanner like Nmap reveals open ports.
+      - It shows traffic that passes by, but does not probe ports.
+      - It tests password hashes.
+      - It shows the path to a host, not its open ports.
+    refs: [deck:nmap-basics, concept:net.nmap.flow]
+
+  # ---- 4.2 Network security architecture ----
+  - id: c4-017
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What is the main purpose of network segmentation?
+    options:
+      - To limit how far an attacker can move inside the network
+      - To make the whole network share one single broadcast domain
+      - To remove the need for any firewalls
+      - To give every device a public IP address
+    correct: 0
+    why: Segmentation divides a network into zones so a breach in one area cannot freely reach the rest, containing lateral movement.
+    why_opt:
+      - Correct - segmentation contains an attacker's lateral movement.
+      - Segmentation splits broadcast domains rather than merging them.
+      - Segmentation complements firewalls, it does not replace them.
+      - Segmentation does not require public IPs on every device.
+    refs: [deck:rt-pivoting, concept:rt.piv.segment]
+
+  - id: c4-018
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What does a VLAN let you do?
+    options:
+      - Separate devices into logical networks on shared hardware
+      - Connect two distant offices through an encrypted tunnel
+      - Give every device its own public IP address
+      - Check a device's patches before it joins the network
+    correct: 0
+    why: A VLAN logically groups ports or devices into separate broadcast domains on the same switches, aiding segmentation without new cabling.
+    why_opt:
+      - Correct - a VLAN makes logical networks on shared hardware.
+      - This is a VPN.
+      - VLANs do not assign addresses.
+      - This is network access control.
+
+  - id: c4-019
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What is a DMZ (demilitarized zone) in network architecture?
+    options:
+      - A buffer subnet for public-facing servers, apart from the LAN
+      - A fully trusted internal network that has no restrictions at all
+      - An isolated network without a connection to any other network
+      - A spare data center that is used after a disaster
+    correct: 0
+    why: A DMZ isolates internet-facing services (web, mail) in their own zone so that compromising one does not directly expose the internal network.
+    why_opt:
+      - Correct - a DMZ isolates public-facing servers from the LAN.
+      - A DMZ is a restricted buffer, not a fully trusted network.
+      - This is an air gap.
+      - This is a recovery site.
+
+  - id: c4-020
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What is the core idea of "defense in depth"?
+    options:
+      - Use multiple layered controls so one failure is not fatal
+      - Rely on a single very strong perimeter firewall
+      - Place all of the controls at the network perimeter
+      - Buy every security product from one trusted vendor to save time
+    correct: 0
+    why: Defense in depth layers independent controls (network, host, application, people) so an attacker who beats one still faces others.
+    why_opt:
+      - Correct - layered controls mean no single failure is fatal.
+      - A single firewall is one layer, not defense in depth.
+      - If the perimeter fails, nothing else protects the data.
+      - One vendor's flaw would then affect every layer.
+
+  - id: c4-021
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What is the guiding assumption of a Zero Trust architecture?
+    options:
+      - Never trust by default; verify every request explicitly
+      - Trust anything that is already inside the network perimeter
+      - Trust any device that has a valid IP address
+      - Trust all traffic during business hours
+    correct: 0
+    why: Zero Trust assumes no implicit trust from network location; every access is authenticated, authorized and continuously validated, inside or out.
+    why_opt:
+      - Correct - verify every request and trust nothing by default.
+      - Trusting the inside by default is the old perimeter model.
+      - A valid IP address alone does not establish trust.
+      - Time of day does not justify implicit trust.
+
+  - id: c4-022
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: How does micro-segmentation differ from traditional segmentation?
+    options:
+      - It enforces fine-grained policy down to individual workloads
+      - It separates only whole buildings from each other
+      - It works only with physical switches and special network cables
+      - It replaces user authentication between servers
+    correct: 0
+    why: Micro-segmentation pushes segmentation down to the workload or application level, so even hosts in the same zone are isolated unless policy allows them to talk.
+    why_opt:
+      - Correct - it segments down to individual workloads.
+      - This is coarse separation, the opposite of the idea.
+      - It is usually done in software.
+      - Authentication is still needed.
+
+  - id: c4-023
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Web requests from all employees pass through one server that filters sites and logs access. What is it?
+    options:
+      - A forward proxy
+      - A reverse proxy
+      - A jump server
+      - A DHCP server
+    correct: 0
+    why: A forward proxy represents the users, so it can filter, log and cache their traffic. A reverse proxy represents the servers.
+    why_opt:
+      - Correct - It acts on behalf of internal users going out.
+      - It stands in front of servers and receives requests from outside.
+      - This is a controlled entry point for administrators.
+      - This hands out network settings.
+
+  - id: c4-024
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Why is an intrusion detection system (IDS) useful even behind a firewall?
+    options:
+      - It can alert on malicious activity the firewall allows through
+      - It replaces the need for any firewall rules
+      - It patches the servers that the firewall cannot reach
+      - It blocks the malicious packets that a firewall has let through
+    correct: 0
+    why: A firewall filters by policy but cannot catch everything; an IDS watches traffic or hosts for attack patterns and raises alerts, adding a detective layer.
+    why_opt:
+      - Correct - an IDS detects malicious activity the firewall permits.
+      - An IDS complements firewall rules, it does not replace them.
+      - An IDS watches and does not change systems.
+      - Blocking inline is the role of an IPS.
+
+  # ---- 4.3 Cloud security ----
+  - id: c4-025
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: In the cloud service model, what does IaaS (Infrastructure as a Service) provide?
+    options:
+      - Virtual compute, storage and networking you configure
+      - A finished application the customer only uses
+      - A ready development platform with no servers to manage
+      - A physical building for the customer's own servers
+    correct: 0
+    why: IaaS offers raw virtualized infrastructure (VMs, storage, networks); the customer manages the operating system and everything above it.
+    why_opt:
+      - Correct - IaaS provides configurable virtual infrastructure.
+      - A finished application to use describes SaaS.
+      - A managed development platform describes PaaS.
+      - A physical building is a colocation facility, not IaaS.
+
+  - id: c4-026
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Which cloud model delivers a complete application that the customer simply uses, like webmail?
+    options:
+      - Software as a Service (SaaS)
+      - Infrastructure as a Service (IaaS)
+      - Platform as a Service (PaaS)
+      - Function as a Service (FaaS)
+    correct: 0
+    why: SaaS delivers a ready-to-use application over the internet; the provider manages everything beneath it, and the customer manages only their data and users.
+    why_opt:
+      - Correct - a ready application you just use is SaaS.
+      - IaaS provides raw infrastructure to configure.
+      - PaaS provides a platform for building applications.
+      - FaaS runs small pieces of the customer's own code.
+
+  - id: c4-027
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: What does PaaS (Platform as a Service) give the customer?
+    options:
+      - A managed platform to build and run apps without servers
+      - Only a finished email application to use
+      - Raw virtual machines that they must patch and manage themselves
+      - A leased rack in a physical data center
+    correct: 0
+    why: PaaS provides a managed runtime, databases and tools so developers deploy code without maintaining the underlying servers and operating systems.
+    why_opt:
+      - Correct - PaaS is a managed build-and-run platform.
+      - A finished email app describes SaaS.
+      - Raw VMs the customer patches describes IaaS.
+      - A leased physical rack is colocation, not PaaS.
+
+  - id: c4-028
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: What is the key idea of the cloud shared responsibility model?
+    options:
+      - Provider and customer each secure different parts
+      - The provider is responsible for absolutely everything
+      - The customer is responsible for absolutely everything
+      - The provider secures data; the customer secures buildings
+    correct: 0
+    why: Responsibility is split so the provider secures the underlying cloud while the customer secures their data, access and configuration. The split shifts by service model.
+    why_opt:
+      - Correct - provider and customer each own different layers.
+      - The provider does not secure the customer's data and config.
+      - The customer does not control the provider's physical cloud.
+      - This is reversed.
+
+  - id: c4-029
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Under SaaS, which part is still clearly the customer's responsibility?
+    options:
+      - Their own data and who is allowed to access it
+      - Patching the provider's physical servers
+      - Maintaining the application's source code
+      - Securing the provider's physical data-center building
+    correct: 0
+    why: Even in SaaS, the customer owns their data, account configuration and access management; the provider handles the application and infrastructure.
+    why_opt:
+      - Correct - the customer still owns data and access control.
+      - The provider patches its own physical servers.
+      - The provider maintains the application code.
+      - The provider secures its own data-center building.
+
+  - id: c4-030
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: What distinguishes a public cloud from a private cloud?
+    options:
+      - A public cloud shares provider infrastructure among tenants
+      - A public cloud is open to anyone, without a login
+      - A private cloud cannot be reached over any network
+      - A private cloud always costs less to run than a public cloud
+    correct: 0
+    why: A public cloud serves many customers on shared, provider-run infrastructure; a private cloud is dedicated to one organization, on-premises or hosted.
+    why_opt:
+      - Correct - a public cloud is multi-tenant shared infrastructure.
+      - Public means shared by many customers, not unprotected.
+      - It is reached over a network like any other.
+      - Cost varies and does not define the model.
+
+  - id: c4-031
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: What is a hybrid cloud?
+    options:
+      - A mix of private and public cloud that work together
+      - A cloud shared by several agencies with the same needs
+      - A provider that offers both SaaS and IaaS
+      - A private cloud that is managed by a third party
+    correct: 0
+    why: A hybrid cloud combines private and public cloud (and sometimes on-premises) so workloads and data can move between them as needs dictate.
+    why_opt:
+      - Correct - hybrid combines private and public cloud together.
+      - This is a community cloud.
+      - Service models and deployment models are different things.
+      - It is still a private cloud.
+
+  - id: c4-032
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: What does the core cloud trait "rapid elasticity" mean?
+    options:
+      - Resources can scale up or down quickly with demand
+      - Customers pay only for the resources they use
+      - Customers can create resources without calling support
+      - Many customers share the same physical hardware
+    correct: 0
+    why: Rapid elasticity lets a customer add or release computing resources quickly, often automatically, to match changing demand, a defining cloud trait.
+    why_opt:
+      - Correct - elasticity is fast scaling with demand.
+      - This is measured service.
+      - This is on-demand self-service.
+      - This is resource pooling.
+
+  - id: c4-033
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Why is cloud misconfiguration, such as a public storage bucket, a common cause of breaches?
+    options:
+      - It can expose sensitive data to anyone on the internet
+      - It makes the cloud provider legally liable instead
+      - It gives the provider ownership of the exposed data
+      - It affects only data that is stored in another country
+    correct: 0
+    why: A storage bucket or database left open to the public exposes its contents to anyone who finds it; such misconfigurations are a leading cloud breach cause and are the customer's responsibility.
+    why_opt:
+      - Correct - a public misconfiguration can expose data to all.
+      - The customer, not the provider, owns such configuration.
+      - Ownership stays with the customer.
+      - Location does not matter here, the setting does.
+
+  - id: c4-034
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: What does "measured service" mean as a cloud characteristic?
+    options:
+      - Usage is metered so customers pay for what they consume
+      - The provider measures the risk of every customer
+      - The service is sold only in fixed monthly sizes
+      - The provider guarantees a certain measured level of uptime
+    correct: 0
+    why: Measured service means resource use is monitored and billed by consumption (compute hours, storage, bandwidth), giving transparency and pay-as-you-go pricing.
+    why_opt:
+      - Correct - usage is metered and billed by consumption.
+      - Measurement concerns resource use, not risk.
+      - Cloud use can change at any time.
+      - This is set by a service level agreement.
+
+  - id: c4-035
+    domain: "4.0"
+    objective: "4.1"
+    type: multi
+    prompt: Which TWO protocols operate at the Transport layer (Layer 4)? (Choose TWO.)
+    options:
+      - TCP
+      - UDP
+      - IP
+      - Ethernet
+    correct: [0, 1]
+    why: TCP and UDP are the Transport layer protocols. IP is Network layer (3) and Ethernet is at the Data Link layer (2).
+    why_opt:
+      - Correct - TCP is a Transport layer protocol.
+      - Correct - UDP is a Transport layer protocol.
+      - IP operates at the Network layer, not Transport.
+      - Ethernet operates at the Data Link layer, not Transport.
+    refs: [deck:net-ports, concept:net.ports.read]
+
+  - id: c4-036
+    domain: "4.0"
+    objective: "4.3"
+    type: multi
+    prompt: Which TWO are recognized cloud deployment models? (Choose TWO.)
+    options:
+      - Public cloud
+      - Private cloud
+      - Software as a service
+      - Rapid elasticity
+    correct: [0, 1]
+    why: Public, private, hybrid and community are deployment models. Service models such as SaaS, and characteristics such as elasticity, describe other aspects of a cloud.
+    why_opt:
+      - Correct - public cloud is a deployment model.
+      - Correct - private cloud is a deployment model.
+      - This is a service model, not a deployment model.
+      - This is a cloud characteristic.
+
+  - id: c4-037
+    domain: "4.0"
+    objective: "4.2"
+    type: multi
+    prompt: Which TWO are examples of network segmentation techniques? (Choose TWO.)
+    options:
+      - Creating VLANs on a switch
+      - Placing public servers in a DMZ
+      - Adding a second internet connection
+      - Giving each server a static IP address
+    correct: [0, 1]
+    why: VLANs and a DMZ both divide a network into controlled zones. A second link or fixed addresses leave everything in the same zone.
+    why_opt:
+      - Correct - VLANs separate traffic into logical segments.
+      - Correct - a DMZ is a separated zone for public servers.
+      - It improves availability, not separation.
+      - An address alone does not separate traffic.
+
+  - id: c4-038
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: In which order are packets exchanged to open a TCP connection?
+    options:
+      - SYN, SYN-ACK, ACK
+      - ACK, SYN, SYN-ACK
+      - SYN, ACK, FIN
+      - SYN-ACK, SYN, ACK
+    correct: 0
+    why: This is the three-way handshake. SYN flood attacks abuse it by sending many SYNs and never completing the last step.
+    why_opt:
+      - Correct - The client asks, the server answers, the client confirms.
+      - An ACK cannot come before there is anything to confirm.
+      - FIN is used to close a connection.
+      - The server does not answer before being asked.
+
+  - id: c4-039
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which device forwards frames inside a local network by looking at MAC addresses?
+    options:
+      - A switch
+      - A router
+      - A modem
+      - A proxy
+    correct: 0
+    why: Switches connect devices within a network using MAC addresses (layer 2). Routers connect different networks using IP addresses (layer 3).
+    why_opt:
+      - Correct - Switches work at layer 2 with MAC addresses.
+      - Routers use IP addresses to connect networks.
+      - A modem converts signals for the provider's line.
+      - A proxy relays application requests such as web traffic.
+
+  - id: c4-040
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which of these is a private IPv4 address, not routable on the internet?
+    options:
+      - "192.168.14.7"
+      - "8.8.8.8"
+      - "172.80.1.5"
+      - "193.168.1.20"
+    correct: 0
+    why: The private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They need NAT to reach the internet.
+    why_opt:
+      - Correct - 192.168.0.0/16 is one of the reserved private ranges.
+      - This is a public address used by a DNS service.
+      - Only 172.16.0.0 to 172.31.255.255 is private.
+      - It looks similar, but 193.x.x.x is public.
+
+  - id: c4-041
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A laptop joins the office network and receives an IP address, gateway and DNS server by itself. Which service did this?
+    options:
+      - DHCP
+      - DNS
+      - ARP
+      - SNMP
+    correct: 0
+    why: DHCP assigns addresses and settings. A rogue DHCP server is a risk, because it can point clients to an attacker's gateway or DNS server.
+    why_opt:
+      - Correct - It hands out network settings automatically.
+      - DNS resolves names to addresses.
+      - ARP finds the MAC address behind a local IP.
+      - SNMP monitors and manages network devices.
+
+  - id: c4-042
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: An attacker on the local network answers ARP requests with their own MAC address. What do they gain?
+    options:
+      - Traffic passes through their machine
+      - The switch's administrator password
+      - Control of the public DNS records
+      - A new public IP address
+    correct: 0
+    why: ARP has no authentication, so false replies are believed. Encryption and dynamic ARP inspection limit the damage.
+    why_opt:
+      - Correct - They become an on-path attacker.
+      - ARP carries no passwords.
+      - ARP works only on the local network.
+      - ARP does not assign addresses.
+
+  - id: c4-043
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Users type the bank's correct address but land on a fake site, because the resolver holds a false record. What happened?
+    options:
+      - DNS cache poisoning
+      - A SYN flood
+      - A dictionary attack
+      - MAC flooding
+    correct: 0
+    why: Poisoning corrupts the name lookup, so a correct address leads to the wrong server. DNSSEC and certificate warnings help reveal it.
+    why_opt:
+      - Correct - A false record sends users to the wrong server.
+      - This exhausts connections and redirects nobody.
+      - This guesses passwords.
+      - This overloads the address table of a switch.
+
+  - id: c4-044
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Thousands of infected home cameras send traffic to one website until it stops responding. What is this?
+    options:
+      - A distributed denial of service attack
+      - An on-path attack
+      - A ransomware infection of the web server
+      - A brute-force attack
+    correct: 0
+    why: The infected devices form a botnet. Because traffic comes from many places, blocking one address does not help.
+    why_opt:
+      - Correct - Many sources overwhelm one target.
+      - This intercepts traffic between two parties.
+      - The site is flooded, its files are not encrypted.
+      - This guesses credentials.
+
+  - id: c4-045
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What makes a worm different from a virus?
+    options:
+      - It spreads without any user action
+      - It can infect only mobile phones
+      - It always encrypts the victim's files
+      - It needs a host file to attach to
+    correct: 0
+    why: A virus attaches to a file and needs someone to run it. A worm spreads by exploiting systems directly, so patching and segmentation matter.
+    why_opt:
+      - Correct - A worm copies itself across the network.
+      - Worms target any vulnerable system.
+      - That describes ransomware.
+      - This describes a virus.
+
+  - id: c4-046
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A program looks like a free game but opens a back door when run. What type of malware is it?
+    options:
+      - A trojan
+      - A worm
+      - A rootkit
+      - A logic bomb
+    correct: 0
+    why: A trojan relies on the user running it willingly. Installing only from trusted sources is the main defense.
+    why_opt:
+      - Correct - It hides a harmful function inside something wanted.
+      - A worm spreads by itself, without a disguise.
+      - A rootkit hides an attacker's presence on a system.
+      - This waits for a condition, such as a date.
+
+  - id: c4-047
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: An administrator must manage a Linux server over the internet. Which protocol should replace Telnet?
+    options:
+      - SSH on port 22
+      - FTP on port 21
+      - HTTP on port 80
+      - SNMP v1 on port 161
+    correct: 0
+    why: Telnet sends everything in clear text, including passwords. SSH provides the same remote shell over an encrypted channel.
+    why_opt:
+      - Correct - It encrypts the login and the whole session.
+      - FTP transfers files and is not encrypted.
+      - HTTP is unencrypted web traffic.
+      - It is for monitoring and sends its secret in clear text.
+
+  - id: c4-048
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A browser warns that a site's certificate was issued for a different name. What is the safest reading of this?
+    options:
+      - The site may not be the one you expected
+      - The certificate has only expired
+      - The site is safe because it uses HTTPS
+      - The site uses an old type of encryption
+    correct: 0
+    why: TLS gives encryption and server identity. A name mismatch means the identity part failed, so nothing sensitive should be entered.
+    why_opt:
+      - Correct - The identity check has failed.
+      - An expired certificate gives a different warning.
+      - Encryption to the wrong party does not help.
+      - The warning is about the name, not about encryption.
+
+  - id: c4-049
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: In a cafe, two Wi-Fi networks have the same name, and one was set up by an attacker. What is that one called?
+    options:
+      - An evil twin
+      - A jammer
+      - A captive portal
+      - A mesh node
+    correct: 0
+    why: Devices may join a known name automatically. A VPN and avoiding open networks reduce the risk.
+    why_opt:
+      - Correct - It copies a real network's name to attract victims.
+      - A jammer blocks the signal instead of imitating it.
+      - This is a login page many real networks use.
+      - This extends a legitimate network.
+
+  - id: c4-050
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: An IDS and an IPS both spot an attack. What can only the IPS do, thanks to its position in the network?
+    options:
+      - Drop the traffic before it arrives
+      - Record the event for later analysis
+      - Compare the traffic with signatures
+      - Send an alert to the security team
+    correct: 0
+    why: An IDS usually watches a copy of the traffic. An IPS is inline and can block, so a false positive there can also stop legitimate traffic.
+    why_opt:
+      - Correct - It sits inline, so packets pass through it.
+      - Both can log events.
+      - Both can use signatures.
+      - Both can raise alerts.
+
+  - id: c4-051
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which control sees a malicious process running on one server, even when its network traffic is encrypted?
+    options:
+      - A host-based intrusion detection system
+      - A network-based intrusion detection system
+      - A packet-filtering firewall
+      - A network address translator
+    correct: 0
+    why: Host-based tools see processes, files and logs. Network-based tools see many machines at once but lose detail when traffic is encrypted.
+    why_opt:
+      - Correct - It runs on the server and sees local activity.
+      - It sees only packets, which are encrypted here.
+      - It checks addresses and ports, not processes.
+      - It rewrites addresses and inspects nothing.
+
+  - id: c4-052
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A firewall lets replies in only if an internal host started the conversation. Which type is it?
+    options:
+      - A stateful firewall
+      - A stateless packet filter
+      - A web application firewall
+      - A host-only proxy
+    correct: 0
+    why: A stateful firewall keeps a table of connections. This allows return traffic without opening ports permanently.
+    why_opt:
+      - Correct - It remembers active connections.
+      - It judges each packet alone, with no memory.
+      - It inspects HTTP requests to a web app.
+      - This does not describe connection tracking.
+
+  - id: c4-053
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Administrators must first log in to one hardened server, and from there reach the internal machines. What is that server?
+    options:
+      - A jump server
+      - A load balancer
+      - A honeypot
+      - A domain controller
+    correct: 0
+    why: A jump server (or bastion host) concentrates admin access in one place that can be hardened, logged and protected with MFA.
+    why_opt:
+      - Correct - It is a single, monitored entry point for administration.
+      - This spreads traffic over several servers.
+      - This is a decoy meant to be attacked.
+      - This authenticates users in a directory.
+
+  - id: c4-054
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: A control network for a power plant has no connection at all to other networks. What is this design called?
+    options:
+      - An air gap
+      - A VLAN
+      - A DMZ
+      - A split tunnel
+    correct: 0
+    why: An air gap removes network paths, but USB drives and maintenance laptops can still carry malware across it.
+    why_opt:
+      - Correct - The network is physically isolated.
+      - VLANs separate logically on shared hardware.
+      - A DMZ is connected on both sides, with filtering.
+      - This is a VPN setting that sends only some traffic through it.
+
+  - id: c4-055
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Before a laptop may join the network, its antivirus and patches are checked. Which technology does this?
+    options:
+      - Network access control
+      - Network address translation
+      - Quality of service
+      - Port mirroring
+    correct: 0
+    why: NAC can admit, reject or quarantine a device according to policy, often using the 802.1X standard.
+    why_opt:
+      - Correct - NAC checks identity and device health at connection.
+      - NAT rewrites addresses.
+      - QoS prioritizes certain kinds of traffic.
+      - This copies traffic to a monitoring tool.
+
+  - id: c4-056
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Mains power fails at a data center. What keeps servers running during the seconds before the generator starts?
+    options:
+      - An uninterruptible power supply
+      - A second network switch in the same rack
+      - A surge protector
+      - A cold standby site
+    correct: 0
+    why: A UPS covers the short gap and a generator covers the long outage. They work together.
+    why_opt:
+      - Correct - Its batteries take over instantly.
+      - It would lose power as well.
+      - It limits voltage spikes but stores no energy.
+      - This takes far longer to bring up.
+
+  - id: c4-057
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Why do data centers often use gas-based fire suppression instead of water sprinklers?
+    options:
+      - Gas puts out fire without wetting equipment
+      - Gas also cools the servers in normal use
+      - Gas needs no smoke detectors
+      - Gas is always safe to breathe
+    correct: 0
+    why: Clean-agent gas protects the equipment. Human safety still comes first, so alarms and delays give people time to get out.
+    why_opt:
+      - Correct - Water would damage live electronics.
+      - Cooling is the job of the HVAC system.
+      - Detection is still required.
+      - Some systems reduce oxygen, so people must leave.
+
+  - id: c4-058
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Two VLANs exist on one switch. What controls the traffic that passes between them?
+    options:
+      - A router or firewall with rules
+      - The DHCP server of each VLAN
+      - The MAC address table of the switch
+      - The DNS server used by both VLANs
+    correct: 0
+    why: A VLAN separates, but the filtering happens where traffic is routed. If that device allows everything, the separation protects very little.
+    why_opt:
+      - Correct - Traffic between VLANs must cross a layer 3 device.
+      - It assigns addresses and filters nothing.
+      - It forwards frames only inside each VLAN.
+      - It resolves names and filters nothing.
+
+  - id: c4-059
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Several hospitals share one cloud built for their common legal requirements. Which deployment model is it?
+    options:
+      - Community cloud
+      - Public cloud
+      - Private cloud
+      - Hybrid cloud
+    correct: 0
+    why: A community cloud is shared by a defined group with common needs, such as regulation, and the cost is split among them.
+    why_opt:
+      - Correct - Organizations with shared needs use it together.
+      - This is open to any customer.
+      - This serves a single organization.
+      - This combines different models.
+
+  - id: c4-060
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: A company runs virtual machines on IaaS. Who installs security updates for the guest operating system?
+    options:
+      - The customer
+      - The cloud provider
+      - The operating system vendor
+      - Nobody, cloud images update themselves
+    correct: 0
+    why: Responsibility moves with the service model. In IaaS the guest OS belongs to the customer, in PaaS and SaaS to the provider.
+    why_opt:
+      - Correct - In IaaS the customer manages the OS and everything above it.
+      - The provider patches the hosts and hypervisor.
+      - The vendor releases updates but does not install them.
+      - Automatic updates must be configured by the customer.
+
+  - id: c4-061
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Which cloud account needs MFA and should almost never be used for daily work?
+    options:
+      - The root or owner account
+      - A read-only reporting account
+      - A test user in a sandbox project
+      - A billing viewer account
+    correct: 0
+    why: The root account has no limits. Use it for setup, protect it with strong MFA, and work with accounts that have only the needed rights.
+    why_opt:
+      - Correct - It can do anything, including deleting everything.
+      - Useful to protect, but its power is small.
+      - The damage it can do is limited.
+      - It can see costs but cannot change systems.
+
+  - id: c4-062
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Leaving a cloud provider would mean rewriting every application. What is this problem called?
+    options:
+      - Vendor lock-in
+      - Resource pooling
+      - Data remanence
+      - Shadow IT
+    correct: 0
+    why: Lock-in is a business risk to assess before adoption. Open standards, portable data and an exit plan reduce it.
+    why_opt:
+      - Correct - Proprietary services make moving away costly.
+      - This is a normal cloud trait, sharing hardware.
+      - This is data left on media after deletion.
+      - This is technology used without approval.
+
+  - id: c4-063
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: Employees store work files in a personal cloud app that IT does not know about. What is this called?
+    options:
+      - Shadow IT
+      - Bring your own device
+      - Managed service
+      - Multitenancy
+    correct: 0
+    why: Data in unapproved services has no backup, access review or monitoring. Offering an easy approved alternative helps more than a ban alone.
+    why_opt:
+      - Correct - Unapproved services escape the company's controls.
+      - BYOD is about devices, and is normally approved.
+      - A managed service is contracted and known.
+      - This means customers sharing infrastructure.
+
+  - id: c4-064
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: A company places copies of its application in two separate data centers of the same cloud region. What does it gain?
+    options:
+      - Service continues if one data center fails
+      - Data becomes encrypted automatically
+      - The provider takes over user access
+      - Compliance is achieved in every country
+    correct: 0
+    why: Availability zones protect against the loss of one site. Protection from a regional disaster needs a second region.
+    why_opt:
+      - Correct - Availability zones fail independently.
+      - Encryption must be configured separately.
+      - Access remains the customer's duty.
+      - Location alone does not give compliance.
+
+  - id: c4-065
+    domain: "4.0"
+    objective: "4.1"
+    type: multi
+    prompt: Which TWO attacks target the availability of a service? (Choose TWO.)
+    options:
+      - A SYN flood
+      - A ping flood
+      - Packet sniffing
+      - Password spraying
+      - ARP spoofing
+    correct: [0, 1]
+    why: Flooding attacks stop real users from being served. Sniffing leaves the service running but exposes data.
+    why_opt:
+      - Correct - It exhausts the server's connection table.
+      - Correct - It consumes bandwidth and processing.
+      - This attacks confidentiality.
+      - It aims at access to accounts.
+      - It redirects traffic, usually to read or change it.
+
+  - id: c4-066
+    domain: "4.0"
+    objective: "4.3"
+    type: multi
+    prompt: Which TWO tasks remain with the customer when using a SaaS email service? (Choose TWO.)
+    options:
+      - Deciding who gets an account
+      - Choosing how data may be shared
+      - Patching the mail servers
+      - Replacing failed disks
+      - Securing the data center building
+    correct: [0, 1]
+    why: In SaaS the provider runs almost the whole stack, but the customer always keeps responsibility for data, users and settings.
+    why_opt:
+      - Correct - Identity and access stay with the customer.
+      - Correct - Data use and sharing settings are the customer's.
+      - The provider runs and patches them.
+      - Hardware belongs to the provider.
+      - Physical security belongs to the provider.

@@ -1,0 +1,14 @@
+# REPERTO - caso INC-2026-1207: unit systemd NON legittima (persistenza).
+# Si spaccia per un agente di telemetria ma esegue l'impianto di beaconing C2.
+# EVIDENCE ONLY - inert: systemd NON e avviato su questa copia forense.
+[Unit]
+Description=System Sync Telemetry Agent
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/sync-telemetry
+User=root
+
+[Install]
+WantedBy=multi-user.target

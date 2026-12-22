@@ -1,0 +1,2 @@
+# REPERTO - caso INC-2026-1142: chiave SSH non autorizzata aggiunta dall'attaccante.
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3Jk9x2Qe8Fp0r7sVn4mWtZbq1cD6yHhL8uT2oXvQe attacker@kali

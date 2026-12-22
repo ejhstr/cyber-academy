@@ -1,0 +1,90 @@
+id: terminale
+order: 1
+area: ""
+level: base
+minutes: 4
+title: {it: "Usare il terminale dell'accademia", en: "Using the academy terminal"}
+summary:
+  it: "La macchina attaccante: sessioni, scorrimento, copia e incolla, file persistenti e tasti utili da telefono."
+  en: "The attacker box: sessions, scrolling, copy and paste, persistent files and handy keys on the phone."
+body:
+  it: |
+    ## Cos'è
+    Il terminale è una shell **root** su una macchina Kali chiamata *attacker*. Ogni volta che avvii un lab,
+    la macchina viene collegata alla rete del lab con un indirizzo che finisce in **.250** (es. `10.66.12.250`).
+    Il comando `myip` ti mostra gli indirizzi attuali.
+
+    ## Le sessioni restano vive
+    Se chiudi la pagina, cambi app sul telefono o perdi la connessione, i comandi **continuano a girare**:
+    una scansione lunga va avanti anche se ti scolleghi. Quando torni, ritrovi tutto, compreso l'output precedente.
+
+    - Nella pagina **Terminale** il pulsante **+** apre un'altra shell indipendente (utile per tenere un
+      `nc` in ascolto mentre lavori in un'altra).
+    - Scrivi `exit` per chiudere una sessione; ne riparte una nuova alla prossima connessione.
+
+    ## Leggere l'output precedente
+    | Dove | Come |
+    |---|---|
+    | Computer | rotella del mouse, oppure **Maiusc + PagSu / PagGiù** |
+    | Telefono | trascina con il dito, oppure i tasti **⇞ ⇟** |
+    | Ovunque | il pulsante **↓ in fondo** torna all'ultima riga |
+
+    Per output molto lunghi conviene salvarli su file e rileggerli con calma:
+    ```
+    nmap -sV 10.66.12.0/24 | tee scansione.txt
+    less scansione.txt        # frecce per muoverti, / per cercare, q per uscire
+    ```
+
+    ## Copia e incolla
+    - **Copiare**: seleziona il testo con il mouse, poi tasto destro → *Copia*.
+    - **Incollare**: **Ctrl+V** (oppure tasto destro → *Incolla*).
+    - Attenzione: nel terminale **Ctrl+C** non copia, ma interrompe il comando in corso.
+
+    ## File persistenti
+    La cartella `/root` sopravvive a riavvii e reset dei lab: tieni lì appunti, liste di password trovate,
+    script. Le wordlist sono in `/usr/share/wordlists` (es. `rockyou.txt`, `dirb/common.txt`).
+
+    ## Da telefono
+    Sotto il terminale c'è una barra con i tasti che mancano sulla tastiera del telefono: **Esc, Tab,
+    frecce, Ctrl** (premi Ctrl e poi la lettera: Ctrl, poi `c` = Ctrl+C). Il pulsante con le frecce in
+    alto a destra apre il terminale a schermo intero.
+  en: |
+    ## What it is
+    The terminal is a **root** shell on a Kali machine called *attacker*. Whenever you start a lab, the
+    machine joins the lab network with an address ending in **.250** (e.g. `10.66.12.250`). The `myip`
+    command prints the current addresses.
+
+    ## Sessions stay alive
+    If you close the page, switch apps on the phone or lose the connection, commands **keep running**: a
+    long scan goes on while you are away. When you come back everything is there, earlier output included.
+
+    - On the **Terminal** page the **+** button opens another independent shell (handy to keep an `nc`
+      listener open while you work in another one).
+    - Type `exit` to close a session; a new one starts on the next connection.
+
+    ## Reading earlier output
+    | Where | How |
+    |---|---|
+    | Computer | mouse wheel, or **Shift + PgUp / PgDn** |
+    | Phone | drag with your finger, or the **⇞ ⇟** keys |
+    | Anywhere | the **↓ bottom** button jumps back to the last line |
+
+    Very long output is easier to save to a file and read calmly:
+    ```
+    nmap -sV 10.66.12.0/24 | tee scan.txt
+    less scan.txt             # arrows to move, / to search, q to quit
+    ```
+
+    ## Copy and paste
+    - **Copy**: select text with the mouse, then right-click → *Copy*.
+    - **Paste**: **Ctrl+V** (or right-click → *Paste*).
+    - Careful: in the terminal **Ctrl+C** does not copy, it interrupts the running command.
+
+    ## Persistent files
+    `/root` survives restarts and lab resets: keep notes, found passwords and scripts there. Wordlists
+    live in `/usr/share/wordlists` (e.g. `rockyou.txt`, `dirb/common.txt`).
+
+    ## On the phone
+    Below the terminal there is a bar with the keys a phone keyboard lacks: **Esc, Tab, arrows, Ctrl**
+    (press Ctrl, then the letter: Ctrl then `c` = Ctrl+C). The arrows button at the top right opens the
+    terminal full screen.

@@ -1,0 +1,1702 @@
+# Domain 4.0 Security Operations (27%)
+# 4.1 mitigating controls, 4.2 asset management, 4.3 vulnerability
+# management, 4.4 alerting and monitoring, 4.5 identity and access
+# management, 4.6 automation and orchestration, 4.7 incident response,
+# 4.8 investigation data and artifacts
+questions:
+  # ---- 4.1 mitigating controls, techniques and solutions ----
+  - id: s4-001
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      Attackers send email that appears to come from the company's own domain.
+      Which DNS record tells receiving servers whether to quarantine or reject
+      messages that fail authentication, and where to send reports?
+    options:
+      - DMARC
+      - SPF
+      - DKIM
+      - BIMI
+    correct: 0
+    why: >-
+      DMARC builds on SPF and DKIM: the domain owner publishes a policy (none,
+      quarantine or reject) for messages that fail alignment, plus addresses that
+      receive aggregate and failure reports.
+    why_opt:
+      - Right. DMARC carries the policy and the reporting addresses.
+      - Wrong. SPF lists the servers allowed to send for the domain but sets no reporting.
+      - Wrong. DKIM signs messages so receivers can verify them; it has no policy of its own.
+      - Wrong. BIMI shows a brand logo for authenticated mail; it blocks nothing.
+    refs: [deck:sfida-phishing, concept:blue.phish.auth, lab:blue-phish]
+
+  - id: s4-004
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      The security team plants a fake cloud access key in an internal code
+      repository. The key works for nothing, but any attempt to use it raises
+      an immediate alert. What is the fake key?
+    options:
+      - Honeytoken
+      - Honeynet
+      - Sandbox
+      - Content filter
+    correct: 0
+    why: >-
+      A honeytoken is fake data, such as a credential or record, that nobody
+      should ever use. Any use proves someone found and tried it.
+    why_opt:
+      - Right. Fake data that alerts when it is used.
+      - Wrong. A honeynet is a whole network of decoy systems.
+      - Wrong. A sandbox runs untrusted code in isolation.
+      - Wrong. A content filter blocks unwanted web or email content.
+
+  - id: s4-005
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      A company places a deliberately vulnerable-looking server in its network
+      that offers fake services and records everything attackers do on it.
+      What is this server?
+    options:
+      - Honeypot
+      - Honeyfile
+      - Jump server
+      - Proxy server
+    correct: 0
+    why: >-
+      A honeypot is a decoy system. It has no business purpose, so any
+      connection to it is suspicious and shows attacker techniques.
+    why_opt:
+      - Right. A decoy system that observes attackers.
+      - Wrong. A honeyfile is a single decoy file, not a server.
+      - Wrong. A jump server is a hardened host for admin access.
+      - Wrong. A proxy forwards client requests.
+
+  - id: s4-006
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      Before delivering email attachments to users, the mail gateway opens
+      each one in an isolated virtual machine and watches what it does. Which
+      technique is this?
+    options:
+      - Sandboxing
+      - Tokenization
+      - Port mirroring
+      - Geofencing
+    correct: 0
+    why: >-
+      Sandboxing runs untrusted content in an isolated environment, so harmful
+      behavior can be observed without risk to real systems.
+    why_opt:
+      - Right. The file is detonated in isolation first.
+      - Wrong. Tokenization replaces sensitive data with tokens.
+      - Wrong. Port mirroring copies network traffic.
+      - Wrong. Geofencing uses device location.
+
+  - id: s4-007
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      A switch port stays closed until the connected device authenticates
+      through a RADIUS server. Unknown devices get no network access. Which
+      technology is this?
+    options:
+      - 802.1X
+      - Captive portal
+      - Port mirroring
+      - Spanning tree
+    correct: 0
+    why: >-
+      802.1X is port-based network access control. The switch asks the RADIUS
+      server whether the device may connect before opening the port.
+    why_opt:
+      - Right. Port-based authentication with RADIUS.
+      - Wrong. A captive portal shows a web page after connecting.
+      - Wrong. Port mirroring copies traffic for analysis.
+      - Wrong. Spanning tree prevents switching loops.
+
+  - id: s4-008
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      Hotel guests who join the Wi-Fi are redirected to a web page where they
+      enter their room number and accept the terms before they can browse.
+      What is this page?
+    options:
+      - Captive portal
+      - 802.1X supplicant
+      - Web application firewall
+      - Honeypot
+    correct: 0
+    why: >-
+      A captive portal holds new clients on a web page until they
+      authenticate or accept terms. It is common on guest networks.
+    why_opt:
+      - Right. Browsing is blocked until the page is completed.
+      - Wrong. A supplicant is the client side of 802.1X.
+      - Wrong. A WAF protects web applications from attacks.
+      - Wrong. A honeypot is a decoy system.
+
+  - id: s4-009
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      Which tool records process, file and network activity on each endpoint,
+      detects suspicious behavior and lets analysts isolate a host remotely?
+    options:
+      - Endpoint detection and response (EDR)
+      - Signature-based antivirus
+      - Host-based firewall
+      - Network intrusion detection system (NIDS)
+    correct: 0
+    why: >-
+      EDR goes beyond signatures. It records endpoint activity, detects
+      malicious behavior and gives analysts response actions such as host
+      isolation.
+    why_opt:
+      - Right. It records, detects and responds on endpoints.
+      - Wrong. Signature antivirus matches known files only.
+      - Wrong. A host firewall filters traffic but does not record activity.
+      - Wrong. A NIDS watches network traffic and cannot isolate hosts.
+    refs: [deck:incident-response, concept:blue.ir.isolate]
+
+  - id: s4-010
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      A legacy web application is vulnerable to SQL injection and cannot be
+      fixed quickly. Which control can inspect HTTP requests and block the
+      attack before it reaches the application?
+    options:
+      - Web application firewall (WAF)
+      - Layer 4 packet filter
+      - Network intrusion detection system
+      - Network access control
+    correct: 0
+    why: >-
+      A WAF understands HTTP and can block requests that contain attack
+      patterns. It is a compensating control until the code is fixed.
+    why_opt:
+      - Right. It inspects HTTP and blocks malicious requests.
+      - Wrong. A layer 4 filter sees ports, not request content.
+      - Wrong. A NIDS can alert but does not block.
+      - Wrong. NAC controls which devices join the network.
+    refs: [deck:sqli, concept:web.sqli.defense, lab:w01-sqli]
+
+  - id: s4-011
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      A firewall rule allows TCP port 443 from any address to the web server
+      and blocks everything else. The firewall does not look inside the
+      traffic. At which layer does this rule work?
+    options:
+      - Layer 4
+      - Layer 7
+      - Layer 2
+      - Layer 1
+    correct: 0
+    why: >-
+      Rules on IP addresses and TCP or UDP ports work at layer 4. A layer 7
+      firewall would also inspect the application content.
+    why_opt:
+      - Right. Ports and protocols are layer 4 information.
+      - Wrong. Layer 7 would inspect the HTTP content itself.
+      - Wrong. Layer 2 deals with MAC addresses.
+      - Wrong. Layer 1 is the physical signal.
+    refs: [deck:sfida-firewall, concept:net.fw.policy]
+
+  - id: s4-012
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      An employee tries to email a spreadsheet full of customer card numbers to
+      a personal address. The message is blocked and the security team is
+      alerted. Which control did this?
+    options:
+      - Data loss prevention (DLP)
+      - Web application firewall
+      - Network access control
+      - Honeypot
+    correct: 0
+    why: >-
+      DLP inspects content leaving the organization, looks for sensitive
+      patterns such as card numbers, and can block or alert.
+    why_opt:
+      - Right. It spotted sensitive data leaving.
+      - Wrong. A WAF protects web apps from incoming attacks.
+      - Wrong. NAC controls devices joining the network.
+      - Wrong. A honeypot is a decoy system.
+
+  - id: s4-013
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      Public kiosks in a library must run only the browser and the catalog
+      app. Every other program must be prevented from running. Which control
+      fits best?
+    options:
+      - Application allow list
+      - Application block list
+      - Signature-based antivirus
+      - Content filter
+    correct: 0
+    why: >-
+      An allow list permits only named programs and blocks everything else,
+      which suits fixed-purpose systems. A block list stops only the programs
+      it names.
+    why_opt:
+      - Right. Only approved programs can run.
+      - Wrong. A block list lets anything run that is not listed.
+      - Wrong. Antivirus blocks known malware, not every other program.
+      - Wrong. A content filter works on web content.
+
+  - id: s4-014
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      Developers keep pushing API keys into the company's code repositories by
+      mistake. Which control catches this before the code is merged?
+    options:
+      - Secrets scanning
+      - Input validation
+      - Code signing
+      - Port mirroring
+    correct: 0
+    why: >-
+      Secrets scanning checks commits for keys, tokens and passwords, and can
+      block a push or alert the team so the secret can be revoked.
+    why_opt:
+      - Right. It finds credentials in code and commits.
+      - Wrong. Input validation checks user input at runtime.
+      - Wrong. Code signing proves who released the code.
+      - Wrong. Port mirroring copies network traffic.
+
+  - id: s4-015
+    domain: "4.0"
+    objective: "4.1"
+    type: multi
+    prompt: >-
+      Which two cookie attributes help protect a session cookie from theft?
+    options:
+      - HttpOnly
+      - Secure
+      - Expires set ten years ahead
+      - Domain set to the parent domain
+      - Path=/
+    correct: [0, 1]
+    why: >-
+      HttpOnly hides the cookie from JavaScript, which limits XSS theft.
+      Secure sends it only over HTTPS, so it is not exposed in clear text.
+    why_opt:
+      - Right. Scripts in the page cannot read the cookie.
+      - Right. The cookie travels only over encrypted connections.
+      - Wrong. A long lifetime makes a stolen cookie useful for longer.
+      - Wrong. A wider domain sends the cookie to more hosts.
+      - Wrong. Path only scopes the cookie and adds no protection.
+    refs: [deck:http-headers, concept:web.headers.cookie, lab:w09-xss]
+
+  - id: s4-016
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: >-
+      An administrator wants to enforce a password policy and block USB
+      storage on all domain-joined Windows computers from one central place.
+      What should be used?
+    options:
+      - Group Policy
+      - SELinux
+      - Captive portal
+      - 802.1X
+    correct: 0
+    why: >-
+      Group Policy pushes security settings to every Windows computer in the
+      domain from Active Directory.
+    why_opt:
+      - Right. Central settings for Windows domain computers.
+      - Wrong. SELinux is mandatory access control on Linux.
+      - Wrong. A captive portal is for network sign-in.
+      - Wrong. 802.1X controls network port access.
+    refs: [deck:ad-basics]
+
+  # ---- 4.2 asset management ----
+  - id: s4-017
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: >-
+      A company is sending 200 old laptops to a recycler. What must happen
+      before they leave the building?
+    options:
+      - Sanitize or destroy the drives, with proof
+      - Delete the user folders on each laptop
+      - Run a quick format on each drive
+      - Remove the laptops from the inventory only
+    correct: 0
+    why: >-
+      Deleting or quick formatting leaves data recoverable. Drives must be
+      sanitized or destroyed, with a certificate or record as evidence.
+    why_opt:
+      - Right. Data must be unrecoverable, and it must be documented.
+      - Wrong. Deleted files can be recovered.
+      - Wrong. A quick format leaves the data in place.
+      - Wrong. Updating the inventory does not protect the data.
+
+  - id: s4-018
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: >-
+      Why is an accurate, up-to-date asset inventory considered a security
+      control?
+    options:
+      - Unknown assets cannot be protected or patched
+      - It encrypts every device that is listed
+      - It replaces the need for regular vulnerability scans
+      - It blocks unknown devices from the network
+    correct: 0
+    why: >-
+      Patching, monitoring and incident response all start from knowing which
+      assets exist, who owns them and where they are.
+    why_opt:
+      - Right. Unknown assets stay unmanaged and unpatched.
+      - Wrong. An inventory is a record; it does not encrypt anything.
+      - Wrong. Scans are still needed to find weaknesses.
+      - Wrong. Blocking devices is the job of NAC.
+
+  - id: s4-019
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: >-
+      In which phase of the asset life cycle should security review a
+      product's vendor, support lifetime and security features?
+    options:
+      - Acquisition and procurement
+      - Disposal and decommissioning
+      - Monitoring and asset tracking
+      - Assignment and accounting
+    correct: 0
+    why: >-
+      Security requirements are cheapest to apply before buying. Afterwards
+      the organization is stuck with what it bought.
+    why_opt:
+      - Right. Review happens before the purchase.
+      - Wrong. Disposal is at the end of the asset's life.
+      - Wrong. Monitoring tracks assets already in use.
+      - Wrong. Assignment gives an asset to an owner after purchase.
+
+  - id: s4-020
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: >-
+      Every new laptop is recorded with a named owner and department, who are
+      responsible for it. Which asset management activity is this?
+    options:
+      - Assignment and accounting
+      - Disposal and decommissioning
+      - Planning and scoping
+      - Acquisition and procurement
+    correct: 0
+    why: >-
+      Assigning each asset to an owner creates accountability and helps track
+      it through its life.
+    why_opt:
+      - Right. Each asset gets a responsible owner.
+      - Wrong. Decommissioning retires the asset.
+      - Wrong. Planning decides what is needed before buying.
+      - Wrong. Procurement is the buying process.
+
+  - id: s4-021
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: >-
+      A web server was shut down months ago, but its DNS record and firewall
+      rules still exist, and attackers later reuse its old address. Which asset
+      life cycle step was done poorly?
+    options:
+      - Disposal and decommissioning
+      - Acquisition and procurement
+      - Assignment and accounting
+      - Monitoring and asset tracking
+    correct: 0
+    why: >-
+      Decommissioning must remove everything tied to the asset, including DNS
+      records, firewall rules, accounts and certificates.
+    why_opt:
+      - Right. The retirement left dangerous leftovers.
+      - Wrong. Procurement is the buying phase.
+      - Wrong. Assignment gives the asset an owner.
+      - Wrong. Tracking can show the server is gone, but the cleanup is part of decommissioning.
+
+  # ---- 4.3 vulnerability management ----
+  - id: s4-022
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      A vulnerability scan that logs in to each server with a read-only
+      account finds far more missing patches than a scan from the network
+      alone. What kind of scan is it?
+    options:
+      - Credentialed scan
+      - Non-credentialed scan
+      - Port scan
+      - Passive scan
+    correct: 0
+    why: >-
+      A credentialed scan can read installed packages and settings from the
+      inside, so it sees flaws that are invisible from the network.
+    why_opt:
+      - Right. Logging in shows installed software and settings.
+      - Wrong. A non-credentialed scan sees only what services expose.
+      - Wrong. A port scan only lists open ports.
+      - Wrong. A passive scan only listens to traffic.
+    refs: [deck:nmap-basics, concept:net.nmap.version]
+
+  - id: s4-023
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      A scanner flags a web server as vulnerable based on its version number,
+      but the vendor shipped the fix as a patch without changing the version.
+      The server is not vulnerable. What is the finding?
+    options:
+      - False positive
+      - False negative
+      - True positive
+      - Zero-day
+    correct: 0
+    why: >-
+      A false positive is reported but does not exist. Validating findings
+      avoids wasting effort on them.
+    why_opt:
+      - Right. Reported, but not real.
+      - Wrong. A false negative is a real flaw the scan missed.
+      - Wrong. A true positive is a real, correctly reported flaw.
+      - Wrong. A zero-day is unknown to the vendor.
+
+  - id: s4-024
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      A tool continuously checks the company's cloud accounts for public
+      storage, open security groups and disabled logging, and reports each
+      misconfiguration. What is this tool?
+    options:
+      - Cloud security posture management (CSPM)
+      - Data loss prevention
+      - Security orchestration, automation and response
+      - Honeynet
+    correct: 0
+    why: >-
+      CSPM compares cloud configuration with security policies and best
+      practices and reports drift and misconfiguration.
+    why_opt:
+      - Right. It finds cloud misconfigurations.
+      - Wrong. DLP watches sensitive data leaving.
+      - Wrong. SOAR runs response playbooks; it does not audit cloud settings.
+      - Wrong. A honeynet is a set of decoy systems.
+
+  - id: s4-025
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      The operations team reports that a critical vulnerability has been
+      patched on all affected servers. What should the security team do
+      next?
+    options:
+      - Rescan to verify the fix
+      - Close the ticket without checking
+      - Lower the CVSS score
+      - Disable scanning of those servers
+    correct: 0
+    why: >-
+      Verification confirms the remediation really worked, for example when a
+      patch failed on some servers or needed a reboot.
+    why_opt:
+      - Right. A rescan proves the vulnerability is gone.
+      - Wrong. Closing without checking may leave the flaw open.
+      - Wrong. The score describes the flaw, not your fix.
+      - Wrong. Stopping scans hides problems.
+
+  - id: s4-026
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      A company pays outside researchers a reward for each valid vulnerability
+      they find and report in its web applications. What is this?
+    options:
+      - Bug bounty program
+      - Responsible disclosure policy
+      - Red team engagement
+      - Tabletop exercise
+    correct: 0
+    why: >-
+      A bug bounty program pays rewards for valid reports, within published
+      rules and scope.
+    why_opt:
+      - Right. Researchers are paid for valid findings.
+      - Wrong. A disclosure policy explains how to report, often with no reward.
+      - Wrong. A red team is a hired, simulated adversary.
+      - Wrong. A tabletop exercise is a discussion-based drill.
+
+  - id: s4-027
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      A company publishes a page explaining how to report security flaws and
+      promising not to take legal action against good-faith researchers. It
+      offers no money. What is this page?
+    options:
+      - Responsible disclosure policy
+      - Bug bounty program
+      - Acceptable use policy
+      - Penetration test report
+    correct: 0
+    why: >-
+      A disclosure policy tells researchers how to report safely and what the
+      company promises in return, even without rewards.
+    why_opt:
+      - Right. It sets out how to report, with legal safe harbor.
+      - Wrong. A bounty program pays rewards.
+      - Wrong. An AUP sets rules for employees using company systems.
+      - Wrong. A pentest report documents a hired test.
+
+  - id: s4-028
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      A critical flaw affects a system that the vendor cannot patch for three
+      months. What is the best course of action?
+    options:
+      - Add compensating controls and log an exception
+      - Accept the risk silently until the patch arrives
+      - Remove the system from scan scope
+      - Lower the severity in the report
+    correct: 0
+    why: >-
+      When a fix is not possible yet, reduce the risk with other controls,
+      such as segmentation or a WAF, and document the exception and its
+      review date.
+    why_opt:
+      - Right. Reduce the risk and track the exception formally.
+      - Wrong. Doing nothing leaves a critical flaw exposed.
+      - Wrong. Hiding a flaw from scans does not reduce risk.
+      - Wrong. Changing the report changes nothing in reality.
+
+  - id: s4-029
+    domain: "4.0"
+    objective: "4.3"
+    type: single
+    prompt: >-
+      Comparing scan results with the records of which IP addresses were
+      assigned to which systems reveals hosts that nobody registered. Which
+      identification source made this possible?
+    options:
+      - IP address management (IPAM)
+      - Data loss prevention
+      - Security Content Automation Protocol
+      - Content filtering
+    correct: 0
+    why: >-
+      IPAM tracks every assigned address. Hosts that appear on the network but
+      not in IPAM are unknown and need checking.
+    why_opt:
+      - Right. IPAM records which addresses belong to which systems.
+      - Wrong. DLP watches data leaving the company.
+      - Wrong. SCAP standardizes security checks and results.
+      - Wrong. Content filters block unwanted web content.
+
+  # ---- 4.4 alerting and monitoring ----
+  - id: s4-030
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      Which tool collects logs from firewalls, servers and applications in one
+      place and correlates events to raise alerts?
+    options:
+      - Security information and event management (SIEM)
+      - Network access control
+      - Packet analyzer
+      - Security orchestration, automation and response (SOAR)
+    correct: 0
+    why: >-
+      A SIEM aggregates logs from many sources, normalizes them and applies
+      correlation rules to detect attacks that span systems.
+    why_opt:
+      - Right. It aggregates and correlates logs.
+      - Wrong. NAC decides which devices may join the network.
+      - Wrong. A packet analyzer captures traffic on one segment.
+      - Wrong. SOAR runs response playbooks; collecting and correlating logs is the SIEM's job.
+    refs: [deck:blue-correlazione, concept:bluex.corr.method]
+
+  - id: s4-031
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      The SOC receives 3,000 alerts a day, most of them harmless, and analysts
+      have started ignoring them. What should be done first?
+    options:
+      - Tune the alert rules and thresholds
+      - Turn off all alerting
+      - Hire more analysts to read every single alert
+      - Delete the logs after one day
+    correct: 0
+    why: >-
+      Alert tuning removes noise so real alerts stand out. Alert fatigue makes
+      teams miss genuine attacks.
+    why_opt:
+      - Right. Fewer false positives make real alerts visible.
+      - Wrong. No alerting means no detection.
+      - Wrong. More people does not fix poor rules.
+      - Wrong. Deleting logs harms investigations.
+
+  - id: s4-032
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      An analyst needs to see the full content of packets exchanged between a
+      workstation and a suspicious server, including protocol fields. Which
+      tool fits?
+    options:
+      - Packet analyzer
+      - NetFlow collector
+      - Vulnerability scanner
+      - SNMP manager
+    correct: 0
+    why: >-
+      A packet analyzer captures and decodes full packets. NetFlow records only
+      summaries of conversations.
+    why_opt:
+      - Right. It captures and decodes entire packets.
+      - Wrong. NetFlow keeps summaries, not content.
+      - Wrong. A scanner probes systems for weaknesses.
+      - Wrong. SNMP monitors device status.
+
+  - id: s4-033
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      A network team uses SNMP to monitor switches and routers. Which version
+      should it use to get authentication and encryption?
+    options:
+      - SNMPv3
+      - SNMPv2c
+      - SNMPv1
+      - Any version with the community string public
+    correct: 0
+    why: >-
+      Only SNMPv3 offers user authentication and encryption. Earlier versions
+      send community strings in clear text.
+    why_opt:
+      - Right. v3 adds authentication and encryption.
+      - Wrong. v2c uses clear-text community strings.
+      - Wrong. v1 has the same weakness.
+      - Wrong. A default community string is an easy target.
+
+  - id: s4-034
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      A switch is configured to copy all traffic from the server ports to a
+      port where an IDS sensor is connected. What is this feature?
+    options:
+      - Port mirroring
+      - Port security
+      - 802.1X
+      - Link aggregation
+    correct: 0
+    why: >-
+      Port mirroring (SPAN) sends a copy of traffic to a monitoring port, so
+      the IDS sees it without being inline.
+    why_opt:
+      - Right. Traffic is copied to the monitoring port.
+      - Wrong. Port security limits which MAC addresses may connect.
+      - Wrong. 802.1X authenticates devices on a port.
+      - Wrong. Link aggregation bundles links for bandwidth.
+
+  - id: s4-035
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      A monitoring tool gathers data by querying devices over the network,
+      with no software installed on them. Which approach is this?
+    options:
+      - Agentless monitoring
+      - Agent-based monitoring
+      - Honeypot monitoring
+      - Port mirroring
+    correct: 0
+    why: >-
+      Agentless tools use protocols such as SNMP, WMI or SSH. They are easier
+      to deploy but usually see less detail than an agent.
+    why_opt:
+      - Right. Nothing is installed on the monitored device.
+      - Wrong. An agent is software installed on each device.
+      - Wrong. A honeypot is a decoy system.
+      - Wrong. Port mirroring copies traffic, it does not query devices.
+
+  - id: s4-036
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      A team wants a published, community-reviewed list of secure settings for
+      its Linux servers to scan against. What should it use?
+    options:
+      - A security benchmark
+      - A threat feed
+      - A bug bounty report
+      - A privacy notice
+    correct: 0
+    why: >-
+      Benchmarks, such as the CIS Benchmarks, describe recommended secure
+      configurations. Scanners can compare systems with them.
+    why_opt:
+      - Right. It is a reference secure configuration.
+      - Wrong. A threat feed lists indicators of attack.
+      - Wrong. A bounty report describes one finding.
+      - Wrong. A privacy notice explains data use to customers.
+    refs: [deck:hardening, concept:blue.harden.mindset]
+
+  - id: s4-037
+    domain: "4.0"
+    objective: "4.4"
+    type: single
+    prompt: >-
+      Which set of standards lets different security tools describe
+      configuration checks and vulnerabilities in a common, machine-readable
+      format?
+    options:
+      - Security Content Automation Protocol (SCAP)
+      - Simple Network Management Protocol (SNMP)
+      - NetFlow
+      - Syslog
+    correct: 0
+    why: >-
+      SCAP defines common formats for checks, results and identifiers, so
+      tools from different vendors can share them.
+    why_opt:
+      - Right. Standard formats for security checks and results.
+      - Wrong. SNMP monitors device status.
+      - Wrong. NetFlow summarizes network conversations.
+      - Wrong. Syslog transports log messages.
+
+  - id: s4-038
+    domain: "4.0"
+    objective: "4.4"
+    type: multi
+    prompt: >-
+      Which two are benefits of forwarding server logs to a central collector
+      with syslog?
+    options:
+      - Logs survive if an attacker wipes a server's local logs
+      - Events from many systems can be correlated
+      - Log retention is no longer needed
+      - Disks on the servers become encrypted
+      - Attacks are blocked before they happen
+    correct: [0, 1]
+    why: >-
+      A central copy is out of an intruder's reach and lets analysts link
+      events across systems. Retention rules still apply.
+    why_opt:
+      - Right. A remote copy resists tampering on the host.
+      - Right. Central logs can be correlated.
+      - Wrong. Retention still has to be defined.
+      - Wrong. Forwarding logs does not encrypt disks.
+      - Wrong. Logging detects; it does not block.
+    refs: [deck:blue-logs, concept:blue.logs.read]
+
+  # ---- 4.5 identity and access management ----
+  - id: s4-002
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      A contractor needs administrator rights on a production server for a
+      two-hour maintenance task. The rights must be granted on request and
+      removed automatically when the task ends. Which approach fits best?
+    options:
+      - Just-in-time access
+      - Discretionary access control
+      - Mandatory access control
+      - Rule-based access control
+    correct: 0
+    why: >-
+      Just-in-time access grants elevated privileges only when they are
+      requested and approved, for a limited time, then revokes them
+      automatically, so no standing admin rights remain.
+    why_opt:
+      - Right. Temporary elevation on request, revoked automatically.
+      - Wrong. With DAC the resource owner grants access, with no built-in expiry.
+      - Wrong. MAC compares labels and clearances set by policy; it is not on-demand.
+      - Wrong. Rule-based control applies fixed rules (like firewall ACLs) to every request.
+
+  - id: s4-039
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Employees log in once to the company identity provider and then open the
+      payroll and CRM web apps without logging in again. The identity provider
+      sends the apps signed XML assertions. Which standard is used?
+    options:
+      - SAML
+      - LDAP
+      - RADIUS
+      - Kerberos
+    correct: 0
+    why: >-
+      SAML is an XML-based standard for web single sign-on. The identity
+      provider vouches for the user to each service provider.
+    why_opt:
+      - Right. Signed XML assertions carry the login to each app.
+      - Wrong. LDAP queries a directory; it does not issue web assertions.
+      - Wrong. RADIUS is used mostly for network access.
+      - Wrong. Kerberos uses tickets inside a Windows domain, not XML.
+
+  - id: s4-040
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      A scheduling app asks for permission to read a user's calendar at a large
+      provider. The user approves, and the app gets a token instead of the
+      user's password. Which framework is this?
+    options:
+      - OAuth
+      - LDAP
+      - SAML
+      - TACACS+
+    correct: 0
+    why: >-
+      OAuth delegates limited access to an app through tokens, without sharing
+      the password. It is about authorization, not login.
+    why_opt:
+      - Right. The app gets a scoped token, not the password.
+      - Wrong. LDAP is a directory protocol.
+      - Wrong. SAML handles web single sign-on.
+      - Wrong. TACACS+ controls admin access to network devices.
+
+  - id: s4-041
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      An internal application needs to look up users and their group
+      memberships in the corporate directory. Which protocol does it use?
+    options:
+      - LDAP
+      - SNMP
+      - OAuth
+      - SMTP
+    correct: 0
+    why: >-
+      LDAP queries and updates directory services such as Active Directory.
+      LDAPS adds TLS to protect the queries.
+    why_opt:
+      - Right. LDAP reads users and groups from the directory.
+      - Wrong. SNMP monitors network devices.
+      - Wrong. OAuth delegates access with tokens.
+      - Wrong. SMTP sends email.
+    refs: [deck:ad-basics]
+
+  - id: s4-042
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Employees of a partner company log in to our supplier portal with their
+      own company's credentials, because our identity system trusts theirs.
+      What is this arrangement called?
+    options:
+      - Federation
+      - Privilege creep
+      - Account sharing
+      - Discretionary access control
+    correct: 0
+    why: >-
+      Federation is a trust between identity systems of different
+      organizations, so users can use their home credentials elsewhere.
+    why_opt:
+      - Right. Two organizations trust each other's identities.
+      - Wrong. Privilege creep is the build-up of permissions.
+      - Wrong. Each user still has an individual account.
+      - Wrong. DAC lets owners set access on their resources.
+
+  - id: s4-043
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Permissions are granted to groups such as Accountant and Payroll Clerk.
+      When people change jobs, they are simply moved to a different group.
+      Which access control model is this?
+    options:
+      - Role-based access control
+      - Mandatory access control
+      - Discretionary access control
+      - Attribute-free access control
+    correct: 0
+    why: >-
+      RBAC ties permissions to job roles. Managing roles is easier than
+      managing permissions person by person.
+    why_opt:
+      - Right. Access follows the job role.
+      - Wrong. MAC relies on labels and clearances.
+      - Wrong. DAC lets each owner decide access.
+      - Wrong. This is not a recognized access control model.
+
+  - id: s4-044
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Every file carries a sensitivity label, every user has a clearance, and
+      only the system can change either. Users cannot share files beyond their
+      label. Which model is this?
+    options:
+      - Mandatory access control
+      - Discretionary access control
+      - Role-based access control
+      - Time-based access control
+    correct: 0
+    why: >-
+      MAC enforces central labels and clearances. Owners cannot override it,
+      which is why it suits military and government use.
+    why_opt:
+      - Right. Labels and clearances decide, not owners.
+      - Wrong. With DAC owners choose who gets access.
+      - Wrong. RBAC uses job roles, not labels.
+      - Wrong. Time-based control restricts when access is allowed.
+
+  - id: s4-045
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      On a shared drive, the person who creates a folder decides who else may
+      read or change it. Which access control model is this?
+    options:
+      - Discretionary access control
+      - Mandatory access control
+      - Rule-based access control
+      - Role-based access control
+    correct: 0
+    why: >-
+      In DAC the owner of a resource sets its permissions. It is flexible but
+      depends on owners making good choices.
+    why_opt:
+      - Right. The owner decides access.
+      - Wrong. MAC uses central labels that owners cannot change.
+      - Wrong. Rule-based control applies fixed system rules.
+      - Wrong. RBAC grants access by job role.
+
+  - id: s4-046
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Cleaning staff accounts can open the building management app only
+      between 18:00 and 22:00 on weekdays. Which access control is applied?
+    options:
+      - Time-based access control
+      - Mandatory access control
+      - Discretionary access control
+      - Federation
+    correct: 0
+    why: >-
+      Time-based rules allow access only in approved windows, which limits
+      when a stolen account can be used.
+    why_opt:
+      - Right. Access depends on the time of day.
+      - Wrong. MAC is based on labels and clearances.
+      - Wrong. DAC lets owners set access.
+      - Wrong. Federation is trust between organizations.
+
+  - id: s4-047
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Which login combination is true multifactor authentication?
+    options:
+      - A password and a code from a hardware token
+      - A password and a PIN
+      - A password and the answer to a security question
+      - A username and a password
+    correct: 0
+    why: >-
+      MFA needs factors of different types, such as something you know and
+      something you have. Two things you know count as one factor type.
+    why_opt:
+      - Right. Something you know plus something you have.
+      - Wrong. Both are things you know.
+      - Wrong. Both are things you know.
+      - Wrong. A username is not a secret factor.
+
+  - id: s4-048
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      A company replaces passwords with passkeys. Why are passkeys resistant
+      to phishing?
+    options:
+      - The key is bound to the real site and stays on the device
+      - They are longer than any password
+      - They are rotated automatically by the server every 30 days
+      - They are sent to the user by SMS
+    correct: 0
+    why: >-
+      A passkey is a key pair. The private key stays on the device and only
+      signs for the genuine domain, so a fake site gets nothing usable.
+    why_opt:
+      - Right. A look-alike site cannot get a valid signature.
+      - Wrong. Length is not what stops phishing.
+      - Wrong. Passkeys do not rotate on a schedule.
+      - Wrong. Nothing is sent by SMS.
+
+  - id: s4-049
+    domain: "4.0"
+    objective: "4.5"
+    type: multi
+    prompt: >-
+      Which two practices follow current password guidance?
+    options:
+      - Favor long passphrases over short complex passwords
+      - Check new passwords against lists of breached passwords
+      - Force every user to change passwords every 30 days
+      - Allow six-character passwords if they contain symbols
+      - Store password hints that other staff can read
+    correct: [0, 1]
+    why: >-
+      Length beats complexity, and known-breached passwords should be refused.
+      Frequent forced changes lead to predictable patterns.
+    why_opt:
+      - Right. Length adds the most strength.
+      - Right. Breached passwords are tried first by attackers.
+      - Wrong. Forced changes cause weak, predictable passwords.
+      - Wrong. Six characters are too short.
+      - Wrong. Readable hints leak the password.
+    refs: [deck:hashes, concept:linux.hash.crack]
+
+  - id: s4-050
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      A company keeps one highly privileged account sealed in a safe for when
+      the identity provider fails. Any use of it triggers an alert. What type
+      of account is this?
+    options:
+      - Emergency access account
+      - Service account
+      - Guest account
+      - Shared user account
+    correct: 0
+    why: >-
+      An emergency (break-glass) account restores access when normal
+      authentication fails. It is tightly stored and closely monitored.
+    why_opt:
+      - Right. It is kept for emergencies only.
+      - Wrong. Service accounts run applications.
+      - Wrong. Guest accounts have minimal rights.
+      - Wrong. Shared daily accounts break accountability.
+
+  - id: s4-051
+    domain: "4.0"
+    objective: "4.5"
+    type: single
+    prompt: >-
+      Before issuing a new hire's first credentials, HR checks their passport
+      in person and matches it with the employment contract. What is this
+      step called?
+    options:
+      - Identity proofing
+      - Federation
+      - Deprovisioning
+      - Access review
+    correct: 0
+    why: >-
+      Identity proofing confirms that a person is who they claim to be before
+      an identity and credentials are created.
+    why_opt:
+      - Right. The person's identity is verified first.
+      - Wrong. Federation is trust between identity systems.
+      - Wrong. Deprovisioning removes access.
+      - Wrong. An access review checks existing permissions.
+
+  # ---- 4.6 automation and orchestration ----
+  - id: s4-052
+    domain: "4.0"
+    objective: "4.6"
+    type: single
+    prompt: >-
+      When HR records a new hire, a script automatically creates the user's
+      accounts with the access of their role. What is the main security
+      benefit?
+    options:
+      - Consistent, role-based access every time
+      - No need for passwords or MFA
+      - No need to remove accounts later
+      - No logging is needed for automated steps
+    correct: 0
+    why: >-
+      Automated provisioning removes manual errors and applies the same
+      rules to everyone. It can also deprovision just as reliably.
+    why_opt:
+      - Right. The same rules apply to everyone, every time.
+      - Wrong. Accounts still need strong authentication.
+      - Wrong. Deprovisioning is still required.
+      - Wrong. Automated actions must be logged too.
+
+  - id: s4-053
+    domain: "4.0"
+    objective: "4.6"
+    type: single
+    prompt: >-
+      A playbook disables every account the SIEM flags. One bad rule flags
+      2,000 accounts at once, and the whole company is locked out. Which
+      automation consideration was missing?
+    options:
+      - Guardrails
+      - Ticket management
+      - Scalability
+      - Cost
+    correct: 0
+    why: >-
+      Guardrails limit what automation can do on its own, such as caps on how
+      many accounts it may disable or human approval above a threshold.
+    why_opt:
+      - Right. Nothing limited the action's blast radius.
+      - Wrong. Tickets track work; they would not have stopped this.
+      - Wrong. The automation scaled very well; that was the problem.
+      - Wrong. Cost had nothing to do with the outage.
+
+  - id: s4-054
+    domain: "4.0"
+    objective: "4.6"
+    type: single
+    prompt: >-
+      A configuration tool checks servers every 30 minutes and puts back any
+      setting that differs from the approved baseline. What is this called?
+    options:
+      - Desired state management
+      - Capacity planning
+      - Threat hunting
+      - Penetration testing
+    correct: 0
+    why: >-
+      Desired state tools describe how a system should look and correct drift
+      automatically, which keeps baselines enforced.
+    why_opt:
+      - Right. Drift is corrected back to the defined state.
+      - Wrong. Capacity planning sizes resources.
+      - Wrong. Threat hunting searches for hidden attackers.
+      - Wrong. A pentest looks for exploitable flaws.
+
+  - id: s4-055
+    domain: "4.0"
+    objective: "4.6"
+    type: single
+    prompt: >-
+      Where should automated code analysis and dependency checks run so that
+      flaws are caught before software is released?
+    options:
+      - In the CI/CD pipeline on every change
+      - Once a year during the external audit
+      - Only in production after release
+      - Only after a customer reports a problem
+    correct: 0
+    why: >-
+      Running checks in the pipeline gives fast feedback on every change, when
+      flaws are cheapest to fix.
+    why_opt:
+      - Right. Every change is checked before release.
+      - Wrong. A yearly check is far too late.
+      - Wrong. Production is the most expensive place to find flaws.
+      - Wrong. Waiting for customers means the flaw is already exposed.
+
+  - id: s4-056
+    domain: "4.0"
+    objective: "4.6"
+    type: single
+    prompt: >-
+      A SOC deploys an AI system that reads alerts, queries other tools for
+      context and can disable accounts by itself. Which AI capability does it
+      have?
+    options:
+      - Agentic
+      - Chatbot
+      - Predictive analysis
+      - AI-augmented baseline
+    correct: 0
+    why: >-
+      Agentic AI plans and takes actions through tools. Its permissions need
+      guardrails and approvals like any other automation.
+    why_opt:
+      - Right. It takes actions on its own.
+      - Wrong. A chatbot answers questions but does not act.
+      - Wrong. Predictive analysis forecasts trends.
+      - Wrong. A baseline models normal behavior.
+
+  - id: s4-057
+    domain: "4.0"
+    objective: "4.6"
+    type: single
+    prompt: >-
+      A tool learns each user's normal login times, locations and devices, and
+      flags logins that differ sharply from that pattern. What is this?
+    options:
+      - AI-augmented baseline anomaly detection
+      - Static allow list of approved login locations
+      - Signature-based antivirus
+      - Manual log review
+    correct: 0
+    why: >-
+      The tool builds a baseline of normal behavior per user and alerts on
+      deviations, which catches attacks that have no known signature.
+    why_opt:
+      - Right. Deviations from learned behavior are flagged.
+      - Wrong. A fixed list does not learn each user's normal behavior.
+      - Wrong. Signatures match known malware.
+      - Wrong. Nothing manual is described.
+
+  # ---- 4.7 incident response ----
+  - id: s4-003
+    domain: "4.0"
+    objective: "4.7"
+    type: multi
+    prompt: >-
+      An analyst confirms that ransomware is encrypting files on a file server
+      and spreading through a compromised service account. Which actions belong
+      to the containment phase?
+    options:
+      - Disconnect the server from the network
+      - Disable the compromised service account
+      - Restore the files from immutable backups
+      - Hold a lessons-learned meeting
+      - Reimage the server from a known-good build
+    correct: [0, 1]
+    why: >-
+      Containment limits the spread and the damage: isolating the server and
+      disabling the account the malware uses. Reimaging is eradication,
+      restoring backups is recovery and lessons learned is post-incident work.
+    why_opt:
+      - Right. Isolation stops the server from reaching other systems.
+      - Right. Disabling the account cuts off the malware's way to spread.
+      - Wrong. Restoring data is recovery, done after the threat is removed.
+      - Wrong. Lessons learned happens after the incident is closed.
+      - Wrong. Rebuilding the server removes the threat, which is eradication.
+    refs: [deck:incident-response, concept:blue.ir.isolate, lab:blue-ir]
+
+  - id: s4-058
+    domain: "4.0"
+    objective: "4.7"
+    type: multi
+    prompt: >-
+      Which two activities belong to the preparation phase of incident
+      response?
+    options:
+      - Writing playbooks for common incident types
+      - Running a tabletop exercise with the response team
+      - Isolating an infected laptop
+      - Reimaging a compromised server
+      - Performing root cause analysis
+    correct: [0, 1]
+    why: >-
+      Preparation happens before incidents: plans, playbooks, training,
+      exercises and tools. The others happen during or after an incident.
+    why_opt:
+      - Right. Playbooks are prepared in advance.
+      - Right. Exercises train the team before a real incident.
+      - Wrong. Isolation is containment.
+      - Wrong. Reimaging is eradication.
+      - Wrong. Root cause analysis is post-incident work.
+    refs: [deck:incident-response, concept:blue.ir.cycle]
+
+  - id: s4-059
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      Managers and IT staff sit in a meeting room and talk through how they
+      would respond to a ransomware scenario, step by step, without touching
+      any systems. What is this?
+    options:
+      - Tabletop exercise
+      - Failover test
+      - Penetration test
+      - Parallel processing test
+    correct: 0
+    why: >-
+      A tabletop exercise is discussion-based. It finds gaps in plans and
+      roles at low cost and with no risk to systems.
+    why_opt:
+      - Right. The response is walked through in discussion.
+      - Wrong. A failover test switches real systems.
+      - Wrong. A penetration test attacks real systems.
+      - Wrong. A parallel test runs recovery systems for real.
+
+  - id: s4-060
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      Every time a seized laptop passes from one person to another, the
+      handover is logged with date, time, names and signatures. What does this
+      record protect?
+    options:
+      - Chain of custody
+      - Order of volatility
+      - Data sovereignty
+      - Non-disclosure
+    correct: 0
+    why: >-
+      Chain of custody proves who handled the evidence at every moment, so it
+      can be trusted and used in court.
+    why_opt:
+      - Right. Each handover of evidence is documented.
+      - Wrong. Order of volatility sets the sequence of collection.
+      - Wrong. Sovereignty is about where data is stored.
+      - Wrong. A non-disclosure agreement limits sharing information.
+    refs: [deck:incident-response, concept:blue.ir.custody]
+
+  - id: s4-061
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      A responder finds a compromised server that is still running. Which
+      evidence should be collected first?
+    options:
+      - The contents of memory
+      - The hard disk image
+      - Archived backup tapes
+      - Printed network diagrams
+    correct: 0
+    why: >-
+      Collect the most volatile evidence first. Memory is lost at power-off,
+      while the disk and backups persist.
+    why_opt:
+      - Right. RAM is the most volatile.
+      - Wrong. The disk survives a shutdown, so it comes later.
+      - Wrong. Backups are the least volatile.
+      - Wrong. Diagrams are documentation, not volatile evidence.
+    refs: [deck:incident-response, concept:blue.ir.volatility]
+
+  - id: s4-062
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      After an incident, the team works out that a phishing email led to stolen
+      credentials, and that the VPN had no MFA. What activity is this?
+    options:
+      - Root cause analysis
+      - Containment
+      - Threat hunting
+      - E-discovery
+    correct: 0
+    why: >-
+      Root cause analysis finds why the incident happened, so the underlying
+      weaknesses, such as missing MFA, can be fixed.
+    why_opt:
+      - Right. It finds why the incident was possible.
+      - Wrong. Containment stops the spread during the incident.
+      - Wrong. Threat hunting looks for undetected attackers.
+      - Wrong. E-discovery collects data for legal cases.
+
+  - id: s4-063
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      No alert has fired, but an analyst suspects attackers may be using a new
+      persistence trick and searches all endpoints for signs of it. What is
+      this activity?
+    options:
+      - Threat hunting
+      - Vulnerability scanning
+      - Tabletop exercise
+      - Alert tuning
+    correct: 0
+    why: >-
+      Threat hunting is a proactive, hypothesis-driven search for threats that
+      existing tools have not detected.
+    why_opt:
+      - Right. A proactive search based on a hypothesis.
+      - Wrong. A scan looks for weaknesses, not attackers.
+      - Wrong. A tabletop exercise is a discussion.
+      - Wrong. Tuning changes alert rules.
+    refs: [deck:blue-correlazione, lab:blue-hunt]
+
+  - id: s4-064
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      A lawsuit requires the company to find, preserve and hand over every
+      email and document about a contract. What is this process called?
+    options:
+      - E-discovery
+      - Threat hunting
+      - Root cause analysis
+      - Desired state management
+    correct: 0
+    why: >-
+      E-discovery identifies, preserves and produces electronic information
+      for legal proceedings.
+    why_opt:
+      - Right. Electronic data is collected for a legal case.
+      - Wrong. Threat hunting looks for attackers.
+      - Wrong. Root cause analysis explains an incident.
+      - Wrong. Desired state tools fix configuration drift.
+
+  - id: s4-065
+    domain: "4.0"
+    objective: "4.7"
+    type: single
+    prompt: >-
+      After confirming that customers' personal data was stolen, a company
+      must inform the regulator within a fixed deadline set by law. Which
+      incident response activity is this?
+    options:
+      - Mandatory notification
+      - Lessons learned
+      - Eradication
+      - Threat hunting
+    correct: 0
+    why: >-
+      Many laws require notifying regulators and affected people within a set
+      time. Missing the deadline can bring penalties.
+    why_opt:
+      - Right. The law requires external reporting.
+      - Wrong. Lessons learned is an internal review.
+      - Wrong. Eradication removes the threat.
+      - Wrong. Threat hunting looks for hidden attackers.
+
+  # ---- 4.8 data and artifacts for investigations ----
+  - id: s4-066
+    domain: "4.0"
+    objective: "4.8"
+    type: single
+    prompt: >-
+      An analyst needs to know quickly which internal host sent 40 GB to an
+      external address overnight. Packet captures were not running. Which
+      data source can still answer this?
+    options:
+      - NetFlow or IPFIX records
+      - A vulnerability scan report
+      - Surveillance footage
+      - The asset inventory
+    correct: 0
+    why: >-
+      Flow records log who talked to whom, when and how much, without payload.
+      They are ideal for spotting large transfers.
+    why_opt:
+      - Right. Flows show sources, destinations and volumes.
+      - Wrong. A scan report lists weaknesses.
+      - Wrong. Cameras do not record network traffic.
+      - Wrong. An inventory lists assets, not traffic.
+
+  - id: s4-067
+    domain: "4.0"
+    objective: "4.8"
+    type: single
+    prompt: >-
+      Fileless malware is suspected on a server. Nothing suspicious is on its
+      disk. Which artifact is most likely to contain evidence?
+    options:
+      - A memory dump
+      - A bit-level copy of the disk
+      - A firewall configuration backup
+      - The asset inventory record
+    correct: 0
+    why: >-
+      Fileless malware lives in memory. A memory dump captures running
+      processes, injected code and decrypted strings.
+    why_opt:
+      - Right. The malware exists in RAM.
+      - Wrong. The disk holds no malicious file.
+      - Wrong. A config backup does not show running code.
+      - Wrong. An inventory record has no runtime data.
+
+  - id: s4-068
+    domain: "4.0"
+    objective: "4.8"
+    type: multi
+    prompt: >-
+      Which two steps protect the integrity of a forensic disk image?
+    options:
+      - Connect the original disk through a write blocker
+      - Hash the original and the copy and compare them
+      - Boot the suspect computer to copy its files
+      - Run antivirus on the original disk first
+      - Compress the image to save space
+    correct: [0, 1]
+    why: >-
+      A write blocker stops any change to the original, and matching hashes
+      prove the copy is identical.
+    why_opt:
+      - Right. The original cannot be modified.
+      - Right. Equal hashes prove an exact copy.
+      - Wrong. Booting changes the disk and may trigger malware.
+      - Wrong. Scanning the original can alter it.
+      - Wrong. Compression does not prove integrity.
+    refs: [deck:incident-response, concept:blue.ir.custody]
+
+  - id: s4-069
+    domain: "4.0"
+    objective: "4.8"
+    type: single
+    prompt: >-
+      An investigator must prove in court that the web server logs were not
+      altered after collection. What supports this?
+    options:
+      - Hashes of the log files recorded at collection
+      - Larger log file sizes
+      - Logs converted to a different, newer file format
+      - Printing the logs on paper
+    correct: 0
+    why: >-
+      A hash recorded at collection lets anyone check later that the files are
+      bit-for-bit unchanged.
+    why_opt:
+      - Right. A matching hash proves integrity.
+      - Wrong. Size says nothing about changes.
+      - Wrong. Converting formats changes the files.
+      - Wrong. Paper can be edited before printing.
+
+  - id: s4-070
+    domain: "4.0"
+    objective: "4.8"
+    type: single
+    prompt: >-
+      An analyst reviews this excerpt from a web access log. Which source
+      address is probing the site for sensitive files?
+    output: |
+      203.0.113.250 GET /index.html   200
+      198.51.100.23 GET /admin        404
+      198.51.100.23 GET /.git/config  404
+      198.51.100.23 GET /backup.zip   404
+      192.0.2.10    GET /about.html   200
+      192.0.2.77    GET /contact      200
+    options:
+      - 198.51.100.23
+      - 203.0.113.250
+      - 192.0.2.10
+      - 192.0.2.77
+    correct: 0
+    why: >-
+      One address requests admin pages, a Git config file and a backup
+      archive in a row, all returning 404. That pattern is content discovery.
+    why_opt:
+      - Right. It asks for hidden, sensitive paths one after another.
+      - Wrong. A single request for the home page is normal.
+      - Wrong. A single request for a public page is normal.
+      - Wrong. A single request for a public page is normal.
+    refs: [deck:blue-logs, concept:blue.logs.webattacks, deck:rt-enum]
+
+  - id: s4-071
+    domain: "4.0"
+    objective: "4.8"
+    type: single
+    prompt: >-
+      An investigation shows an employee copied customer lists before
+      resigning. Besides Legal, which stakeholder should be involved to handle
+      the employment side?
+    options:
+      - Human resources
+      - Marketing
+      - Facilities
+      - Help desk
+    correct: 0
+    why: >-
+      HR handles employment matters, such as interviews and disciplinary
+      steps, and makes sure they follow policy and law.
+    why_opt:
+      - Right. Employment matters belong to HR.
+      - Wrong. Marketing has no role in the investigation.
+      - Wrong. Facilities manages buildings.
+      - Wrong. The help desk supports users.
+
+  - id: s4-072
+    domain: "4.0"
+    objective: "4.8"
+    type: single
+    prompt: >-
+      Which part of a suspicious email shows the mail servers it really passed
+      through, regardless of the sender name displayed?
+    options:
+      - The message headers
+      - The display name
+      - The email body text
+      - The attachment file name
+    correct: 0
+    why: >-
+      Received headers are added by each server along the way. They reveal the
+      true origin, while the display name can be anything.
+    why_opt:
+      - Right. Headers record the real path of the message.
+      - Wrong. The display name is chosen by the sender.
+      - Wrong. The body can say anything.
+      - Wrong. A file name is set by the sender.
+    refs: [deck:sfida-phishing, concept:blue.phish.signals, lab:blue-phish]
+
+  - id: s4-073
+    domain: "4.0"
+    objective: "4.8"
+    type: multi
+    prompt: >-
+      A user's account logged in at a desk computer at 21:00, but the user says
+      they left at 17:00. Which two data sources together can confirm or
+      refute this?
+    options:
+      - Physical access logs from the badge system
+      - Authentication logs from the domain
+      - A vulnerability scan report
+      - The software asset inventory
+      - The CIS benchmark results
+    correct: [0, 1]
+    why: >-
+      Badge records show when the person was in the building, and login
+      records show when the account was used. Together they reveal a mismatch.
+    why_opt:
+      - Right. They show when the person entered and left.
+      - Right. They show when the account logged in.
+      - Wrong. A scan shows weaknesses, not activity.
+      - Wrong. An inventory lists software.
+      - Wrong. Benchmark results show configuration status.
+    refs: [deck:blue-correlazione, concept:bluex.corr.timeline]

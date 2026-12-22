@@ -1,0 +1,21 @@
+bin/
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+*.db
+*.db-*
+*.db.*
+.env
+.env.*
+__pycache__/
+*.pyc
+
+# Impeccable local runtime/scratch state
+.impeccable/
+
+# Playwright CLI scratch (snapshots, screenshots)
+.playwright-cli/
+
+# Local working notes
+/PRODUCT.md
+/DESIGN.md

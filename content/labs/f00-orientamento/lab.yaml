@@ -1,0 +1,131 @@
+id: f00-orientamento
+path: fondamenti
+area: network
+level: base
+score: 1
+order: 0
+tags: [nmap, http, ssh, recon]
+guides: [terminale, metodo, nmap]
+cwes: [200, 538, 798, 521]
+reset_penalty: 0
+title: {it: "Orientamento: primo contatto", en: "Orientation: first contact"}
+summary:
+  it: "Il lab che insegna a usare l'accademia: scansione, enumerazione web e primo accesso SSH."
+  en: "The lab that teaches how to use the academy: scanning, web enumeration and a first SSH login."
+briefing:
+  it: |
+    **Scenario.** Una piccola agenzia, *Lumen Grafica*, ti ha autorizzato a testare un suo server
+    di sviluppo dimenticato in rete. Lo scope è la rete **10.66.1.0/24**: tutto il resto è fuori.
+
+    **Come si lavora qui**
+    1. Apri il **terminale**: sei sulla macchina attaccante, già collegata alla rete del lab.
+       Il comando `myip` mostra il tuo indirizzo.
+    2. Trova le macchine vive e le porte aperte (`nmap`).
+    3. Enumera i servizi che trovi. I server web parlano più di quanto dovrebbero.
+    4. Entra, e consegna la **flag** (formato `ACADEMY{...}`) e le risposte qui sotto.
+
+    Il server ha le **difese standard di OpenSSH**: troppi tentativi di login falliti
+    e verrai rallentato o bloccato per un po'. Pensa prima di fare brute force.
+  en: |
+    **Scenario.** A small agency, *Lumen Grafica*, authorised you to test a development server
+    they forgot on their network. Scope is the **10.66.1.0/24** network: everything else is out.
+
+    **How it works**
+    1. Open the **terminal**: you are on the attacker box, already plugged into the lab network.
+       The `myip` command shows your address.
+    2. Find live hosts and open ports (`nmap`).
+    3. Enumerate the services you find. Web servers often say more than they should.
+    4. Get in, then submit the **flag** (format `ACADEMY{...}`) and the answers below.
+
+    The server runs **stock OpenSSH defenses**: too many failed logins and you will be
+    slowed down or blocked for a while. Think before brute-forcing.
+networks:
+  - {name: lan, subnet: 10.66.1.0/24, attacker: true}
+hosts:
+  - name: gate
+    build: gate
+    hostname: lumen-dev
+    ips: {lan: 10.66.1.10}
+    mem_mb: 48
+    cpus: 0.5
+flags:
+  - id: user
+    title: {it: "Flag utente", en: "User flag"}
+    points: 30
+    host: gate
+    path: /home/marco/user.txt
+    owner: marco:marco
+    mode: "0600"
+questions:
+  - id: ports
+    points: 10
+    prompt: {it: "Quante porte TCP aperte ha il server?", en: "How many open TCP ports does the server have?"}
+    answers: ["2", "due", "two"]
+    placeholder: "1"
+  - id: robots
+    points: 10
+    prompt: {it: "Quale file standard del sito rivela il percorso nascosto?", en: "Which standard web file reveals the hidden path?"}
+    answers: ["robots.txt", "/robots.txt"]
+  - id: user
+    points: 10
+    prompt: {it: "Con quale utente hai effettuato l'accesso SSH?", en: "Which user did you log in as over SSH?"}
+    answers: ["marco"]
+hints:
+  - cost: 5
+    text: {it: "Scansiona tutta la rete con `nmap -sV 10.66.1.0/24`: ti dice host, porte e versioni dei servizi.", en: "Scan the whole network with `nmap -sV 10.66.1.0/24`: it shows hosts, ports and service versions."}
+  - cost: 5
+    text: {it: "Sul web server prova `curl http://10.66.1.10/robots.txt`: i percorsi 'Disallow' sono quelli che qualcuno non voleva far vedere.", en: "On the web server try `curl http://10.66.1.10/robots.txt`: 'Disallow' paths are the ones someone wanted hidden."}
+  - cost: 15
+    text: {it: "Soluzione: in /dev-notes/ c'è una nota con le credenziali di marco. `ssh marco@10.66.1.10` e poi `cat ~/user.txt`.", en: "Solution: /dev-notes/ has a note with marco's credentials. `ssh marco@10.66.1.10` then `cat ~/user.txt`."}
+
+solution:
+  it: |
+    ## 1. Ricognizione
+    ```
+    nmap -sV 10.66.1.0/24
+    ```
+    C'è un solo host, **10.66.1.10**, con **2 porte** aperte: 22 (SSH) e 80 (HTTP).
+
+    ## 2. Il sito
+    Ogni sito può avere `robots.txt`, un file che dice ai motori di ricerca cosa *non* indicizzare. Chi vuole nascondere qualcosa spesso lo elenca proprio lì:
+    ```
+    curl http://10.66.1.10/robots.txt
+    ```
+    `Disallow: /dev-notes/`. Aprila:
+    ```
+    curl http://10.66.1.10/dev-notes/
+    curl http://10.66.1.10/dev-notes/appunti.txt
+    ```
+    Dentro ci sono le credenziali SSH di **marco**: `Primavera2026!`.
+
+    ## 3. Accesso
+    ```
+    ssh marco@10.66.1.10
+    cat ~/user.txt
+    ```
+    *Lezione:* `robots.txt` non protegge niente, anzi indica la strada. E le password non vanno mai lasciate in file pubblicati sul web.
+  en: |
+    ## 1. Recon
+    ```
+    nmap -sV 10.66.1.0/24
+    ```
+    There is one host, **10.66.1.10**, with **2 open ports**: 22 (SSH) and 80 (HTTP).
+
+    ## 2. The website
+    Any site may have `robots.txt`, a file telling search engines what *not* to index. People hiding something often list it right there:
+    ```
+    curl http://10.66.1.10/robots.txt
+    ```
+    `Disallow: /dev-notes/`. Open it:
+    ```
+    curl http://10.66.1.10/dev-notes/
+    curl http://10.66.1.10/dev-notes/appunti.txt
+    ```
+    It holds **marco**'s SSH credentials: `Primavera2026!`.
+
+    ## 3. Access
+    ```
+    ssh marco@10.66.1.10
+    cat ~/user.txt
+    ```
+    *Lesson:* `robots.txt` protects nothing, it points the way. And passwords never belong in files published on the web.

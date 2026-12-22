@@ -1,0 +1,9 @@
+minicms — portale documentale / document portal
+
+IT. Benvenuto. Questo mini-CMS rende una pagina scelta dal parametro di query
+`?page=<nome>`. Il contenuto viene letto dal file /app/public/pages/<nome>.txt,
+cioe' dalla radice del sito. Prova anche `?page=about`.
+
+EN. Welcome. This mini-CMS renders a page chosen by the `?page=<name>` query
+parameter. The content is read from /app/public/pages/<name>.txt, i.e. from the
+site web root. Try `?page=about` as well.

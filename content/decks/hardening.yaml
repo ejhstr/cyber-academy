@@ -1,0 +1,149 @@
+id: hardening
+kind: learn
+area: blue
+level: facile
+order: 7
+minutes: 5
+title: {it: "Difesa · Irrobustire un sistema", en: "Defence · Hardening a system"}
+summary:
+  it: "Il lato difensivo: come si chiudono i difetti che hai imparato ad attaccare, dalla SQLi ai permessi sbagliati."
+  en: "The defensive side: how to close the flaws you learned to attack, from SQLi to wrong permissions."
+
+slides:
+  - type: concept
+    title: {it: "Pensare da difensore", en: "Thinking like a defender"}
+    text:
+      it: "Quattro mosse: ridurre la superficie, dare il minimo privilegio, aggiornare, e monitorare ciò che succede."
+      en: "Four moves: reduce the surface, grant least privilege, patch, and monitor what happens."
+
+  - type: diagram
+    title: {it: "Ogni attacco ha la sua difesa", en: "Each attack has its defence"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "SQL injection → query parametrizzate", en: "SQL injection → parametrised queries"}
+          tone: ok
+        - label: {it: "XSS → codifica dell'output + CSP", en: "XSS → output encoding + CSP"}
+          tone: ok
+        - label: {it: "Command injection → niente shell, allowlist", en: "Command injection → no shell, allowlist"}
+          tone: ok
+        - label: {it: "Permessi sbagliati → minimo privilegio", en: "Wrong permissions → least privilege"}
+          tone: ok
+
+  - type: concept
+    title: {it: "Irrobustire SSH", en: "Hardening SSH"}
+    text:
+      it: "Solo chiavi (niente password), niente login diretto di root, e fail2ban per bloccare chi tenta a raffica."
+      en: "Keys only (no passwords), no direct root login, and fail2ban to block anyone hammering the service."
+
+  - type: concept
+    title: {it: "Minimo privilegio", en: "Least privilege"}
+    text:
+      it: "Ogni utente e servizio solo i permessi che servono: niente binari SUID inutili, niente script di root scrivibili dal gruppo, sudo mirato."
+      en: "Every user and service only the permissions they need: no needless SUID binaries, no group-writable root scripts, narrow sudo."
+
+  - type: diagram
+    title: {it: "Difesa in profondità", en: "Defence in depth"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Firewall / rete", en: "Firewall / network"}
+        - label: {it: "Servizio aggiornato e configurato bene", en: "Patched, well-configured service"}
+        - label: {it: "Minimo privilegio sul sistema", en: "Least privilege on the system"}
+        - label: {it: "Log e allarmi", en: "Logs and alerts"}
+          note: {it: "se un livello cede, gli altri reggono", en: "if one layer fails, the others hold"}
+          tone: ok
+
+  - type: concept
+    title: {it: "Aggiornare e monitorare", en: "Patch and monitor"}
+    text:
+      it: "Aggiorna con regolarità (la maggior parte degli attacchi usa falle note) e raccogli i log in un posto, con allarmi sulle anomalie."
+      en: "Patch regularly (most attacks use known flaws) and collect logs in one place, with alerts on anomalies."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "La correzione definitiva della SQL injection?", en: "The definitive fix for SQL injection?"}
+    answer: {it: "Query parametrizzate (prepared statement): i dati restano separati dal comando.", en: "Parametrised queries (prepared statements): data stays separate from the command."}
+
+quiz:
+  - id: sqli-fix
+    kind: approach
+    prompt: {it: "Come correggi alla radice una SQL injection?", en: "How do you fix a SQL injection at the root?"}
+    options:
+      - {it: "Nascondi i messaggi d'errore", en: "Hide the error messages"}
+      - {it: "Rinomini la tabella", en: "Rename the table"}
+      - {it: "Query parametrizzate (prepared statement)", en: "Parametrised queries (prepared statements)"}
+      - {it: "Metti un WAF e basta", en: "Just put a WAF in front"}
+      - {it: "Vieti l'apice lato client", en: "Ban the quote on the client"}
+    correct: 2
+    why: {it: "Solo separare dati e comando a livello di database chiude il difetto. Il resto sono palliativi aggirabili.", en: "Only separating data from command at the database level closes the flaw. The rest are bypassable band-aids."}
+
+  - id: cron-fix
+    kind: approach
+    prompt: {it: "Un cron di root esegue uno script scrivibile dal gruppo. Qual è la correzione giusta?", en: "A root cron runs a group-writable script. What's the right fix?"}
+    options:
+      - {it: "Renderlo root:root e non scrivibile dal gruppo (chmod 755)", en: "Make it root:root and not group-writable (chmod 755)"}
+      - {it: "Spostare lo script in un'altra cartella", en: "Move the script to another folder"}
+      - {it: "Eseguirlo più di rado", en: "Run it less often"}
+      - {it: "Aggiungere `exit 0` in fondo", en: "Add `exit 0` at the end"}
+      - {it: "Cifrare lo script", en: "Encrypt the script"}
+    correct: 0
+    why: {it: "Ciò che gira come root non deve essere modificabile da utenti non privilegiati: proprietà root:root e permessi 755 chiudono la via (è proprio il difetto del lab PE02).", en: "What runs as root must not be editable by unprivileged users: root:root ownership and 755 permissions close the path (exactly the PE02 lab flaw)."}
+
+  - id: ssh
+    kind: approach
+    prompt: {it: "Qual è l'irrobustimento SSH più efficace contro il brute force?", en: "Which SSH hardening is most effective against brute force?"}
+    options:
+      - {it: "Cambiare la porta da 22 a 2222", en: "Change the port from 22 to 2222"}
+      - {it: "Un banner di avviso al login", en: "A warning banner at login"}
+      - {it: "Password più lunghe", en: "Longer passwords"}
+      - {it: "Disattivare i log", en: "Turning logs off"}
+      - {it: "Autenticazione a sole chiavi, password disattivate", en: "Key-only authentication, passwords disabled"}
+    correct: 4
+    why: {it: "Senza autenticazione a password non c'è nulla da indovinare. Cambiare porta e mettere banner aiutano poco; i log non vanno mai spenti.", en: "With no password auth there's nothing to guess. Changing the port and banners help little; logs should never be turned off."}
+
+  - id: leastpriv
+    kind: identify
+    prompt: {it: "Dare a un servizio solo i permessi che gli servono, nulla di più. Come si chiama questo principio?", en: "Giving a service only the permissions it needs, nothing more. What's this principle called?"}
+    options:
+      - {it: "Difesa in profondità", en: "Defence in depth"}
+      - {it: "Sicurezza per oscurità", en: "Security through obscurity"}
+      - {it: "Zero trust", en: "Zero trust"}
+      - {it: "Minimo privilegio", en: "Least privilege"}
+      - {it: "Separazione dei compiti", en: "Separation of duties"}
+    correct: 3
+    why: {it: "È il minimo privilegio: limita il danno quando qualcosa viene compromesso. La difesa in profondità invece è avere più livelli indipendenti.", en: "That's least privilege: it limits the damage when something is compromised. Defence in depth, instead, is having multiple independent layers."}
+
+  - id: depth
+    kind: approach
+    prompt: {it: "Cosa significa 'difesa in profondità'?", en: "What does 'defence in depth' mean?"}
+    options:
+      - {it: "Un solo controllo, ma molto forte", en: "A single, very strong control"}
+      - {it: "Più livelli indipendenti, così se uno cede gli altri reggono", en: "Multiple independent layers, so if one fails the others hold"}
+      - {it: "Nascondere il sistema a tutti", en: "Hiding the system from everyone"}
+      - {it: "Fidarsi solo della rete interna", en: "Trusting only the internal network"}
+      - {it: "Aggiornare una volta all'anno", en: "Patching once a year"}
+    correct: 1
+    why: {it: "Più barriere indipendenti (rete, servizio, permessi, monitoraggio): una singola falla non basta per arrivare in fondo.", en: "Several independent barriers (network, service, permissions, monitoring): a single flaw isn't enough to reach the goal."}
+
+concepts:
+  - id: blue.harden.mindset
+    name: {it: "Pensare da difensore", en: "Thinking like a defender"}
+    desc: {it: "Per ogni tecnica d'attacco esiste una contromisura: irrobustire significa chiudere quelle porte.", en: "For every attack technique there is a countermeasure: hardening means closing those doors."}
+    links: [blue.harden.sqli, blue.harden.ssh, blue.harden.leastpriv]
+  - id: blue.harden.sqli
+    name: {it: "Correggere la SQL injection", en: "Fixing SQL injection"}
+    desc: {it: "Query parametrizzate e input validato tolgono la leva all'attaccante.", en: "Parameterized queries and validated input take the leverage away from the attacker."}
+    links: [web.sqli.defense]
+  - id: blue.harden.ssh
+    name: {it: "Irrobustire SSH", en: "Hardening SSH"}
+    desc: {it: "Niente login di root, solo chiavi, limitare i tentativi: il servizio piu' esposto va blindato.", en: "No root login, keys only, rate-limit attempts: the most exposed service must be locked down."}
+    links: []
+  - id: blue.harden.leastpriv
+    name: {it: "Minimo privilegio e difesa in profondita'", en: "Least privilege and defense in depth"}
+    desc: {it: "Dare solo i permessi necessari e stratificare le difese limita i danni di una singola falla.", en: "Granting only the needed permissions and layering defenses limits the damage of any single flaw."}
+    links: [blue.harden.cron]
+  - id: blue.harden.cron
+    name: {it: "Cron e persistenza", en: "Cron and persistence"}
+    desc: {it: "Un job cron scrivibile da tutti e' un classico appiglio: va ristretto e monitorato.", en: "A world-writable cron job is a classic foothold: it must be restricted and monitored."}
+    links: []

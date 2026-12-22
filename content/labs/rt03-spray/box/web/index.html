@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vantor Solutions - Intranet</title>
+  <style>
+    body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:3rem auto;padding:0 1rem;color:#1b1b1f;line-height:1.5}
+    header{border-bottom:2px solid #eee;padding-bottom:1rem;margin-bottom:1.5rem}
+    h1{margin:0;font-size:1.6rem}
+    .muted{color:#666;font-size:.9rem}
+    table{border-collapse:collapse;width:100%;margin-top:.5rem}
+    th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid #eee;font-size:.95rem}
+    th{color:#444}
+    code{background:#f4f4f6;padding:.1rem .3rem;border-radius:4px}
+    footer{margin-top:2.5rem;border-top:1px solid #eee;padding-top:1rem;color:#888;font-size:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vantor Solutions</h1>
+    <p class="muted">Intranet aziendale - Rubrica del personale / Company staff directory</p>
+  </header>
+
+  <main>
+    <p>
+      Benvenuto nella intranet di <strong>Vantor Solutions</strong>. Qui trovi i
+      recapiti del team. Tutti gli account usano la convenzione email aziendale
+      <code>inizialenome.cognome@vantor.local</code> e lo <strong>stesso identificativo</strong>
+      e usato come utente per i servizi interni (posta, SSH, VPN).
+    </p>
+    <p class="muted">
+      Welcome to the <strong>Vantor Solutions</strong> intranet. Email (and login)
+      convention: <code>firstinitial.lastname@vantor.local</code>; the same id is the
+      username for the internal services (mail, SSH, VPN).
+    </p>
+
+    <h2>Team</h2>
+    <table>
+      <thead>
+        <tr><th>Nome / Name</th><th>Ruolo / Role</th><th>Email</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Amministratore IT</td><td>IT / Sistemi</td><td>admin@vantor.local</td></tr>
+        <tr><td>J. Bauer</td><td>Operations</td><td>j.bauer@vantor.local</td></tr>
+        <tr><td>M. Chen</td><td>Finance</td><td>m.chen@vantor.local</td></tr>
+        <tr><td>R. Lopez</td><td>Marketing</td><td>r.lopez@vantor.local</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Contatti</h2>
+    <p>Per assistenza scrivi a <a href="mailto:admin@vantor.local">admin@vantor.local</a>.</p>
+  </main>
+
+  <footer>
+    <p>&copy; Vantor Solutions - uso interno.</p>
+    <!-- NOTA IT: oltre agli account del personale, il backup notturno gira con l'account
+         di servizio "svc_backup". NON cancellarlo: e usato dallo script di backup via SSH.
+         IT NOTE: besides the staff accounts, the nightly backup runs as the service
+         account "svc_backup". Do NOT remove it: the backup script uses it over SSH. -->
+  </footer>
+</body>
+</html>

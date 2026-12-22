@@ -1,0 +1,67 @@
+==================================================================
+  SOC - TRIAGE DI PHISHING / PHISHING TRIAGE
+  Caso / Case: PHISH-2026-0042
+==================================================================
+
+IT
+--
+Host: mailsec (10.66.44.10) - gateway di posta di Delfino Logistica S.p.A.
+Questa e' una COPIA per analisi: ispezionala, non modificarla. Nessun servizio
+di posta e' attivo (solo sshd): link e allegati sono INERTI, non si apre e non
+si clicca nulla "per davvero". Sei l'analista (utente 'analyst'): gruppo 'adm'
+(leggi la posta archiviata) e 'sudo'.
+
+SITUAZIONE
+  Nella casella archiviata dell'utente m.rossi@delfino-logistica.example ci sono
+  4 email. Una e' un chiaro tentativo di PHISHING; le altre sono legittime.
+  Devi fare il TRIAGE: distinguere il messaggio malevolo, estrarne gli IOC
+  (indicatori di compromissione) e proporre la risposta.
+
+Posta archiviata (sola lettura):
+  /var/mail/audit/   -> 01-...  02-...  03-...  04-...  (file .eml, RFC822)
+
+RISPONDI identificando gli IOC:
+  1. qual e' il dominio del MITTENTE falsificato (look-alike)?
+  2. qual e' il dominio del LINK malevolo nel corpo dell'email?
+  3. qual e' il nome del file ALLEGATO malevolo?
+  4. quale HEADER rivela il vero indirizzo di risposta (diverso dal From)?
+
+Trova poi (il SOC ha gia' messo il materiale in quarantena):
+  - la COPIA DECODIFICATA dell'allegato malevolo, che hai ispezionato in
+    quarantena -> e' la flag "attachment" (il contenuto del file);
+  - l'ANALISI DEL MITTENTE falsificato estratta dagli header -> e' la flag
+    "sender".
+
+Infine compila il REPORT: per ogni problema -> cosa, dove, perche' e' grave,
+COME SI RISPONDE (blocco mittente/dominio, quarantena, reset di eventuali
+credenziali inserite, sensibilizzazione dell'utente, segnalazione al CERT).
+
+Comandi utili (sola lettura):
+  ls -l /var/mail/audit/
+  less /var/mail/audit/03-verifica-account.eml
+  grep -Ei 'from:|reply-to:|return-path:' /var/mail/audit/*.eml
+  # decodifica l'allegato base64 e guarda cosa contiene
+  sudo ls -l /var/quarantine/
+  sudo cat /var/quarantine/sample_decoded.txt   # flag "attachment"
+  sudo cat /var/quarantine/headers.txt          # flag "sender"
+
+EN
+--
+Host mailsec (10.66.44.10) is the mail gateway of Delfino Logistica S.p.A. This
+is a COPY for analysis - inspect it, do not change it. No mail service is
+running (only sshd): links and attachments are INERT, nothing is really opened
+or clicked. You are the analyst (user 'analyst'): group 'adm' (read the archived
+mail) and 'sudo'.
+
+In the archived mailbox of m.rossi@delfino-logistica.example there are 4 emails. One
+is a clear PHISHING attempt; the others are legitimate. Do the TRIAGE: tell the
+malicious message apart, extract its IOCs and propose the response. Identify the
+IOCs (spoofed sender domain, malicious link domain, attachment filename, the
+header that reveals the real reply address), then recover the quarantined
+decoded copy of the attachment (the "attachment" flag) and the extracted
+spoofed-sender analysis (the "sender" flag), and write the report: for each
+issue - what, where, why it matters, HOW TO RESPOND (block the sender/domain,
+quarantine, reset any entered credentials, user awareness, report to the CERT).
+
+Archived mail (read-only): /var/mail/audit/ (*.eml, RFC822)
+==================================================================

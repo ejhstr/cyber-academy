@@ -1,0 +1,241 @@
+# CWE explanation cards — web & injection. Fields: name / what / exploit / prevent, each {it, en}.
+- id: 79
+  area: web
+  name: {it: "Cross-Site Scripting (XSS)", en: "Cross-Site Scripting (XSS)"}
+  what: {it: "L'applicazione inserisce dati dell'utente in una pagina web senza codificarli, quindi il browser li esegue come codice JavaScript.", en: "The application places user data into a web page without encoding it, so the browser runs it as JavaScript."}
+  exploit: {it: "L'attaccante fa aprire alla vittima un link o una pagina con uno script che ruba cookie di sessione, legge dati o compie azioni a nome suo.", en: "The attacker gets the victim to load a link or page carrying a script that steals session cookies, reads data or acts on the victim's behalf."}
+  prevent: {it: "Codificare l'output in base al contesto (HTML, attributo, JS, URL), usare framework con escaping automatico, Content-Security-Policy e cookie HttpOnly.", en: "Encode output for its context (HTML, attribute, JS, URL), use frameworks with auto-escaping, a Content-Security-Policy and HttpOnly cookies."}
+- id: 89
+  area: web
+  name: {it: "SQL Injection", en: "SQL Injection"}
+  what: {it: "Input dell'utente viene concatenato dentro una query SQL, così può modificarne la logica.", en: "User input is concatenated into an SQL query, so it can change the query's logic."}
+  exploit: {it: "Con apici e operatori (es. ' OR 1=1--) l'attaccante aggira il login, estrae intere tabelle (UNION, blind, time-based) o, in alcuni DB, esegue comandi sul server.", en: "Using quotes and operators (e.g. ' OR 1=1--) the attacker bypasses logins, dumps whole tables (UNION, blind, time-based) or, on some databases, runs commands on the server."}
+  prevent: {it: "Query parametrizzate (prepared statement) sempre, ORM usati correttamente, account DB con privilegi minimi, validazione dell'input come difesa aggiuntiva.", en: "Always use parameterized queries (prepared statements), use ORMs correctly, give the DB account least privilege, validate input as an extra layer."}
+- id: 78
+  area: web
+  name: {it: "OS Command Injection", en: "OS Command Injection"}
+  what: {it: "L'applicazione costruisce un comando di sistema con dati dell'utente e lo passa a una shell.", en: "The application builds a system command from user data and hands it to a shell."}
+  exploit: {it: "Caratteri come ; | && $() permettono di accodare comandi arbitrari, ottenendo esecuzione di codice (spesso una reverse shell) con i privilegi del servizio.", en: "Characters like ; | && $() let the attacker append arbitrary commands, gaining code execution (often a reverse shell) with the service's privileges."}
+  prevent: {it: "Evitare la shell: usare API che accettano argomenti separati (execve), whitelist dei valori ammessi, mai concatenare stringhe in un comando.", en: "Avoid the shell: use APIs taking separate arguments (execve), allow-list accepted values, never concatenate strings into a command."}
+- id: 77
+  area: web
+  name: {it: "Command Injection", en: "Command Injection"}
+  what: {it: "Dati non fidati finiscono in un comando interpretato da un altro componente (shell, interprete, programma esterno).", en: "Untrusted data ends up inside a command interpreted by another component (shell, interpreter, external program)."}
+  exploit: {it: "L'attaccante inietta separatori o opzioni per far eseguire comandi o cambiare il comportamento del programma chiamato.", en: "The attacker injects separators or options to run extra commands or change how the called program behaves."}
+  prevent: {it: "Separare dati e comandi, usare API senza interprete, whitelist rigorose degli input.", en: "Separate data from commands, use interpreter-free APIs, strictly allow-list inputs."}
+- id: 88
+  area: web
+  name: {it: "Argument Injection", en: "Argument Injection"}
+  what: {it: "Input dell'utente viene passato come argomento a un programma e può essere interpretato come opzione (es. inizia con -).", en: "User input is passed as an argument to a program and can be read as an option (e.g. it starts with -)."}
+  exploit: {it: "Valori come --output=/var/www/shell.php o -oProxyCommand= fanno scrivere file o eseguire comandi tramite opzioni legittime del programma.", en: "Values such as --output=/var/www/shell.php or -oProxyCommand= make the program write files or run commands through its own legitimate options."}
+  prevent: {it: "Usare -- per terminare le opzioni, validare che i valori non inizino con -, whitelist dei parametri.", en: "Use -- to end options, reject values starting with -, allow-list parameters."}
+- id: 94
+  area: web
+  name: {it: "Code Injection", en: "Code Injection"}
+  what: {it: "L'applicazione genera ed esegue codice (PHP, Python, JS...) costruito anche con dati dell'utente.", en: "The application generates and runs code (PHP, Python, JS...) built partly from user data."}
+  exploit: {it: "L'attaccante inserisce istruzioni nel linguaggio dell'applicazione ottenendo esecuzione di codice remota.", en: "The attacker inserts statements in the application's language and gets remote code execution."}
+  prevent: {it: "Non eseguire mai codice dinamico da input; se serve, usare parser sicuri o linguaggi limitati in sandbox.", en: "Never execute dynamic code from input; if needed, use safe parsers or restricted sandboxed languages."}
+- id: 95
+  area: web
+  name: {it: "Eval Injection", en: "Eval Injection"}
+  what: {it: "Dati dell'utente arrivano a funzioni come eval(), exec() o Function().", en: "User data reaches functions such as eval(), exec() or Function()."}
+  exploit: {it: "Basta un payload nel linguaggio giusto (es. __import__('os').system('id')) per eseguire comandi.", en: "A payload in the right language (e.g. __import__('os').system('id')) is enough to run commands."}
+  prevent: {it: "Eliminare eval; per dati strutturati usare JSON.parse / ast.literal_eval o parser dedicati.", en: "Remove eval; for structured data use JSON.parse / ast.literal_eval or dedicated parsers."}
+- id: 917
+  area: web
+  name: {it: "Expression Language Injection", en: "Expression Language Injection"}
+  what: {it: "Input finisce in un'espressione valutata da un motore EL/OGNL/SpEL (Java) o simile.", en: "Input lands in an expression evaluated by an EL/OGNL/SpEL (Java) or similar engine."}
+  exploit: {it: "Espressioni come ${T(java.lang.Runtime).getRuntime().exec('id')} portano all'esecuzione di codice (es. casi Struts, Log4Shell).", en: "Expressions like ${T(java.lang.Runtime).getRuntime().exec('id')} lead to code execution (e.g. Struts, Log4Shell-style cases)."}
+  prevent: {it: "Non valutare mai input come espressione, disabilitare la valutazione nei componenti che non la richiedono, aggiornare le librerie.", en: "Never evaluate input as an expression, disable evaluation where not required, keep libraries updated."}
+- id: 1336
+  area: web
+  name: {it: "Server-Side Template Injection (SSTI)", en: "Server-Side Template Injection (SSTI)"}
+  what: {it: "L'input dell'utente viene inserito nel template stesso (Jinja2, Twig, Freemarker...) invece che passato come variabile.", en: "User input is placed inside the template itself (Jinja2, Twig, Freemarker...) instead of being passed as a variable."}
+  exploit: {it: "Si parte con {{7*7}} per confermare, poi si risale agli oggetti del linguaggio per eseguire comandi sul server.", en: "It starts with {{7*7}} to confirm, then walks the language objects to execute commands on the server."}
+  prevent: {it: "Passare i dati solo come variabili di contesto, mai costruire template da input; usare ambienti sandbox del motore.", en: "Pass data only as context variables, never build templates from input; use the engine's sandbox mode."}
+- id: 611
+  area: web
+  name: {it: "XML External Entity (XXE)", en: "XML External Entity (XXE)"}
+  what: {it: "Il parser XML risolve entità esterne definite nel documento inviato dall'utente.", en: "The XML parser resolves external entities defined in the document the user sends."}
+  exploit: {it: "Con <!ENTITY x SYSTEM 'file:///etc/passwd'> si leggono file locali, si fanno richieste interne (SSRF) o si causa DoS.", en: "With <!ENTITY x SYSTEM 'file:///etc/passwd'> the attacker reads local files, makes internal requests (SSRF) or causes DoS."}
+  prevent: {it: "Disabilitare DTD ed entità esterne nel parser, preferire JSON, aggiornare le librerie XML.", en: "Disable DTDs and external entities in the parser, prefer JSON, update XML libraries."}
+- id: 776
+  area: web
+  name: {it: "Espansione ricorsiva di entità XML (Billion Laughs)", en: "XML Entity Expansion (Billion Laughs)"}
+  what: {it: "Il parser espande entità annidate senza limiti.", en: "The parser expands nested entities without limits."}
+  exploit: {it: "Un piccolo documento con entità che si richiamano a vicenda esplode in gigabyte di memoria, bloccando il servizio.", en: "A tiny document with entities referencing each other expands into gigabytes of memory, taking the service down."}
+  prevent: {it: "Disabilitare i DTD o impostare limiti di espansione e dimensione nel parser.", en: "Disable DTDs or set expansion and size limits in the parser."}
+- id: 91
+  area: web
+  name: {it: "XML Injection", en: "XML Injection"}
+  what: {it: "Dati dell'utente inseriti in un documento XML senza escaping ne alterano la struttura.", en: "User data inserted into an XML document without escaping changes its structure."}
+  exploit: {it: "Chiudendo tag e aggiungendone di nuovi, l'attaccante modifica valori (es. ruolo o prezzo) letti dal sistema a valle.", en: "By closing tags and adding new ones, the attacker alters values (e.g. role or price) read by the downstream system."}
+  prevent: {it: "Generare XML con librerie che fanno escaping, validare contro uno schema.", en: "Build XML with libraries that escape values, validate against a schema."}
+- id: 643
+  area: web
+  name: {it: "XPath Injection", en: "XPath Injection"}
+  what: {it: "Input dell'utente concatenato in una query XPath.", en: "User input concatenated into an XPath query."}
+  exploit: {it: "Come per la SQLi, payload come ' or '1'='1 aggirano login o estraggono l'intero documento XML.", en: "As with SQLi, payloads like ' or '1'='1 bypass logins or extract the whole XML document."}
+  prevent: {it: "Query XPath parametrizzate o precompilate, escaping rigoroso.", en: "Parameterized or precompiled XPath queries, strict escaping."}
+- id: 90
+  area: web
+  name: {it: "LDAP Injection", en: "LDAP Injection"}
+  what: {it: "Input dell'utente inserito in un filtro LDAP senza escaping.", en: "User input placed in an LDAP filter without escaping."}
+  exploit: {it: "Caratteri come * ( ) | & permettono di aggirare l'autenticazione o enumerare utenti e attributi della directory.", en: "Characters such as * ( ) | & let the attacker bypass authentication or enumerate directory users and attributes."}
+  prevent: {it: "Escaping dei caratteri speciali LDAP, binding con account a privilegi minimi.", en: "Escape LDAP special characters, bind with least-privileged accounts."}
+- id: 93
+  area: web
+  name: {it: "CRLF Injection", en: "CRLF Injection"}
+  what: {it: "Caratteri di a capo (\\r\\n) dell'utente finiscono in header, log o protocolli testuali.", en: "User-supplied line breaks (\\r\\n) end up in headers, logs or text protocols."}
+  exploit: {it: "L'attaccante aggiunge header HTTP finti (es. Set-Cookie), falsifica righe di log o divide le risposte.", en: "The attacker adds fake HTTP headers (e.g. Set-Cookie), forges log lines or splits responses."}
+  prevent: {it: "Rimuovere o codificare CR/LF dagli input usati in header e log.", en: "Strip or encode CR/LF from inputs used in headers and logs."}
+- id: 113
+  area: web
+  name: {it: "HTTP Response Splitting", en: "HTTP Response Splitting"}
+  what: {it: "Input con CRLF inserito in un header di risposta permette di iniettare header o un'intera seconda risposta.", en: "Input with CRLF placed in a response header lets the attacker inject headers or a whole second response."}
+  exploit: {it: "Si usa per avvelenare cache, impostare cookie o fare XSS.", en: "It is used to poison caches, set cookies or achieve XSS."}
+  prevent: {it: "Validare i valori degli header, usare framework che rifiutano CRLF negli header.", en: "Validate header values, use frameworks that reject CRLF in headers."}
+- id: 74
+  area: web
+  name: {it: "Injection (generica)", en: "Injection (generic)"}
+  what: {it: "Dati dell'utente vengono interpretati come comandi o struttura da un componente a valle (SQL, shell, template, query...).", en: "User data is interpreted as commands or structure by a downstream component (SQL, shell, template, query...)."}
+  exploit: {it: "L'attaccante sceglie caratteri speciali del linguaggio a valle per cambiare il significato dell'operazione.", en: "The attacker picks the downstream language's special characters to change the meaning of the operation."}
+  prevent: {it: "Tenere separati dati e codice: API parametrizzate, escaping per contesto, validazione.", en: "Keep data and code apart: parameterized APIs, context-aware escaping, validation."}
+- id: 502
+  area: web
+  name: {it: "Deserializzazione di dati non fidati", en: "Deserialization of Untrusted Data"}
+  what: {it: "L'applicazione ricostruisce oggetti da dati forniti dall'utente (pickle, Java serialization, PHP unserialize, YAML...).", en: "The application rebuilds objects from user-supplied data (pickle, Java serialization, PHP unserialize, YAML...)."}
+  exploit: {it: "Oggetti costruiti ad arte (gadget chain, es. ysoserial) eseguono codice durante la deserializzazione.", en: "Crafted objects (gadget chains, e.g. ysoserial) execute code while being deserialized."}
+  prevent: {it: "Non deserializzare input non fidati; usare formati solo-dati (JSON) con schema, firmare i dati, whitelist delle classi.", en: "Do not deserialize untrusted input; use data-only formats (JSON) with schemas, sign data, allow-list classes."}
+- id: 470
+  area: web
+  name: {it: "Reflection non sicura", en: "Unsafe Reflection"}
+  what: {it: "Il nome di una classe o metodo da invocare arriva dall'utente.", en: "The name of a class or method to invoke comes from the user."}
+  exploit: {it: "L'attaccante sceglie classi pericolose presenti nel classpath per eseguire codice o aggirare controlli.", en: "The attacker picks dangerous classes on the classpath to execute code or bypass checks."}
+  prevent: {it: "Mappare l'input su un insieme fisso di classi/metodi ammessi.", en: "Map input to a fixed set of allowed classes/methods."}
+- id: 918
+  area: web
+  name: {it: "Server-Side Request Forgery (SSRF)", en: "Server-Side Request Forgery (SSRF)"}
+  what: {it: "Il server scarica un URL scelto dall'utente, senza limitare la destinazione.", en: "The server fetches a user-chosen URL without restricting the destination."}
+  exploit: {it: "L'attaccante fa raggiungere al server risorse interne: pannelli admin su localhost, servizi in LAN, metadati cloud (169.254.169.254) con credenziali.", en: "The attacker makes the server reach internal resources: admin panels on localhost, LAN services, cloud metadata (169.254.169.254) holding credentials."}
+  prevent: {it: "Whitelist di domini, blocco di IP privati e redirect, risoluzione DNS controllata, segmentazione di rete, IMDSv2 nel cloud.", en: "Allow-list domains, block private IPs and redirects, controlled DNS resolution, network segmentation, IMDSv2 in the cloud."}
+- id: 352
+  area: web
+  name: {it: "Cross-Site Request Forgery (CSRF)", en: "Cross-Site Request Forgery (CSRF)"}
+  what: {it: "Il sito accetta richieste che cambiano stato basandosi solo sui cookie, senza verificare che vengano dalla sua stessa pagina.", en: "The site accepts state-changing requests based only on cookies, without checking they come from its own pages."}
+  exploit: {it: "Una pagina malevola visitata dalla vittima invia in automatico un form al sito (cambio email, bonifico) usando la sua sessione.", en: "A malicious page the victim visits auto-submits a form to the site (email change, transfer) using the victim's session."}
+  prevent: {it: "Token anti-CSRF, cookie SameSite=Lax/Strict, verifica dell'header Origin.", en: "Anti-CSRF tokens, SameSite=Lax/Strict cookies, Origin header checks."}
+- id: 601
+  area: web
+  name: {it: "Open Redirect", en: "Open Redirect"}
+  what: {it: "Un parametro (es. ?next=) decide dove reindirizzare l'utente, senza controlli.", en: "A parameter (e.g. ?next=) decides where to redirect the user, unchecked."}
+  exploit: {it: "Link credibili del sito vero portano a pagine di phishing; in OAuth può far rubare token.", en: "Trustworthy-looking links on the real site lead to phishing pages; in OAuth it can leak tokens."}
+  prevent: {it: "Redirect solo verso percorsi relativi o domini in whitelist.", en: "Redirect only to relative paths or allow-listed domains."}
+- id: 434
+  area: web
+  name: {it: "Upload di file senza restrizioni", en: "Unrestricted File Upload"}
+  what: {it: "L'applicazione accetta file di qualsiasi tipo e li salva in una cartella servita dal web.", en: "The application accepts files of any type and stores them in a web-served folder."}
+  exploit: {it: "L'attaccante carica una web shell (es. shell.php, magari camuffata come .php.jpg o con content-type falso) e la apre per eseguire comandi.", en: "The attacker uploads a web shell (e.g. shell.php, perhaps disguised as .php.jpg or with a fake content-type) and opens it to run commands."}
+  prevent: {it: "Whitelist di estensioni e verifica del contenuto, nomi generati dal server, archiviazione fuori dalla web root senza permessi di esecuzione.", en: "Allow-list extensions and check content, server-generated names, store outside the web root with no execute permission."}
+- id: 22
+  area: web
+  name: {it: "Path Traversal", en: "Path Traversal"}
+  what: {it: "Un percorso di file costruito con input dell'utente non viene limitato alla cartella prevista.", en: "A file path built from user input is not confined to the intended folder."}
+  exploit: {it: "Con ../../../../etc/passwd (anche codificato %2e%2e%2f) si leggono o scrivono file fuori dalla cartella: configurazioni, chiavi SSH, codice sorgente.", en: "With ../../../../etc/passwd (also encoded as %2e%2e%2f) the attacker reads or writes files outside the folder: configs, SSH keys, source code."}
+  prevent: {it: "Canonicalizzare il percorso e verificare che resti nella cartella base, usare ID invece di nomi file.", en: "Canonicalize the path and verify it stays under the base folder, use IDs instead of file names."}
+- id: 23
+  area: web
+  name: {it: "Relative Path Traversal", en: "Relative Path Traversal"}
+  what: {it: "Variante del path traversal basata su sequenze relative come ../", en: "Path traversal variant based on relative sequences such as ../"}
+  exploit: {it: "Sequenze ../ (anche doppiamente codificate o con ..\\ su Windows) fanno uscire dalla cartella prevista.", en: "../ sequences (also double-encoded or ..\\ on Windows) escape the intended folder."}
+  prevent: {it: "Risolvere il percorso assoluto e confrontarlo con la cartella base.", en: "Resolve the absolute path and compare it to the base folder."}
+- id: 98
+  area: web
+  name: {it: "Remote/Local File Inclusion (PHP)", en: "Remote/Local File Inclusion (PHP)"}
+  what: {it: "include/require in PHP usa un nome file controllato dall'utente.", en: "PHP include/require uses a user-controlled file name."}
+  exploit: {it: "LFI: si includono file locali (log avvelenati, /proc/self/environ, wrapper php://filter) fino all'esecuzione di codice; RFI: si include codice da un server dell'attaccante.", en: "LFI: include local files (poisoned logs, /proc/self/environ, php://filter wrappers) up to code execution; RFI: include code from the attacker's server."}
+  prevent: {it: "Whitelist delle pagine includibili, allow_url_include=Off, mai passare input a include.", en: "Allow-list includable pages, allow_url_include=Off, never pass input to include."}
+- id: 73
+  area: web
+  name: {it: "Controllo esterno del nome o percorso di un file", en: "External Control of File Name or Path"}
+  what: {it: "L'utente decide quale file l'applicazione apre, crea o cancella.", en: "The user decides which file the application opens, creates or deletes."}
+  exploit: {it: "Si leggono o sovrascrivono file sensibili, spesso combinato con path traversal.", en: "Sensitive files are read or overwritten, often combined with path traversal."}
+  prevent: {it: "Usare identificatori interni mappati a file, validare e canonicalizzare i percorsi.", en: "Use internal identifiers mapped to files, validate and canonicalize paths."}
+- id: 59
+  area: privesc
+  name: {it: "Link Following (symlink)", en: "Link Following (symlink)"}
+  what: {it: "Un programma privilegiato apre un file senza verificare che sia un collegamento simbolico.", en: "A privileged program opens a file without checking whether it is a symbolic link."}
+  exploit: {it: "Un utente normale crea un symlink verso /etc/shadow o /root/.ssh/authorized_keys e il programma ci scrive o legge con privilegi di root.", en: "A normal user creates a symlink to /etc/shadow or /root/.ssh/authorized_keys and the program reads or writes it as root."}
+  prevent: {it: "Aprire file con O_NOFOLLOW, lavorare in cartelle non scrivibili da altri, abbandonare i privilegi prima di toccare file degli utenti.", en: "Open files with O_NOFOLLOW, work in directories others cannot write, drop privileges before touching user files."}
+- id: 829
+  area: web
+  name: {it: "Inclusione di funzionalità da fonte non fidata", en: "Inclusion of Functionality from Untrusted Control Sphere"}
+  what: {it: "L'applicazione carica codice (script, plugin, librerie) da una sorgente che l'attaccante può controllare.", en: "The application loads code (scripts, plugins, libraries) from a source the attacker can control."}
+  exploit: {it: "Compromettendo la CDN, il repository o il percorso di caricamento, l'attaccante fa eseguire il proprio codice.", en: "By compromising the CDN, repository or load path, the attacker gets their own code executed."}
+  prevent: {it: "Subresource Integrity, dipendenze bloccate e verificate, nessun caricamento da percorsi scrivibili.", en: "Subresource Integrity, pinned and verified dependencies, no loading from writable paths."}
+- id: 1321
+  area: web
+  name: {it: "Prototype Pollution", en: "Prototype Pollution"}
+  what: {it: "In JavaScript, una funzione di merge/clone permette di scrivere chiavi come __proto__ o constructor.prototype.", en: "In JavaScript, a merge/clone function allows writing keys like __proto__ or constructor.prototype."}
+  exploit: {it: "Si aggiungono proprietà a tutti gli oggetti (es. isAdmin=true) o si raggiungono gadget che portano a XSS o RCE in Node.js.", en: "Properties get added to every object (e.g. isAdmin=true) or gadgets are reached that lead to XSS or RCE in Node.js."}
+  prevent: {it: "Bloccare le chiavi __proto__/constructor/prototype, usare Object.create(null) o Map, aggiornare le librerie.", en: "Block __proto__/constructor/prototype keys, use Object.create(null) or Map, update libraries."}
+- id: 444
+  area: web
+  name: {it: "HTTP Request Smuggling", en: "HTTP Request Smuggling"}
+  what: {it: "Proxy e server interpretano in modo diverso dove finisce una richiesta (Content-Length vs Transfer-Encoding).", en: "Proxy and server disagree on where a request ends (Content-Length vs Transfer-Encoding)."}
+  exploit: {it: "L'attaccante nasconde una seconda richiesta dentro la prima: aggira controlli del proxy, ruba richieste di altri utenti, avvelena la cache.", en: "The attacker hides a second request inside the first: bypasses proxy controls, captures other users' requests, poisons caches."}
+  prevent: {it: "Stesso parser su tutta la catena, rifiutare richieste ambigue, usare HTTP/2 end-to-end.", en: "Same parser across the chain, reject ambiguous requests, use HTTP/2 end-to-end."}
+- id: 1021
+  area: web
+  name: {it: "Clickjacking", en: "Clickjacking"}
+  what: {it: "Il sito può essere caricato in un iframe da altri domini.", en: "The site can be framed by other domains."}
+  exploit: {it: "Una pagina malevola sovrappone il sito trasparente a bottoni finti, facendo cliccare alla vittima azioni reali.", en: "A malicious page overlays the transparent site on fake buttons, tricking the victim into clicking real actions."}
+  prevent: {it: "Header X-Frame-Options: DENY o CSP frame-ancestors.", en: "X-Frame-Options: DENY header or CSP frame-ancestors."}
+- id: 942
+  area: web
+  name: {it: "Policy cross-domain permissiva (CORS)", en: "Permissive Cross-domain Policy (CORS)"}
+  what: {it: "Il server risponde con Access-Control-Allow-Origin che riflette qualsiasi origine, insieme alle credenziali.", en: "The server replies with an Access-Control-Allow-Origin that reflects any origin, together with credentials."}
+  exploit: {it: "Un sito dell'attaccante legge con fetch() le risposte autenticate della vittima (dati personali, token).", en: "An attacker's site uses fetch() to read the victim's authenticated responses (personal data, tokens)."}
+  prevent: {it: "Whitelist esplicita delle origini, niente riflessione, niente null origin con credenziali.", en: "Explicit origin allow-list, no reflection, no null origin with credentials."}
+- id: 346
+  area: web
+  name: {it: "Validazione dell'origine errata", en: "Origin Validation Error"}
+  what: {it: "Il sistema non verifica correttamente da dove arriva una richiesta o un messaggio.", en: "The system does not correctly verify where a request or message comes from."}
+  exploit: {it: "Messaggi postMessage, WebSocket o callback falsificati vengono accettati come legittimi.", en: "Forged postMessage, WebSocket or callback messages are accepted as legitimate."}
+  prevent: {it: "Confronto esatto dell'origine con valori attesi, autenticazione dei messaggi.", en: "Exact origin comparison against expected values, message authentication."}
+- id: 1385
+  area: web
+  name: {it: "Origine non verificata nei WebSocket", en: "Missing Origin Validation in WebSockets"}
+  what: {it: "Il server WebSocket accetta connessioni da qualsiasi sito usando i cookie della vittima.", en: "The WebSocket server accepts connections from any site using the victim's cookies."}
+  exploit: {it: "Cross-Site WebSocket Hijacking: una pagina malevola apre il socket e legge o invia messaggi a nome della vittima.", en: "Cross-Site WebSocket Hijacking: a malicious page opens the socket and reads or sends messages as the victim."}
+  prevent: {it: "Verificare l'header Origin nell'handshake, usare token oltre ai cookie.", en: "Check the Origin header during the handshake, use tokens besides cookies."}
+- id: 1236
+  area: web
+  name: {it: "CSV / Formula Injection", en: "CSV / Formula Injection"}
+  what: {it: "Dati dell'utente esportati in CSV iniziano con = + - @ e vengono eseguiti come formule dal foglio di calcolo.", en: "User data exported to CSV starts with = + - @ and is executed as a formula by the spreadsheet."}
+  exploit: {it: "Formule come =HYPERLINK(...) o DDE inducono chi apre il file a esfiltrare dati o eseguire comandi.", en: "Formulas such as =HYPERLINK(...) or DDE trick whoever opens the file into leaking data or running commands."}
+  prevent: {it: "Prefissare con apostrofo le celle che iniziano con caratteri di formula.", en: "Prefix cells starting with formula characters with an apostrophe."}
+- id: 451
+  area: web
+  name: {it: "Rappresentazione ingannevole nell'interfaccia", en: "UI Misrepresentation of Critical Information"}
+  what: {it: "L'interfaccia mostra informazioni critiche (URL, mittente, permessi) in modo falsificabile.", en: "The UI shows critical information (URL, sender, permissions) in a way that can be spoofed."}
+  exploit: {it: "Barre degli indirizzi falsificate, caratteri Unicode simili, finestre sovrapposte per phishing.", en: "Spoofed address bars, look-alike Unicode characters, overlaid windows for phishing."}
+  prevent: {it: "Mostrare dati affidabili in aree non controllabili dal contenuto, normalizzare l'Unicode.", en: "Show trusted data in areas content cannot control, normalize Unicode."}
+- id: 20
+  area: web
+  name: {it: "Validazione dell'input inadeguata", en: "Improper Input Validation"}
+  what: {it: "L'applicazione non verifica che l'input abbia forma, tipo e limiti attesi.", en: "The application does not check that input has the expected shape, type and bounds."}
+  exploit: {it: "Valori inattesi (negativi, enormi, tipi sbagliati, caratteri speciali) causano comportamenti non previsti che aprono la strada ad altri attacchi.", en: "Unexpected values (negative, huge, wrong types, special characters) cause unintended behaviour that opens the way to other attacks."}
+  prevent: {it: "Validazione lato server con whitelist su tipo, lunghezza, formato e intervallo.", en: "Server-side allow-list validation of type, length, format and range."}
+- id: 1287
+  area: web
+  name: {it: "Tipo dell'input non validato", en: "Improper Validation of Specified Type of Input"}
+  what: {it: "Il codice assume un tipo (stringa, numero) ma accetta altro, ad esempio array o oggetti JSON.", en: "The code assumes a type (string, number) but accepts others, such as JSON arrays or objects."}
+  exploit: {it: "Inviando {\"$ne\": null} o un array si aggirano confronti e query (es. NoSQL injection).", en: "Sending {\"$ne\": null} or an array bypasses comparisons and queries (e.g. NoSQL injection)."}
+  prevent: {it: "Validare con uno schema rigoroso (tipo esatto) prima di usare i dati.", en: "Validate against a strict schema (exact type) before using data."}
+- id: 943
+  area: web
+  name: {it: "NoSQL Injection", en: "NoSQL Injection"}
+  what: {it: "Input dell'utente inserito in query di database NoSQL (MongoDB ecc.) senza controllo del tipo.", en: "User input placed into NoSQL database queries (MongoDB, etc.) without type checks."}
+  exploit: {it: "Operatori come $ne, $gt, $regex o $where aggirano login ed estraggono dati carattere per carattere.", en: "Operators such as $ne, $gt, $regex or $where bypass logins and extract data character by character."}
+  prevent: {it: "Forzare il tipo stringa, sanitizzare gli operatori, usare driver con query costruite in modo sicuro.", en: "Force string types, sanitize operators, use drivers with safely built queries."}

@@ -1,0 +1,175 @@
+id: http-headers
+kind: learn
+area: web
+level: medio
+order: 32
+minutes: 6
+title: {it: "Header di sicurezza HTTP", en: "HTTP security headers"}
+summary:
+  it: "Poche righe nella risposta del server fermano intere classi di attacchi: cookie protetti, CSP, HSTS e difesa dal clickjacking."
+  en: "A few lines in the server's response stop whole classes of attacks: protected cookies, CSP, HSTS and clickjacking defence."
+
+slides:
+  - type: concept
+    title: {it: "La difesa nella risposta", en: "Defence in the response"}
+    text:
+      it: "Ogni risposta HTTP porta degli header. Alcuni dicono al browser come proteggere l'utente: sono una difesa che costa quasi zero e copre tutte le pagine."
+      en: "Every HTTP response carries headers. Some tell the browser how to protect the user: a defence that costs almost nothing and covers every page."
+
+  - type: diagram
+    title: {it: "Il cookie di sessione", en: "The session cookie"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "HttpOnly", en: "HttpOnly"}
+          note: {it: "JavaScript non può leggerlo: frena il furto via XSS", en: "JavaScript can't read it: slows theft via XSS"}
+          icon: lock
+        - label: {it: "Secure", en: "Secure"}
+          note: {it: "viaggia solo su HTTPS", en: "travels only over HTTPS"}
+          icon: lock
+        - label: {it: "SameSite=Lax", en: "SameSite=Lax"}
+          note: {it: "non parte dalle richieste di altri siti, salvo i link: frena il CSRF", en: "not sent on other sites' requests, except links: slows CSRF"}
+          icon: shield
+          tone: ok
+
+  - type: concept
+    title: {it: "CSP: chi può eseguire script", en: "CSP: who may run scripts"}
+    text:
+      it: "Content-Security-Policy dice al browser da dove possono arrivare gli script. Uno script iniettato da un dominio non autorizzato non parte: è un muro contro l'XSS."
+      en: "Content-Security-Policy tells the browser where scripts may come from. A script injected from an unauthorised domain doesn't run: a wall against XSS."
+
+  - type: code
+    title: {it: "Una CSP di base", en: "A basic CSP"}
+    code: |
+      Content-Security-Policy: default-src 'self'
+    caption:
+      it: "Solo risorse dal proprio dominio. Evita 'unsafe-inline': riaprirebbe la porta agli script iniettati nella pagina."
+      en: "Only resources from your own domain. Avoid 'unsafe-inline': it would reopen the door to scripts injected into the page."
+
+  - type: diagram
+    title: {it: "Clickjacking", en: "Clickjacking"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Senza protezione", en: "Unprotected"}
+        icon: bug
+        tone: bad
+        text: {it: "Un sito malevolo carica il tuo in un iframe invisibile e ti fa cliccare dove vuole lui.", en: "A malicious site loads yours in an invisible iframe and makes you click where it wants."}
+      right:
+        label: {it: "Con frame-ancestors", en: "With frame-ancestors"}
+        icon: shield
+        tone: ok
+        code: |
+          frame-ancestors 'self'
+        text: {it: "Il browser rifiuta di mostrare la pagina dentro siti altrui.", en: "The browser refuses to show the page inside other sites."}
+
+  - type: concept
+    title: {it: "HSTS: sempre HTTPS", en: "HSTS: always HTTPS"}
+    text:
+      it: "Strict-Transport-Security obbliga il browser a usare solo HTTPS su quel sito per un periodo (max-age). Così chi intercetta la rete non può declassare la connessione a HTTP."
+      en: "Strict-Transport-Security forces the browser to use only HTTPS on that site for a while (max-age). So someone on the network can't downgrade the connection to HTTP."
+
+  - type: concept
+    title: {it: "Cosa non mostrare", en: "What not to show"}
+    text:
+      it: "Header come Server: Apache/2.4.29 o X-Powered-By: PHP/7.2 rivelano versioni precise: regalano a chi attacca l'elenco delle vulnerabilità da provare. Meglio toglierli."
+      en: "Headers like Server: Apache/2.4.29 or X-Powered-By: PHP/7.2 reveal exact versions: they hand attackers the list of vulnerabilities to try. Better remove them."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale flag impedisce a JavaScript di leggere un cookie?", en: "Which flag stops JavaScript from reading a cookie?"}
+    answer: {it: "HttpOnly. Secure lo limita a HTTPS, SameSite frena il CSRF.", en: "HttpOnly. Secure limits it to HTTPS, SameSite slows CSRF."}
+
+quiz:
+  - id: httponly
+    kind: identify
+    prompt: {it: "Un XSS potrebbe rubare il cookie di sessione. Quale flag lo impedisce?", en: "An XSS could steal the session cookie. Which flag prevents it?"}
+    options:
+      - {it: "Secure", en: "Secure"}
+      - {it: "Path=/", en: "Path=/"}
+      - {it: "HttpOnly", en: "HttpOnly"}
+      - {it: "Max-Age", en: "Max-Age"}
+      - {it: "Domain", en: "Domain"}
+    correct: 2
+    why: {it: "Con HttpOnly il cookie non è accessibile da document.cookie: lo script iniettato non può leggerlo. Secure riguarda solo il canale HTTPS.", en: "With HttpOnly the cookie isn't reachable from document.cookie: the injected script can't read it. Secure is only about the HTTPS channel."}
+
+  - id: hsts
+    kind: identify
+    prompt: {it: "Quale header obbliga il browser a usare sempre HTTPS?", en: "Which header forces the browser to always use HTTPS?"}
+    options:
+      - {it: "Strict-Transport-Security", en: "Strict-Transport-Security"}
+      - {it: "Content-Type", en: "Content-Type"}
+      - {it: "X-Powered-By", en: "X-Powered-By"}
+      - {it: "Cache-Control", en: "Cache-Control"}
+      - {it: "Accept-Language", en: "Accept-Language"}
+    correct: 0
+    why: {it: "HSTS (Strict-Transport-Security) fa ricordare al browser di usare solo HTTPS per il tempo indicato da max-age. Gli altri header non c'entrano con la sicurezza del canale.", en: "HSTS (Strict-Transport-Security) makes the browser remember to use only HTTPS for the time set by max-age. The other headers aren't about channel security."}
+
+  - id: csp
+    kind: approach
+    prompt: {it: "Vuoi fermare gli script iniettati da domini esterni. Cosa aggiungi?", en: "You want to stop scripts injected from outside domains. What do you add?"}
+    options:
+      - {it: "Un header Server nascosto", en: "A hidden Server header"}
+      - {it: "Una CSP con default-src 'self'", en: "A CSP with default-src 'self'"}
+      - {it: "Un cookie più lungo", en: "A longer cookie"}
+      - {it: "Un header X-Powered-By", en: "An X-Powered-By header"}
+      - {it: "Un CAPTCHA nel login", en: "A CAPTCHA on login"}
+    correct: 1
+    why: {it: "La CSP con default-src 'self' permette solo risorse del tuo dominio: uno script esterno iniettato viene bloccato dal browser.", en: "A CSP with default-src 'self' only allows resources from your domain: an injected external script gets blocked by the browser."}
+
+  - id: clickjack
+    kind: identify
+    prompt: {it: "Un sito altrui mostra il tuo in un iframe invisibile per farti cliccare. Che attacco è?", en: "Another site shows yours in an invisible iframe to make you click. Which attack is it?"}
+    options:
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "Brute force", en: "Brute force"}
+      - {it: "Path traversal", en: "Path traversal"}
+      - {it: "Clickjacking", en: "Clickjacking"}
+      - {it: "Avvelenamento DNS", en: "DNS poisoning"}
+    correct: 3
+    why: {it: "È clickjacking: la vittima crede di cliccare sul sito visibile ma clicca sul tuo, nascosto sopra. Si blocca con CSP frame-ancestors (o X-Frame-Options).", en: "It's clickjacking: the victim thinks they click the visible site but clicks yours, hidden on top. Blocked with CSP frame-ancestors (or X-Frame-Options)."}
+
+  - id: banner
+    kind: output
+    prompt: {it: "Cosa c'è che non va in questi header?", en: "What's wrong with these headers?"}
+    output: |
+      Server: Apache/2.4.29 (Ubuntu)
+      X-Powered-By: PHP/7.2.24
+    options:
+      - {it: "Niente, sono informativi", en: "Nothing, they're informative"}
+      - {it: "Rallentano il sito", en: "They slow the site down"}
+      - {it: "Bloccano i cookie", en: "They block cookies"}
+      - {it: "Sono obbligatori per legge", en: "They're required by law"}
+      - {it: "Rivelano versioni precise utili a chi attacca", en: "They reveal exact versions useful to attackers"}
+    correct: 4
+    why: {it: "Con la versione esatta un attaccante cerca subito le vulnerabilità note di quella release. Toglierli non ripara nulla, ma non regala la mappa: e intanto si aggiorna.", en: "With the exact version an attacker immediately looks up that release's known vulnerabilities. Removing them fixes nothing, but doesn't hand over the map: meanwhile, you update."}
+
+  - id: samesite
+    kind: approach
+    prompt: {it: "Quale attributo del cookie aiuta contro il CSRF?", en: "Which cookie attribute helps against CSRF?"}
+    options:
+      - {it: "HttpOnly", en: "HttpOnly"}
+      - {it: "Secure", en: "Secure"}
+      - {it: "Path=/", en: "Path=/"}
+      - {it: "SameSite=Lax", en: "SameSite=Lax"}
+      - {it: "Max-Age=3600", en: "Max-Age=3600"}
+    correct: 3
+    why: {it: "Con SameSite=Lax il browser non manda il cookie nelle richieste che partono da altri siti (tranne la navigazione normale): la richiesta forgiata arriva senza sessione.", en: "With SameSite=Lax the browser doesn't send the cookie on requests started by other sites (except normal navigation): the forged request arrives without a session."}
+
+concepts:
+  - id: web.headers.cookie
+    name: {it: "Cookie di sessione sicuro", en: "Secure session cookie"}
+    desc: {it: "HttpOnly, Secure e SameSite: il cookie non e' leggibile da JavaScript, viaggia solo in HTTPS e non parte da siti terzi.", en: "HttpOnly, Secure and SameSite: the cookie is not readable by JavaScript, travels only over HTTPS and is not sent from third-party sites."}
+    links: [web.headers.csp]
+  - id: web.headers.csp
+    name: {it: "Content-Security-Policy", en: "Content-Security-Policy"}
+    desc: {it: "Limita da dove possono arrivare script e risorse della pagina: riduce molto l'impatto di una XSS.", en: "Restricts where a page's scripts and resources may come from: it greatly reduces the impact of an XSS."}
+    links: [web.xss.defense]
+  - id: web.headers.framing
+    name: {it: "Difesa dal clickjacking", en: "Anti-clickjacking"}
+    desc: {it: "X-Frame-Options o frame-ancestors impediscono che la pagina sia incorniciata da un sito malevolo.", en: "X-Frame-Options or frame-ancestors stop the page from being framed by a malicious site."}
+    links: []
+  - id: web.headers.hsts
+    name: {it: "HSTS: sempre HTTPS", en: "HSTS: always HTTPS"}
+    desc: {it: "Obbliga il browser a usare solo HTTPS, evitando il declassamento a HTTP in chiaro.", en: "Forces the browser to use HTTPS only, preventing a downgrade to clear-text HTTP."}
+    links: []

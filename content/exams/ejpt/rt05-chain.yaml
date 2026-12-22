@@ -1,0 +1,106 @@
+# Lab rt05-chain: network diagnostics panel at http://10.66.75.10/, scope 10.66.75.0/24.
+questions:
+  - id: j-rt05-01
+    lab: rt05-chain
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.75.10 report?
+    answers: ["re:netdiag(/1\\.0)?"]
+    show: NetDiag/1.0
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.75.10/ shows Server NetDiag/1.0. Port 80 is the only open port.
+    refs: [lab:rt05-chain, deck:http-headers]
+
+  - id: j-rt05-02
+    lab: rt05-chain
+    domain: "4.0"
+    prompt: Which endpoint of the panel runs a system command?
+    answers: ["re:/?ping/?"]
+    show: /ping
+    placeholder: /path
+    why: >-
+      The home page links to /ping, a reachability test that runs ping on the host you
+      type.
+    refs: [deck:cmdi, concept:web.cmdi.what]
+
+  - id: j-rt05-03
+    lab: rt05-chain
+    domain: "4.0"
+    prompt: Which GET parameter carries the injectable input?
+    answers: ["host", "re:\\?host=?"]
+    show: host
+    placeholder: parameter
+    why: >-
+      /ping?host= is pasted into "ping -c 1 -W 1 " + host and run by a shell, so ; or &&
+      appends your own command.
+    refs: [deck:cmdi, concept:web.cmdi.operators]
+
+  - id: j-rt05-04
+    lab: rt05-chain
+    domain: "4.0"
+    prompt: Which vulnerability class lets you run commands through that parameter?
+    answers: ["re:(os )?command injection", "re:cmdi", "re:cwe-78"]
+    show: OS command injection
+    placeholder: class
+    why: >-
+      User input reaches a shell command unescaped: OS command injection (CWE-78).
+    refs: [deck:cmdi, concept:web.cmdi.what]
+
+  - id: j-rt05-05
+    lab: rt05-chain
+    domain: "3.0"
+    prompt: As which user do the injected commands run?
+    answers: ["web"]
+    show: web
+    placeholder: username
+    why: >-
+      host=127.0.0.1;id returns uid of the web user: the app does not run as root, so a
+      privilege escalation would be the next step.
+    refs: [deck:cmdi, concept:web.cmdi.operators]
+
+  - id: j-rt05-06
+    lab: rt05-chain
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.75.10?
+    answers: ["netdiag"]
+    show: netdiag
+    placeholder: hostname
+    why: >-
+      Injecting ;hostname prints netdiag.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-rt05-07
+    lab: rt05-chain
+    domain: "2.0"
+    prompt: In which directory outside the web root is the secret stored?
+    answers: ["re:/opt/secrets/?"]
+    show: /opt/secrets
+    placeholder: /path
+    why: >-
+      ls -la /opt shows secrets/, readable by the web user; nothing the server serves
+      points there, so only command execution reaches it.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]
+
+  - id: j-rt05-08
+    lab: rt05-chain
+    domain: "2.0"
+    prompt: Which login shell does the account running the application have?
+    answers: ["/usr/sbin/nologin", "nologin", "/sbin/nologin"]
+    show: /usr/sbin/nologin
+    placeholder: /path
+    why: >-
+      getent passwd web shows /usr/sbin/nologin: a service account that cannot log in, but
+      still runs commands through the app.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-rt05-09
+    lab: rt05-chain
+    domain: "2.0"
+    prompt: Which Python minor version runs the application?
+    answers: ["3.12", "re:python ?3\\.12(\\.\\d+)?", "re:3\\.12\\.\\d+"]
+    show: "3.12"
+    placeholder: version
+    why: >-
+      Injecting ;python3 --version prints Python 3.12.x. Versions on the target tell you
+      which known flaws to look for.
+    refs: [deck:linux-servizi, concept:lx.svc.surface]

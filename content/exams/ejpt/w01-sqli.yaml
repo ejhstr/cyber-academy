@@ -1,0 +1,121 @@
+# Lab w01-sqli: hardware shop web app at http://10.66.21.10/, scope 10.66.21.0/24.
+questions:
+  - id: j-w01-01
+    lab: w01-sqli
+    domain: "1.0"
+    prompt: How many TCP ports are open on 10.66.21.10?
+    answers: ["1", "one", "re:1 port"]
+    show: "1"
+    placeholder: number
+    why: >-
+      A full TCP scan finds a single service, HTTP on port 80.
+    refs: [deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-w01-02
+    lab: w01-sqli
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.21.10 report?
+    answers: ["re:bianchi-shop(/1\\.4)?"]
+    show: Bianchi-Shop/1.4
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.21.10/ shows Server Bianchi-Shop/1.4, a custom
+      application banner.
+    refs: [deck:http-headers]
+
+  - id: j-w01-03
+    lab: w01-sqli
+    domain: "4.0"
+    prompt: >-
+      Which GET parameter of the catalogue search page is vulnerable to SQL
+      injection?
+    answers: ["q", "re:\\?q=?"]
+    show: q
+    placeholder: parameter
+    why: >-
+      The search term in ?q= is pasted into a LIKE clause; a single quote breaks the
+      query and returns a database error.
+    refs: [deck:sqli, concept:web.sqli.cause]
+
+  - id: j-w01-04
+    lab: w01-sqli
+    domain: "4.0"
+    prompt: Which database engine does the shop use?
+    answers: ["re:sqlite ?3?"]
+    show: SQLite
+    placeholder: engine
+    why: >-
+      The errors use SQLite's wording (unrecognized token), and a UNION on
+      sqlite_version() or sqlite_master works, which confirms SQLite.
+    refs: [deck:sqli-avanzato, concept:web.sqliadv.schema]
+
+  - id: j-w01-05
+    lab: w01-sqli
+    domain: "4.0"
+    prompt: How many columns does the catalogue search query return?
+    answers: ["3", "three"]
+    show: "3"
+    placeholder: number
+    why: >-
+      A UNION SELECT works only with three columns (product, description, price),
+      which ORDER BY 4 also confirms by failing.
+    refs: [deck:sqli-avanzato, concept:web.sqliadv.columns]
+
+  - id: j-w01-06
+    lab: w01-sqli
+    domain: "4.0"
+    prompt: Which table stores the shop's secrets?
+    answers: ["segreti"]
+    show: segreti
+    placeholder: table name
+    why: >-
+      Listing sqlite_master through the injection shows three tables: prodotti,
+      utenti and segreti.
+    refs: [deck:sqli-avanzato, concept:web.sqliadv.schema]
+
+  - id: j-w01-07
+    lab: w01-sqli
+    domain: "3.0"
+    prompt: Which hash algorithm protects the passwords in the users table?
+    answers: ["md5", "re:md-?5"]
+    show: MD5
+    placeholder: algorithm
+    why: >-
+      The column is called password_md5 and holds 32-character hex values: unsalted
+      MD5, which is fast to crack.
+    refs: [deck:hashes, concept:linux.hash.fast]
+
+  - id: j-w01-08
+    lab: w01-sqli
+    domain: "3.0"
+    prompt: What is the clear-text password of the magazzino user?
+    answers: ["amoremio"]
+    show: amoremio
+    placeholder: password
+    why: >-
+      Its MD5 hash cracks at once with a wordlist such as rockyou: amoremio.
+    refs: [deck:hashes, concept:linux.hash.crack]
+
+  - id: j-w01-09
+    lab: w01-sqli
+    domain: "4.0"
+    prompt: What is the value of the api_fornitori secret?
+    answers: ["sk_live_51Hbianchi-ordini-2026"]
+    show: sk_live_51Hbianchi-ordini-2026
+    placeholder: value
+    why: >-
+      A UNION SELECT nome, valore, 0 FROM segreti through the search parameter dumps
+      the secrets table.
+    refs: [deck:sqli-avanzato, concept:web.sqliadv.union]
+
+  - id: j-w01-10
+    lab: w01-sqli
+    domain: "4.0"
+    prompt: >-
+      Besides admin and magazzino, which other account exists in the users table?
+    answers: ["cassa"]
+    show: cassa
+    placeholder: username
+    why: >-
+      Dumping the utenti table lists three accounts: admin, magazzino and cassa.
+    refs: [deck:sqli-avanzato, concept:web.sqliadv.union]

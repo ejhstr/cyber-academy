@@ -1,0 +1,152 @@
+id: privesc-linux
+kind: learn
+area: privesc
+level: facile
+order: 9
+minutes: 5
+title: {it: "Privilege escalation Linux", en: "Linux privilege escalation"}
+summary:
+  it: "Da utente normale a root: le vie classiche (sudo, SUID, cron, capabilities) e come riconoscerle."
+  en: "From normal user to root: the classic paths (sudo, SUID, cron, capabilities) and how to spot them."
+
+slides:
+  - type: concept
+    title: {it: "Cos'è l'escalation", en: "What escalation is"}
+    text:
+      it: "Sei entrato come utente limitato. L'escalation è sfruttare una configurazione sbagliata per diventare root."
+      en: "You got in as a limited user. Escalation is abusing a misconfiguration to become root."
+
+  - type: diagram
+    title: {it: "Il percorso", en: "The path"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Utente limitato", en: "Limited user"}
+          note: {it: "la shell iniziale", en: "the initial shell"}
+        - label: {it: "Enumerare", en: "Enumerate"}
+          note: {it: "sudo -l, SUID, cron, capabilities", en: "sudo -l, SUID, cron, capabilities"}
+        - label: {it: "Trovare la configurazione sbagliata", en: "Find the misconfiguration"}
+          note: {it: "qualcosa di potente e tuo da toccare", en: "something powerful you can touch"}
+        - label: {it: "root", en: "root"}
+          tone: ok
+
+  - type: code
+    title: {it: "Prima mossa: cosa posso fare con sudo", en: "First move: what can I sudo"}
+    code: |
+      sudo -l
+    caption:
+      it: "Elenca i comandi che puoi eseguire come root. Spesso basta uno di questi per vincere."
+      en: "Lists the commands you may run as root. Often one of them is enough to win."
+
+  - type: concept
+    title: {it: "GTFOBins", en: "GTFOBins"}
+    text:
+      it: "Molti programmi comuni (vim, find, awk, less, ecc.) possono aprire una shell. Se puoi eseguirne uno come root, diventi root."
+      en: "Many common programs (vim, find, awk, less, etc.) can spawn a shell. If you can run one as root, you become root."
+
+  - type: diagram
+    title: {it: "Due leve diverse", en: "Two different levers"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "sudo", en: "sudo"}
+        text: {it: "Permesso esplicito di eseguire un comando come un altro utente.", en: "Explicit permission to run a command as another user."}
+      right:
+        label: {it: "SUID", en: "SUID"}
+        text: {it: "Un file che gira sempre come il suo proprietario (spesso root), chiunque lo lanci.", en: "A file that always runs as its owner (often root), whoever launches it."}
+
+  - type: concept
+    title: {it: "Le vie più comuni", en: "The most common paths"}
+    text:
+      it: "sudo mal configurato · binari SUID sfruttabili · cron di root su file tuoi · capabilities (cap_setuid) · PATH scrivibile."
+      en: "Misconfigured sudo · exploitable SUID binaries · root cron on your files · capabilities (cap_setuid) · writable PATH."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Qual è la prima cosa da provare appena hai una shell?", en: "What's the first thing to try once you have a shell?"}
+    answer: {it: "`sudo -l`: vedi subito se puoi eseguire qualcosa come root.", en: "`sudo -l`: immediately shows whether you can run anything as root."}
+
+quiz:
+  - id: sudol
+    kind: command
+    prompt: {it: "Quale comando elenca cosa puoi eseguire con sudo?", en: "Which command lists what you can run with sudo?"}
+    options:
+      - {it: "sudo -l", en: "sudo -l"}
+      - {it: "sudo su", en: "sudo su"}
+      - {it: "id", en: "id"}
+      - {it: "whoami", en: "whoami"}
+      - {it: "ls -la /root", en: "ls -la /root"}
+    correct: 0
+    why: {it: "`sudo -l` elenca i permessi sudo dell'utente corrente. `id` e `whoami` dicono solo chi sei; `sudo su` tenta una shell di root (di solito chiede la password).", en: "`sudo -l` lists the current user's sudo permissions. `id` and `whoami` only tell you who you are; `sudo su` attempts a root shell (usually asks for a password)."}
+
+  - id: gtfo
+    kind: approach
+    prompt: {it: "`sudo -l` dice che puoi eseguire /usr/bin/vim come root. Come ottieni una shell di root?", en: "`sudo -l` says you may run /usr/bin/vim as root. How do you get a root shell?"}
+    options:
+      - {it: "Non si può, vim è solo un editor", en: "You can't, vim is just an editor"}
+      - {it: "Dentro vim esegui `:!/bin/sh`", en: "Inside vim run `:!/bin/sh`"}
+      - {it: "Cambi la password di root", en: "Change root's password"}
+      - {it: "Riavvii la macchina", en: "Reboot the machine"}
+      - {it: "Esegui `vim --root`", en: "Run `vim --root`"}
+    correct: 1
+    why: {it: "vim può lanciare una shell con `:!/bin/sh`; eseguito come root, quella shell è di root (è un classico GTFOBins). `vim --root` non esiste.", en: "vim can spawn a shell with `:!/bin/sh`; run as root, that shell is root's (a classic GTFOBins). `vim --root` isn't a thing."}
+
+  - id: findsuid
+    kind: command
+    prompt: {it: "Come trovi tutti i binari SUID del sistema?", en: "How do you find all SUID binaries on the system?"}
+    options:
+      - {it: "ls -R /", en: "ls -R /"}
+      - {it: "grep -r suid /etc", en: "grep -r suid /etc"}
+      - {it: "find / -perm -4000 2>/dev/null", en: "find / -perm -4000 2>/dev/null"}
+      - {it: "cat /etc/sudoers", en: "cat /etc/sudoers"}
+      - {it: "ps aux | grep root", en: "ps aux | grep root"}
+    correct: 2
+    why: {it: "Il bit SUID è il permesso 4000: `find / -perm -4000` elenca tutti i file che lo hanno. `2>/dev/null` nasconde gli errori di permesso.", en: "The SUID bit is permission 4000: `find / -perm -4000` lists every file that has it. `2>/dev/null` hides permission errors."}
+
+  - id: cap
+    kind: identify
+    prompt: {it: "Un binario ha la capability `cap_setuid+ep`. Perché è pericoloso?", en: "A binary has the `cap_setuid+ep` capability. Why is it dangerous?"}
+    output: |
+      /usr/bin/python3.11 = cap_setuid+ep
+    options:
+      - {it: "Può solo leggere file", en: "It can only read files"}
+      - {it: "Non fa nulla senza sudo", en: "It does nothing without sudo"}
+      - {it: "Rallenta il sistema", en: "It slows the system down"}
+      - {it: "Può cambiare il proprio UID e diventare root", en: "It can change its own UID and become root"}
+      - {it: "Serve solo al kernel", en: "It's only for the kernel"}
+    correct: 3
+    why: {it: "`cap_setuid` permette al programma di impostare l'UID a 0: con python basta `os.setuid(0)` e poi una shell per essere root, senza SUID né sudo.", en: "`cap_setuid` lets the program set its UID to 0: with python, `os.setuid(0)` then a shell makes you root, with no SUID or sudo."}
+
+  - id: cronvec
+    kind: approach
+    prompt: {it: "Un cron di root esegue ogni minuto uno script che tu puoi modificare. Prossima mossa?", en: "A root cron runs a script you can edit every minute. Next move?"}
+    options:
+      - {it: "Aspettare che root lo esegua, senza toccarlo", en: "Wait for root to run it, untouched"}
+      - {it: "Cancellare lo script", en: "Delete the script"}
+      - {it: "Rinominare lo script", en: "Rename the script"}
+      - {it: "Cambiare il tuo gruppo", en: "Change your own group"}
+      - {it: "Aggiungere un comando per avere root e attendere il minuto", en: "Append a command that gives you a root shell and wait a minute"}
+    correct: 4
+    why: {it: "Se lo esegue root e tu puoi scriverlo, infili un payload (es. copia di bash SUID o reverse shell): al prossimo giro parte come root. È esattamente il lab PE02.", en: "If root runs it and you can write it, drop in a payload (e.g. a SUID copy of bash, or a reverse shell): on the next run it fires as root. That's exactly lab PE02."}
+
+concepts:
+  - id: privesc.linux.what
+    name: {it: "Cos'e' la privilege escalation", en: "What privilege escalation is"}
+    desc: {it: "Da utente normale a root sfruttando configurazioni sbagliate, non un singolo exploit magico.", en: "From a normal user to root by abusing misconfigurations, not a single magic exploit."}
+    links: [privesc.linux.sudol, privesc.linux.findsuid, privesc.linux.cronvec]
+  - id: privesc.linux.sudol
+    name: {it: "Abuso di sudo", en: "Abusing sudo"}
+    desc: {it: "Un comando concesso con sudo puo' spesso essere piegato per ottenere una shell di root.", en: "A command granted via sudo can often be bent into giving a root shell."}
+    links: [privesc.linux.gtfo]
+  - id: privesc.linux.gtfo
+    name: {it: "GTFOBins", en: "GTFOBins"}
+    desc: {it: "Molti binari comuni, se eseguiti da root, hanno funzioni che aprono una shell: e' una libreria nota.", en: "Many common binaries, when run as root, have features that spawn a shell: it is a well-known catalog."}
+    links: []
+  - id: privesc.linux.findsuid
+    name: {it: "SUID e capabilities", en: "SUID and capabilities"}
+    desc: {it: "Binari con bit SUID o capabilities particolari eseguono con i diritti di root: vanno limitati.", en: "Binaries with the SUID bit or special capabilities run with root rights: they must be limited."}
+    links: [linux.perm.danger]
+  - id: privesc.linux.cronvec
+    name: {it: "Cron come vettore", en: "Cron as a vector"}
+    desc: {it: "Un job cron scritto male e modificabile esegue codice da root a intervalli regolari.", en: "A badly written, editable cron job runs code as root at regular intervals."}
+    links: [blue.harden.cron]

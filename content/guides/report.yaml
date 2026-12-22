@@ -1,0 +1,80 @@
+id: report
+order: 3
+area: ""
+level: medio
+minutes: 6
+title: {it: "Scrivere un report di pentest", en: "Writing a pentest report"}
+summary:
+  it: "Cosa deve contenere ogni vulnerabilità nel report, un modello pronto da copiare e gli errori da evitare."
+  en: "What every finding in a report must contain, a ready-to-copy template and the mistakes to avoid."
+body:
+  it: |
+    Il cliente non paga per le tue flag: paga per il **report**. È l'unica cosa che legge, e deve
+    permettergli di capire il rischio e di correggerlo.
+
+    ## Struttura
+    1. **Sintesi** (per i manager, 5-10 righe): cosa hai testato, fin dove sei arrivato, i rischi principali.
+    2. **Catena d'attacco**: i passi in ordine, da attaccante esterno all'obiettivo finale.
+    3. **Vulnerabilità**: una scheda per ognuna (modello sotto), dalla più grave.
+    4. **Raccomandazioni** generali.
+
+    ## La scheda di una vulnerabilità
+    ```
+    ### [ALTA] Script eseguito da root modificabile dal gruppo officina
+    Dove:     10.66.15.20 — /opt/backup/backup.sh (cron di root, ogni minuto)
+    Cosa:     il file è root:officina con permessi 0775: chi è nel gruppo può modificarlo.
+    Prova:    echo 'id > /tmp/prova' >> /opt/backup/backup.sh → dopo 1 minuto /tmp/prova contiene uid=0(root)
+    Impatto:  qualsiasi utente del gruppo diventa root sul gestionale (dati di tutti i clienti).
+    Rimedio:  chown root:root e chmod 755 su script e cartella; controllare gli altri cron.
+    ```
+    Gravità: **critica / alta / media / bassa / informativa**, in base a quanto è facile da sfruttare e a
+    cosa si ottiene (puoi aiutarti con CVSS).
+
+    ## Regole
+    - **Riproducibile**: un altro tecnico deve poter rifare ogni passo leggendo solo il report.
+    - **Prove concrete**: comandi esatti, output rilevante, percorsi, URL.
+    - **Niente fuffa**: "il sistema potrebbe essere vulnerabile" non serve. O l'hai dimostrato o no.
+    - **Il rimedio è specifico**: "migliorare la sicurezza" non è un rimedio; "disattivare il directory
+      listing in nginx con `autoindex off`" sì.
+    - **Ogni anello della catena** è una vulnerabilità a sé: il directory listing, il backup esposto, la
+      password riutilizzata, il cron scrivibile. Insieme raccontano come si arriva a root.
+    - Scrivi gli appunti **mentre** lavori, non alla fine.
+
+    ## Negli esami dell'accademia
+    Il controllo automatico cerca, per ogni vulnerabilità della catena, le parole chiave che un report
+    corretto contiene per forza (dove, cosa, perché). Se descrivi bene il problema le usi in modo naturale.
+  en: |
+    The client does not pay for your flags: they pay for the **report**. It is the only thing they read,
+    and it must let them understand the risk and fix it.
+
+    ## Structure
+    1. **Executive summary** (for managers, 5-10 lines): what you tested, how far you got, the main risks.
+    2. **Attack chain**: the steps in order, from external attacker to the final objective.
+    3. **Findings**: one card each (template below), most severe first.
+    4. General **recommendations**.
+
+    ## A finding card
+    ```
+    ### [HIGH] Root-run script writable by the officina group
+    Where:    10.66.15.20 — /opt/backup/backup.sh (root cron, every minute)
+    What:     the file is root:officina with mode 0775: anyone in the group can modify it.
+    Proof:    echo 'id > /tmp/proof' >> /opt/backup/backup.sh → after 1 minute /tmp/proof holds uid=0(root)
+    Impact:   any group member becomes root on the management server (every customer's data).
+    Fix:      chown root:root and chmod 755 on the script and its folder; review the other cron jobs.
+    ```
+    Severity: **critical / high / medium / low / informational**, based on how easy it is to exploit and
+    what it gives (CVSS can help).
+
+    ## Rules
+    - **Reproducible**: another tester must be able to redo every step reading only the report.
+    - **Concrete evidence**: exact commands, relevant output, paths, URLs.
+    - **No fluff**: "the system might be vulnerable" is useless. Either you proved it or you did not.
+    - **Specific fixes**: "improve security" is not a fix; "disable nginx directory listing with
+      `autoindex off`" is.
+    - **Every link of the chain** is a finding of its own: the directory listing, the exposed backup, the
+      reused password, the writable cron job. Together they tell how root was reached.
+    - Take notes **while** you work, not at the end.
+
+    ## In the academy exams
+    The automatic check looks, for each finding in the chain, for the keywords a correct report must
+    contain (where, what, why). If you describe the issue properly you use them naturally.

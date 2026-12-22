@@ -1,0 +1,109 @@
+# Lab rt04-sshkey: server 10.66.74.10 (HTTP + key-only SSH), scope 10.66.74.0/24.
+questions:
+  - id: j-rt04-01
+    lab: rt04-sshkey
+    domain: "1.0"
+    prompt: How many TCP ports are open on 10.66.74.10?
+    answers: ["2", "two", "re:2 ports?"]
+    show: "2"
+    placeholder: number
+    why: >-
+      A full scan finds SSH on 22 and HTTP on 80.
+    refs: [lab:rt04-sshkey, deck:nmap-basics, concept:net.nmap.flow]
+
+  - id: j-rt04-02
+    lab: rt04-sshkey
+    domain: "1.0"
+    prompt: Which SSH authentication method does the server accept?
+    answers: ["publickey", "re:public ?key", "re:key( based)?"]
+    show: publickey
+    placeholder: method
+    why: >-
+      nmap --script ssh-auth-methods (or ssh -v) shows publickey only: password login is
+      disabled, so guessing passwords is pointless.
+    refs: [deck:rt-chiavi-ssh, concept:rt.key.pair]
+
+  - id: j-rt04-03
+    lab: rt04-sshkey
+    domain: "4.0"
+    prompt: Which web directory, listed in robots.txt, contains the leaked material?
+    answers: ["re:/?backup/?"]
+    show: /backup/
+    placeholder: /path/
+    why: >-
+      robots.txt disallows /backup/ and /admin/; /backup/ exists and has directory listing
+      on.
+    refs: [deck:rt-enum, concept:rt.enum.robots]
+
+  - id: j-rt04-04
+    lab: rt04-sshkey
+    domain: "4.0"
+    prompt: What is the file name of the private key exposed on the website?
+    answers: ["id_rsa", "re:/?(backup/)?id_rsa"]
+    show: id_rsa
+    placeholder: file name
+    why: >-
+      /backup/ lists id_rsa and id_rsa.pub: the private half of a key pair should never
+      leave its owner's machine.
+    refs: [deck:rt-chiavi-ssh, concept:rt.key.exposed]
+
+  - id: j-rt04-05
+    lab: rt04-sshkey
+    domain: "3.0"
+    prompt: Which user does the key log you in as?
+    answers: ["dbadmin"]
+    show: dbadmin
+    placeholder: username
+    why: >-
+      The comment in id_rsa.pub reads dbadmin@dbhost, and the page source warns that the
+      backup holds dbadmin material.
+    refs: [lab:rt04-sshkey, deck:rt-chiavi-ssh, concept:rt.key.exposed]
+
+  - id: j-rt04-06
+    lab: rt04-sshkey
+    domain: "3.0"
+    prompt: >-
+      Which octal permission mode should you give the downloaded key before ssh accepts it?
+    answers: ["600", "0600", "400", "0400", "re:chmod 0?[46]00( id_rsa)?"]
+    show: "600"
+    placeholder: mode
+    why: >-
+      ssh refuses a private key that others can read ("UNPROTECTED PRIVATE KEY FILE"):
+      chmod 600 id_rsa first.
+    refs: [deck:rt-chiavi-ssh, concept:rt.key.perms]
+
+  - id: j-rt04-07
+    lab: rt04-sshkey
+    domain: "3.0"
+    prompt: How many bits long is the leaked RSA key?
+    answers: ["3072", "re:3072 ?bits?"]
+    show: "3072"
+    placeholder: bits
+    why: >-
+      ssh-keygen -lf id_rsa prints the size and fingerprint: 3072 bits, RSA. It has no
+      passphrase, so it works as is.
+    refs: [deck:rt-chiavi-ssh, concept:rt.key.passphrase]
+
+  - id: j-rt04-08
+    lab: rt04-sshkey
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.74.10?
+    answers: ["dbhost"]
+    show: dbhost
+    placeholder: hostname
+    why: >-
+      The key comment already hints at it, and hostname confirms dbhost once you are in.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-rt04-09
+    lab: rt04-sshkey
+    domain: "2.0"
+    prompt: >-
+      Which file in dbadmin's home lists the public keys allowed to log in as that user?
+    answers: ["authorized_keys", "re:(~/|/home/dbadmin/)?\\.ssh/authorized_keys"]
+    show: .ssh/authorized_keys
+    placeholder: path
+    why: >-
+      ~/.ssh/authorized_keys holds one public key per line; adding yours there is also a
+      common way to keep access.
+    refs: [deck:rt-chiavi-ssh, concept:rt.key.pair]

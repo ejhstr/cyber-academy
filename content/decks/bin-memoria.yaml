@@ -1,0 +1,145 @@
+id: bin-memoria
+kind: learn
+area: binary
+level: facile
+order: 40
+minutes: 4
+title: {it: "La memoria per il pwn", en: "Memory for pwn"}
+summary:
+  it: "Come è disposta la memoria di un processo, dov'è l'indirizzo di ritorno e perché controllarlo vale tutto."
+  en: "How a process lays out memory, where the saved return address lives, and why controlling it is everything."
+
+slides:
+  - type: concept
+    title: {it: "La memoria di un processo", en: "A process's memory"}
+    text:
+      it: "Un programma in esecuzione tiene i dati in memoria. Una zona chiave è lo stack: lavora come una pila, dove l'ultima cosa messa è la prima a essere tolta. Qui vivono le variabili locali di ogni funzione."
+      en: "A running program keeps its data in memory. A key area is the stack: it works like a pile, where the last thing pushed is the first popped. Here live the local variables of each function."
+
+  - type: concept
+    title: {it: "Lo stack cresce verso il basso", en: "The stack grows down"}
+    text:
+      it: "Strano ma vero: lo stack cresce verso indirizzi più bassi. Ogni funzione nuova prende un pezzo di stack sotto a quella prima. Scrivere oltre una variabile, invece, va verso indirizzi più alti: proprio dove stanno i dati di controllo."
+      en: "Odd but true: the stack grows toward lower addresses. Each new function takes a slice of stack below the previous one. Writing past a variable, instead, moves toward higher addresses: exactly where the control data sits."
+
+  - type: diagram
+    title: {it: "Il frame sullo stack", en: "The frame on the stack"}
+    diagram:
+      style: flow
+      steps:
+        - label: {it: "Buffer locale", en: "Local buffer"}
+          note: {it: "le tue variabili", en: "your variables"}
+        - label: {it: "Base pointer salvato", en: "Saved base pointer"}
+          note: {it: "rbp del chiamante", en: "caller's rbp"}
+          tone: warn
+        - label: {it: "Indirizzo di ritorno salvato", en: "Saved return address"}
+          note: {it: "dove tornerà la CPU", en: "where the CPU will return"}
+          tone: bad
+        - label: {it: "Chiamante", en: "Caller"}
+          note: {it: "la funzione che ti ha chiamato", en: "the function that called you"}
+          tone: ok
+
+  - type: concept
+    title: {it: "Il frame di una funzione", en: "A function's frame"}
+    text:
+      it: "Quando una funzione parte costruisce il suo frame. Contiene i buffer e le variabili locali, poi il base pointer salvato (rbp) e, sopra, l'indirizzo di ritorno salvato. Il buffer sta in basso, i dati di controllo appena sopra."
+      en: "When a function starts it builds its frame. It holds the buffers and local variables, then the saved base pointer (rbp) and, above, the saved return address. The buffer sits low, the control data just above."
+
+  - type: concept
+    title: {it: "L'indirizzo di ritorno", en: "The return address"}
+    text:
+      it: "L'istruzione call salva sullo stack l'indirizzo a cui tornare. Quando la funzione finisce, ret prende quel valore e lo mette in rip: la CPU salta lì. Chi controlla quell'indirizzo salvato decide dove va il programma."
+      en: "The call instruction saves on the stack the address to return to. When the function ends, ret takes that value into rip: the CPU jumps there. Whoever controls that saved address decides where the program goes."
+
+  - type: concept
+    title: {it: "rip, rsp, rbp", en: "rip, rsp, rbp"}
+    text:
+      it: "Tre registri da ricordare. rip: la prossima istruzione da eseguire. rsp: la cima dello stack. rbp: la base del frame corrente. In pratica ret fa: rip = valore in cima allo stack."
+      en: "Three registers to remember. rip: the next instruction to run. rsp: the top of the stack. rbp: the base of the current frame. In effect ret does: rip = the value on top of the stack."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Se riesci a sovrascrivere l'indirizzo di ritorno salvato, cosa ottieni?", en: "If you overwrite the saved return address, what do you get?"}
+    answer: {it: "Dirotti il flusso: al ret la CPU salta dove dici tu. È la base di quasi ogni exploit sullo stack.", en: "You hijack the flow: on ret the CPU jumps where you say. It is the basis of almost every stack exploit."}
+
+quiz:
+  - id: grow
+    kind: identify
+    prompt: {it: "In che direzione cresce lo stack?", en: "Which way does the stack grow?"}
+    options:
+      - {it: "Verso indirizzi di memoria più bassi", en: "Toward lower memory addresses"}
+      - {it: "Verso indirizzi più alti", en: "Toward higher addresses"}
+      - {it: "Non cresce, ha dimensione fissa", en: "It does not grow, it has a fixed size"}
+      - {it: "Dipende dal linguaggio sorgente", en: "It depends on the source language"}
+    correct: 0
+    why: {it: "Lo stack cresce verso il basso; sforare un buffer va invece verso l'alto, dove ci sono rbp e ret.", en: "The stack grows down; overrunning a buffer goes upward instead, toward rbp and ret."}
+
+  - id: callpush
+    kind: output
+    prompt: {it: "Cosa mette sullo stack l'istruzione call?", en: "What does the call instruction push onto the stack?"}
+    options:
+      - {it: "L'indirizzo di ritorno", en: "The return address"}
+      - {it: "Il contenuto di tutti i registri", en: "The contents of all registers"}
+      - {it: "Il codice della funzione chiamata", en: "The code of the called function"}
+      - {it: "Una copia del buffer", en: "A copy of the buffer"}
+    correct: 0
+    why: {it: "call salva l'indirizzo a cui tornare; ret poi lo rimette in rip per riprendere da lì.", en: "call saves the address to return to; ret then puts it back in rip to resume there."}
+
+  - id: retjump
+    kind: approach
+    prompt: {it: "Al ret, dove salta la CPU?", en: "On ret, where does the CPU jump?"}
+    options:
+      - {it: "All'indirizzo di ritorno salvato sullo stack", en: "To the return address saved on the stack"}
+      - {it: "All'inizio del programma (main)", en: "To the start of the program (main)"}
+      - {it: "Alla prima variabile locale", en: "To the first local variable"}
+      - {it: "A un indirizzo scelto a caso dal kernel", en: "To an address picked at random by the kernel"}
+    correct: 0
+    why: {it: "ret prende il valore in cima allo stack e lo carica in rip: la CPU continua da quell'indirizzo.", en: "ret takes the value on top of the stack into rip: the CPU continues from that address."}
+
+  - id: between
+    kind: identify
+    prompt: {it: "Nel frame classico, cosa sta tra il buffer locale e l'indirizzo di ritorno?", en: "In the classic frame, what sits between the local buffer and the return address?"}
+    options:
+      - {it: "Il base pointer salvato (rbp)", en: "The saved base pointer (rbp)"}
+      - {it: "Lo heap", en: "The heap"}
+      - {it: "Il codice sorgente", en: "The source code"}
+      - {it: "La tabella dei simboli", en: "The symbol table"}
+    correct: 0
+    why: {it: "Layout tipico: buffer, poi rbp salvato, poi ret. Per questo bastano pochi byte in più per arrivare al ret.", en: "Typical layout: buffer, then saved rbp, then ret. That is why a few extra bytes reach the ret."}
+
+  - id: ripreg
+    kind: identify
+    prompt: {it: "Quale registro punta alla prossima istruzione da eseguire?", en: "Which register points to the next instruction to run?"}
+    options:
+      - {it: "rsp", en: "rsp"}
+      - {it: "rbp", en: "rbp"}
+      - {it: "rip", en: "rip"}
+      - {it: "rax", en: "rax"}
+    correct: 2
+    why: {it: "rip è il puntatore all'istruzione. rsp è la cima dello stack, rbp la base del frame.", en: "rip is the instruction pointer. rsp is the top of the stack, rbp the base of the frame."}
+
+concepts:
+  - id: bin.mem.stack
+    name: {it: "Lo stack", en: "The stack"}
+    desc: {it: "Una pila che cresce verso indirizzi più bassi: contiene le variabili locali di ogni funzione.", en: "A pile that grows toward lower addresses: it holds each function's local variables."}
+    links: [bin.mem.frame, bin.mem.registers]
+  - id: bin.mem.frame
+    name: {it: "Il frame", en: "The frame"}
+    desc: {it: "La fetta di stack di una funzione: buffer e variabili locali, poi rbp salvato, poi l'indirizzo di ritorno.", en: "A function's slice of stack: buffers and locals, then saved rbp, then the return address."}
+    links: [bin.mem.savedret, bin.mem.stack]
+  - id: bin.mem.savedret
+    name: {it: "Indirizzo di ritorno salvato", en: "Saved return address"}
+    desc: {it: "call lo salva sullo stack, ret lo rimette in rip: dice alla CPU dove riprendere dopo la funzione.", en: "call saves it on the stack, ret puts it back in rip: it tells the CPU where to resume after the function."}
+    links: [bin.mem.controlflow]
+  - id: bin.mem.controlflow
+    name: {it: "Controllo del flusso", en: "Control flow"}
+    desc: {it: "La CPU segue l'indirizzo di ritorno. Chi lo controlla decide quale codice viene eseguito.", en: "The CPU follows the return address. Whoever controls it decides which code runs."}
+    links: [bin.mem.whyoverflow]
+  - id: bin.mem.registers
+    name: {it: "rip, rsp, rbp", en: "rip, rsp, rbp"}
+    desc: {it: "rip: prossima istruzione. rsp: cima dello stack. rbp: base del frame corrente.", en: "rip: next instruction. rsp: top of the stack. rbp: base of the current frame."}
+    links: [bin.mem.stack, bin.mem.controlflow]
+  - id: bin.mem.whyoverflow
+    name: {it: "Perché conta per il pwn", en: "Why it matters for pwn"}
+    desc: {it: "Sovrascrivi l'indirizzo di ritorno e dirotti la CPU. Se il binario è SUID di root, diventi root.", en: "Overwrite the return address and you hijack the CPU. If the binary is SUID root, you become root."}
+    links: [privesc.triage.suid, privesc.linux.what]

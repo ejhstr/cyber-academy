@@ -1,0 +1,136 @@
+id: traversal
+kind: learn
+area: web
+level: facile
+order: 11
+minutes: 4
+title: {it: "Path traversal e LFI", en: "Path traversal and LFI"}
+summary:
+  it: "Uscire dalla cartella prevista con i `../` per leggere file del server, e come si blocca."
+  en: "Escaping the intended folder with `../` to read server files, and how it's blocked."
+
+slides:
+  - type: concept
+    title: {it: "Path traversal", en: "Path traversal"}
+    text:
+      it: "L'app apre un file in base al tuo input. Con `../` risali le cartelle e leggi file fuori da quella prevista."
+      en: "The app opens a file based on your input. With `../` you climb directories and read files outside the intended one."
+
+  - type: diagram
+    title: {it: "Dentro e fuori", en: "Inside and out"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Previsto", en: "Intended"}
+        tone: ok
+        code: |
+          /app/files/report.pdf
+        text: {it: "Un file dentro la cartella consentita.", en: "A file inside the allowed folder."}
+      right:
+        label: {it: "Traversal", en: "Traversal"}
+        tone: bad
+        code: |
+          /app/files/../../../etc/passwd
+        text: {it: "I `../` escono e arrivano a un file di sistema.", en: "The `../` break out and reach a system file."}
+
+  - type: code
+    title: {it: "Il payload classico", en: "The classic payload"}
+    code: |
+      /view?p=../../../../etc/passwd
+    caption:
+      it: "Metti abbastanza `../` da arrivare alla radice, poi il percorso del file che vuoi."
+      en: "Add enough `../` to reach the root, then the path of the file you want."
+
+  - type: concept
+    title: {it: "Cosa si legge", en: "What you can read"}
+    text:
+      it: "/etc/passwd (elenco utenti), file di configurazione con credenziali, chiavi SSH, log: tutto ciò che il processo web può leggere."
+      en: "/etc/passwd (user list), config files with credentials, SSH keys, logs: anything the web process can read."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Non costruire percorsi dai dati utente: normalizza il percorso e verifica che resti dentro la cartella consentita (allowlist), oppure usa un id, non un nome file."
+      en: "Don't build paths from user data: canonicalise the path and check it stays inside the allowed folder (allowlist), or use an id, not a filename."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale sequenza di caratteri è il segnale tipico di un path traversal?", en: "Which character sequence is the typical sign of a path traversal?"}
+    answer: {it: "`../` ripetuto, per risalire le cartelle.", en: "A repeated `../`, to climb directories."}
+
+quiz:
+  - id: payload
+    kind: command
+    prompt: {it: "Quale input prova a leggere l'elenco utenti del sistema?", en: "Which input tries to read the system's user list?"}
+    options:
+      - {it: "?p=../../../../etc/passwd", en: "?p=../../../../etc/passwd"}
+      - {it: "?p=report.pdf", en: "?p=report.pdf"}
+      - {it: "?p=<script>alert(1)</script>", en: "?p=<script>alert(1)</script>"}
+      - {it: "?p=' OR '1'='1", en: "?p=' OR '1'='1"}
+      - {it: "?p=;id", en: "?p=;id"}
+    correct: 0
+    why: {it: "I `../` risalgono fino alla radice e `/etc/passwd` è l'elenco utenti. Gli altri payload sono XSS, SQLi e command injection.", en: "The `../` climb to the root and `/etc/passwd` is the user list. The other payloads are XSS, SQLi and command injection."}
+
+  - id: class
+    kind: identify
+    prompt: {it: "Una richiesta `GET /view?p=../../etc/passwd`: che attacco è?", en: "A request `GET /view?p=../../etc/passwd`: which attack is it?"}
+    options:
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "XSS", en: "XSS"}
+      - {it: "Path traversal", en: "Path traversal"}
+      - {it: "Brute force", en: "Brute force"}
+      - {it: "Clickjacking", en: "Clickjacking"}
+    correct: 2
+    why: {it: "I `../` che puntano a un file di sistema sono il segno del path traversal (noto anche come LFI quando il file viene poi incluso/eseguito).", en: "The `../` pointing at a system file is the sign of path traversal (also called LFI when the file is then included/executed)."}
+
+  - id: read
+    kind: approach
+    prompt: {it: "Oltre a /etc/passwd, cosa è prezioso leggere con un traversal?", en: "Besides /etc/passwd, what's valuable to read with a traversal?"}
+    options:
+      - {it: "L'immagine del logo", en: "The logo image"}
+      - {it: "Il file CSS", en: "The CSS file"}
+      - {it: "Il favicon", en: "The favicon"}
+      - {it: "La pagina 404", en: "The 404 page"}
+      - {it: "File di configurazione con password e chiavi", en: "Config files with passwords and keys"}
+    correct: 4
+    why: {it: "I file di configurazione spesso contengono credenziali del database o chiavi SSH: da lì si passa a un accesso vero. Logo, CSS e favicon non danno nulla.", en: "Config files often hold database credentials or SSH keys: from there you move to real access. Logo, CSS and favicon give you nothing."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Qual è la difesa più solida contro il path traversal?", en: "What's the most solid defence against path traversal?"}
+    options:
+      - {it: "Vietare la parola 'passwd'", en: "Ban the word 'passwd'"}
+      - {it: "Nascondere i messaggi d'errore", en: "Hide the error messages"}
+      - {it: "Usare password più lunghe", en: "Use longer passwords"}
+      - {it: "Normalizzare il percorso e vincolarlo alla cartella consentita", en: "Canonicalise the path and check it stays in the allowed folder"}
+      - {it: "Rinominare /etc/passwd", en: "Rename /etc/passwd"}
+    correct: 3
+    why: {it: "Risolvi il percorso in forma assoluta e verifica che sia dentro la cartella permessa (o usa un id al posto del nome file). Filtrare singole parole si aggira sempre.", en: "Resolve the path to its absolute form and verify it's inside the allowed folder (or use an id instead of a filename). Filtering single words is always bypassable."}
+
+  - id: whichlog
+    kind: output
+    prompt: {it: "Da difensore, dove vedresti questo tentativo?", en: "As a defender, where would you see this attempt?"}
+    output: |
+      400 GET /view?p=../../../../etc/passwd
+    options:
+      - {it: "In /etc/passwd", en: "In /etc/passwd"}
+      - {it: "Nel log di accesso del web server", en: "In the web server's access log"}
+      - {it: "Nel BIOS", en: "In the BIOS"}
+      - {it: "Nella cronologia del browser del server", en: "In the server browser history"}
+      - {it: "Da nessuna parte", en: "Nowhere"}
+    correct: 1
+    why: {it: "Ogni richiesta HTTP finisce nel log di accesso del web server: lì vedi URL sospetti come i `../`. È lo stesso segnale della sfida Blue.", en: "Every HTTP request lands in the web server's access log: that's where you spot suspicious URLs like the `../`. It's the same signal as the Blue challenge."}
+
+concepts:
+  - id: web.traversal.what
+    name: {it: "Path traversal e LFI", en: "Path traversal and LFI"}
+    desc: {it: "Con ../ si esce dalla cartella prevista e si leggono file arbitrari del server.", en: "With ../ one steps out of the intended folder and reads arbitrary files on the server."}
+    links: [web.traversal.payload, web.traversal.defense]
+  - id: web.traversal.payload
+    name: {it: "Il payload ../", en: "The ../ payload"}
+    desc: {it: "Ripetere ../ risale nelle cartelle fino a file sensibili come /etc/passwd o i log.", en: "Repeating ../ climbs up directories toward sensitive files like /etc/passwd or logs."}
+    links: []
+  - id: web.traversal.defense
+    name: {it: "Difesa: normalizzare e vincolare", en: "Defense: normalize and confine"}
+    desc: {it: "Normalizzare il percorso e verificare che resti dentro la cartella consentita prima di aprirlo.", en: "Normalize the path and check it stays inside the allowed folder before opening it."}
+    links: []

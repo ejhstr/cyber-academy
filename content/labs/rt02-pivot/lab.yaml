@@ -1,0 +1,285 @@
+id: rt02-pivot
+path: redteam
+area: redteam
+level: medio
+score: 6
+order: 2
+tags: [pivoting, tunneling, port-forwarding, lateral-movement, redteam]
+guides: [metodo, report, linux-base]
+cwes: [923]
+title: {it: "RT02 · Pivoting tra due reti", en: "RT02 · Pivoting across two networks"}
+summary:
+  it: "Un host raggiungibile, uno no: usa il primo come ponte per arrivare al secondo con un tunnel SSH."
+  en: "One host you can reach, one you cannot: use the first as a bridge to the second through an SSH tunnel."
+lesson:
+  it: |
+    ## Pivoting: muoversi dove la rete dice che non puoi
+    Dopo il primo accesso (foothold) raramente il bersaglio e la macchina su cui sei
+    entrato. Le reti vere sono **segmentate**: la macchina esposta verso l'esterno (una
+    DMZ) sta su una rete, i sistemi interni su un'altra a cui tu, dall'esterno, **non hai
+    una rotta**. Non e un firewall che ti blocca un pacchetto: e proprio che il tuo host
+    non sa come raggiungere quell'altra rete.
+
+    ### 1. L'host a due facce
+    Il ponte e una macchina **dual-homed**: ha due schede di rete, una su ogni rete.
+    Dall'esterno la vedi perche e sulla tua stessa rete; lei pero vede *anche* la rete
+    interna. Appena ottieni una shell su quella macchina, `ip addr` ti mostra i suoi due
+    indirizzi: quello che gia conoscevi e **uno nuovo**, su una rete che prima non esisteva
+    per te.
+
+    ### 2. Il pivot
+    Non devi "installare" niente: ti basta SSH. Due modi classici:
+    - **Local forward** (`ssh -L`): "apri una porta sul mio PC e inoltrala, attraverso il
+      ponte, a *quell'host:quella porta* interni". Perfetto quando sai gia cosa vuoi
+      raggiungere.
+    - **Dynamic forward** (`ssh -D`): apri un **proxy SOCKS** sul tuo PC; poi con
+      `proxychains` fai passare qualsiasi strumento (nmap, curl, browser) attraverso il
+      ponte. Perfetto per esplorare un'intera rete interna.
+
+    ### 3. Perche funziona
+    Il servizio interno si fida di **chi lo contatta in base alla rete da cui arriva** — e
+    una CWE-923, restrizione impropria del canale di comunicazione. La segmentazione da
+    sola non e una difesa se un host dual-homed, mal protetto, tiene insieme le due reti:
+    chi controlla il ponte eredita tutta la fiducia della rete interna.
+  en: |
+    ## Pivoting: moving where the network says you can't
+    After the first foothold, the real objective is rarely the machine you landed on. Real
+    networks are **segmented**: the outward-facing box (a DMZ) sits on one network, the
+    internal systems on another one you have **no route to** from outside. It is not a
+    firewall dropping a packet: your host simply does not know how to reach that other
+    network.
+
+    ### 1. The two-faced host
+    The bridge is a **dual-homed** machine: two network cards, one on each network. From
+    outside you can see it because it shares your network; but it *also* sees the internal
+    network. The moment you get a shell on it, `ip addr` shows its two addresses: the one
+    you already knew and **a new one**, on a network that did not exist for you before.
+
+    ### 2. The pivot
+    You don't have to "install" anything: SSH is enough. Two classic ways:
+    - **Local forward** (`ssh -L`): "open a port on my machine and forward it, through the
+      bridge, to *that internal host:port*". Perfect when you already know what you want to
+      reach.
+    - **Dynamic forward** (`ssh -D`): open a **SOCKS proxy** on your machine; then with
+      `proxychains` push any tool (nmap, curl, a browser) through the bridge. Perfect for
+      exploring a whole internal network.
+
+    ### 3. Why it works
+    The internal service trusts **whoever contacts it based on the network it comes from** —
+    that is CWE-923, improper restriction of a communication channel. Segmentation alone is
+    no defence if a poorly protected dual-homed host holds the two networks together:
+    whoever controls the bridge inherits all the trust of the internal network.
+briefing:
+  it: |
+    **Scenario.** *Nodo Sud SpA* ti ha autorizzato a testare la sua rete. Dall'esterno
+    raggiungi una sola macchina, il **jump host 10.66.71.10** (rete edge/DMZ
+    **10.66.71.0/24**): e un bastione di manutenzione con SSH. L'account di servizio
+    `operator` ha una password di laboratorio fissa (fornita sotto).
+
+    Dietro quel bastione c'e una **seconda rete interna, 10.66.72.0/24**, che dal tuo posto
+    **non e raggiungibile direttamente**. Su quella rete vive un pannello amministrativo
+    interno che custodisce la **flag** (formato `ACADEMY{...}`).
+
+    **Obiettivo.** Ottieni il foothold sul jump, scopri la rete interna, costruisci un
+    **pivot** (port-forward o proxy SOCKS via SSH) e raggiungi il servizio interno per
+    recuperare la flag. Poi rispondi alle domande.
+
+    > Credenziale di laboratorio: **operator / Pivot-Lab-2026-op7K!** (il punto e il
+    > pivoting, non il cracking della password).
+  en: |
+    **Scenario.** *Nodo Sud SpA* authorised you to test its network. From outside you can
+    reach a single machine, the **jump host 10.66.71.10** (edge/DMZ network
+    **10.66.71.0/24**): a maintenance bastion with SSH. The `operator` service account has
+    a fixed lab password (given below).
+
+    Behind that bastion there is a **second, internal network, 10.66.72.0/24**, which from
+    your position is **not reachable directly**. On that network lives an internal admin
+    panel that holds the **flag** (format `ACADEMY{...}`).
+
+    **Goal.** Get a foothold on the jump host, discover the internal network, build a
+    **pivot** (SSH port-forward or SOCKS proxy) and reach the internal service to recover
+    the flag. Then answer the questions.
+
+    > Lab credential: **operator / Pivot-Lab-2026-op7K!** (the point is pivoting, not
+    > cracking the password).
+networks:
+  - {name: edge, subnet: 10.66.71.0/24, attacker: true}
+  - {name: internal, subnet: 10.66.72.0/24, attacker: false}
+hosts:
+  - name: jump
+    build: jump
+    hostname: jump
+    ips: {edge: 10.66.71.10, internal: 10.66.72.10}
+    mem_mb: 80
+    cpus: 0.5
+  - name: target
+    build: target
+    hostname: intranet-admin
+    ips: {internal: 10.66.72.20}
+    mem_mb: 64
+    cpus: 0.5
+flags:
+  - id: pivot
+    title: {it: "Pannello interno", en: "Internal panel"}
+    points: 40
+    host: target
+    path: /srv/admin/flag.txt
+    owner: root:root
+    mode: "0644"
+questions:
+  - id: why
+    points: 10
+    prompt:
+      it: "Perche la macchina target (10.66.72.20) non e raggiungibile direttamente dal tuo host?"
+      en: "Why is the target machine (10.66.72.20) not reachable directly from your host?"
+    answers: ["re:pivot|dual.?homed|due.?schede|two.?network|due.?reti|non.?routab|non.?instrad|internal|interna|segment"]
+    placeholder: "..."
+  - id: technique
+    points: 10
+    prompt:
+      it: "Quale tecnica usi per raggiungere il servizio interno attraverso il jump host?"
+      en: "Which technique do you use to reach the internal service through the jump host?"
+    answers: ["re:port.?forward|port.?forwarding|tunnel|proxychains|ssh.?-l|ssh.?-d|dynamic|dinamic|socks|pivot"]
+    placeholder: "..."
+  - id: pivothost
+    points: 10
+    prompt:
+      it: "Quale host fa da ponte (pivot)?"
+      en: "Which host acts as the bridge (pivot)?"
+    answers: ["re:jump"]
+    placeholder: "..."
+hints:
+  - cost: 5
+    text:
+      it: "Entrato sul jump (`ssh operator@10.66.71.10`), guarda le sue interfacce: `ip addr`. Ha due indirizzi, su due reti diverse."
+      en: "Once on the jump host (`ssh operator@10.66.71.10`), look at its interfaces: `ip addr`. It has two addresses, on two different networks."
+  - cost: 5
+    text:
+      it: "Il target 10.66.72.20 sta SOLO sulla rete interna 10.66.72.0/24: dal tuo PC non c'e rotta. La nota in `/home/operator/note.txt` dice dove ascolta il pannello (porta 8080)."
+      en: "The target 10.66.72.20 is ONLY on the internal network 10.66.72.0/24: there is no route from your box. The note in `/home/operator/note.txt` says where the panel listens (port 8080)."
+  - cost: 15
+    text:
+      it: "Soluzione: inoltra una porta attraverso il ponte: `ssh -L 8080:10.66.72.20:8080 operator@10.66.71.10`, poi sul tuo PC `curl http://127.0.0.1:8080/`. In alternativa `ssh -D 1080 ...` + `proxychains`."
+      en: "Solution: forward a port through the bridge: `ssh -L 8080:10.66.72.20:8080 operator@10.66.71.10`, then on your box `curl http://127.0.0.1:8080/`. Or `ssh -D 1080 ...` + `proxychains`."
+
+solution:
+  it: |
+    ## 1. Foothold sul jump host
+    Dall'esterno raggiungi solo 10.66.71.10. Verifica i servizi ed entra:
+    ```
+    nmap -sV 10.66.71.10          # 22/SSH aperta
+    ssh operator@10.66.71.10      # password: Pivot-Lab-2026-op7K!
+    ```
+    Ora hai una shell sul **jump**.
+
+    ## 2. Scopri la seconda rete
+    Il jump e **dual-homed**: ha due schede di rete.
+    ```
+    ip addr          # 10.66.71.10 (edge) E 10.66.72.10 (interna!)
+    cat ~/note.txt   # il pannello admin interno: http://10.66.72.20:8080
+    ```
+    La rete **10.66.72.0/24** prima non esisteva per te: dal tuo PC non c'e rotta verso
+    10.66.72.20. Il jump invece la vede. Confermalo dal ponte:
+    ```
+    python3 -c "import urllib.request; print(urllib.request.urlopen('http://10.66.72.20:8080/',timeout=5).read().decode())"
+    ```
+
+    ## 3. Costruisci il pivot
+    Non serve installare niente sul target: basta SSH.
+
+    **Opzione A - local port forward** (sai gia cosa vuoi): dal tuo PC
+    ```
+    ssh -L 8080:10.66.72.20:8080 operator@10.66.71.10
+    # in un altro terminale, sul TUO PC:
+    curl http://127.0.0.1:8080/
+    ```
+    La porta 8080 locale viene inoltrata, attraverso il jump, fino a 10.66.72.20:8080.
+
+    **Opzione B - dynamic/SOCKS + proxychains** (per esplorare tutta la rete interna):
+    ```
+    ssh -D 1080 operator@10.66.71.10
+    # /etc/proxychains4.conf -> socks5 127.0.0.1 1080
+    proxychains nmap -sT -Pn -p 8080 10.66.72.20
+    proxychains curl http://10.66.72.20:8080/
+    ```
+
+    ## 4. Prendi la flag
+    Il pannello serve la flag a chiunque lo raggiunga dalla rete interna (nessuna
+    password: si fida della provenienza). La trovi nella pagina `http://.../` sotto
+    *token di manutenzione*. In alternativa, se non vuoi montare il tunnel, puoi
+    semplicemente fare la richiesta **da dentro il jump** (passo 2).
+
+    ## Rimedi
+    - **Non riusare le credenziali** e non lasciare account di servizio con password
+      statiche su un host di frontiera: il bastione e la chiave di tutta la rete interna.
+    - **Limita il forwarding** sul jump: `AllowTcpForwarding no` (o solo le destinazioni
+      necessarie), così un account compromesso non puo aprire tunnel arbitrari.
+    - **Non fidarti della sola posizione in rete** (CWE-923): il pannello interno deve
+      comunque autenticare i client e cifrare il traffico, anche "dentro".
+    - **Monitora l'host in DMZ**: login SSH insoliti, port-forward, connessioni verso la
+      rete interna sono segnali di pivot in corso.
+    - **Minimo privilegio e micro-segmentazione**: il jump dovrebbe poter raggiungere solo
+      i servizi interni che gli servono, non l'intera 10.66.72.0/24.
+
+    *Lezione:* la segmentazione e una buona difesa, ma un singolo host dual-homed mal
+    protetto la annulla. Chi controlla il ponte eredita la rete interna.
+  en: |
+    ## 1. Foothold on the jump host
+    From outside you can only reach 10.66.71.10. Check its services and log in:
+    ```
+    nmap -sV 10.66.71.10          # 22/SSH open
+    ssh operator@10.66.71.10      # password: Pivot-Lab-2026-op7K!
+    ```
+    You now have a shell on the **jump** host.
+
+    ## 2. Discover the second network
+    The jump host is **dual-homed**: it has two network cards.
+    ```
+    ip addr          # 10.66.71.10 (edge) AND 10.66.72.10 (internal!)
+    cat ~/note.txt   # the internal admin panel: http://10.66.72.20:8080
+    ```
+    The **10.66.72.0/24** network did not exist for you before: from your box there is no
+    route to 10.66.72.20. The jump host, however, sees it. Confirm from the bridge:
+    ```
+    python3 -c "import urllib.request; print(urllib.request.urlopen('http://10.66.72.20:8080/',timeout=5).read().decode())"
+    ```
+
+    ## 3. Build the pivot
+    Nothing needs to be installed on the target: SSH is enough.
+
+    **Option A - local port forward** (you already know the destination): from your box
+    ```
+    ssh -L 8080:10.66.72.20:8080 operator@10.66.71.10
+    # in another terminal, on YOUR box:
+    curl http://127.0.0.1:8080/
+    ```
+    Local port 8080 is forwarded, through the jump, all the way to 10.66.72.20:8080.
+
+    **Option B - dynamic/SOCKS + proxychains** (to explore the whole internal network):
+    ```
+    ssh -D 1080 operator@10.66.71.10
+    # /etc/proxychains4.conf -> socks5 127.0.0.1 1080
+    proxychains nmap -sT -Pn -p 8080 10.66.72.20
+    proxychains curl http://10.66.72.20:8080/
+    ```
+
+    ## 4. Grab the flag
+    The panel serves the flag to anyone who reaches it from the internal network (no
+    password: it trusts where the request comes from). You find it on the page
+    `http://.../` under *maintenance token*. Alternatively, if you don't want to set up the
+    tunnel, you can simply make the request **from inside the jump host** (step 2).
+
+    ## Remediation
+    - **Do not reuse credentials** and do not leave service accounts with static passwords
+      on a border host: the bastion is the key to the whole internal network.
+    - **Restrict forwarding** on the jump host: `AllowTcpForwarding no` (or only the needed
+      destinations), so a compromised account cannot open arbitrary tunnels.
+    - **Do not trust network location alone** (CWE-923): the internal panel must still
+      authenticate clients and encrypt traffic, even "inside".
+    - **Monitor the DMZ host**: unusual SSH logins, port-forwards, and connections toward
+      the internal network are signs of a pivot in progress.
+    - **Least privilege and micro-segmentation**: the jump host should only reach the
+      internal services it actually needs, not the entire 10.66.72.0/24.
+
+    *Lesson:* segmentation is a good defence, but a single poorly protected dual-homed host
+    cancels it out. Whoever controls the bridge inherits the internal network.

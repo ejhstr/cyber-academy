@@ -1,0 +1,98 @@
+# Lab pe01-sudo-cap: development server 10.66.31.10, SSH access given (studente).
+questions:
+  - id: j-pe01-01
+    lab: pe01-sudo-cap
+    domain: "3.0"
+    prompt: Which binary may studente run through sudo without a password?
+    answers: ["awk", "/usr/bin/awk"]
+    show: /usr/bin/awk
+    placeholder: binary
+    why: >-
+      sudo -l shows (dev) NOPASSWD /usr/bin/awk. awk can start a shell, so the rule is a
+      way into another account.
+    refs: [lab:pe01-sudo-cap, deck:pe-sudo, concept:pe.sudo.list]
+
+  - id: j-pe01-02
+    lab: pe01-sudo-cap
+    domain: "2.0"
+    prompt: As which user does that sudo rule let studente run the binary?
+    answers: ["dev"]
+    show: dev
+    placeholder: username
+    why: >-
+      The rule reads studente ALL=(dev): sudo -u dev awk ... runs as dev, not as root.
+    refs: [deck:pe-sudo, concept:pe.sudo.what]
+
+  - id: j-pe01-03
+    lab: pe01-sudo-cap
+    domain: "3.0"
+    prompt: >-
+      Which awk function, as documented on GTFOBins, runs a shell command from a BEGIN
+      block?
+    answers: ["system", "re:system\\(.*\\)"]
+    show: system
+    placeholder: function
+    why: >-
+      sudo -u dev awk 'BEGIN {system("/bin/bash")}' gives a shell as dev.
+    refs: [deck:pe-sudo, concept:pe.sudo.gtfo]
+
+  - id: j-pe01-04
+    lab: pe01-sudo-cap
+    domain: "2.0"
+    prompt: Which file in dev's home points to a special Python interpreter?
+    answers: ["note.txt", "re:(/home/dev/)?note\\.txt"]
+    show: NOTE.txt
+    placeholder: file name
+    why: >-
+      /home/dev/NOTE.txt says the fast Python in /opt/dev must keep its capability for
+      the release scripts.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-pe01-05
+    lab: pe01-sudo-cap
+    domain: "3.0"
+    prompt: Which binary on the server has a dangerous file capability?
+    answers: ["/opt/dev/python3"]
+    show: /opt/dev/python3
+    placeholder: /path/binary
+    why: >-
+      getcap -r / 2>/dev/null lists /opt/dev/python3. Capabilities do not show up in a
+      search for SUID files.
+    refs: [deck:pe-capabilities, concept:pe.cap.find]
+
+  - id: j-pe01-06
+    lab: pe01-sudo-cap
+    domain: "3.0"
+    prompt: Which capability does that binary carry?
+    answers: ["cap_setuid", "re:cap_setuid(\\+ep|=ep)?", "setuid"]
+    show: cap_setuid
+    placeholder: capability
+    why: >-
+      cap_setuid+ep lets the process change its uid: os.setuid(0) followed by a shell
+      gives root.
+    refs: [deck:pe-capabilities, concept:pe.cap.setuid]
+
+  - id: j-pe01-07
+    lab: pe01-sudo-cap
+    domain: "2.0"
+    prompt: >-
+      Which group, besides root, can execute that binary, according to its owner and mode?
+    answers: ["dev"]
+    show: dev
+    placeholder: group
+    why: >-
+      ls -l shows root:dev and mode 750: only root and members of group dev can run it,
+      so you need the dev step first.
+    refs: [deck:linux-permessi, concept:linux.perm.model]
+
+  - id: j-pe01-08
+    lab: pe01-sudo-cap
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.31.10?
+    answers: ["devbox"]
+    show: devbox
+    placeholder: hostname
+    why: >-
+      hostname prints devbox. Recording it ties each finding to the right machine in the
+      report.
+    refs: [deck:linux-triage, concept:privesc.triage.method]

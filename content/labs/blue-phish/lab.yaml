@@ -1,0 +1,328 @@
+id: blue-phish
+path: blue
+area: blue
+level: facile
+score: 5
+order: 4
+tags: [phishing, email, blue-team, triage, ioc]
+guides: [linux-base, metodo, report]
+cwes: [1021, 345]
+title: {it: "BLUE04 · Triage di phishing: l'email che ruba le credenziali", en: "BLUE04 · Phishing triage: the credential-stealing email"}
+summary:
+  it: "Nella casella archiviata di un utente ci sono quattro email: una è un phishing, le altre sono legittime. Niente attacchi: leggi gli header dei file .eml, smaschera il mittente sosia, estrai il link malevolo, decodifica l'allegato base64 fino all'URL C2 e scrivi il report con la risposta."
+  en: "Four emails sit in a user's archived mailbox: one is phishing, the others are legitimate. No attacks: read the .eml headers, unmask the look-alike sender, extract the malicious link, decode the base64 attachment down to the C2 URL and write the report with the response."
+lesson:
+  it: |
+    ## Che cos'è il phishing, e che cos'è il triage
+    Il **phishing** è un'email che finge di arrivare da un mittente fidato per farti **cliccare un link**
+    o **aprire un allegato**. Il difensore non "attacca": fa il **triage**, cioè separa il messaggio
+    malevolo da quelli legittimi, ne estrae gli **IOC** (indicatori di compromissione) e decide la
+    **risposta**. Qui non si apre e non si clicca nulla: un'email è **testo**, e la si **legge**.
+
+    ## Gli header raccontano la verità
+    Un'email in formato RFC822 ha gli **header** in alto e il **corpo** sotto. Gli header che smascherano
+    un falso:
+    - **From** — il mittente *visualizzato*: si falsifica facilmente (*display-name spoofing*).
+    - **Reply-To** — dove finisce la tua risposta: in un phishing **non coincide** col From.
+    - **Return-Path** / **Received** — il percorso reale del messaggio, spesso un dominio/IP che col From
+      non c'entra nulla.
+    - **Received-SPF / DKIM / DMARC** — i controlli di autenticità del mittente: `fail`/`none` significa
+      **mittente non verificato** (CWE-345, *Insufficient Verification of Data Authenticity*).
+    ```
+    grep -Ei 'from:|reply-to:|return-path:|received-spf|dmarc' /var/mail/audit/*.eml
+    ```
+
+    ## Dominio sosia (look-alike / typosquatting)
+    Il trucco più comune è un dominio **quasi** uguale a uno vero: `micr0soft-secure.example` (uno **zero** al
+    posto della "o"), lettere scambiate, un pezzo in più. Confronta sempre il **nome visualizzato**
+    ("IT Support", "Microsoft") con il **dominio reale** dopo la `@`: è lì che si nasconde la truffa.
+
+    ## Il link: guardalo, non cliccarlo
+    In un file `.eml` il link è scritto per esteso nell'attributo `href`. **Leggilo**: conta il dominio di
+    *destinazione*, non il testo cliccabile. Una pagina di "verifica/login" su un dominio sconosciuto serve
+    a **rubare le credenziali** (CWE-1021, interfaccia/overlay che imita quella vera).
+    ```
+    grep -Eo 'https?://[^"<]+' /var/mail/audit/03-verifica-account.eml
+    ```
+
+    ## L'allegato: decodifica, non aprire
+    Gli allegati viaggiano **codificati in base64** dentro l'email. Non serve aprirli: si **decodificano**
+    e si leggono come testo. Un allegato `.html`/`.hta` con un *redirect* o uno *script* verso un URL
+    esterno è un **dropper**: scarica il vero malware da un server **C2** (command-and-control).
+    ```
+    # tieni solo le righe base64 dell'allegato e decodificale
+    grep -A999 'filename="Fattura_scaduta.html"' /var/mail/audit/03-verifica-account.eml \
+      | grep -E '^[A-Za-z0-9+/=]{20,}$' | base64 -d
+    ```
+
+    ## IOC e risposta
+    Ogni traccia utile — dominio sosia, Reply-To discordante, link, nome dell'allegato, URL C2 — è un
+    **IOC**. Il report del difensore li elenca e, per ciascuno, dice **come si risponde**: bloccare
+    mittente/dominio, mettere in **quarantena**, **resettare** le credenziali se qualcuno le ha inserite,
+    **sensibilizzare** l'utente, **segnalare** al CERT/CSIRT. La guida *Report* ti dà la struttura.
+  en: |
+    ## What phishing is, and what triage is
+    **Phishing** is an email that pretends to come from a trusted sender to make you **click a link** or
+    **open an attachment**. The defender does not "attack": they do **triage** — tell the malicious message
+    apart from the legitimate ones, extract its **IOCs** (indicators of compromise) and decide the
+    **response**. Nothing is opened or clicked here: an email is **text**, and you **read** it.
+
+    ## The headers tell the truth
+    An RFC822 email has the **headers** on top and the **body** below. The headers that unmask a fake:
+    - **From** — the *displayed* sender: easily forged (*display-name spoofing*).
+    - **Reply-To** — where your reply goes: in a phish it **does not match** the From.
+    - **Return-Path** / **Received** — the message's real path, often a domain/IP unrelated to the From.
+    - **Received-SPF / DKIM / DMARC** — the sender-authenticity checks: `fail`/`none` means the
+      **sender is not verified** (CWE-345, *Insufficient Verification of Data Authenticity*).
+    ```
+    grep -Ei 'from:|reply-to:|return-path:|received-spf|dmarc' /var/mail/audit/*.eml
+    ```
+
+    ## Look-alike domain (typosquatting)
+    The commonest trick is a domain **almost** identical to a real one: `micr0soft-secure.example` (a **zero**
+    for the "o"), swapped letters, an extra piece. Always compare the **display name** ("IT Support",
+    "Microsoft") with the **real domain** after the `@`: that is where the scam hides.
+
+    ## The link: look at it, don't click it
+    In an `.eml` file the link is written out in full in the `href` attribute. **Read it**: the
+    *destination* domain is what counts, not the clickable text. A "verify/login" page on an unknown domain
+    exists to **steal credentials** (CWE-1021, an interface/overlay imitating the real one).
+    ```
+    grep -Eo 'https?://[^"<]+' /var/mail/audit/03-verifica-account.eml
+    ```
+
+    ## The attachment: decode it, don't open it
+    Attachments travel **base64-encoded** inside the email. You don't need to open them: you **decode**
+    them and read them as text. An `.html`/`.hta` attachment with a *redirect* or a *script* to an external
+    URL is a **dropper**: it fetches the real malware from a **C2** (command-and-control) server.
+    ```
+    # keep only the attachment's base64 lines and decode them
+    grep -A999 'filename="Fattura_scaduta.html"' /var/mail/audit/03-verifica-account.eml \
+      | grep -E '^[A-Za-z0-9+/=]{20,}$' | base64 -d
+    ```
+
+    ## IOCs and response
+    Every useful trace — look-alike domain, mismatched Reply-To, link, attachment name, C2 URL — is an
+    **IOC**. The defender's report lists them and, for each, states **how to respond**: block the
+    sender/domain, **quarantine**, **reset** credentials if anyone entered them, run user **awareness**,
+    **report** to the CERT/CSIRT. The *Report* guide gives you the structure.
+briefing:
+  it: |
+    **Caso PHISH-2026-0042 — triage di phishing.** Sul gateway di posta *mailsec* (**10.66.44.10**) di
+    *Delfino Logistica S.p.A.* è stata archiviata la casella dell'utente *m.rossi@delfino-logistica.example*.
+    Dentro ci sono **4 email**: una è un chiaro tentativo di **phishing**, le altre sono legittime.
+
+    Hai una **copia per analisi**: accedi via SSH con **analyst / analyst**. Sei nel gruppo `adm` (leggi la
+    posta archiviata in `/var/mail/audit/`) e hai `sudo`. Nessun servizio di posta è attivo (solo sshd):
+    link e allegati sono **reperti inerti** — non si apre e non si clicca nulla "per davvero".
+
+    Fai il **triage**: smaschera il messaggio malevolo identificando gli **IOC**, poi:
+    1. recupera la **copia decodificata dell'allegato** che il SOC ha messo in quarantena (flag
+       `attachment`): l'allegato base64 dell'email e questa copia raccontano la stessa storia;
+    2. recupera l'**analisi del mittente falsificato** estratta dagli header (flag `sender`);
+    3. compila il **report**: per ogni problema — cosa, dove, perché è grave, **come si risponde**.
+
+    Rispondi alle domande identificando: dominio del **mittente** sosia, dominio del **link** malevolo,
+    **nome dell'allegato**, **header** che rivela il vero indirizzo di risposta.
+
+    Materiale: `/var/mail/audit/*.eml` (le 4 email), `/var/quarantine/` (quarantena del SOC).
+  en: |
+    **Case PHISH-2026-0042 — phishing triage.** On the mail gateway *mailsec* (**10.66.44.10**) of
+    *Delfino Logistica S.p.A.*, the mailbox of *m.rossi@delfino-logistica.example* has been archived. It holds
+    **4 emails**: one is a clear **phishing** attempt, the others are legitimate.
+
+    You have a **copy for analysis**: log in over SSH with **analyst / analyst**. You are in the `adm` group
+    (you can read the archived mail in `/var/mail/audit/`) and you have `sudo`. No mail service is running
+    (only sshd): links and attachments are **inert evidence** — nothing is really opened or clicked.
+
+    Do the **triage**: unmask the malicious message by identifying the **IOCs**, then:
+    1. recover the **decoded copy of the attachment** the SOC quarantined (flag `attachment`): the email's
+       base64 attachment and this copy tell the same story;
+    2. recover the **spoofed-sender analysis** extracted from the headers (flag `sender`);
+    3. write the **report**: for each issue — what, where, why it matters, **how to respond**.
+
+    Answer the questions by identifying: the look-alike **sender** domain, the malicious **link** domain,
+    the **attachment filename**, and the **header** that reveals the real reply address.
+
+    Material: `/var/mail/audit/*.eml` (the 4 emails), `/var/quarantine/` (the SOC quarantine).
+networks:
+  - {name: lan, subnet: 10.66.44.0/24, attacker: true}
+hosts:
+  - {name: box, build: box, hostname: mailsec, ips: {lan: 10.66.44.10}, mem_mb: 80, cpus: 0.5}
+flags:
+  - {id: attachment, title: {it: "Copia decodificata dell'allegato malevolo (quarantena)", en: "Decoded copy of the malicious attachment (quarantine)"}, points: 30, host: box, path: /var/quarantine/sample_decoded.txt, owner: "root:root", mode: "0640"}
+  - {id: sender, title: {it: "Analisi del mittente falsificato (quarantena)", en: "Spoofed-sender analysis (quarantine)"}, points: 20, host: box, path: /var/quarantine/headers.txt, owner: "root:root", mode: "0640"}
+questions:
+  - {id: spoofdomain, points: 10, prompt: {it: "Qual è il dominio del mittente falsificato (il dominio sosia dopo la @ nel From)?", en: "What is the spoofed sender domain (the look-alike domain after the @ in the From)?"}, answers: ['micr0soft-secure.example', 're:micr0soft-secure\.example'], placeholder: "es. dominio-sosia.example"}
+  - {id: linkdomain, points: 10, prompt: {it: "Qual è il dominio del link malevolo presente nel corpo dell'email?", en: "What is the domain of the malicious link in the email body?"}, answers: ['account-verify-login.example', 're:account-verify-login\.example'], placeholder: "es. dominio-fasullo.example"}
+  - {id: attachname, points: 10, prompt: {it: "Qual è il nome del file allegato malevolo?", en: "What is the filename of the malicious attachment?"}, answers: ['Fattura_scaduta.html', 'fattura_scaduta.html', 're:[Ff]attura_scaduta\.html'], placeholder: "es. documento.html"}
+  - {id: replyheader, points: 10, prompt: {it: "Quale header rivela il vero indirizzo di risposta, diverso dal From?", en: "Which header reveals the real reply address, different from the From?"}, answers: ['Reply-To', 'reply-to', 'Reply To', 're:[Rr]eply.?[Tt]o'], placeholder: "es. Nome-Header"}
+findings:
+  - id: spoofed-sender
+    points: 13
+    title: {it: "Mittente falsificato: dominio sosia e Reply-To discordante", en: "Spoofed sender: look-alike domain and mismatched Reply-To"}
+    keywords: ['micr0soft-secure\.example|look-?alike|lookalike|sosia|omoglif|typosquat|mittente falsific|sender spoof|spoof|spoofing|dominio fals|from fals|display name|nome visualizzat|reply-?to|return-path|spf fail|spf=fail|dmarc', 'blocc|block|quaranten|quarantine|segnal|report|denylist|blacklist|regola|rule|filtro|filter|dmarc|spf|dkim|autenticazione|authenticat|verifica mittente|verify sender']
+  - id: malicious-link
+    points: 13
+    title: {it: "Link malevolo di raccolta credenziali nel corpo dell'email", en: "Malicious credential-harvesting link in the email body"}
+    keywords: ['account-verify-login\.example|link malevol|url malevol|link fals|phishing|credential|credenzial|raccolta credenzial|pagina fals|fake login|login fals|verifica account|harvest|hover|passa il mouse', 'blocc|block|sinkhole|url filter|filtro url|web filter|proxy|denylist|blacklist|rimuov|remove|non clicc|do not click|segnal|report|avvis|warn']
+  - id: risky-attachment
+    points: 13
+    title: {it: "Allegato pericoloso: dropper HTML/HTA con URL C2", en: "Risky attachment: HTML/HTA dropper with a C2 URL"}
+    keywords: ['fattura_scaduta|allegat|attachment|html|hta|base64|decodific|decode|dropper|payload|cdn-update-check|c2|comando e controllo|command and control|download malevol|secondo stadio|second stage', 'quaranten|quarantine|blocc|block|rimuov|remove|sandbox|analisi|analysis|detona|detonat|strip|blocca estension|block extension|av|antivirus|egress|firewall|edr']
+  - id: user-response
+    points: 13
+    title: {it: "Risposta e contenimento: blocco, reset credenziali, segnalazione", en: "Response and containment: block, credential reset, reporting"}
+    keywords: ['utente|user|destinatar|recipient|m\.rossi|ha clicc|clicked|ha inserito|entered|credenzial|password|compromess|chi ha ricevut|who received|contenimento|containment|incidente|incident|risposta|response', 'blocc|block|report|segnal|cert|csirt|soc|rotaz|ruota|rotate|reset|cambia password|change password|awareness|formazione|sensibilizz|avvis|warn|disattiv|disable|quaranten|quarantine|inoltr|forward']
+hints:
+  - {cost: 3, text: {it: "Parti dagli **header**: confronta From, Reply-To e Return-Path su tutte le email con `grep -Ei 'from:|reply-to:|return-path:' /var/mail/audit/*.eml`. L'email sospetta è quella in cui il **Reply-To non coincide col From** e il nome visualizzato ('IT Support'/'Microsoft') non corrisponde al **dominio reale** dopo la @. Guarda anche `received-spf`/`dmarc`: un `fail` tradisce il falso.", en: "Start from the **headers**: compare From, Reply-To and Return-Path across all the emails with `grep -Ei 'from:|reply-to:|return-path:' /var/mail/audit/*.eml`. The suspicious email is the one where the **Reply-To does not match the From** and the display name ('IT Support'/'Microsoft') does not match the **real domain** after the @. Look at `received-spf`/`dmarc` too: a `fail` gives the fake away."}}
+  - {cost: 4, text: {it: "Apri l'email sospetta con `less /var/mail/audit/03-verifica-account.eml`. Il dominio sosia è **micr0soft-secure.example** (zero al posto della o). Estrai il link del corpo con `grep -Eo 'https?://[^\"<]+' /var/mail/audit/03-verifica-account.eml`: punta a **account-verify-login.example** (pagina che ruba le credenziali). Nota l'allegato **Fattura_scaduta.html** codificato in base64.", en: "Open the suspicious email with `less /var/mail/audit/03-verifica-account.eml`. The look-alike domain is **micr0soft-secure.example** (a zero for the o). Extract the body link with `grep -Eo 'https?://[^\"<]+' /var/mail/audit/03-verifica-account.eml`: it points to **account-verify-login.example** (a credential-stealing page). Note the **Fattura_scaduta.html** attachment, base64-encoded."}}
+  - {cost: 5, text: {it: "Decodifica l'allegato (non aprirlo): `grep -A999 'filename=\"Fattura_scaduta.html\"' /var/mail/audit/03-verifica-account.eml | grep -E '^[A-Za-z0-9+/=]{20,}$' | base64 -d`. Dentro c'è l'URL **C2** http://cdn-update-check.example/win/update.hta. Il SOC ha già messo tutto in quarantena: `sudo cat /var/quarantine/analysis.txt` riassume gli IOC, `sudo cat /var/quarantine/sample_decoded.txt` è la flag `attachment` e `sudo cat /var/quarantine/headers.txt` è la flag `sender`.", en: "Decode the attachment (do not open it): `grep -A999 'filename=\"Fattura_scaduta.html\"' /var/mail/audit/03-verifica-account.eml | grep -E '^[A-Za-z0-9+/=]{20,}$' | base64 -d`. Inside is the **C2** URL http://cdn-update-check.example/win/update.hta. The SOC has already quarantined everything: `sudo cat /var/quarantine/analysis.txt` sums up the IOCs, `sudo cat /var/quarantine/sample_decoded.txt` is the `attachment` flag and `sudo cat /var/quarantine/headers.txt` is the `sender` flag."}}
+solution:
+  it: |
+    > Lab **difensivo**: non si sfrutta e non si clicca nulla, si **analizza** una copia della posta e si
+    > documenta. Tutti i comandi qui sotto sono di sola lettura.
+
+    ## 1. Accesso e orientamento
+    ```
+    ssh analyst@10.66.44.10       # password: analyst
+    cat ~/PHISH.txt               # l'incarico: caso PHISH-2026-0042, triage di phishing
+    id                            # sei in adm (leggi /var/mail/audit) e in sudo
+    ls -l /var/mail/audit/        # le 4 email archiviate (.eml)
+    ```
+
+    ## 2. Triage degli header — qual è il falso
+    ```
+    grep -Ei 'from:|reply-to:|return-path:|received-spf|dmarc' /var/mail/audit/*.eml
+    ```
+    Tre email sono coerenti (From e Reply-To sullo stesso dominio, `spf=pass`, `dmarc=pass`): la circolare
+    interna, la fattura del fornitore *cartaria-veneta.example*, l'avviso di sicurezza dell'IT aziendale. La
+    quarta, **`03-verifica-account.eml`**, non torna:
+    - **From:** `IT Support <support@micr0soft-secure.example>` → nome visualizzato "IT Support"/"Microsoft", ma
+      il dominio reale è **`micr0soft-secure.example`**, un **sosia** (uno *zero* al posto della "o").
+    - **Reply-To:** `it-helpdesk@secure-mail-recovery.example` → **dominio diverso** dal From (le risposte
+      finirebbero altrove). È l'header che rivela il vero indirizzo di risposta.
+    - **Return-Path** e autenticazione: `spf=fail`, `dkim=none`, `dmarc=fail` → **mittente non verificato**
+      (CWE-345). → risposte: mittente sosia **micr0soft-secure.example**, header **Reply-To**.
+
+    ## 3. Il link malevolo (il pretesto)
+    ```
+    less /var/mail/audit/03-verifica-account.eml
+    grep -Eo 'https?://[^"<]+' /var/mail/audit/03-verifica-account.eml
+    ```
+    Tono **urgente** ("account disattivato entro 24 ore", "conferma le credenziali") e un link a
+    **`http://account-verify-login.example/reset?token=8f3a1c9e2b`**: una finta pagina di verifica che serve a
+    **rubare le credenziali** (CWE-1021). → risposta: dominio del link **account-verify-login.example**.
+
+    ## 4. L'allegato — decodifica fino al C2
+    ```
+    grep -o 'filename="[^"]*"' /var/mail/audit/03-verifica-account.eml      # -> Fattura_scaduta.html
+    grep -A999 'filename="Fattura_scaduta.html"' /var/mail/audit/03-verifica-account.eml \
+      | grep -E '^[A-Za-z0-9+/=]{20,}$' | base64 -d
+    ```
+    L'allegato **`Fattura_scaduta.html`** è codificato in base64. Decodificato, è un **dropper**: un
+    `meta refresh` e uno `script` che puntano a **`http://cdn-update-check.example/win/update.hta`** — il
+    server **C2** che scaricherebbe il secondo stadio. → risposta: allegato **Fattura_scaduta.html**
+    (URL C2 `cdn-update-check.example`).
+
+    ## 5. La quarantena e le flag
+    Il SOC ha già isolato il materiale in `/var/quarantine/`:
+    ```
+    sudo cat /var/quarantine/analysis.txt          # riepilogo degli IOC (stessa storia dell'allegato)
+    sudo cat /var/quarantine/sample_decoded.txt    # copia decodificata dell'allegato = flag attachment
+    sudo cat /var/quarantine/headers.txt           # analisi del mittente falsificato = flag sender
+    ```
+    (I file delle email sono `root:adm 0640`: li leggi **direttamente** perché sei in `adm`; i due reperti
+    in quarantena sono `root:root 0640`, quindi li leggi con **sudo**.)
+
+    ## 6. Il report (come si risponde)
+    Per ogni problema: cosa, dove, perché, **come si risponde**.
+    - **Mittente falsificato** `micr0soft-secure.example` + Reply-To `secure-mail-recovery.example`, `spf/dmarc=fail`
+      (CWE-345). *Risposta:* **bloccare** mittente e domini in ingresso (denylist), creare la regola sul
+      gateway, irrobustire **SPF/DKIM/DMARC** (policy `reject`) e l'anti-spoofing.
+    - **Link di raccolta credenziali** `account-verify-login.example` (CWE-1021). *Risposta:* **bloccare** il
+      dominio su proxy/URL-filter e DNS (sinkhole), rimuovere il messaggio dalle caselle, avvisare di **non
+      cliccare**.
+    - **Allegato dropper** `Fattura_scaduta.html` → C2 `cdn-update-check.example` (CWE-345). *Risposta:*
+      **quarantena** del campione, analisi in sandbox, bloccare il C2 in **egress** e su DNS, bloccare gli
+      allegati `.html`/`.hta` non richiesti sul gateway.
+    - **Risposta all'utente e contenimento.** Verifica **chi ha ricevuto/cliccato**: se qualcuno ha inserito
+      le credenziali, **resetta le password** e invalida le sessioni/token; **sensibilizza** l'utente
+      (riconoscere urgenza e domini sosia, inoltrare i sospetti a `it-sicurezza@`); **segnala** al
+      **CERT/CSIRT**.
+
+    *Lezione:* il phishing è una **catena** — mittente falso → pretesto urgente → link/allegato → C2. Il
+    triage del difensore deve chiudere **ogni anello**: identificare, bloccare, bonificare e **sensibilizzare**.
+  en: |
+    > A **defensive** lab: nothing is exploited and nothing is clicked, you **analyse** a copy of the mail
+    > and document it. Every command below is read-only.
+
+    ## 1. Access and orientation
+    ```
+    ssh analyst@10.66.44.10       # password: analyst
+    cat ~/PHISH.txt               # the tasking: case PHISH-2026-0042, phishing triage
+    id                            # you are in adm (read /var/mail/audit) and in sudo
+    ls -l /var/mail/audit/        # the 4 archived emails (.eml)
+    ```
+
+    ## 2. Header triage — which one is the fake
+    ```
+    grep -Ei 'from:|reply-to:|return-path:|received-spf|dmarc' /var/mail/audit/*.eml
+    ```
+    Three emails are consistent (From and Reply-To on the same domain, `spf=pass`, `dmarc=pass`): the
+    internal note, the supplier invoice from *cartaria-veneta.example*, the company IT security reminder. The
+    fourth, **`03-verifica-account.eml`**, does not add up:
+    - **From:** `IT Support <support@micr0soft-secure.example>` → display name "IT Support"/"Microsoft", but the
+      real domain is **`micr0soft-secure.example`**, a **look-alike** (a *zero* for the "o").
+    - **Reply-To:** `it-helpdesk@secure-mail-recovery.example` → a **different domain** from the From (your
+      replies would go elsewhere). This is the header that reveals the real reply address.
+    - **Return-Path** and authentication: `spf=fail`, `dkim=none`, `dmarc=fail` → **unverified sender**
+      (CWE-345). → answers: look-alike sender **micr0soft-secure.example**, header **Reply-To**.
+
+    ## 3. The malicious link (the pretext)
+    ```
+    less /var/mail/audit/03-verifica-account.eml
+    grep -Eo 'https?://[^"<]+' /var/mail/audit/03-verifica-account.eml
+    ```
+    An **urgent** tone ("account disabled within 24 hours", "confirm your credentials") and a link to
+    **`http://account-verify-login.example/reset?token=8f3a1c9e2b`**: a fake verification page built to **steal
+    credentials** (CWE-1021). → answer: link domain **account-verify-login.example**.
+
+    ## 4. The attachment — decode down to the C2
+    ```
+    grep -o 'filename="[^"]*"' /var/mail/audit/03-verifica-account.eml      # -> Fattura_scaduta.html
+    grep -A999 'filename="Fattura_scaduta.html"' /var/mail/audit/03-verifica-account.eml \
+      | grep -E '^[A-Za-z0-9+/=]{20,}$' | base64 -d
+    ```
+    The attachment **`Fattura_scaduta.html`** is base64-encoded. Decoded, it is a **dropper**: a
+    `meta refresh` and a `script` pointing to **`http://cdn-update-check.example/win/update.hta`** — the **C2**
+    server that would fetch the second stage. → answer: attachment **Fattura_scaduta.html** (C2 URL
+    `cdn-update-check.example`).
+
+    ## 5. The quarantine and the flags
+    The SOC has already isolated the material in `/var/quarantine/`:
+    ```
+    sudo cat /var/quarantine/analysis.txt          # the IOC summary (same story as the attachment)
+    sudo cat /var/quarantine/sample_decoded.txt    # decoded copy of the attachment = attachment flag
+    sudo cat /var/quarantine/headers.txt           # spoofed-sender analysis = sender flag
+    ```
+    (The email files are `root:adm 0640`: you read them **directly** because you are in `adm`; the two
+    quarantined items are `root:root 0640`, so you read them with **sudo**.)
+
+    ## 6. The report (how to respond)
+    For each issue: what, where, why, **how to respond**.
+    - **Spoofed sender** `micr0soft-secure.example` + Reply-To `secure-mail-recovery.example`, `spf/dmarc=fail`
+      (CWE-345). *Response:* **block** the sender and domains inbound (denylist), add the gateway rule,
+      tighten **SPF/DKIM/DMARC** (a `reject` policy) and anti-spoofing.
+    - **Credential-harvesting link** `account-verify-login.example` (CWE-1021). *Response:* **block** the
+      domain on the proxy/URL-filter and DNS (sinkhole), pull the message from the mailboxes, warn users
+      **not to click**.
+    - **Dropper attachment** `Fattura_scaduta.html` → C2 `cdn-update-check.example` (CWE-345). *Response:*
+      **quarantine** the sample, analyse it in a sandbox, block the C2 in **egress** and on DNS, block
+      unsolicited `.html`/`.hta` attachments at the gateway.
+    - **User response and containment.** Check **who received/clicked**: if anyone entered credentials,
+      **reset the passwords** and invalidate sessions/tokens; run **awareness** (spotting urgency and
+      look-alike domains, forwarding suspicious mail to `it-sicurezza@`); **report** to the **CERT/CSIRT**.
+
+    *Lesson:* phishing is a **chain** — fake sender → urgent pretext → link/attachment → C2. The defender's
+    triage must close **every link**: identify, block, remediate and **raise awareness**.

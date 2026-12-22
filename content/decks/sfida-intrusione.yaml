@@ -1,0 +1,175 @@
+id: sfida-intrusione
+kind: challenge
+area: redteam
+level: esperto
+order: 49
+minutes: 6
+title: {it: "Sfida - Intrusione completa", en: "Challenge - Full intrusion"}
+summary:
+  it: "Un ingaggio reale, da fuori fino alla flag su un host interno. A ogni bivio scegli la mossa giusta: dalla prima porta web alle credenziali trovate in un backup, dalla command injection al pivot nella rete interna. Decisioni da red team, con distrattori sottili."
+  en: "A real engagement, from outside to the flag on an internal host. At each fork you pick the right move: from the first web port to credentials found in a backup, from command injection to the pivot into the internal network. Red-team decisions, with subtle distractors."
+
+slides:
+  - type: scenario
+    title: {it: "L'ingaggio", en: "The engagement"}
+    text:
+      it: "Cliente: Studio Vernazza, fittizio. Hai un solo IP di bordo, 203.0.113.50, e il permesso di arrivare fino alla flag su un host interno. Nessuna credenziale iniziale. Parti da zero, come un attaccante esterno."
+      en: "Client: Studio Vernazza, fictional. You have a single edge IP, 203.0.113.50, and permission to reach the flag on an internal host. No starting credentials. You begin from zero, like an external attacker."
+
+  - type: scenario
+    title: {it: "Cosa vedi da fuori", en: "What you see from outside"}
+    text:
+      it: "Uno scan rapido mostra solo la porta 80 aperta sul bordo. Dietro, un'app web con una pagina di diagnostica di rete. La 22 è filtrata dall'esterno. Tutto il resto è nascosto da un firewall. L'unica via di ingresso passa dall'app web."
+      en: "A quick scan shows only port 80 open on the edge. Behind it, a web app with a network diagnostics page. Port 22 is filtered from outside. Everything else is hidden by a firewall. The only way in runs through the web app."
+    code: |
+      PORT   STATE     SERVICE
+      80/tcp open      http
+      22/tcp filtered  ssh
+
+  - type: concept
+    title: {it: "La tua missione", en: "Your mission"}
+    text:
+      it: "Ogni passo apre il successivo: ricognizione, primo accesso, esecuzione di comandi, pivot, flag. A ogni domanda scegli la mossa che fa avanzare la catena senza romperla. Poi, alla fine, il controllo che l'avrebbe spezzata."
+      en: "Each step unlocks the next: recon, initial access, command execution, pivot, flag. At each question pick the move that advances the chain without breaking it. Then, at the end, the control that would have broken it."
+
+quiz:
+  - id: first-move
+    kind: approach
+    prompt: {it: "La 80 è aperta e c'è un'app web. Qual è la prima mossa?", en: "Port 80 is open and there is a web app. What is the first move?"}
+    options:
+      - {it: "Enumerare l'app: pagine, parametri, /backup/, robots.txt", en: "Enumerate the app: pages, params, /backup/, robots"}
+      - {it: "Lanciare un exploit del kernel sul bordo", en: "Fire a kernel exploit at the edge"}
+      - {it: "Forzare SSH sulla 22 filtrata", en: "Brute force SSH on the filtered 22"}
+      - {it: "Chiudere l'ingaggio: una sola porta basta", en: "End the engagement: one port is enough"}
+    correct: 0
+    why: {it: "Con una sola porta web, la superficie è l'app. Si enumera prima di tutto: pagine, parametri, cartelle dimenticate. L'ingresso quasi sempre esce da qui, non da un exploit a caso.", en: "With a single web port, the surface is the app. Enumerate first: pages, parameters, forgotten directories. The way in almost always comes from here, not from a random exploit."}
+    why_opt:
+      - {it: "Giusto: la superficie è l'app, si parte da lì.", en: "Correct: the surface is the app, start there."}
+      - {it: "Non hai ancora un bersaglio per un exploit del kernel.", en: "You have no target yet for a kernel exploit."}
+      - {it: "La 22 è filtrata: da fuori non risponde.", en: "Port 22 is filtered: no answer from outside."}
+      - {it: "Una porta web è tutto ciò che serve per iniziare.", en: "A web port is all you need to begin."}
+
+  - id: recon-read
+    kind: output
+    prompt: {it: "L'app ha una pagina 'Diagnostica rete'. Il form invia questo. Cosa noti?", en: "The app has a 'Network diagnostics' page. The form sends this. What do you notice?"}
+    output: |
+      GET /diag?host=203.0.113.1 HTTP/1.1
+      -> output: 64 bytes from 203.0.113.1
+    options:
+      - {it: "Esegue un ping lato server: possibile command injection", en: "A server-side ping: possible command injection"}
+      - {it: "È solo testo statico, nessun rischio", en: "It is just static text, no risk"}
+      - {it: "Il parametro host è cifrato", en: "The host parameter is encrypted"}
+      - {it: "L'output prova una SQL injection", en: "The output proves a SQL injection"}
+    correct: 0
+    why: {it: "Il parametro host finisce in un comando ping lato server e l'output torna all'utente. Se non è filtrato, puoi concatenare altri comandi: è il classico punto di command injection.", en: "The host parameter goes into a server-side ping command and the output comes back to the user. If it is not filtered, you can chain other commands: the classic command injection point."}
+    why_opt:
+      - {it: "Giusto: input dell'utente dentro un comando di sistema.", en: "Correct: user input inside a system command."}
+      - {it: "L'output dipende dall'input: non è statico.", en: "The output depends on the input: not static."}
+      - {it: "Il valore passa in chiaro nella query.", en: "The value travels in clear in the query."}
+      - {it: "Un ping non è una query SQL.", en: "A ping is not a SQL query."}
+
+  - id: creds-next
+    kind: approach
+    prompt: {it: "Enumerando trovi /backup/db.conf con deploy:S3rv!ceDpl. Cosa fai?", en: "While enumerating you find /backup/db.conf with deploy:S3rv!ceDpl. What next?"}
+    options:
+      - {it: "Provi quelle credenziali su ogni servizio: web, SSH, pannelli", en: "Try those creds on every service: web, SSH, panels"}
+      - {it: "Le ignori: sono solo per il database", en: "Ignore them: they are database-only"}
+      - {it: "Le usi per decifrare il traffico HTTPS", en: "Use them to decrypt the HTTPS traffic"}
+      - {it: "Avvii un brute force partendo da quella password", en: "Start a brute force from that password"}
+    correct: 0
+    why: {it: "Le credenziali di servizio vengono riusate ovunque. Le provi su tutti i punti di login: molto spesso la stessa coppia apre SSH o un pannello, trasformando un file in un accesso.", en: "Service credentials get reused everywhere. Try them at every login: very often the same pair opens SSH or a panel, turning a file into access."}
+    why_opt:
+      - {it: "Giusto: credenziali trovate, riuso su tutto.", en: "Correct: found credentials, reuse everywhere."}
+      - {it: "Il nome 'db' non limita dove è riusata la password.", en: "The 'db' name does not limit where it is reused."}
+      - {it: "Le credenziali non decifrano il TLS.", en: "Credentials do not decrypt TLS."}
+      - {it: "Hai già la password: forzarla è inutile.", en: "You have the password: brute forcing is pointless."}
+
+  - id: cmdi-payload
+    kind: command
+    prompt: {it: "Il parametro host è vulnerabile a command injection. Quale payload legge il file segreto?", en: "The host parameter is vulnerable to command injection. Which payload reads the secret file?"}
+    options:
+      - {it: "127.0.0.1; cat /opt/app/secret.txt", en: "127.0.0.1; cat /opt/app/secret.txt"}
+      - {it: "127.0.0.1 cat /opt/app/secret.txt", en: "127.0.0.1 cat /opt/app/secret.txt"}
+      - {it: "127.0.0.1 AND cat /opt/app/secret.txt", en: "127.0.0.1 AND cat /opt/app/secret.txt"}
+      - {it: "cat(/opt/app/secret.txt)", en: "cat(/opt/app/secret.txt)"}
+    correct: 0
+    why: {it: "Il punto e virgola termina il comando ping e ne avvia un secondo nella stessa shell: cat legge il file. Funzionano anche && e |. Senza separatore, 'cat' è solo un argomento di ping.", en: "The semicolon ends the ping command and starts a second one in the same shell: cat reads the file. && and | work too. With no separator, 'cat' is just an argument to ping."}
+    why_opt:
+      - {it: "Giusto: ; chiude ping e lancia cat nella shell.", en: "Correct: ; closes ping and runs cat in the shell."}
+      - {it: "Senza separatore 'cat' resta un argomento di ping.", en: "With no separator 'cat' stays a ping argument."}
+      - {it: "AND non è un operatore di shell: serve &&.", en: "AND is not a shell operator: you need &&."}
+      - {it: "La sintassi a parentesi non è shell valida.", en: "The parenthesis syntax is not valid shell."}
+
+  - id: reach-internal
+    kind: approach
+    prompt: {it: "Le credenziali aprono SSH sul jump (203.0.113.50 + 10.10.10.1). La flag è su 10.10.10.9:8080, irraggiungibile da fuori. Come la raggiungi?", en: "The creds open SSH on the jump (203.0.113.50 + 10.10.10.1). The flag is on 10.10.10.9:8080, unreachable from outside. How do you reach it?"}
+    options:
+      - {it: "Usi il jump come pivot e tunnelli fino a 10.10.10.9:8080", en: "Use the jump as a pivot and tunnel to 10.10.10.9:8080"}
+      - {it: "Punti il browser dritto su 10.10.10.9:8080", en: "Point the browser straight at 10.10.10.9:8080"}
+      - {it: "Rifai lo scan della 80 dal tuo PC", en: "Re-scan port 80 from your own PC"}
+      - {it: "Aspetti che il bersaglio si esponga sul bordo", en: "Wait for the target to expose itself on the edge"}
+    correct: 0
+    why: {it: "Il jump vede la rete interna, tu no. Lo usi da pivot: un tunnel SSH, locale o dinamico, instrada il traffico attraverso il jump fino a 10.10.10.9:8080.", en: "The jump sees the internal network, you do not. Use it as a pivot: an SSH tunnel, local or dynamic, routes traffic through the jump to 10.10.10.9:8080."}
+    why_opt:
+      - {it: "Giusto: il jump è il ponte verso la rete interna.", en: "Correct: the jump is the bridge to the internal net."}
+      - {it: "Dal tuo PC 10.10.10.9 non ha rotta: non risponde.", en: "From your PC 10.10.10.9 has no route: no answer."}
+      - {it: "Riscansionare la 80 non raggiunge la rete interna.", en: "Re-scanning port 80 does not reach the internal net."}
+      - {it: "Il bersaglio interno non si espone da solo sul bordo.", en: "The internal target will not expose itself outward."}
+
+  - id: pivot-cmd
+    kind: command
+    prompt: {it: "Dal tuo PC vuoi aprire localhost:8080 che arrivi alla flag su 10.10.10.9:8080 via jump. Quale comando?", en: "From your PC you want localhost:8080 to reach the flag on 10.10.10.9:8080 via the jump. Which command?"}
+    options:
+      - {it: "ssh -L 8080:10.10.10.9:8080 deploy@203.0.113.50", en: "ssh -L 8080:10.10.10.9:8080 deploy@203.0.113.50"}
+      - {it: "ssh -R 8080:10.10.10.9:8080 deploy@203.0.113.50", en: "ssh -R 8080:10.10.10.9:8080 deploy@203.0.113.50"}
+      - {it: "ssh -L 8080:203.0.113.50:8080 deploy@10.10.10.9", en: "ssh -L 8080:203.0.113.50:8080 deploy@10.10.10.9"}
+      - {it: "ssh -D 8080 deploy@10.10.10.9", en: "ssh -D 8080 deploy@10.10.10.9"}
+    correct: 0
+    why: {it: "Ti colleghi al jump raggiungibile, 203.0.113.50, e -L lega la tua 8080 a 10.10.10.9:8080, che solo il jump vede. -R andrebbe al contrario; collegarsi a 10.10.10.9 è impossibile da fuori.", en: "You connect to the reachable jump, 203.0.113.50, and -L binds your 8080 to 10.10.10.9:8080, which only the jump can see. -R would go the other way; connecting to 10.10.10.9 is impossible from outside."}
+    why_opt:
+      - {it: "Giusto: SSH al jump, inoltro locale alla flag.", en: "Correct: SSH to the jump, local forward to the flag."}
+      - {it: "-R inoltra dal jump verso di te: verso sbagliato.", en: "-R forwards from the jump to you: wrong direction."}
+      - {it: "Ti colleghi all'host interno: da fuori non si può.", en: "You connect to the internal host: impossible here."}
+      - {it: "-D verso 10.10.10.9 non è raggiungibile da fuori.", en: "-D to 10.10.10.9 is not reachable from outside."}
+
+  - id: break-chain
+    kind: approach
+    prompt: {it: "Un solo controllo avrebbe spezzato l'intera catena. Quale ha l'impatto maggiore?", en: "A single control would have broken the whole chain. Which one has the greatest impact?"}
+    options:
+      - {it: "MFA e niente segreti nei backup esposti dal web", en: "MFA and no secrets in web-exposed backups"}
+      - {it: "Un banner di avviso sulla pagina di login", en: "A warning banner on the login page"}
+      - {it: "Cambiare le porte dei servizi", en: "Changing the service ports"}
+      - {it: "Un CAPTCHA sul form di diagnostica", en: "A CAPTCHA on the diagnostics form"}
+    correct: 0
+    why: {it: "La catena gira sul riuso di credenziali trovate in un backup esposto. Togliere i segreti dal web spezza il primo anello; l'MFA ferma il riuso anche se la password trapela. Gli altri controlli non toccano la causa.", en: "The chain turns on reusing credentials found in an exposed backup. Removing secrets from the web breaks the first link; MFA stops the reuse even if the password leaks. The other controls do not touch the cause."}
+    why_opt:
+      - {it: "Giusto: niente segreti esposti, e MFA sul riuso.", en: "Correct: no exposed secrets, and MFA against reuse."}
+      - {it: "Un banner non impedisce alcun accesso.", en: "A banner prevents no access at all."}
+      - {it: "Cambiare porta non nasconde l'app né i segreti.", en: "Changing ports hides neither app nor secrets."}
+      - {it: "Un CAPTCHA non ferma la command injection.", en: "A CAPTCHA does not stop the command injection."}
+
+concepts:
+  - id: rt.chain.recon
+    name: {it: "Ricognizione esterna", en: "External recon"}
+    desc: {it: "Da una sola porta web, enumerare l'app e la sua superficie prima di qualsiasi exploit: pagine, parametri, backup.", en: "From a single web port, enumerate the app and its surface before any exploit: pages, parameters, backups."}
+    links: [rt.chain.access, net.nmap.scantypes]
+  - id: rt.chain.access
+    name: {it: "Primo accesso con credenziali trovate", en: "Initial access with found creds"}
+    desc: {it: "Credenziali lette in un backup esposto, riusate su altri servizi per ottenere un punto d'appoggio.", en: "Credentials read from an exposed backup, reused on other services to gain a foothold."}
+    links: [rt.chain.cmdi, ad.attack.creds]
+  - id: rt.chain.cmdi
+    name: {it: "Esecuzione via command injection", en: "Execution via command injection"}
+    desc: {it: "Un parametro non filtrato dentro un comando di sistema: con ; && o | si concatena un comando che legge un segreto.", en: "An unfiltered parameter inside a system command: with ; && or | you chain a command that reads a secret."}
+    links: [rt.chain.pivot, web.cmdi.operators]
+  - id: rt.chain.pivot
+    name: {it: "Pivot verso la rete interna", en: "Pivot into the internal network"}
+    desc: {it: "Un host jump compromesso fa da ponte: un tunnel SSH raggiunge il servizio interno che da fuori non risponde.", en: "A compromised jump host acts as a bridge: an SSH tunnel reaches the internal service that does not answer from outside."}
+    links: [rt.chain.method, net.fw.policy]
+  - id: rt.chain.method
+    name: {it: "La kill chain", en: "The kill chain"}
+    desc: {it: "Ricognizione, accesso, esecuzione, pivot ed escalation: ogni fase abilita la successiva fino alla flag.", en: "Recon, access, execution, pivot and escalation: each phase enables the next up to the flag."}
+    links: [rt.chain.recon, redteam.phases.chain, privesc.triage.method]
+  - id: rt.chain.defense
+    name: {it: "Spezzare la catena", en: "Breaking the chain"}
+    desc: {it: "Difesa in profondità: togliere i segreti dal web, MFA sul riuso, segmentazione sul pivot. Un solo anello rotto ferma tutto.", en: "Defence in depth: remove secrets from the web, MFA against reuse, segmentation on the pivot. One broken link stops it all."}
+    links: [rt.chain.access, rt.chain.pivot]

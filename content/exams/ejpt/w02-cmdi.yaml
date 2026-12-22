@@ -1,0 +1,108 @@
+# Lab w02-cmdi: NetTools panel at http://10.66.22.10/, scope 10.66.22.0/24.
+questions:
+  - id: j-w02-01
+    lab: w02-cmdi
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.22.10 report?
+    answers: ["re:nettools(/0\\.9)?"]
+    show: NetTools/0.9
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.22.10/ shows Server NetTools/0.9.
+    refs: [lab:w02-cmdi, deck:http-headers]
+
+  - id: j-w02-02
+    lab: w02-cmdi
+    domain: "4.0"
+    prompt: Which GET parameter of the ping function is injectable?
+    answers: ["host", "re:\\?host=?"]
+    show: host
+    placeholder: parameter
+    why: >-
+      /ping?host= is pasted into a shell command: host=127.0.0.1;id runs id after the ping.
+    refs: [deck:cmdi, concept:web.cmdi.operators]
+
+  - id: j-w02-03
+    lab: w02-cmdi
+    domain: "4.0"
+    prompt: Which GET parameter of the help-page viewer selects the file to show?
+    answers: ["p", "re:\\?p=?"]
+    show: p
+    placeholder: parameter
+    why: >-
+      /view?p=aiuto.txt opens /app/pages/aiuto.txt; the name is joined to the folder
+      without any check.
+    refs: [deck:traversal, concept:web.traversal.what]
+
+  - id: j-w02-04
+    lab: w02-cmdi
+    domain: "4.0"
+    prompt: From which folder on the server does the viewer read its pages?
+    answers: ["re:/app/pages/?"]
+    show: /app/pages
+    placeholder: /path
+    why: >-
+      The help page says pages live in /app/pages and open with /view?p=NAME.
+    refs: [deck:traversal, concept:web.traversal.what]
+
+  - id: j-w02-05
+    lab: w02-cmdi
+    domain: "4.0"
+    prompt: >-
+      How many ../ steps does p need to climb from the pages folder to the root of the
+      file system?
+    answers: ["2", "two", "re:(\\.\\./){2}"]
+    show: "2"
+    placeholder: number
+    why: >-
+      /app/pages is two levels deep, so p=../../srv/config/secret.conf reaches the file.
+      Extra ../ do no harm: at / they stay at /.
+    refs: [deck:traversal, concept:web.traversal.payload]
+
+  - id: j-w02-06
+    lab: w02-cmdi
+    domain: "3.0"
+    prompt: As which user do your injected commands run?
+    answers: ["web"]
+    show: web
+    placeholder: username
+    why: >-
+      host=127.0.0.1;whoami returns web: a low-privilege service account.
+    refs: [deck:cmdi, concept:web.cmdi.what]
+
+  - id: j-w02-07
+    lab: w02-cmdi
+    domain: "2.0"
+    prompt: What is the hostname of 10.66.22.10?
+    answers: ["nettools"]
+    show: nettools
+    placeholder: hostname
+    why: >-
+      Injecting ;hostname prints nettools.
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-w02-08
+    lab: w02-cmdi
+    domain: "2.0"
+    prompt: Which Linux distribution and major version does the server run?
+    answers: ["re:debian( gnu/linux)? ?13( \\(?trixie\\)?)?", "re:debian trixie"]
+    show: Debian 13
+    placeholder: distribution and version
+    why: >-
+      ;cat /etc/os-release, or p=../../etc/os-release in the viewer, reports Debian
+      GNU/Linux 13 (trixie).
+    refs: [deck:linux-triage, concept:privesc.triage.method]
+
+  - id: j-w02-09
+    lab: w02-cmdi
+    domain: "3.0"
+    prompt: >-
+      Which file holds the source code of the web application, readable through either
+      flaw?
+    answers: ["/app/server.py"]
+    show: /app/server.py
+    placeholder: /path/file
+    why: >-
+      ;ps aux (or /proc/self/cmdline) shows python3 /app/server.py. Reading the source shows
+      exactly how both functions build their commands and paths.
+    refs: [deck:web-pentest, concept:web.pentest.foothold]

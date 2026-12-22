@@ -1,0 +1,289 @@
+# CWE explanation cards — memory safety, resources, concurrency, system configuration.
+- id: 787
+  area: binary
+  name: {it: "Scrittura fuori dai limiti (Out-of-bounds Write)", en: "Out-of-bounds Write"}
+  what: {it: "Il programma scrive dati oltre la fine (o prima dell'inizio) di un buffer in memoria.", en: "The program writes data past the end (or before the start) of a memory buffer."}
+  exploit: {it: "Sovrascrivendo indirizzi di ritorno, puntatori o metadati dell'heap l'attaccante prende il controllo dell'esecuzione (RCE o escalation).", en: "By overwriting return addresses, pointers or heap metadata the attacker hijacks execution (RCE or privilege escalation)."}
+  prevent: {it: "Linguaggi memory-safe, controlli dei limiti, funzioni sicure, mitigazioni (ASLR, canary, NX, CFI).", en: "Memory-safe languages, bounds checks, safe functions, mitigations (ASLR, canaries, NX, CFI)."}
+- id: 125
+  area: binary
+  name: {it: "Lettura fuori dai limiti (Out-of-bounds Read)", en: "Out-of-bounds Read"}
+  what: {it: "Il programma legge memoria oltre i limiti di un buffer.", en: "The program reads memory beyond a buffer's bounds."}
+  exploit: {it: "Si ottengono dati sensibili (chiavi, password, come in Heartbleed) o indirizzi utili per aggirare ASLR; a volte crash.", en: "It leaks sensitive data (keys, passwords, as in Heartbleed) or addresses useful to defeat ASLR; sometimes crashes."}
+  prevent: {it: "Controllo delle lunghezze, linguaggi memory-safe, fuzzing.", en: "Length checks, memory-safe languages, fuzzing."}
+- id: 119
+  area: binary
+  name: {it: "Operazioni fuori dai limiti di un buffer", en: "Improper Restriction of Operations within the Bounds of a Memory Buffer"}
+  what: {it: "Letture o scritture in memoria non restano nei limiti del buffer.", en: "Memory reads or writes do not stay within the buffer's bounds."}
+  exploit: {it: "Corruzione della memoria che porta a crash, fughe di dati o esecuzione di codice.", en: "Memory corruption leading to crashes, data leaks or code execution."}
+  prevent: {it: "Linguaggi memory-safe, controlli dei limiti, compilazione con hardening.", en: "Memory-safe languages, bounds checks, hardened compilation."}
+- id: 120
+  area: binary
+  name: {it: "Buffer overflow classico", en: "Classic Buffer Overflow"}
+  what: {it: "Si copia un input in un buffer senza controllarne la lunghezza (strcpy, gets, sprintf).", en: "Input is copied into a buffer without checking its length (strcpy, gets, sprintf)."}
+  exploit: {it: "Un input più lungo del buffer sovrascrive lo stack: si controlla l'indirizzo di ritorno e si salta a shellcode o a una catena ROP.", en: "Input longer than the buffer overwrites the stack: the return address is controlled and execution jumps to shellcode or a ROP chain."}
+  prevent: {it: "Funzioni con limite (strncpy, snprintf, fgets), stack canary, NX, ASLR, PIE.", en: "Bounded functions (strncpy, snprintf, fgets), stack canaries, NX, ASLR, PIE."}
+- id: 121
+  area: binary
+  name: {it: "Stack-based Buffer Overflow", en: "Stack-based Buffer Overflow"}
+  what: {it: "L'overflow avviene in un buffer allocato sullo stack.", en: "The overflow happens in a stack-allocated buffer."}
+  exploit: {it: "Sovrascrittura dell'indirizzo di ritorno salvato: ret2win, ret2libc, ROP.", en: "Overwriting the saved return address: ret2win, ret2libc, ROP."}
+  prevent: {it: "Stack canary, NX, ASLR, controllo delle lunghezze.", en: "Stack canaries, NX, ASLR, length checks."}
+- id: 122
+  area: binary
+  name: {it: "Heap-based Buffer Overflow", en: "Heap-based Buffer Overflow"}
+  what: {it: "L'overflow avviene in memoria allocata con malloc/new.", en: "The overflow happens in memory allocated with malloc/new."}
+  exploit: {it: "Si corrompono oggetti adiacenti o metadati dell'allocatore per ottenere scrittura arbitraria ed esecuzione di codice.", en: "Adjacent objects or allocator metadata are corrupted to gain arbitrary write and code execution."}
+  prevent: {it: "Controllo delle dimensioni, allocatori hardened, linguaggi memory-safe.", en: "Size checks, hardened allocators, memory-safe languages."}
+- id: 416
+  area: binary
+  name: {it: "Use After Free", en: "Use After Free"}
+  what: {it: "Il programma usa memoria dopo averla liberata.", en: "The program uses memory after freeing it."}
+  exploit: {it: "L'attaccante rialloca quella memoria con dati propri (heap spraying), così il programma usa un oggetto controllato e salta dove vuole lui. Molto comune nei browser.", en: "The attacker reallocates that memory with their own data (heap spraying), so the program uses a controlled object and jumps where the attacker wants. Very common in browsers."}
+  prevent: {it: "Azzerare i puntatori dopo free, smart pointer, linguaggi memory-safe.", en: "Null pointers after free, smart pointers, memory-safe languages."}
+- id: 415
+  area: binary
+  name: {it: "Double Free", en: "Double Free"}
+  what: {it: "La stessa memoria viene liberata due volte.", en: "The same memory is freed twice."}
+  exploit: {it: "Si corrompono le liste dell'allocatore e si ottiene scrittura arbitraria in memoria.", en: "Allocator free lists are corrupted to obtain arbitrary memory writes."}
+  prevent: {it: "Proprietà chiara della memoria, puntatori a NULL dopo free, smart pointer.", en: "Clear memory ownership, null pointers after free, smart pointers."}
+- id: 476
+  area: binary
+  name: {it: "Dereferenziazione di puntatore NULL", en: "NULL Pointer Dereference"}
+  what: {it: "Il programma usa un puntatore che vale NULL.", en: "The program uses a pointer whose value is NULL."}
+  exploit: {it: "Di solito causa un crash (DoS); in kernel datati, mappando la pagina 0, poteva portare a esecuzione di codice.", en: "Usually a crash (DoS); on old kernels, by mapping page 0, it could lead to code execution."}
+  prevent: {it: "Controllare i valori di ritorno, gestire gli errori di allocazione.", en: "Check return values, handle allocation failures."}
+- id: 190
+  area: binary
+  name: {it: "Integer Overflow", en: "Integer Overflow or Wraparound"}
+  what: {it: "Un calcolo supera il valore massimo del tipo intero e ricomincia da un numero piccolo o negativo.", en: "A calculation exceeds the integer type's maximum and wraps to a small or negative value."}
+  exploit: {it: "Una dimensione calcolata male porta ad allocare un buffer troppo piccolo, poi a un overflow; oppure aggira controlli su prezzi e quantità.", en: "A miscalculated size allocates a too-small buffer, then overflows; or it bypasses price and quantity checks."}
+  prevent: {it: "Controlli prima delle operazioni, funzioni con verifica dell'overflow, tipi adeguati.", en: "Checks before operations, overflow-checked functions, adequate types."}
+- id: 191
+  area: binary
+  name: {it: "Integer Underflow", en: "Integer Underflow"}
+  what: {it: "Una sottrazione scende sotto il minimo del tipo e diventa un numero enorme.", en: "A subtraction goes below the type's minimum and becomes a huge number."}
+  exploit: {it: "Lunghezze negative diventano enormi senza segno, causando copie fuori dai limiti.", en: "Negative lengths become huge unsigned values, causing out-of-bounds copies."}
+  prevent: {it: "Validare gli operandi prima di sottrarre, usare tipi con segno corretti.", en: "Validate operands before subtracting, use correctly signed types."}
+- id: 134
+  area: binary
+  name: {it: "Format String", en: "Use of Externally-Controlled Format String"}
+  what: {it: "L'input dell'utente viene usato come stringa di formato (printf(input)).", en: "User input is used as a format string (printf(input))."}
+  exploit: {it: "Con %x %p si legge lo stack (leak di indirizzi e canary), con %n si scrive in memoria fino all'esecuzione di codice.", en: "%x %p read the stack (leaking addresses and canaries), %n writes to memory up to code execution."}
+  prevent: {it: "Sempre printf(\"%s\", input), warning del compilatore attivi (-Wformat-security).", en: "Always printf(\"%s\", input), enable compiler warnings (-Wformat-security)."}
+- id: 193
+  area: binary
+  name: {it: "Errore off-by-one", en: "Off-by-one Error"}
+  what: {it: "Un calcolo o ciclo sbaglia di uno (es. <= invece di <), spesso dimenticando il terminatore.", en: "A calculation or loop is off by one (e.g. <= instead of <), often forgetting the terminator."}
+  exploit: {it: "Un byte sovrascritto (spesso il byte basso di un puntatore salvato) basta a deviare l'esecuzione.", en: "A single overwritten byte (often the low byte of a saved pointer) is enough to redirect execution."}
+  prevent: {it: "Attenzione ai limiti, test sui casi estremi, funzioni con limite.", en: "Care with bounds, edge-case tests, bounded functions."}
+- id: 131
+  area: binary
+  name: {it: "Calcolo errato della dimensione del buffer", en: "Incorrect Calculation of Buffer Size"}
+  what: {it: "Il buffer viene allocato più piccolo di quanto serve.", en: "The buffer is allocated smaller than needed."}
+  exploit: {it: "La successiva scrittura va oltre il limite (heap overflow).", en: "The following write goes past the end (heap overflow)."}
+  prevent: {it: "Calcoli sulle dimensioni centralizzati e verificati, sizeof corretti.", en: "Centralized, checked size calculations, correct sizeof usage."}
+- id: 843
+  area: binary
+  name: {it: "Type Confusion", en: "Type Confusion"}
+  what: {it: "Il programma tratta un oggetto come se fosse di un altro tipo.", en: "The program treats an object as if it were of another type."}
+  exploit: {it: "Campi interpretati male diventano puntatori controllati: frequente nei motori JavaScript (V8) per ottenere RCE.", en: "Misinterpreted fields become controlled pointers: common in JavaScript engines (V8) to achieve RCE."}
+  prevent: {it: "Controlli di tipo, cast sicuri, fuzzing dei motori.", en: "Type checks, safe casts, engine fuzzing."}
+- id: 457
+  area: binary
+  name: {it: "Variabile non inizializzata", en: "Use of Uninitialized Variable"}
+  what: {it: "Una variabile viene usata prima di ricevere un valore.", en: "A variable is used before it is given a value."}
+  exploit: {it: "Il valore residuo in memoria (a volte controllabile) causa leak o comportamento deviato.", en: "Leftover memory content (sometimes attacker-controlled) causes leaks or hijacked behaviour."}
+  prevent: {it: "Inizializzare sempre, warning del compilatore, analisi statica.", en: "Always initialize, compiler warnings, static analysis."}
+- id: 908
+  area: binary
+  name: {it: "Risorsa non inizializzata", en: "Use of Uninitialized Resource"}
+  what: {it: "Memoria o strutture vengono usate senza inizializzazione.", en: "Memory or structures are used without initialization."}
+  exploit: {it: "Fughe di dati del kernel o di altri processi, o controllo del flusso.", en: "Leaks of kernel or other process data, or control-flow hijacking."}
+  prevent: {it: "Azzerare le allocazioni (calloc, memset), analisi statica.", en: "Zero allocations (calloc, memset), static analysis."}
+- id: 704
+  area: binary
+  name: {it: "Conversione di tipo errata", en: "Incorrect Type Conversion or Cast"}
+  what: {it: "Un valore viene convertito in un tipo che non lo rappresenta correttamente.", en: "A value is converted to a type that cannot represent it correctly."}
+  exploit: {it: "Troncamenti o cambi di segno aggirano i controlli di lunghezza.", en: "Truncation or sign changes bypass length checks."}
+  prevent: {it: "Conversioni esplicite e verificate.", en: "Explicit, checked conversions."}
+- id: 682
+  area: binary
+  name: {it: "Calcolo errato", en: "Incorrect Calculation"}
+  what: {it: "Un calcolo produce risultati sbagliati usati per decisioni di sicurezza o gestione della memoria.", en: "A calculation produces wrong results used for security or memory decisions."}
+  exploit: {it: "Dimensioni, prezzi o permessi errati vengono sfruttati per overflow o frodi.", en: "Wrong sizes, prices or permissions are abused for overflows or fraud."}
+  prevent: {it: "Test sui casi limite, librerie numeriche sicure.", en: "Edge-case tests, safe numeric libraries."}
+- id: 129
+  area: binary
+  name: {it: "Indice di array non validato", en: "Improper Validation of Array Index"}
+  what: {it: "Un indice fornito dall'utente viene usato senza controllo dei limiti.", en: "A user-supplied index is used without bounds checking."}
+  exploit: {it: "Con indici negativi o enormi si legge o scrive memoria arbitraria.", en: "Negative or huge indexes read or write arbitrary memory."}
+  prevent: {it: "Verificare 0 <= i < lunghezza prima dell'accesso.", en: "Check 0 <= i < length before access."}
+- id: 401
+  area: binary
+  name: {it: "Memory leak", en: "Missing Release of Memory after Effective Lifetime"}
+  what: {it: "La memoria allocata non viene mai liberata.", en: "Allocated memory is never released."}
+  exploit: {it: "Richieste ripetute esauriscono la RAM e bloccano il servizio (DoS).", en: "Repeated requests exhaust RAM and bring the service down (DoS)."}
+  prevent: {it: "Gestione chiara della memoria, RAII, strumenti come valgrind/ASan.", en: "Clear memory management, RAII, tools like valgrind/ASan."}
+- id: 772
+  area: binary
+  name: {it: "Risorsa non rilasciata", en: "Missing Release of Resource after Effective Lifetime"}
+  what: {it: "File, socket o connessioni restano aperti.", en: "Files, sockets or connections stay open."}
+  exploit: {it: "L'attaccante esaurisce i descrittori o le connessioni, bloccando il servizio.", en: "The attacker exhausts descriptors or connections, blocking the service."}
+  prevent: {it: "Chiusura garantita (defer, with, try-finally), limiti per client.", en: "Guaranteed release (defer, with, try-finally), per-client limits."}
+- id: 400
+  area: network
+  name: {it: "Consumo di risorse incontrollato", en: "Uncontrolled Resource Consumption"}
+  what: {it: "Il sistema non limita CPU, memoria, disco o connessioni usate per una richiesta.", en: "The system does not limit CPU, memory, disk or connections used per request."}
+  exploit: {it: "Poche richieste costruite ad arte (file enormi, query pesanti, decompressione) causano un Denial of Service.", en: "A few crafted requests (huge files, heavy queries, decompression bombs) cause a Denial of Service."}
+  prevent: {it: "Limiti di dimensione, timeout, quote e rate limiting.", en: "Size limits, timeouts, quotas and rate limiting."}
+- id: 770
+  area: network
+  name: {it: "Allocazione di risorse senza limiti", en: "Allocation of Resources Without Limits or Throttling"}
+  what: {it: "Il sistema alloca risorse su richiesta senza un tetto massimo.", en: "The system allocates resources on demand without an upper bound."}
+  exploit: {it: "Flood di richieste o payload enormi saturano il servizio (es. HTTP/2 rapid reset).", en: "Request floods or huge payloads saturate the service (e.g. HTTP/2 rapid reset)."}
+  prevent: {it: "Limiti per client e globali, back-pressure.", en: "Per-client and global limits, back-pressure."}
+- id: 674
+  area: binary
+  name: {it: "Ricorsione incontrollata", en: "Uncontrolled Recursion"}
+  what: {it: "Una funzione ricorsiva non ha limite di profondità.", en: "A recursive function has no depth limit."}
+  exploit: {it: "Input molto annidati (JSON, XML, regex) esauriscono lo stack e fanno crashare il processo.", en: "Deeply nested input (JSON, XML, regex) exhausts the stack and crashes the process."}
+  prevent: {it: "Limitare la profondità, versioni iterative.", en: "Limit depth, use iterative versions."}
+- id: 835
+  area: binary
+  name: {it: "Ciclo infinito", en: "Loop with Unreachable Exit Condition (Infinite Loop)"}
+  what: {it: "Con certi input un ciclo non termina mai.", en: "With certain input a loop never ends."}
+  exploit: {it: "Un singolo pacchetto o file blocca il thread al 100% di CPU.", en: "A single packet or file pins the thread at 100% CPU."}
+  prevent: {it: "Condizioni di uscita robuste, timeout, fuzzing.", en: "Robust exit conditions, timeouts, fuzzing."}
+- id: 1333
+  area: web
+  name: {it: "ReDoS: espressione regolare inefficiente", en: "ReDoS: Inefficient Regular Expression Complexity"}
+  what: {it: "Una regex con quantificatori annidati richiede tempo esponenziale su certi input.", en: "A regex with nested quantifiers takes exponential time on some inputs."}
+  exploit: {it: "Una stringa costruita apposta blocca il motore regex per secondi o minuti per ogni richiesta.", en: "A crafted string stalls the regex engine for seconds or minutes per request."}
+  prevent: {it: "Regex senza backtracking catastrofico, motori lineari (RE2), limiti di lunghezza.", en: "Regexes without catastrophic backtracking, linear engines (RE2), length limits."}
+- id: 407
+  area: network
+  name: {it: "Complessità algoritmica inefficiente", en: "Inefficient Algorithmic Complexity"}
+  what: {it: "Con input particolari l'algoritmo passa al caso peggiore (es. collisioni nelle hash table).", en: "Particular input drives the algorithm to its worst case (e.g. hash table collisions)."}
+  exploit: {it: "Pochi dati costruiti ad arte consumano molta CPU (DoS).", en: "Small crafted data consumes lots of CPU (DoS)."}
+  prevent: {it: "Algoritmi con limiti garantiti, hash randomizzati, limiti sull'input.", en: "Algorithms with guaranteed bounds, randomized hashing, input limits."}
+- id: 362
+  area: privesc
+  name: {it: "Race Condition", en: "Race Condition"}
+  what: {it: "Due operazioni concorrenti accedono alla stessa risorsa senza sincronizzazione corretta.", en: "Two concurrent operations access the same resource without proper synchronization."}
+  exploit: {it: "L'attaccante sfrutta la finestra temporale: doppia spesa di un credito, scambio di file durante un controllo, escalation nel kernel.", en: "The attacker exploits the timing window: double-spending credit, swapping files during a check, kernel privilege escalation."}
+  prevent: {it: "Lock, transazioni atomiche, operazioni idempotenti.", en: "Locks, atomic transactions, idempotent operations."}
+- id: 367
+  area: privesc
+  name: {it: "TOCTOU (Time-of-check Time-of-use)", en: "Time-of-check Time-of-use (TOCTOU) Race Condition"}
+  what: {it: "Il programma controlla una risorsa e la usa poco dopo, ma nel frattempo può cambiare.", en: "The program checks a resource and uses it shortly after, but it can change in between."}
+  exploit: {it: "Tra access() e open() l'attaccante sostituisce il file con un symlink a un file di root.", en: "Between access() and open() the attacker swaps the file for a symlink to a root-owned file."}
+  prevent: {it: "Operare sul descrittore già aperto, operazioni atomiche, O_NOFOLLOW.", en: "Operate on the already-open descriptor, atomic operations, O_NOFOLLOW."}
+- id: 667
+  area: binary
+  name: {it: "Locking inadeguato", en: "Improper Locking"}
+  what: {it: "I lock non vengono acquisiti o rilasciati correttamente.", en: "Locks are not acquired or released correctly."}
+  exploit: {it: "Stati incoerenti, deadlock o corruzione della memoria sfruttabile.", en: "Inconsistent state, deadlocks or exploitable memory corruption."}
+  prevent: {it: "Disciplina dei lock, strumenti di analisi (TSan).", en: "Lock discipline, analysis tools (TSan)."}
+- id: 404
+  area: binary
+  name: {it: "Chiusura o rilascio errato di una risorsa", en: "Improper Resource Shutdown or Release"}
+  what: {it: "Una risorsa non viene chiusa o viene chiusa in modo sbagliato.", en: "A resource is not closed, or is closed incorrectly."}
+  exploit: {it: "Esaurimento di risorse o riuso di handle che porta a fughe di dati.", en: "Resource exhaustion or handle reuse leading to data leaks."}
+  prevent: {it: "Pattern di rilascio garantito, test di stress.", en: "Guaranteed release patterns, stress tests."}
+- id: 754
+  area: binary
+  name: {it: "Controllo mancante per condizioni anomale", en: "Improper Check for Unusual or Exceptional Conditions"}
+  what: {it: "Il codice non gestisce errori o casi rari (memoria finita, file mancanti, valori nulli).", en: "Code does not handle errors or rare cases (out of memory, missing files, null values)."}
+  exploit: {it: "Provocando quelle condizioni l'attaccante causa crash o fa saltare controlli di sicurezza.", en: "By triggering those conditions the attacker causes crashes or skips security checks."}
+  prevent: {it: "Gestione esplicita degli errori, fail closed.", en: "Explicit error handling, fail closed."}
+- id: 703
+  area: binary
+  name: {it: "Gestione errata delle eccezioni", en: "Improper Check or Handling of Exceptional Conditions"}
+  what: {it: "Eccezioni non gestite o gestite male lasciano il sistema in uno stato insicuro.", en: "Unhandled or badly handled exceptions leave the system in an insecure state."}
+  exploit: {it: "L'attaccante causa errori che saltano controlli o rivelano informazioni.", en: "The attacker triggers errors that skip checks or reveal information."}
+  prevent: {it: "Fail closed, gestione centralizzata delle eccezioni.", en: "Fail closed, centralized exception handling."}
+- id: 1284
+  area: web
+  name: {it: "Quantità non validata", en: "Improper Validation of Specified Quantity in Input"}
+  what: {it: "Quantità, dimensioni o importi non vengono controllati (negativi, zero, enormi).", en: "Quantities, sizes or amounts are not checked (negative, zero, huge)."}
+  exploit: {it: "Ordini con quantità negativa generano rimborsi, dimensioni enormi causano DoS.", en: "Orders with negative quantities generate refunds, huge sizes cause DoS."}
+  prevent: {it: "Validare intervalli minimi e massimi lato server.", en: "Validate minimum and maximum ranges server-side."}
+- id: 16
+  area: network
+  name: {it: "Configurazione insicura", en: "Configuration"}
+  what: {it: "Il problema nasce da come il software è configurato, non dal codice.", en: "The issue comes from how the software is configured, not from its code."}
+  exploit: {it: "Servizi di debug attivi, permessi larghi, funzioni pericolose abilitate vengono sfruttati direttamente.", en: "Active debug services, broad permissions and dangerous features left enabled are exploited directly."}
+  prevent: {it: "Baseline di hardening (CIS), revisione delle configurazioni, configurazione come codice.", en: "Hardening baselines (CIS), config reviews, configuration as code."}
+- id: 1188
+  area: network
+  name: {it: "Inizializzazione di default insicura", en: "Initialization of a Resource with an Insecure Default"}
+  what: {it: "Il prodotto arriva con impostazioni predefinite insicure.", en: "The product ships with insecure default settings."}
+  exploit: {it: "Interfacce admin aperte, autenticazione disattivata o chiavi di esempio funzionano su ogni installazione.", en: "Open admin interfaces, disabled authentication or sample keys work on every installation."}
+  prevent: {it: "Secure by default, procedure guidate di installazione che chiedono segreti.", en: "Secure by default, setup wizards that require secrets."}
+- id: 276
+  area: privesc
+  name: {it: "Permessi di default errati", en: "Incorrect Default Permissions"}
+  what: {it: "File o cartelle vengono creati con permessi troppo larghi.", en: "Files or folders are created with overly broad permissions."}
+  exploit: {it: "Un utente normale modifica script eseguiti da root, configurazioni o binari del servizio.", en: "A regular user modifies scripts run by root, configs or service binaries."}
+  prevent: {it: "umask restrittiva, permessi espliciti in installazione.", en: "Restrictive umask, explicit permissions at install time."}
+- id: 732
+  area: privesc
+  name: {it: "Permessi errati su una risorsa critica", en: "Incorrect Permission Assignment for Critical Resource"}
+  what: {it: "Una risorsa importante (/etc/passwd, chiavi, script di cron, socket) è scrivibile o leggibile da chi non dovrebbe.", en: "A critical resource (/etc/passwd, keys, cron scripts, sockets) is writable or readable by the wrong users."}
+  exploit: {it: "Classica escalation su Linux: si modifica uno script eseguito da root o si legge una chiave privata.", en: "Classic Linux privilege escalation: edit a script run by root or read a private key."}
+  prevent: {it: "Audit dei permessi (find -perm), minimo privilegio, proprietà corrette.", en: "Permission audits (find -perm), least privilege, correct ownership."}
+- id: 426
+  area: privesc
+  name: {it: "Percorso di ricerca non fidato", en: "Untrusted Search Path"}
+  what: {it: "Il programma cerca eseguibili o librerie in percorsi controllabili dall'utente (PATH, cartella corrente).", en: "The program looks up executables or libraries in user-controllable paths (PATH, current folder)."}
+  exploit: {it: "Un binario SUID che chiama 'tar' invece di '/bin/tar' esegue il 'tar' finto messo dall'attaccante nel PATH.", en: "A SUID binary calling 'tar' instead of '/bin/tar' runs the fake 'tar' the attacker put in PATH."}
+  prevent: {it: "Percorsi assoluti, PATH ripulito nei programmi privilegiati.", en: "Absolute paths, sanitized PATH in privileged programs."}
+- id: 427
+  area: privesc
+  name: {it: "Elemento del percorso di ricerca incontrollato (DLL/library hijacking)", en: "Uncontrolled Search Path Element (DLL/library hijacking)"}
+  what: {it: "Una libreria viene caricata da una cartella in cui l'attaccante può scrivere.", en: "A library is loaded from a folder the attacker can write to."}
+  exploit: {it: "Si piazza una DLL o .so con lo stesso nome e il programma privilegiato la carica.", en: "A DLL or .so with the same name is planted and the privileged program loads it."}
+  prevent: {it: "Percorsi di caricamento sicuri, cartelle non scrivibili, firma delle librerie.", en: "Safe load paths, non-writable folders, library signing."}
+- id: 428
+  area: privesc
+  name: {it: "Percorso del servizio senza virgolette", en: "Unquoted Search Path or Element"}
+  what: {it: "Su Windows un servizio con percorso contenente spazi non è racchiuso tra virgolette.", en: "On Windows, a service path containing spaces is not quoted."}
+  exploit: {it: "Con C:\\Program Files\\App\\svc.exe il sistema prova prima C:\\Program.exe: se la cartella è scrivibile, si ottiene SYSTEM.", en: "With C:\\Program Files\\App\\svc.exe the system first tries C:\\Program.exe: if the folder is writable, SYSTEM is gained."}
+  prevent: {it: "Mettere tra virgolette i percorsi dei servizi, permessi corretti sulle cartelle.", en: "Quote service paths, set correct folder permissions."}
+- id: 15
+  area: privesc
+  name: {it: "Controllo esterno di impostazioni di sistema", en: "External Control of System or Configuration Setting"}
+  what: {it: "L'utente può modificare impostazioni che influenzano la sicurezza.", en: "The user can change settings that affect security."}
+  exploit: {it: "Variabili come LD_PRELOAD, PYTHONPATH o opzioni di configurazione portano a eseguire codice privilegiato.", en: "Variables such as LD_PRELOAD, PYTHONPATH or config options lead to privileged code execution."}
+  prevent: {it: "Ignorare variabili d'ambiente nei programmi privilegiati (env_reset in sudo).", en: "Ignore environment variables in privileged programs (env_reset in sudo)."}
+- id: 912
+  area: network
+  name: {it: "Funzionalità nascosta (backdoor)", en: "Hidden Functionality (backdoor)"}
+  what: {it: "Il prodotto contiene comandi, account o porte non documentati.", en: "The product contains undocumented commands, accounts or ports."}
+  exploit: {it: "Chi li scopre (reverse engineering, leak) ottiene accesso privilegiato a tutti i dispositivi.", en: "Whoever finds them (reverse engineering, leaks) gets privileged access to every device."}
+  prevent: {it: "Revisione del codice e del firmware, rimozione delle funzioni di debug.", en: "Code and firmware review, removal of debug functions."}
+- id: 506
+  area: network
+  name: {it: "Codice malevolo incorporato", en: "Embedded Malicious Code"}
+  what: {it: "Il software contiene intenzionalmente codice malevolo (es. pacchetti compromessi nella supply chain).", en: "The software intentionally contains malicious code (e.g. compromised supply-chain packages)."}
+  exploit: {it: "Chi installa il pacchetto esegue codice dell'attaccante: furto di credenziali, backdoor (casi xz-utils, npm).", en: "Installing the package runs the attacker's code: credential theft, backdoors (xz-utils, npm cases)."}
+  prevent: {it: "Dipendenze bloccate e verificate, SBOM, monitoraggio della supply chain.", en: "Pinned and verified dependencies, SBOM, supply-chain monitoring."}
+- id: 693
+  area: network
+  name: {it: "Fallimento di un meccanismo di protezione", en: "Protection Mechanism Failure"}
+  what: {it: "Una difesa (WAF, sandbox, filtro, ASLR) manca, è disattivata o aggirabile.", en: "A defense (WAF, sandbox, filter, ASLR) is missing, disabled or bypassable."}
+  exploit: {it: "L'attaccante trova il modo di passare oltre la protezione (encoding diversi, percorsi alternativi).", en: "The attacker finds a way past the protection (different encodings, alternate paths)."}
+  prevent: {it: "Difesa a più livelli, test di bypass, nessuna dipendenza da un'unica protezione.", en: "Defense in depth, bypass testing, no reliance on a single control."}
+- id: 1395
+  area: network
+  name: {it: "Dipendenza da componente vulnerabile", en: "Dependency on Vulnerable Third-Party Component"}
+  what: {it: "Il prodotto usa una libreria o un componente con vulnerabilità note.", en: "The product uses a library or component with known vulnerabilities."}
+  exploit: {it: "L'attaccante usa exploit pubblici per quel componente (es. Log4j, librerie npm/PyPI datate).", en: "The attacker uses public exploits for that component (e.g. Log4j, outdated npm/PyPI libraries)."}
+  prevent: {it: "Inventario delle dipendenze (SBOM), aggiornamenti regolari, scansione automatica.", en: "Dependency inventory (SBOM), regular updates, automated scanning."}
+- id: 1104
+  area: network
+  name: {it: "Componenti di terze parti non mantenuti", en: "Use of Unmaintained Third Party Components"}
+  what: {it: "Si usa software che non riceve più aggiornamenti di sicurezza.", en: "Software that no longer gets security updates is in use."}
+  exploit: {it: "Le vulnerabilità scoperte restano aperte per sempre e gli exploit circolano liberamente.", en: "Discovered vulnerabilities stay open forever and exploits circulate freely."}
+  prevent: {it: "Pianificare la sostituzione dei componenti a fine vita.", en: "Plan replacement of end-of-life components."}

@@ -1,0 +1,769 @@
+# CySA+ CS0-004 Domain 4 - Reporting and Communication (16%). Original questions mapped to the
+# public objective codes 4.1-4.2; no real exam item is reproduced. English only.
+questions:
+  # ---- 4.1 Vulnerability management reporting and communication ----
+  - id: y4-001
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What should a useful vulnerability report include beyond a raw list of findings?
+    options:
+      - Affected assets, severity and recommended remediation
+      - Only the scanner's version and the scan start time
+      - The total number of open findings and nothing else
+      - The network traffic captured while the scan was running
+    correct: 0
+    why: A useful report ties each finding to the affected assets, its severity and clear remediation guidance, so owners can act, not just read a list.
+    why_opt:
+      - Correct - assets, severity and remediation make a report actionable.
+      - Scanner version and start time alone are not actionable.
+      - A total gives owners nothing to act on.
+      - Raw traffic is of no use to system owners.
+    refs: [guide:report]
+
+  - id: y4-002
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Why tailor a vulnerability report to its audience?
+    options:
+      - Leaders need business impact; engineers need technical detail
+      - Leaders need the raw scan output; engineers need a short summary
+      - Most regulations require a separate report for each department
+      - Owners should see only the findings that are already fixed
+    correct: 0
+    why: Different stakeholders act on different information, so leaders need risk and business impact while technical teams need detail to remediate.
+    why_opt:
+      - Correct - match detail to the audience's decisions and role.
+      - This reverses what each group needs.
+      - Regulations rarely say this, and it is not the reason.
+      - Owners need the open findings most.
+    refs: [guide:report]
+
+  - id: y4-003
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What is the purpose of a risk scorecard shared with leadership?
+    options:
+      - To summarize risk posture and trends at a glance
+      - To list every raw finding with full technical output
+      - To give engineers the exact commands for each fix
+      - To certify that the company has no open risks
+    correct: 0
+    why: A scorecard distills many findings into a concise view of risk levels and trends, helping leaders prioritize and track progress over time.
+    why_opt:
+      - Correct - a scorecard summarizes posture and trends for leaders.
+      - Raw technical output is for engineers, not a leadership scorecard.
+      - This belongs in the technical report.
+      - A scorecard shows the risks that remain.
+
+  - id: y4-004
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A legacy system cannot be patched because the vendor no longer supports it. What is this an example of?
+    options:
+      - A remediation inhibitor to document and work around
+      - A reason to stop reporting the vulnerability entirely
+      - Proof the vulnerability is actually a false positive
+      - A risk that now belongs to the vendor alone
+    correct: 0
+    why: Factors like unsupported legacy systems, business constraints or SLAs that block remediation are inhibitors; they are documented so compensating controls can be applied.
+    why_opt:
+      - Correct - an unpatchable legacy system is a remediation inhibitor.
+      - An inhibitor is a reason to track risk more closely, not stop.
+      - Being hard to patch does not make a finding a false positive.
+      - The organization that runs the system owns the risk.
+
+  - id: y4-005
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which is an example of a remediation inhibitor rooted in business process?
+    options:
+      - Patching would require downtime the business cannot accept now
+      - The required patch is already available, tested and ready to go
+      - The vulnerability has a low CVSS base score
+      - The same finding was confirmed by two different scanners
+    correct: 0
+    why: When applying a fix would interrupt a critical business process or require unacceptable downtime, that constraint is a business-process remediation inhibitor.
+    why_opt:
+      - Correct - unacceptable required downtime is a business-process inhibitor.
+      - A ready, tested patch is the opposite of an inhibitor.
+      - A low score affects priority, not whether remediation is blocked.
+      - Confirmation does not block a fix.
+
+  - id: y4-006
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Why include a clear action plan with owners and due dates in a vulnerability report?
+    options:
+      - It assigns accountability so findings actually get fixed
+      - It lowers the severity score of each open finding
+      - It lets the team close findings without checking the fix
+      - It moves the risk from the company to its vendors
+    correct: 0
+    why: Naming an owner and a due date for each remediation turns a list of problems into tracked, accountable work that can be followed to completion.
+    why_opt:
+      - Correct - owners and due dates drive findings to resolution.
+      - Planning does not change how severe a flaw is.
+      - A fix still has to be verified.
+      - Naming an internal owner transfers no risk.
+    refs: [guide:report]
+
+  - id: y4-007
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: What does a compliance-focused vulnerability report primarily demonstrate?
+    options:
+      - Whether systems meet a required standard such as PCI DSS
+      - The attacker's full step-by-step exploitation path and tools
+      - Which employees failed the last phishing exercise
+      - How quickly the SOC detects a new incident
+    correct: 0
+    why: Compliance reporting maps findings to a required framework or regulation to show whether controls meet the mandated standard, for auditors and leadership.
+    why_opt:
+      - Correct - it shows whether systems meet a required standard.
+      - An exploitation path belongs in a pen-test report, not this.
+      - This is awareness data.
+      - This is an incident metric.
+
+  - id: y4-008
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Which metric best reflects how promptly a team fixes vulnerabilities?
+    options:
+      - Mean time to remediate findings
+      - The total number of assets owned
+      - The number of scans run each month
+      - Mean time to detect incidents
+    correct: 0
+    why: Mean time to remediate measures how quickly findings move from discovery to fix, a core indicator of vulnerability management effectiveness.
+    why_opt:
+      - Correct - mean time to remediate tracks fix speed.
+      - This measures size, not speed of repair.
+      - This shows activity, not results.
+      - This measures detection, not repair.
+
+  - id: y4-009
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Why track scan coverage as a metric?
+    options:
+      - Gaps in coverage mean some assets are never assessed
+      - It proves that the scanned hosts have no flaws
+      - It shows how quickly the known findings are being fixed
+      - It shows how severe the findings are on average
+    correct: 0
+    why: Coverage shows what share of assets is actually scanned; low coverage means blind spots where vulnerabilities go undetected, which leaders need to know.
+    why_opt:
+      - Correct - coverage gaps reveal unassessed, blind-spot assets.
+      - Coverage shows what was scanned, not the result.
+      - This is mean time to remediate.
+      - Coverage counts assets, not severity.
+
+  - id: y4-010
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: When reporting findings to system owners, why avoid unnecessary jargon?
+    options:
+      - Clear language helps owners understand and act on the risk
+      - Technical terms are not allowed in reports for the auditors
+      - Simple words make the findings look less severe
+      - Owners should not be told that technical details exist
+    correct: 0
+    why: Reports exist to drive action; clear language helps non-specialist owners grasp the risk and remediate, while dense jargon can obscure what must be done.
+    why_opt:
+      - Correct - clear language helps owners act on the risk.
+      - They are allowed where the reader needs them.
+      - The aim is clarity, not a softer message.
+      - They may need them, in a form that they can use.
+    refs: [guide:report]
+
+  - id: y4-011
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Why identify the right stakeholders before sending a vulnerability report?
+    options:
+      - The people who can act on it must actually receive it
+      - Every employee should get a copy of each report
+      - The list of recipients decides how severe a finding is
+      - Stakeholders must approve a finding before it is reported
+    correct: 0
+    why: A report only drives action if it reaches those responsible for the affected systems and for risk decisions; sending it to the wrong people wastes it.
+    why_opt:
+      - Correct - the right owners and decision-makers must receive it.
+      - Reports describe weaknesses, so share them only where needed.
+      - Severity comes from the flaw and its context.
+      - Findings are reported as they are.
+
+  - id: y4-012
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A critical finding affects a regulated system. How should its reporting be handled?
+    options:
+      - Escalated promptly to owners and risk decision-makers
+      - Added to the next regular report, with no other notice
+      - Held back until a patch has been installed and tested
+      - Discussed only by phone, so that no written record exists
+    correct: 0
+    why: A critical issue on a regulated system warrants prompt, documented escalation so it is prioritized and any compliance obligations are met on time.
+    why_opt:
+      - Correct - escalate critical regulated findings promptly and in writing.
+      - A critical issue should not wait for the normal cycle.
+      - Owners must know about the risk before the fix.
+      - Decisions on regulated systems need a record.
+
+  # ---- 4.2 Security operations and incident response reporting and communication ----
+  - id: y4-013
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What belongs in the executive summary of an incident report?
+    options:
+      - Business impact and key decisions in non-technical terms
+      - Every packet capture and log line that the team has collected
+      - The hashes and addresses of all indicators found
+      - The commands that responders ran on each system
+    correct: 0
+    why: An executive summary gives leaders the impact, scope and decisions in plain language, with technical detail kept in the body or appendices.
+    why_opt:
+      - Correct - the summary gives impact and decisions in plain terms.
+      - This belongs in the technical appendices.
+      - These are for technical teams.
+      - This detail belongs in the technical section.
+    refs: [guide:report]
+
+  - id: y4-014
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What are incident declaration criteria used for?
+    options:
+      - To decide consistently when an event becomes an incident
+      - To decide which of the systems should be restored first
+      - To decide when an incident can be closed
+      - To decide which evidence a court will accept
+    correct: 0
+    why: Predefined criteria make the call to declare an incident objective and consistent, triggering the response process rather than leaving it to guesswork.
+    why_opt:
+      - Correct - criteria consistently decide when to declare an incident.
+      - This comes from business impact and recovery priorities.
+      - These are closure criteria.
+      - Courts decide this.
+
+  - id: y4-015
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Why define escalation paths in advance for incidents?
+    options:
+      - The right people are engaged quickly as severity rises
+      - Each analyst can choose a different contact
+      - Every alert reaches the executives at the same time
+      - The first analyst keeps each case until it is closed
+    correct: 0
+    why: Clear escalation paths ensure that as an incident grows, the appropriate managers, specialists and executives are brought in without delay or confusion.
+    why_opt:
+      - Correct - escalation engages the right people as severity rises.
+      - A defined path avoids improvisation.
+      - Only serious cases go to executives.
+      - Escalation moves a case to the right level.
+
+  - id: y4-016
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Which metric measures how long it takes to notice an incident?
+    options:
+      - Mean time to detect (MTTD)
+      - Mean time to remediate a vulnerability
+      - Mean time between failures (MTBF)
+      - Recovery time objective (RTO)
+    correct: 0
+    why: MTTD captures the average time from when an incident begins to when it is detected; lowering it shrinks the attacker's undetected dwell time.
+    why_opt:
+      - Correct - MTTD measures time to notice an incident.
+      - Remediation time is a vulnerability-management metric.
+      - This describes how reliable equipment is.
+      - This is a target for restoring a service.
+
+  - id: y4-017
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What does mean time to respond (MTTR) indicate for a SOC?
+    options:
+      - How quickly the team acts once an incident is detected
+      - How quickly a new vulnerability is patched
+      - How long attackers stay hidden before the first alert
+      - How many alerts turn out to be false positives
+    correct: 0
+    why: MTTR tracks how fast responders contain and resolve incidents after detection; improving it limits the damage an incident can cause.
+    why_opt:
+      - Correct - MTTR measures response speed after detection.
+      - This is mean time to remediate.
+      - This is the time to detect.
+      - This is the false positive rate.
+
+  - id: y4-018
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What is the purpose of a root cause analysis after an incident?
+    options:
+      - To find the underlying cause so it can be fixed for good
+      - To find the employee who made the mistake
+      - To calculate what the incident cost the company
+      - To list every system that the attacker was able to reach
+    correct: 0
+    why: Root cause analysis finds why the incident was possible so the organization can fix the real weakness, not just the symptom, preventing recurrence.
+    why_opt:
+      - Correct - it finds the underlying cause to fix permanently.
+      - A blameless review looks for causes, not culprits.
+      - This is an impact assessment.
+      - This is scoping.
+
+  - id: y4-019
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Why include legal and regulatory stakeholders in an incident communication plan?
+    options:
+      - Some incidents carry mandatory reporting obligations
+      - They lead the technical analysis of the evidence
+      - They decide which systems are restored first
+      - They can prevent any fine if they are told in time
+    correct: 0
+    why: Breaches of certain data can trigger legal duties to notify regulators or affected people within set timeframes, so legal must be engaged early.
+    why_opt:
+      - Correct - some incidents carry mandatory reporting duties.
+      - Technical staff do this, and legal advises them.
+      - Business and technical owners set these priorities.
+      - Cooperation helps, but guarantees nothing.
+
+  - id: y4-020
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Why is a structured shift handover important in a 24/7 SOC?
+    options:
+      - The next shift inherits full context on open incidents
+      - The next shift can close all incidents that are still open
+      - The next shift can start each investigation again
+      - The handover meeting takes the place of the ticket notes
+    correct: 0
+    why: A clear handover passes the state of open incidents, actions taken and next steps to the incoming shift, so investigations continue without losing context.
+    why_opt:
+      - Correct - handover transfers full context on open incidents.
+      - A new shift is no reason to close open cases.
+      - Starting again wastes time and may lose evidence.
+      - The ticket remains the lasting record.
+
+  - id: y4-021
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Why should external incident communications be coordinated through a single plan?
+    options:
+      - Consistent, accurate messaging avoids confusion and rumor
+      - It lets each technical team answer the press directly
+      - It removes the duty to inform the regulators
+      - It keeps the incident secret from all of the firm's customers
+    correct: 0
+    why: A coordinated communication plan ensures approved, consistent statements to customers, regulators and media, preventing contradictory or harmful disclosures.
+    why_opt:
+      - Correct - coordinated messaging stays consistent and accurate.
+      - Statements go through the designated contact.
+      - Legal duties to notify remain.
+      - The plan defines what is said, and does not hide everything.
+
+  - id: y4-022
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What does reducing an attacker's dwell time mean?
+    options:
+      - Shrinking how long they stay undetected in the environment
+      - Shortening the time needed to restore a system
+      - Limiting how many times an attacker can try to guess a password
+      - Reducing the time for which logs are stored
+    correct: 0
+    why: Dwell time is how long an intruder operates before being detected and removed; cutting it limits the damage and data loss an attacker can achieve.
+    why_opt:
+      - Correct - dwell time is time spent undetected in the environment.
+      - This is recovery time.
+      - This is an account lockout.
+      - This is retention.
+
+  - id: y4-023
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: What belongs in the scope section of an incident report?
+    options:
+      - The systems, accounts and data that were affected
+      - The order in which the events took place, with times
+      - The weakness that made the attack possible
+      - The changes proposed to prevent a repeat
+    correct: 0
+    why: "Clear sections let each reader find what they need: scope says what was touched, impact says what it cost, the timeline gives the order of events, and recommendations say what to change."
+    why_opt:
+      - Correct - scope states how far the incident reached.
+      - This is the timeline.
+      - This is the root cause.
+      - These are the recommendations.
+    refs: [guide:report]
+
+  - id: y4-024
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: When should affected customers typically be notified of a breach of their data?
+    options:
+      - Promptly, in line with legal and regulatory timeframes
+      - Only after the attacker has been identified
+      - Only after the whole investigation has been completed
+      - Only if they ask whether their data was stolen
+    correct: 0
+    why: Data-protection laws often require timely notification of affected individuals; prompt, honest notice is both a legal duty and good practice.
+    why_opt:
+      - Correct - notify promptly within required legal timeframes.
+      - This may never happen, and the duty does not wait for it.
+      - Notice can be given while the work continues.
+      - The duty does not depend on a question.
+
+  - id: y4-025
+    domain: "4.0"
+    objective: "4.1"
+    type: multi
+    prompt: A flaw cannot be patched. Which TWO alternatives can the action plan propose? (Choose TWO.)
+    options:
+      - A compensating control, such as network isolation
+      - A change to the process that depends on the system
+      - A lower severity score entered by hand in the report
+      - A scan exclusion, so that the finding is not repeated
+    correct: [0, 1]
+    why: An action plan is more than patching. Compensating controls, configuration changes, training and changed business requirements are valid answers, each with an owner and a date.
+    why_opt:
+      - Correct - it reduces the risk while the flaw remains.
+      - Correct - if the need disappears, the system can be retired.
+      - Changing a score does not reduce the risk.
+      - Hiding a finding leaves the risk in place.
+
+  - id: y4-026
+    domain: "4.0"
+    objective: "4.2"
+    type: multi
+    prompt: Which TWO questions should the impact section of an incident report answer? (Choose TWO.)
+    options:
+      - How long were the services unavailable?
+      - Which data was exposed, and how many people does it affect?
+      - Which analyst opened the first ticket?
+      - Which rule raised the first alert?
+    correct: [0, 1]
+    why: "Impact describes the consequences in business terms: downtime, data, money, legal duties and reputation. Details of the detection and the response belong in other sections."
+    why_opt:
+      - Correct - downtime is a direct effect on the business.
+      - Correct - this decides legal duties and cost.
+      - This belongs in the timeline, if anywhere.
+      - This describes detection, not impact.
+
+  - id: y4-027
+    domain: "4.0"
+    objective: "4.2"
+    type: multi
+    prompt: Which TWO stakeholders may need to be engaged during a significant breach? (Choose TWO.)
+    options:
+      - Legal and compliance
+      - Executive leadership
+      - Suppliers with no link to the incident
+      - Customers whose data was not involved
+    correct: [0, 1]
+    why: Legal and compliance staff handle duties and wording, and executives own the major risk decisions. Informing parties that are not involved adds confusion and can leak details.
+    why_opt:
+      - Correct - legal and compliance guide reporting duties.
+      - Correct - executive leadership owns major risk decisions.
+      - They are not affected and have no role.
+      - Notice goes to the people who are affected.
+
+  - id: y4-028
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: Two reports go out after a scan. Which content belongs in the one for system administrators?
+    options:
+      - Affected hosts, evidence and exact fix steps
+      - Yearly budget trends for the security team
+      - The financial risk of each finding for the firm
+      - One overall risk color for the whole company
+    correct: 0
+    why: Administrators act on hosts and versions, and executives act on risk and cost. The same data is presented in two ways.
+    why_opt:
+      - Correct - They need the detail to carry out the work.
+      - This suits managers.
+      - This helps managers, not the person who installs the fix.
+      - It is too general to act on.
+
+  - id: y4-029
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A monthly chart shows open critical findings rising from 40 to 90, while scanned assets doubled. What should the report say?
+    options:
+      - More was scanned, so compare the rate per asset
+      - Security got twice as bad during the month
+      - The scanner is broken and must be replaced
+      - The increase should be left out of the report
+    correct: 0
+    why: Metrics need context. Normalizing by assets, and stating what changed in scope, keeps the message honest.
+    why_opt:
+      - Correct - The total alone would mislead readers.
+      - The number of assets explains most of the rise.
+      - Nothing suggests a fault.
+      - Hiding data damages trust.
+
+  - id: y4-030
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: A service agreement with a customer forbids downtime this quarter, so a patch is delayed. What is this?
+    options:
+      - An SLA acting as a remediation inhibitor
+      - A false positive in the scan
+      - A failure of the backup system
+      - A breach of the company's acceptable use policy
+    correct: 0
+    why: Common inhibitors are SLAs, legacy systems, lost functionality and governance steps. The report should name them and propose interim controls.
+    why_opt:
+      - Correct - The contract limits when work can be done.
+      - The flaw is real.
+      - Backups are not involved.
+      - This policy covers how staff use resources.
+
+  - id: y4-031
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: The policy says critical flaws are fixed in 15 days. The report shows 70 percent on time. What helps leaders most?
+    options:
+      - Why the other 30 percent were late
+      - The full scanner output, as an attachment
+      - A promise that all will be fixed next time
+      - A list of the flaws that were fixed on time
+    correct: 0
+    why: A metric starts a conversation. Causes such as missing owners, no downtime window or legacy systems lead to decisions.
+    why_opt:
+      - Correct - The reasons show what to fix or fund.
+      - Leaders cannot use thousands of lines.
+      - It explains nothing and may be false.
+      - It shows only what already works.
+
+  - id: y4-032
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: The same ten findings return in every report after being marked as fixed. Which metric shows this problem?
+    options:
+      - The recurrence rate
+      - The scan duration
+      - The scan coverage
+      - The false negative rate
+    correct: 0
+    why: Recurrence points to fixes that are not lasting, such as a server rebuilt from an old image.
+    why_opt:
+      - Correct - It counts flaws that come back after closure.
+      - This measures how long a scan takes.
+      - It shows how many assets are scanned.
+      - This is about flaws that were never reported.
+
+  - id: y4-033
+    domain: "4.0"
+    objective: "4.1"
+    type: single
+    prompt: How should a report that lists unpatched, exploitable systems be sent?
+    options:
+      - Encrypted, and only to people who need it
+      - By open email, so that everyone is informed
+      - In a shared folder open to all employees
+      - Printed and left in the meeting room
+    correct: 0
+    why: Vulnerability reports are sensitive documents. They need classification, access control and a retention limit.
+    why_opt:
+      - Correct - In the wrong hands it is a map for attackers.
+      - Mail can be forwarded or stolen.
+      - Most employees do not need it, and one stolen account would reveal it.
+      - Anyone could read or take it.
+
+  - id: y4-034
+    domain: "4.0"
+    objective: "4.1"
+    type: multi
+    prompt: Which TWO charts give managers useful insight into vulnerability management? (Choose TWO.)
+    options:
+      - Open critical findings by age
+      - Percentage fixed within the target time
+      - Number of scans launched
+      - Plugins installed in the scanner
+      - Findings in alphabetical order
+    correct: [0, 1]
+    why: Good charts answer a question and support a decision. Age and on-time rate reveal backlog and process health.
+    why_opt:
+      - Correct - It shows what has been waiting too long.
+      - Correct - It shows whether the process works.
+      - This measures activity, not results.
+      - This describes the tool.
+      - The order says nothing about risk or progress.
+
+  - id: y4-035
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: An incident began on March 1, was detected on March 11 and contained on March 12. What was the time to detect?
+    options:
+      - 10 days
+      - 1 day
+      - 11 days
+      - 12 days
+    correct: 0
+    why: Time to detect runs from the start of the activity to its discovery. Averaged over incidents it becomes MTTD.
+    why_opt:
+      - Correct - From March 1 to March 11.
+      - This is the time from detection to containment.
+      - This is the time from the start to containment.
+      - This is a date, not a duration.
+
+  - id: y4-036
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Which sentence is best suited to the timeline of an incident report?
+    options:
+      - "14:07 UTC: account j.doe logged in from 203.0.113.9"
+      - In the afternoon someone probably got into the system
+      - The attacker was clearly a very skilled professional
+      - The firewall team should have reacted much faster
+    correct: 0
+    why: Timelines hold verifiable facts with a stated time zone. Analysis and recommendations belong in separate sections.
+    why_opt:
+      - Correct - It gives time, zone, actor and source.
+      - It is vague and gives no evidence.
+      - This is opinion, not an event.
+      - This is blame, not a fact.
+    refs: [deck:blue-correlazione, concept:bluex.corr.timeline]
+
+  - id: y4-037
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: A regulator requires notice within 72 hours, but the investigation is not finished. What should the company do?
+    options:
+      - Report what is known and update it later
+      - Wait until every detail of the case is certain
+      - Report that no data was involved
+      - Ask the regulator to extend the deadline
+    correct: 0
+    why: The clock usually starts when the company becomes aware of the breach. An honest first notice followed by updates is the expected approach.
+    why_opt:
+      - Correct - Rules such as the GDPR allow information in phases.
+      - The deadline would be missed.
+      - This may be false and could be punished.
+      - The first notice is due in time, and details can follow.
+
+  - id: y4-038
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: A journalist calls a SOC analyst to ask about an ongoing incident. What should the analyst do?
+    options:
+      - Pass the call to the communications contact
+      - Give a short summary to stop rumors
+      - Deny that there is any incident at all
+      - Share a few logs under a promise of secrecy
+    correct: 0
+    why: The communication plan names who speaks outside the company. Everyone else needs one simple rule, which is to refer the caller.
+    why_opt:
+      - Correct - Only authorized people speak to the media.
+      - Unapproved details can cause harm.
+      - A false statement damages trust.
+      - Logs are confidential evidence.
+
+  - id: y4-039
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: When is contacting law enforcement about an incident normally decided?
+    options:
+      - With legal counsel, under criteria set in the plan
+      - By any analyst, as soon as a serious alert appears
+      - Only after the incident has been closed
+      - By the IT help desk, when users complain
+    correct: 0
+    why: Early contact can help with evidence and recovery. Agreeing on criteria and contact points beforehand avoids delay.
+    why_opt:
+      - Correct - It affects evidence, duties and publicity.
+      - Most alerts are not crimes.
+      - Evidence and time may be lost by then.
+      - The help desk lacks the authority and the facts.
+
+  - id: y4-040
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Root cause analysis finds "an employee clicked a link". Why should the team keep asking why?
+    options:
+      - The click does not explain why controls failed
+      - The employee must be named in the report
+      - Employees are never involved in incidents
+      - The click must be repeated to prove the cause
+    correct: 0
+    why: The five whys method looks past the first answer. One click should not be enough to compromise a company.
+    why_opt:
+      - Correct - Filtering, MFA and rights may have had gaps.
+      - Blame does not improve controls.
+      - They often are, but are seldom the root cause.
+      - Logs already show that it happened.
+
+  - id: y4-041
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Alert volume doubled this month, but confirmed incidents stayed the same. What does this most likely show?
+    options:
+      - More noise, so detection rules need tuning
+      - Twice as many successful attacks as last month
+      - A reduction in the time to respond
+      - A longer time to detect real attacks
+    correct: 0
+    why: Alert volume measures workload, not security. The share of alerts that turn out to be real is a better sign of quality.
+    why_opt:
+      - Correct - Extra alerts did not find more real attacks.
+      - Confirmed incidents did not change.
+      - More noise usually slows response.
+      - Volume alone does not show detection time.
+
+  - id: y4-042
+    domain: "4.0"
+    objective: "4.2"
+    type: single
+    prompt: Which statement belongs in an executive summary of a ransomware case?
+    options:
+      - Orders stopped for 9 hours; no customer data was lost
+      - The loader used process hollowing in explorer.exe
+      - Hash 5f2a was found in the AppData\Roaming folder
+      - The SIEM query joined two indexes on the host field
+    correct: 0
+    why: Executives need impact, status, cost and decisions. Technical evidence follows in the body or an appendix.
+    why_opt:
+      - Correct - It states business impact in plain words.
+      - This belongs in the technical section.
+      - This is an indicator for analysts.
+      - This is a detail of the method.

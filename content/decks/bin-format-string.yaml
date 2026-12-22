@@ -1,0 +1,163 @@
+id: bin-format-string
+kind: learn
+area: binary
+level: medio
+order: 42
+minutes: 4
+title: {it: "Bug di format string", en: "Format-string bug"}
+summary:
+  it: "printf(input) invece di printf(\"%s\", input): l'utente infila specificatori, %p legge la memoria, %n scrive."
+  en: "printf(input) instead of printf(\"%s\", input): the user slips in specifiers, %p reads memory, %n writes."
+
+slides:
+  - type: concept
+    title: {it: "L'errore", en: "The mistake"}
+    text:
+      it: "printf si aspetta per primo una stringa di formato: il testo con i segnaposto come %s o %d. Se passi l'input dell'utente come formato, è l'utente a decidere i segnaposto. Hai dato a lui il controllo del comando."
+      en: "printf expects a format string first: the text with placeholders like %s or %d. If you pass the user's input as the format, the user chooses the placeholders. You handed them control of the command."
+
+  - type: diagram
+    title: {it: "Formato fisso o no", en: "Fixed format or not"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Sicura", en: "Safe"}
+        tone: ok
+        code: |
+          printf("%s", nome);
+        text: {it: "nome è solo un dato da stampare.", en: "nome is just data to print."}
+      right:
+        label: {it: "Vulnerabile", en: "Vulnerable"}
+        tone: bad
+        code: |
+          printf(nome);
+        text: {it: "nome viene usato come formato.", en: "nome is used as the format."}
+
+  - type: concept
+    title: {it: "%p e %x leggono", en: "%p and %x read"}
+    text:
+      it: "Ogni %p dice a printf: dammi il prossimo argomento. Ma tu non hai passato argomenti. Allora printf pesca dai registri e dallo stack valori che non gli spettano e li stampa. È un leak di informazioni."
+      en: "Each %p tells printf: give me the next argument. But you passed none. So printf grabs from registers and the stack values it should not have and prints them. That is an information leak."
+
+  - type: code
+    title: {it: "Un leak dallo stack", en: "A leak from the stack"}
+    code: |
+      # nome = "%p.%p.%p"
+      printf(nome);
+      -> 0x7fffffffe3a0.0x1.0x4040c0
+    caption:
+      it: "Tre %p stampano tre parole prese dalla memoria: un indirizzo di stack, un intero, un indirizzo di dati."
+      en: "Three %p print three words taken from memory: a stack address, an integer, a data address."
+
+  - type: concept
+    title: {it: "%n scrive", en: "%n writes"}
+    text:
+      it: "Il più cattivo è %n: non stampa, scrive. Mette quanti byte sono stati stampati finora all'indirizzo puntato dall'argomento. Con un controllo fine di quel numero, un attaccante può scrivere valori scelti in memoria."
+      en: "The nastiest is %n: it does not print, it writes. It stores how many bytes were printed so far at the address the argument points to. With fine control of that number, an attacker can write chosen values in memory."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Semplice e totale: non passare mai l'input dell'utente come stringa di formato. Usa sempre un formato fisso tuo e metti l'input come argomento: printf(\"%s\", input). Così un %p resta testo innocuo."
+      en: "Simple and total: never pass user input as the format string. Always use your own fixed format and put the input as an argument: printf(\"%s\", input). Then a %p stays harmless text."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale specificatore legge dalla memoria e quale scrive?", en: "Which specifier reads from memory and which writes?"}
+    answer: {it: "%p e %x leggono e stampano parole dallo stack; %n scrive il conteggio dei byte a un indirizzo.", en: "%p and %x read and print words from the stack; %n writes the byte count to an address."}
+
+quiz:
+  - id: why
+    kind: approach
+    prompt: {it: "Perché printf(input) è pericolosa?", en: "Why is printf(input) dangerous?"}
+    options:
+      - {it: "L'utente controlla il formato e inserisce specificatori", en: "The user controls the format and can add specifiers"}
+      - {it: "Stampa troppo lentamente", en: "It prints too slowly"}
+      - {it: "Consuma troppa memoria RAM", en: "It uses too much RAM"}
+      - {it: "Invia i dati in chiaro sulla rete", en: "It sends data in the clear over the network"}
+    correct: 0
+    why: {it: "Il primo argomento di printf è il formato: se è l'input, l'utente decide %p, %x, %n e piega la funzione.", en: "printf's first argument is the format: if it is the input, the user chooses %p, %x, %n and bends the function."}
+
+  - id: whatp
+    kind: output
+    prompt: {it: "Cosa fa %p se non c'è un argomento corrispondente?", en: "What does %p do when there is no matching argument?"}
+    options:
+      - {it: "Stampa un valore preso dallo stack o dai registri", en: "Prints a value taken from the stack or registers"}
+      - {it: "Non fa nulla", en: "Does nothing"}
+      - {it: "Riavvia il programma", en: "Restarts the program"}
+      - {it: "Cifra l'output", en: "Encrypts the output"}
+    correct: 0
+    why: {it: "printf crede che l'argomento esista e lo legge comunque: stampa dati che non dovresti vedere.", en: "printf assumes the argument exists and reads it anyway: it prints data you should not see."}
+
+  - id: interpret
+    kind: output
+    prompt: {it: "Invii %p.%p.%p e ottieni l'output sotto. Cosa hai ottenuto?", en: "You send %p.%p.%p and get the output below. What did you achieve?"}
+    output: |
+      %p.%p.%p ->
+      0x1.0x7ffd1a2b3c4d.0x5561f0
+    options:
+      - {it: "Un leak: hai letto valori dalla memoria", en: "A leak: you read values from memory"}
+      - {it: "Esecuzione di codice (una shell)", en: "Code execution (a shell)"}
+      - {it: "Hai scritto in memoria", en: "You wrote to memory"}
+      - {it: "Hai mandato in crash il server", en: "You crashed the server"}
+    correct: 0
+    why: {it: "%p legge e stampa parole dallo stack: è un leak di informazioni, non una scrittura né un'esecuzione.", en: "%p reads and prints words from the stack: it is an info leak, not a write or an execution."}
+
+  - id: whichwrites
+    kind: identify
+    prompt: {it: "Quale specificatore può SCRIVERE in memoria?", en: "Which specifier can WRITE to memory?"}
+    options:
+      - {it: "%s", en: "%s"}
+      - {it: "%x", en: "%x"}
+      - {it: "%n", en: "%n"}
+      - {it: "%d", en: "%d"}
+    correct: 2
+    why: {it: "%n scrive il numero di byte stampati finora all'indirizzo puntato: è lo specificatore che scrive.", en: "%n writes the number of bytes printed so far to the pointed address: it is the specifier that writes."}
+
+  - id: canary
+    kind: identify
+    prompt: {it: "In un leak vedi un valore casuale di 8 byte che finisce in 00. Cos'è probabilmente?", en: "In a leak you see a random 8-byte value ending in 00. What is it likely?"}
+    options:
+      - {it: "Lo stack canary", en: "The stack canary"}
+      - {it: "Il tuo input", en: "Your input"}
+      - {it: "Il numero di porta", en: "The port number"}
+      - {it: "La dimensione del buffer", en: "The buffer size"}
+    correct: 0
+    why: {it: "Il canary è un valore casuale a 64 bit con l'ultimo byte 00, messo apposta per fermare i leak via stringa.", en: "The canary is a random 64-bit value with a trailing 00 byte, placed to stop string-based leaks."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Qual è la difesa corretta?", en: "What is the correct defence?"}
+    options:
+      - {it: "Vietare la lettera p nell'input", en: "Ban the letter p in the input"}
+      - {it: "Usare sempre un formato fisso: printf(\"%s\", input)", en: "Always use a fixed format: printf(\"%s\", input)"}
+      - {it: "Nascondere l'output", en: "Hide the output"}
+      - {it: "Aumentare la RAM", en: "Add more RAM"}
+    correct: 1
+    why: {it: "Con un formato fisso l'input diventa un semplice argomento: i suoi specificatori non vengono più interpretati.", en: "With a fixed format the input becomes a plain argument: its specifiers are no longer interpreted."}
+
+concepts:
+  - id: bin.fmt.what
+    name: {it: "Il bug", en: "The bug"}
+    desc: {it: "printf(input) usa l'input dell'utente come stringa di formato, invece di printf(\"%s\", input).", en: "printf(input) uses user input as the format string, instead of printf(\"%s\", input)."}
+    links: [bin.fmt.specifiers, bin.fmt.defense]
+  - id: bin.fmt.specifiers
+    name: {it: "Gli specificatori", en: "The specifiers"}
+    desc: {it: "%p e %x leggono una parola, %s la dereferenzia come stringa, %n scrive: ognuno pesca un argomento.", en: "%p and %x read a word, %s dereferences it as a string, %n writes: each pulls an argument."}
+    links: [bin.fmt.leak, bin.fmt.write]
+  - id: bin.fmt.leak
+    name: {it: "Info leak", en: "Info leak"}
+    desc: {it: "Con %p o %x stampi parole dallo stack: segreti, un canary, indirizzi utili a battere ASLR.", en: "With %p or %x you print stack words: secrets, a canary, addresses useful to beat ASLR."}
+    links: [bin.fmt.positional, privesc.triage.suid]
+  - id: bin.fmt.positional
+    name: {it: "Accesso posizionale", en: "Positional access"}
+    desc: {it: "Con %7$p punti direttamente al 7o argomento: salti ai valori sullo stack senza riempirlo di %p.", en: "With %7$p you point straight at the 7th argument: you jump to stack values without a run of %p."}
+    links: []
+  - id: bin.fmt.write
+    name: {it: "Scrittura con %n", en: "Writing with %n"}
+    desc: {it: "%n scrive quanti byte sono stati stampati a un indirizzo: con il conteggio giusto corrompe la memoria.", en: "%n writes how many bytes were printed to an address: with the right count it corrupts memory."}
+    links: []
+  - id: bin.fmt.defense
+    name: {it: "La difesa", en: "The defence"}
+    desc: {it: "Usa sempre un formato fisso tuo e metti l'input come argomento: mai l'input come formato.", en: "Always use your own fixed format and pass the input as an argument: never the input as the format."}
+    links: [blue.harden.mindset, blue.harden.leastpriv]

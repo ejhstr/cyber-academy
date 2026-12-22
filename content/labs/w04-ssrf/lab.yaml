@@ -1,0 +1,185 @@
+id: w04-ssrf
+path: web
+area: web
+level: medio
+score: 5
+order: 4
+tags: [ssrf, server-side-request-forgery, file-scheme, internal-service]
+guides: [web-recon, metodo, report]
+cwes: [918]
+title: {it: "W04 · SSRF e richieste lato server", en: "W04 · SSRF and server-side requests"}
+summary:
+  it: "Uno strumento di anteprima link recupera qualsiasi URL dal server. Abusane per raggiungere un servizio interno sul loopback e per leggere un file locale con lo schema file://."
+  en: "A link-preview tool fetches any URL from the server. Abuse it to reach an internal service on the loopback and to read a local file via the file:// scheme."
+lesson:
+  it: |
+    ## Che cos'è la SSRF
+    *Server-Side Request Forgery* (CWE-918): un'applicazione prende un URL fornito dall'utente e lo
+    **recupera lei stessa**, dal proprio server. Se non verifica quale destinazione è lecita, l'attaccante
+    la usa come **proxy** per raggiungere indirizzi che a lui sono preclusi.
+
+    ## Perché è pericolosa
+    Il server di solito vive in una rete fidata: può parlare con `localhost`, con servizi interni non
+    esposti e con endpoint di gestione. Bersagli classici:
+    - `http://127.0.0.1:PORTA/` — servizi in ascolto solo sul loopback;
+    - `http://169.254.169.254/` — metadati del cloud (spesso credenziali temporanee);
+    - indirizzi privati `10.x`, `172.16–31.x`, `192.168.x`.
+
+    ## Abuso dello schema
+    Se il recupero usa un client generico (come `urllib`), può accettare più del solo `http`. Con `file://`
+    l'URL non esce nemmeno sulla rete: legge un **file locale** del server.
+    ```
+    /fetch?url=http://127.0.0.1:8080/flag   # servizio interno
+    /fetch?url=file:///etc/hostname         # file locale
+    ```
+
+    ## Dove nasce il difetto
+    Nessuna **allow-list** di host e schemi e nessun blocco di loopback, indirizzi privati e link-local.
+    In più il corpo recuperato viene restituito così com'è.
+
+    ## Come si cerca
+    - cerca funzioni che accettano un URL: anteprime, webhook, "importa da URL", generatori di PDF/immagini;
+    - prova il loopback (`127.0.0.1`, `localhost`) e gli schemi alternativi (`file://`);
+    - confronta le risposte: tempi, errori e corpo rivelano cosa il server riesce a raggiungere.
+  en: |
+    ## What SSRF is
+    *Server-Side Request Forgery* (CWE-918): an application takes a URL supplied by the user and **fetches
+    it itself**, from its own server. If it does not check which destination is allowed, the attacker uses
+    it as a **proxy** to reach addresses that are off-limits to them.
+
+    ## Why it is dangerous
+    The server usually lives in a trusted network: it can talk to `localhost`, to unexposed internal
+    services and to management endpoints. Classic targets:
+    - `http://127.0.0.1:PORT/` — services listening only on the loopback;
+    - `http://169.254.169.254/` — cloud metadata (often temporary credentials);
+    - private addresses `10.x`, `172.16–31.x`, `192.168.x`.
+
+    ## Scheme abuse
+    If the fetch uses a generic client (like `urllib`), it may accept more than just `http`. With `file://`
+    the URL never even goes on the network: it reads a **local file** on the server.
+    ```
+    /fetch?url=http://127.0.0.1:8080/flag   # internal service
+    /fetch?url=file:///etc/hostname         # local file
+    ```
+
+    ## Where the flaw comes from
+    No **allow-list** of hosts and schemes and no blocking of loopback, private and link-local addresses.
+    On top of that the fetched body is returned as-is.
+
+    ## How to look
+    - look for features that accept a URL: previews, webhooks, "import from URL", PDF/image generators;
+    - try the loopback (`127.0.0.1`, `localhost`) and alternate schemes (`file://`);
+    - compare the responses: timing, errors and body reveal what the server can reach.
+briefing:
+  it: |
+    **Rivera Web** espone un piccolo strumento di **anteprima link** su **http://10.66.24.10/**. Incolli un
+    URL e il server lo recupera per te e ne mostra il contenuto:
+    ```
+    /fetch?url=https://example.com/
+    ```
+    Non serve alcun account.
+
+    Obiettivi:
+    1. sul server è in ascolto un **servizio interno** raggiungibile **solo dal server stesso** (loopback,
+       porta 8080) che espone una flag su `/flag`: fattela restituire dall'anteprima (flag `internal`);
+    2. il recupero accetta anche uno **schema che legge file locali**: usalo per leggere il file riservato
+       `/app/data/secret.txt` (flag `file`);
+    3. indica di quale **classe di vulnerabilità** si tratta (sigla).
+
+    Le flag hanno la forma `ACADEMY{...}`.
+  en: |
+    **Rivera Web** exposes a small **link-preview** tool at **http://10.66.24.10/**. You paste a URL and the
+    server fetches it for you and shows its content:
+    ```
+    /fetch?url=https://example.com/
+    ```
+    No account is needed.
+
+    Goals:
+    1. an **internal service** listens on the server, reachable **only from the server itself** (loopback,
+       port 8080), exposing a flag at `/flag`: make the preview return it for you (flag `internal`);
+    2. the fetch also accepts a **scheme that reads local files**: use it to read the confidential file
+       `/app/data/secret.txt` (flag `file`);
+    3. state which **vulnerability class** this is (acronym).
+
+    Flags look like `ACADEMY{...}`.
+networks:
+  - {name: lan, subnet: 10.66.24.0/24, attacker: true}
+hosts:
+  - {name: web, build: app, hostname: anteprima, ips: {lan: 10.66.24.10}, mem_mb: 96, cpus: 0.5}
+flags:
+  - {id: internal, title: {it: "Servizio interno raggiunto via SSRF", en: "Internal service reached via SSRF"}, points: 35, host: web, path: /app/data/internal.txt, owner: "web:web", mode: "0640"}
+  - {id: file, title: {it: "File locale letto con lo schema file://", en: "Local file read via the file:// scheme"}, points: 25, host: web, path: /app/data/secret.txt, owner: "web:web", mode: "0640"}
+questions:
+  - {id: sigla, points: 5, prompt: {it: "Come si chiama (sigla) la classe di vulnerabilità in cui il server recupera URL scelti dall'utente?", en: "What is the vulnerability class where the server fetches user-chosen URLs called (acronym)?"}, answers: ["ssrf", "re:server.?side request forgery"]}
+  - {id: schema, points: 5, prompt: {it: "Quale schema di URL permette al fetcher di leggere file locali del server?", en: "Which URL scheme lets the fetcher read the server's local files?"}, answers: ["file", "file://", "re:\\bfile\\b"]}
+  - {id: loopback, points: 5, prompt: {it: "Quale indirizzo di loopback raggiunge i servizi interni del server? (indirizzo o nome)", en: "Which loopback address reaches the server's internal services? (address or name)"}, answers: ["127.0.0.1", "localhost", "re:127\\.0\\.0\\.1"]}
+hints:
+  - {cost: 2, text: {it: "La home ha un campo per l'anteprima di un URL: `GET /fetch?url=...`. Il recupero avviene sul server, non sul tuo PC — quindi l'URL può puntare anche a indirizzi che vede solo il server, come `127.0.0.1`.", en: "The home page has a field to preview a URL: `GET /fetch?url=...`. The fetch happens on the server, not on your PC — so the URL can point to addresses only the server can see, such as `127.0.0.1`."}}
+  - {cost: 3, text: {it: "C'è un servizio interno sulla porta 8080 del server, in ascolto solo sul loopback. Chiedi l'anteprima di `http://127.0.0.1:8080/flag`: `curl -s 'http://10.66.24.10/fetch?url=http://127.0.0.1:8080/flag'`.", en: "There is an internal service on port 8080 of the server, listening only on the loopback. Preview `http://127.0.0.1:8080/flag`: `curl -s 'http://10.66.24.10/fetch?url=http://127.0.0.1:8080/flag'`."}}
+  - {cost: 5, text: {it: "Per la seconda flag sfrutta lo schema `file://`, che fa leggere un file locale del server: `curl -s 'http://10.66.24.10/fetch?url=file:///app/data/secret.txt'`.", en: "For the second flag abuse the `file://` scheme, which makes the server read a local file: `curl -s 'http://10.66.24.10/fetch?url=file:///app/data/secret.txt'`."}}
+solution:
+  it: |
+    ## 1. Ricognizione
+    La home spiega la funzione di anteprima: l'endpoint è `GET /fetch?url=...` e il recupero avviene **lato
+    server**. Questo è il presupposto della SSRF: tu scegli l'URL, lo apre il server.
+    ```
+    curl -s 'http://10.66.24.10/fetch?url=https://example.com/'
+    ```
+
+    ## 2. Servizio interno via SSRF (flag `internal`)
+    Sul server gira un servizio in ascolto solo su `127.0.0.1:8080`: dalla rete non lo raggiungi, ma il
+    server sì. Fatti fare l'anteprima del suo endpoint `/flag`:
+    ```
+    curl -s 'http://10.66.24.10/fetch?url=http://127.0.0.1:8080/flag'
+    ```
+    Nel corpo compare `ACADEMY{...}`: è la flag `internal`. (Al posto di `127.0.0.1` di solito funziona anche
+    `localhost`.)
+
+    ## 3. Lettura di file locali con file:// (flag `file`)
+    Il client di recupero accetta anche lo schema `file://`. L'URL non esce sulla rete: legge un file dal
+    disco del server.
+    ```
+    curl -s 'http://10.66.24.10/fetch?url=file:///app/data/secret.txt'
+    ```
+    Il contenuto del file è la flag `file`. (Lo stesso trucco vale per `file:///etc/hostname`,
+    `file:///etc/passwd`, ecc.)
+
+    ## 4. Nel report
+    - **SSRF** (CWE-918): il server effettua richieste verso URL scelti dall'utente senza restrizioni.
+      Rimedi: **allow-list** di host e schemi (solo `http`/`https` verso domini previsti); **blocca**
+      loopback, indirizzi privati e link-local (`127.0.0.0/8`, `10/8`, `172.16/12`, `192.168/16`,
+      `169.254/16`) risolvendo il DNS e ricontrollando l'IP finale; non seguire redirect verso tali
+      indirizzi; non restituire il corpo grezzo.
+  en: |
+    ## 1. Recon
+    The home page explains the preview feature: the endpoint is `GET /fetch?url=...` and the fetch happens
+    **server-side**. That is the precondition for SSRF: you choose the URL, the server opens it.
+    ```
+    curl -s 'http://10.66.24.10/fetch?url=https://example.com/'
+    ```
+
+    ## 2. Internal service via SSRF (flag `internal`)
+    A service on the server listens only on `127.0.0.1:8080`: you cannot reach it from the network, but the
+    server can. Have the preview fetch its `/flag` endpoint:
+    ```
+    curl -s 'http://10.66.24.10/fetch?url=http://127.0.0.1:8080/flag'
+    ```
+    `ACADEMY{...}` shows up in the body: that is the `internal` flag. (Instead of `127.0.0.1`, `localhost`
+    usually works too.)
+
+    ## 3. Local file read via file:// (flag `file`)
+    The fetch client also accepts the `file://` scheme. The URL never goes on the network: it reads a file
+    from the server's disk.
+    ```
+    curl -s 'http://10.66.24.10/fetch?url=file:///app/data/secret.txt'
+    ```
+    The file's content is the `file` flag. (The same trick works for `file:///etc/hostname`,
+    `file:///etc/passwd`, etc.)
+
+    ## 4. In the report
+    - **SSRF** (CWE-918): the server makes requests to user-chosen URLs with no restrictions. Fixes:
+      **allow-list** of hosts and schemes (only `http`/`https` to expected domains); **block** loopback,
+      private and link-local addresses (`127.0.0.0/8`, `10/8`, `172.16/12`, `192.168/16`, `169.254/16`) by
+      resolving DNS and re-checking the final IP; do not follow redirects to such addresses; do not return
+      the raw body.

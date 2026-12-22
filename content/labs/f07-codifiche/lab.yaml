@@ -1,0 +1,180 @@
+id: f07-codifiche
+path: fondamenti
+area: linux
+level: base
+score: 1
+order: 7
+tags: [encoding, base64, hex, rot13, fondamenti]
+guides: [linux-base, metodo]
+title: {it: "F07 · Codifiche a strati", en: "F07 · Layered encodings"}
+summary:
+  it: "Riconoscere e sbucciare più codifiche impilate: base64, esadecimale e ROT13, un livello alla volta."
+  en: "Recognising and peeling several stacked encodings: base64, hex and ROT13, one layer at a time."
+lesson:
+  it: |
+    ## Codificare non è cifrare
+    Una **codifica** cambia la forma dei dati per trasportarli, ma non li protegge: non c'è una
+    chiave segreta, e chiunque può tornare indietro. Cifrare è un'altra cosa (serve una chiave).
+    Le codifiche che incontri più spesso:
+
+    - **base64**: trasforma qualsiasi dato in testo usando solo `A-Z a-z 0-9 + /`, spesso con `=` di
+      riempimento alla fine. Avanti: `base64`. Indietro: `base64 -d`.
+    - **esadecimale (hex)**: ogni byte diventa **due** caratteri `0-9 a-f`, quindi vedi coppie come
+      `41 43 41`. Da hex a byte: `xxd -r -p`. Da byte a hex: `xxd -p`.
+    - **ROT13**: sposta ogni lettera di **13** posizioni nell'alfabeto (A→N, B→O, ...). Numeri e
+      simboli non cambiano. Applicarlo due volte riporta al testo originale. Con `tr`:
+      `tr 'A-Za-z' 'N-ZA-Mn-za-m'`.
+
+    ## Codifiche a strati
+    A volte un dato passa attraverso **più codifiche impilate**, una sopra l'altra. Il trucco è
+    riconoscere lo strato **più esterno** dalla sua forma, toglierlo, e guardare cosa compare sotto:
+    cambi i caratteri → cambia lo strato. Si procede così finché non appare testo leggibile.
+
+    ## Indizi per riconoscere gli strati
+    - Solo `A-Za-z0-9+/` con `=` finali → quasi sempre **base64**.
+    - Solo cifre `0-9` e lettere `a-f`, in numero **pari** di caratteri → **esadecimale**.
+    - Testo che *sembra* parole ma è "spostato" (es. `NPNQRZL{...}`) → un cifrario a scorrimento, tipicamente **ROT13**.
+  en: |
+    ## Encoding is not encryption
+    An **encoding** changes the shape of data so it can travel, but it does not protect it: there is
+    no secret key, and anyone can reverse it. Encryption is different (it needs a key).
+    The encodings you meet most often:
+
+    - **base64**: turns any data into text using only `A-Z a-z 0-9 + /`, often with `=` padding at
+      the end. Forward: `base64`. Back: `base64 -d`.
+    - **hexadecimal (hex)**: each byte becomes **two** characters `0-9 a-f`, so you see pairs like
+      `41 43 41`. Hex to bytes: `xxd -r -p`. Bytes to hex: `xxd -p`.
+    - **ROT13**: shifts every letter by **13** places in the alphabet (A→N, B→O, ...). Digits and
+      symbols are untouched. Applying it twice gives back the original. With `tr`:
+      `tr 'A-Za-z' 'N-ZA-Mn-za-m'`.
+
+    ## Layered encodings
+    Sometimes data is run through **several stacked encodings**, one on top of the other. The trick is
+    to recognise the **outermost** layer by its shape, strip it, and look at what appears underneath:
+    the characters change → the layer changed. Keep going until readable text appears.
+
+    ## Clues for spotting the layers
+    - Only `A-Za-z0-9+/` with trailing `=` → almost always **base64**.
+    - Only digits `0-9` and letters `a-f`, an **even** number of characters → **hex**.
+    - Text that *looks* like words but is "shifted" (e.g. `NPNQRZL{...}`) → a shift cipher, typically **ROT13**.
+briefing:
+  it: |
+    La *Scuola di Crittografia Lumen* pubblica un esercizio per principianti su **http://10.66.61.10/**.
+    La pagina mostra un solo "messaggio cifrato". In realtà non è cifrato: è passato attraverso
+    **più codifiche impilate**. Riconosci ogni strato, toglilo e arriva al testo in chiaro nel
+    formato `ACADEMY{...}`.
+  en: |
+    The *Lumen School of Cryptography* publishes a beginner exercise at **http://10.66.61.10/**.
+    The page shows a single "encrypted message". It is not really encrypted: it was run through
+    **several stacked encodings**. Recognise each layer, strip it, and reach the plaintext in the
+    form `ACADEMY{...}`.
+networks:
+  - {name: lan, subnet: 10.66.61.0/24, attacker: true}
+hosts:
+  - {name: web, build: app, hostname: cifrario, ips: {lan: 10.66.61.10}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: flag, title: {it: "Messaggio in chiaro", en: "Plaintext message"}, points: 10, host: web, path: /app/data/flag.txt, owner: "web:web", mode: "0640"}
+questions:
+  - id: outer
+    points: 4
+    prompt: {it: "Qual è la codifica più esterna, cioè la prima da togliere?", en: "What is the outermost encoding, i.e. the first one to remove?"}
+    answers: ["base64", "base 64", "re:base.?64"]
+    placeholder: "es. nome-codifica"
+  - id: order
+    points: 4
+    prompt: {it: "Quanti strati di codifica ci sono (o in quale ordine si decodifica)?", en: "How many encoding layers are there (or in which order do you decode)?"}
+    answers: ["3", "tre", "base64 hex rot13", "base64, hex, rot13", "re:3|tre|base64.*hex.*rot|rot.?13"]
+    placeholder: "es. numero oppure base64 -> ... -> ..."
+  - id: rot
+    points: 2
+    prompt: {it: "Di quante posizioni sposta le lettere l'ultimo strato (ROT13)?", en: "By how many places does the last layer (ROT13) shift the letters?"}
+    answers: ["13", "re:13"]
+    placeholder: "es. un numero"
+hints:
+  - {cost: 3, text: {it: "Guarda i caratteri del messaggio: solo `A-Za-z0-9+/` e qualche `=` alla fine. Quel riempimento `=` e quell'alfabeto gridano **base64**. Parti da `base64 -d`.", en: "Look at the message characters: only `A-Za-z0-9+/` and some `=` at the end. That `=` padding and that alphabet scream **base64**. Start with `base64 -d`."}}
+  - {cost: 3, text: {it: "Dopo `base64 -d` resta solo testo con cifre `0-9` e lettere `a-f`, in coppie: è **esadecimale**. Da hex a byte: `xxd -r -p`.", en: "After `base64 -d` you are left with text made of digits `0-9` and letters `a-f` in pairs: that is **hex**. Hex to bytes: `xxd -r -p`."}}
+  - {cost: 5, text: {it: "Ora vedi qualcosa tipo `NPNQRZL{...}`: parole \"spostate\" di 13 → **ROT13**. Riportale indietro con `tr 'A-Za-z' 'N-ZA-Mn-za-m'`.", en: "Now you see something like `NPNQRZL{...}`: words \"shifted\" by 13 → **ROT13**. Undo it with `tr 'A-Za-z' 'N-ZA-Mn-za-m'`."}}
+
+solution:
+  it: |
+    Apri la pagina e copia la stringa dentro il riquadro `<pre>`:
+    ```
+    curl -s http://10.66.61.10/
+    ```
+    È un unico blob che somiglia a (il tuo sarà diverso, perché la flag è casuale):
+    ```
+    NGU1MDRlNTE1MjVhNGM3YjY2Njc2NTM0Njc3NjVmNzE3NjVmNzA2MjcxNzY3Mzc2NzA2ZTdk
+    ```
+
+    ## 1. Strato esterno: base64
+    Caratteri `A-Za-z0-9+/` con possibili `=` finali: è **base64**. Toglilo:
+    ```
+    echo 'NGU1MDRlNTE1MjVhNGM3YjY2Njc2NTM0Njc3NjVmNzE3NjVmNzA2MjcxNzY3Mzc2NzA2ZTdk' | base64 -d
+    ```
+    Esce `4e504e51525a4c7b...`: solo `0-9` e `a-f`, in coppie.
+
+    ## 2. Strato di mezzo: esadecimale
+    Coppie di `0-9a-f` → **hex**. Convertile in byte con `xxd -r -p`:
+    ```
+    echo 'NGU1...' | base64 -d | xxd -r -p
+    ```
+    Esce qualcosa come `NPNQRZL{...}`: parole, ma "spostate".
+
+    ## 3. Strato interno: ROT13
+    Il testo è **ROT13** (ogni lettera spostata di 13). Riportalo indietro con `tr`:
+    ```
+    echo 'NPNQRZL{...}' | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+    ```
+
+    ## Tutto in un comando
+    I tre strati, in ordine (base64 → hex → ROT13), si sbucciano in una riga:
+    ```
+    echo 'NGU1MDRlNTE1MjVhNGM3YjY2Njc2NTM0Njc3NjVmNzE3NjVmNzA2MjcxNzY3Mzc2NzA2ZTdk' \
+      | base64 -d | xxd -r -p | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+    ```
+    → esce `ACADEMY{...}`, la flag in chiaro.
+
+    *Lezione:* codificare non è cifrare. Anche più codifiche impilate non proteggono nulla:
+    basta riconoscere la forma di ogni strato (l'alfabeto, il riempimento `=`, le coppie hex, le
+    "parole spostate") e toglierle dall'esterno verso l'interno.
+  en: |
+    Open the page and copy the string inside the `<pre>` box:
+    ```
+    curl -s http://10.66.61.10/
+    ```
+    It is a single blob that looks like (yours will differ, because the flag is random):
+    ```
+    NGU1MDRlNTE1MjVhNGM3YjY2Njc2NTM0Njc3NjVmNzE3NjVmNzA2MjcxNzY3Mzc2NzA2ZTdk
+    ```
+
+    ## 1. Outer layer: base64
+    Characters `A-Za-z0-9+/` with possible trailing `=`: that is **base64**. Strip it:
+    ```
+    echo 'NGU1MDRlNTE1MjVhNGM3YjY2Njc2NTM0Njc3NjVmNzE3NjVmNzA2MjcxNzY3Mzc2NzA2ZTdk' | base64 -d
+    ```
+    You get `4e504e51525a4c7b...`: only `0-9` and `a-f`, in pairs.
+
+    ## 2. Middle layer: hex
+    Pairs of `0-9a-f` → **hex**. Turn them back into bytes with `xxd -r -p`:
+    ```
+    echo 'NGU1...' | base64 -d | xxd -r -p
+    ```
+    You get something like `NPNQRZL{...}`: words, but "shifted".
+
+    ## 3. Inner layer: ROT13
+    The text is **ROT13** (each letter shifted by 13). Undo it with `tr`:
+    ```
+    echo 'NPNQRZL{...}' | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+    ```
+
+    ## All in one command
+    The three layers, in order (base64 → hex → ROT13), peel off in one line:
+    ```
+    echo 'NGU1MDRlNTE1MjVhNGM3YjY2Njc2NTM0Njc3NjVmNzE3NjVmNzA2MjcxNzY3Mzc2NzA2ZTdk' \
+      | base64 -d | xxd -r -p | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+    ```
+    → you get `ACADEMY{...}`, the plaintext flag.
+
+    *Lesson:* encoding is not encryption. Even several stacked encodings protect nothing:
+    you only need to recognise the shape of each layer (the alphabet, the `=` padding, the hex
+    pairs, the "shifted words") and strip them from the outside in.

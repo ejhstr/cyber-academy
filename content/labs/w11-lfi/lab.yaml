@@ -1,0 +1,308 @@
+id: w11-lfi
+path: web
+area: web
+level: medio
+score: 6
+order: 14
+tags: [lfi, path-traversal, file-read, secure-coding]
+guides: [web-recon, metodo, report]
+cwes: [22]
+title: {it: "W11 · Local File Inclusion / path traversal (confinare al web root)", en: "W11 · Local File Inclusion / path traversal (confine to the web root)"}
+summary:
+  it: "Un mini-CMS rende la pagina scelta da `GET /?page=<nome>` leggendo `/app/public/pages/<nome>.txt`. Il nome arriva dalla richiesta e viene unito alla cartella delle pagine e aperto SENZA canonicalizzare il percorso risolto né ricontrollare che resti dentro il web root, così `?page=../../data/flag` esce dalla radice e legge il file riservato fuori dall'albero servito. Una pagina lecita (`?page=home`) rende normalmente. Si impara a confinare il file-serving al web root (CWE-22)."
+  en: "A mini-CMS renders the page chosen by `GET /?page=<name>` by reading `/app/public/pages/<name>.txt`. The name arrives from the request and is joined to the pages directory and opened WITHOUT canonicalizing the resolved path or re-checking it stays inside the web root, so `?page=../../data/flag` escapes the root and reads the confidential file outside the served tree. A legitimate page (`?page=home`) renders normally. You learn to confine file serving to the web root (CWE-22)."
+lesson:
+  it: |
+    ## Che cos'è la Local File Inclusion / path traversal
+    Molte applicazioni scelgono *quale file servire* in base a un parametro: `?page=`, `?file=`,
+    `?template=`, `?lang=`. Se quel parametro viene **unito a una cartella e aperto** senza controlli,
+    un attaccante può inserire sequenze di risalita (`../`) per far puntare il percorso **fuori**
+    dalla cartella prevista: è la **path traversal**, e quando il file viene poi *incluso/servito* si
+    parla di **Local File Inclusion (LFI)**. La sigla di catalogo è **CWE-22** — *Improper Limitation of
+    a Pathname to a Restricted Directory*.
+
+    ## Qual è l'area lecita: il web root
+    Il **web root** (radice del sito) è l'**unica** area del filesystem da cui l'applicazione dovrebbe
+    leggere i file che serve. In questo laboratorio è:
+    ```
+    /app/public            # il web root
+    /app/public/pages      # le pagine del CMS stanno qui
+    ```
+    Tutto ciò che sta fuori da `/app/public` — configurazioni, chiavi, l'intero filesystem del
+    sistema — **non** deve mai essere raggiungibile tramite il parametro di pagina.
+
+    ## Come deve funzionare il controllo
+    Il nome che arriva nella richiesta è **derivato dall'utente**: non ci si può fidare di esso così
+    com'è. Il controllo corretto fa tre cose, in quest'ordine, **prima di aprire il file**:
+    1. **risolve** il nome rispetto alla cartella delle pagine (`/app/public/pages` + nome);
+    2. **canonicalizza** il percorso risolto (elimina `..`, `.`, symlink: `realpath`);
+    3. **ricontrolla** che il percorso canonico sia ancora **dentro** il web root.
+
+    Se il percorso canonico esce dalla radice, la richiesta è **rifiutata**. Un'alternativa ancora più
+    robusta è non maneggiare affatto percorsi grezzi ma usare una **allow-list** (lista bianca) dei
+    nomi di pagina ammessi (`home`, `about`, …): ciò che non è in lista non viene servito.
+
+    ## Dove nasce il difetto (CWE-22)
+    In questo CMS il parametro `page` viene **unito** alla cartella delle pagine e il file viene
+    **aperto** direttamente: il server **non canonicalizza il percorso risolto e non ricontrolla** che
+    resti dentro il web root. Così un nome con risalita esce dall'albero:
+    ```
+    ?page=../../data/flag  ->  join("/app/public/pages", "../../data/flag.txt")
+                           ->  /app/data/flag.txt        (FUORI dal web root)
+    ```
+    Nota che la stringa in ingresso sembra innocua finché non la si **risolve**: per questo il
+    controllo va fatto **sul percorso risolto / canonico**, non sull'input grezzo, e **prima** di
+    aprire il file.
+
+    ## Perché conta (e che cosa NON facciamo qui)
+    Con lo stesso difetto, nel mondo reale, si leggono file di sistema e segreti
+    dell'applicazione (`/etc/passwd`, configurazioni, chiavi, sorgenti). In questo laboratorio
+    **didattico** l'unico file fuori dal web root è la **flag** del laboratorio: l'obiettivo legge
+    solo quella, nessun file di sistema. La lezione non è "il file era leggibile": è che il
+    **file-serving non è stato confinato al web root**.
+
+    ## Come si riconosce / da terminale
+    ```
+    curl -s 'http://10.66.17.10/?page=home'            # pagina lecita: rende normalmente
+    curl -s 'http://10.66.17.10/?page=../../data/flag' # risalita: esce dal web root
+    ```
+  en: |
+    ## What Local File Inclusion / path traversal is
+    Many applications pick *which file to serve* from a parameter: `?page=`, `?file=`, `?template=`,
+    `?lang=`. If that parameter is **joined to a directory and opened** without checks, an attacker can
+    insert traversal sequences (`../`) to point the path **outside** the intended directory: that is
+    **path traversal**, and when the file is then *included/served* we call it **Local File Inclusion
+    (LFI)**. The catalogue id is **CWE-22** — *Improper Limitation of a Pathname to a Restricted
+    Directory*.
+
+    ## The legitimate area: the web root
+    The **web root** is the **only** area of the filesystem the application should read served files
+    from. In this lab it is:
+    ```
+    /app/public            # the web root
+    /app/public/pages      # the CMS pages live here
+    ```
+    Anything outside `/app/public` — configs, keys, the whole system filesystem — must never be
+    reachable through the page parameter.
+
+    ## How the control is supposed to work
+    The name that arrives in the request is **user-derived**: it cannot be trusted as-is. The correct
+    control does three things, in this order, **before opening the file**:
+    1. **resolve** the name against the pages directory (`/app/public/pages` + name);
+    2. **canonicalize** the resolved path (strip `..`, `.`, symlinks: `realpath`);
+    3. **re-check** that the canonical path is still **inside** the web root.
+
+    If the canonical path leaves the root, the request is **refused**. An even more robust alternative
+    is to not handle raw paths at all, but use an **allow-list** (whitelist) of permitted page names
+    (`home`, `about`, …): anything not on the list is not served.
+
+    ## Where the flaw comes from (CWE-22)
+    In this CMS the `page` parameter is **joined** to the pages directory and the file is **opened**
+    directly: the server **does not canonicalize the resolved path and does not re-check** that it stays
+    inside the web root. So a name with traversal escapes the tree:
+    ```
+    ?page=../../data/flag  ->  join("/app/public/pages", "../../data/flag.txt")
+                           ->  /app/data/flag.txt        (OUTSIDE the web root)
+    ```
+    Note the input string looks harmless until you **resolve** it: that is why the check must be done
+    **on the resolved / canonical path**, not on the raw input, and **before** opening the file.
+
+    ## Why it matters (and what we do NOT do here)
+    With the same flaw, in the real world you read system files and application secrets (`/etc/passwd`,
+    configs, keys, source). In this **teaching** lab the only file outside the web root is the lab's
+    own **flag**: the objective reads only that, no system file. The lesson is not "the file was
+    readable": it is that **file serving was not confined to the web root**.
+
+    ## How to spot it / from the terminal
+    ```
+    curl -s 'http://10.66.17.10/?page=home'            # legitimate page: renders normally
+    curl -s 'http://10.66.17.10/?page=../../data/flag' # traversal: escapes the web root
+    ```
+briefing:
+  it: |
+    Un piccolo **CMS documentale** (`minicms`) è raggiungibile su **http://10.66.17.10/**. Il sito
+    rende la pagina scelta da un parametro di query:
+    ```
+    GET /?page=<nome>     ->  legge /app/public/pages/<nome>.txt e la include
+    ```
+    Il **web root** (l'unica area da cui il sito dovrebbe servire file) è **`/app/public`**; le pagine
+    stanno in `/app/public/pages`. Una pagina lecita rende normalmente:
+    ```
+    curl -s 'http://10.66.17.10/?page=home'
+    ```
+    Il difetto: il nome della pagina è derivato dalla richiesta, viene unito alla cartella delle pagine
+    e **aperto** senza canonicalizzare il percorso risolto né ricontrollare che resti dentro il web
+    root.
+
+    Obiettivi:
+    1. verifica che una pagina lecita (`?page=home`) renda normalmente **senza** esporre la flag;
+    2. usa una **risalita** nel parametro `page` per leggere il file riservato **`/app/data/flag.txt`**
+       (flag `lfi`), che sta **fuori** dal web root, facendone comparire il contenuto nella risposta;
+    3. indica la **classe** della vulnerabilità, **che cosa** il server ha omesso di fare al parametro
+       e il **controllo** che dovrebbe limitare il file-serving.
+
+    L'unico file fuori dal web root è la flag del laboratorio: non servono file di sistema. Le flag
+    hanno la forma `ACADEMY{...}`.
+  en: |
+    A small **document CMS** (`minicms`) is reachable at **http://10.66.17.10/**. The site renders the
+    page chosen by a query parameter:
+    ```
+    GET /?page=<name>     ->  reads /app/public/pages/<name>.txt and includes it
+    ```
+    The **web root** (the only area the site should serve files from) is **`/app/public`**; the pages
+    live in `/app/public/pages`. A legitimate page renders normally:
+    ```
+    curl -s 'http://10.66.17.10/?page=home'
+    ```
+    The flaw: the page name is request-derived, is joined to the pages directory and **opened** without
+    canonicalizing the resolved path or re-checking it stays inside the web root.
+
+    Goals:
+    1. verify that a legitimate page (`?page=home`) renders normally **without** exposing the flag;
+    2. use a **traversal** in the `page` parameter to read the confidential file **`/app/data/flag.txt`**
+       (flag `lfi`), which sits **outside** the web root, making its content appear in the response;
+    3. state the vulnerability **class**, **what** the server failed to do to the parameter, and the
+       **control** that should bound file serving.
+
+    The only file outside the web root is the lab's own flag: no system files are needed. Flags look
+    like `ACADEMY{...}`.
+networks:
+  - {name: lan, subnet: 10.66.17.0/24, attacker: true}
+hosts:
+  - {name: web, build: app, hostname: minicms, ips: {lan: 10.66.17.10}, mem_mb: 96, cpus: 0.5}
+flags:
+  - {id: lfi, title: {it: "File fuori dal web root letto via path traversal (?page=)", en: "Out-of-root file read via path traversal (?page=)"}, points: 50, host: web, path: /app/data/flag.txt, owner: "web:web", mode: "0640"}
+questions:
+  - {id: classe, points: 5, prompt: {it: "Come si chiama la classe di vulnerabilità in cui un parametro sceglie quale file includere/servire e una risalita `../` lo fa uscire dalla cartella prevista?", en: "What is the vulnerability class where a parameter selects which file to include/serve and a `../` traversal makes it leave the intended directory?"}, answers: ["lfi", "local file inclusion", "path traversal", "directory traversal", "inclusione di file locali", "re:lfi|local.file|traversal|inclusione|path"]}
+  - {id: omissione, points: 5, prompt: {it: "Che cosa ha omesso di fare l'applicazione al parametro `page` (al percorso risolto) prima di aprire il file?", en: "What did the application fail to do to the `page` parameter (to the resolved path) before opening the file?"}, answers: ["canonicalizzare e ricontrollare", "canonicalize and re-check", "canonicalizzare", "canonicalize", "normalizzare", "normalize", "validare", "validate", "sanitizzare", "re:canonical|normaliz|valid|sanitiz"]}
+  - {id: controllo, points: 5, prompt: {it: "Come si chiama il controllo che dovrebbe limitare quali file l'app può servire (confinandola al web root)?", en: "What is the control that should restrict which files the app may serve (confining it to the web root)?"}, answers: ["web root", "radice del sito", "confinamento al web root", "allow-list", "allowlist", "whitelist", "lista bianca", "re:root|allow.?list|whitelist"]}
+hints:
+  - {cost: 2, text: {it: "Il parametro `page` mappa direttamente su un file: `GET /?page=home` legge `/app/public/pages/home.txt`. Prova una pagina lecita e osserva che il contenuto del file viene incluso nella risposta.", en: "The `page` parameter maps straight onto a file: `GET /?page=home` reads `/app/public/pages/home.txt`. Try a legitimate page and notice the file content is included in the response."}}
+  - {cost: 3, text: {it: "L'app unisce il nome alla cartella delle pagine e apre il file, ma **non** confina il percorso risolto al web root: non lo canonicalizza né ricontrolla che resti dentro `/app/public`. Il nome può quindi contenere `../`.", en: "The app joins the name to the pages directory and opens the file, but does **not** confine the resolved path to the web root: it neither canonicalizes it nor re-checks it stays inside `/app/public`. So the name may contain `../`."}}
+  - {cost: 5, text: {it: "Risali fino al file riservato fuori dal web root: `GET /?page=../../data/flag`. Il server risolve `/app/public/pages/../../data/flag.txt` = `/app/data/flag.txt` e ne include il contenuto. La risalita è nella *query string*, quindi curl non la comprime; da script usa `http.client` per inviare `..` grezzi.", en: "Traverse out to the confidential file outside the web root: `GET /?page=../../data/flag`. The server resolves `/app/public/pages/../../data/flag.txt` = `/app/data/flag.txt` and includes its content. The traversal is in the *query string*, so curl does not collapse it; from a script use `http.client` to send raw `..`."}}
+solution:
+  it: |
+    ## 1. Ricognizione
+    La home (`GET /`) descrive un **CMS**: la pagina si sceglie con `?page=<nome>` e il contenuto è
+    letto da `/app/public/pages/<nome>.txt`. Il web root è `/app/public`. Verifica prima una pagina
+    lecita — rende normalmente e **non** mostra la flag:
+    ```
+    curl -s 'http://10.66.17.10/?page=home'      # pagina normale, nessuna flag
+    curl -s 'http://10.66.17.10/?page=about'     # altra pagina normale
+    ```
+
+    ## 2. La richiesta documentata che restituisce la flag
+    Il parametro `page` viene unito alla cartella delle pagine e aperto senza confinarlo al web root.
+    Inserisci una **risalita** per uscire dalla radice fino al file riservato `/app/data/flag.txt`:
+
+    **curl** (la risalita è nella query string, curl non la comprime):
+    ```
+    curl -s 'http://10.66.17.10/?page=../../data/flag'
+    ```
+    **python (equivalente; `http.client` invia `..` grezzi):**
+    ```python
+    import http.client
+    c = http.client.HTTPConnection("10.66.17.10", 80, timeout=5)
+    c.request("GET", "/?page=../../data/flag")
+    print(c.getresponse().read().decode())
+    ```
+    Il server risolve `/app/public/pages/../../data/flag.txt`, apre `/app/data/flag.txt` e ne include il
+    contenuto nella risposta: è la flag `lfi`. È l'UNICO file fuori dal web root del laboratorio;
+    nessun altro segreto e nessun file di sistema è coinvolto.
+
+    ## 3. Rimedio (il messaggio principale)
+    Il difetto non è "la flag era leggibile": è che il **file-serving non è stato confinato al web
+    root**. Si corregge così:
+    - **canonicalizza il percorso risolto e ricontrollalo contro il web root PRIMA di aprire il file**:
+      ```python
+      import os
+      ROOT  = "/app/public"
+      PAGES = "/app/public/pages"
+      target = os.path.realpath(os.path.join(PAGES, name + ".txt"))   # canonicalizza il risolto
+      root = os.path.realpath(ROOT)
+      if target != root and not target.startswith(root + os.sep):     # re-check: dentro il web root?
+          return forbidden_403()                                      # fuori radice -> rifiuta
+      open(target, "rb")                                              # solo ora apri
+      ```
+    - meglio ancora, **usa una allow-list** dei nomi di pagina ammessi, così non si maneggiano affatto
+      percorsi grezzi:
+      ```python
+      PAGINE = {"home", "about"}
+      if name not in PAGINE:
+          return not_found_404()
+      ```
+    - applica il controllo nel **punto comune** in cui si apre un file, così vale per *ogni* route;
+    - **tieni i segreti fuori da qualsiasi albero servito**: `flag.txt` sta in `/app/data`, fuori dal
+      web root, ma la vera protezione è il controllo sul percorso — un segreto non deve mai dipendere
+      dal fatto che un errore di path non lo raggiunga.
+
+    ## 4. Nel report
+    - **Local File Inclusion / path traversal** (CWE-22): un parametro derivato dalla richiesta
+      (`page`) è stato unito a una cartella e aperto **senza canonicalizzare il percorso risolto e
+      senza ricontrollarlo contro il web root**, così una risalita `../` legge file fuori dalla radice.
+    - Fix: canonicalizzazione + containment sul percorso risolto *prima* di aprire, oppure una
+      **allow-list** di pagine; controllo al punto comune che apre i file.
+    - Difesa in profondità: segreti fuori dagli alberi serviti, minimo privilegio del processo, nessuna
+      riflessione del contenuto dei file oltre quanto strettamente necessario.
+  en: |
+    ## 1. Recon
+    The home page (`GET /`) describes a **CMS**: the page is chosen with `?page=<name>` and the content
+    is read from `/app/public/pages/<name>.txt`. The web root is `/app/public`. First verify a
+    legitimate page — it renders normally and does **not** show the flag:
+    ```
+    curl -s 'http://10.66.17.10/?page=home'      # normal page, no flag
+    curl -s 'http://10.66.17.10/?page=about'     # another normal page
+    ```
+
+    ## 2. The single documented request that returns the flag
+    The `page` parameter is joined to the pages directory and opened without confining it to the web
+    root. Insert a **traversal** to leave the root up to the confidential file `/app/data/flag.txt`:
+
+    **curl** (the traversal is in the query string, curl does not collapse it):
+    ```
+    curl -s 'http://10.66.17.10/?page=../../data/flag'
+    ```
+    **python (equivalent; `http.client` sends raw `..`):**
+    ```python
+    import http.client
+    c = http.client.HTTPConnection("10.66.17.10", 80, timeout=5)
+    c.request("GET", "/?page=../../data/flag")
+    print(c.getresponse().read().decode())
+    ```
+    The server resolves `/app/public/pages/../../data/flag.txt`, opens `/app/data/flag.txt` and includes
+    its content in the response: that is the `lfi` flag. It is the ONLY out-of-root file in the lab; no
+    other secret and no system file is involved.
+
+    ## 3. Remediation (the main message)
+    The flaw is not "the flag was readable": it is that **file serving was not confined to the web
+    root**. Fix it like this:
+    - **canonicalize the resolved path and re-check it against the web root BEFORE opening the file**:
+      ```python
+      import os
+      ROOT  = "/app/public"
+      PAGES = "/app/public/pages"
+      target = os.path.realpath(os.path.join(PAGES, name + ".txt"))   # canonicalize the resolved path
+      root = os.path.realpath(ROOT)
+      if target != root and not target.startswith(root + os.sep):     # re-check: inside the web root?
+          return forbidden_403()                                      # out of root -> refuse
+      open(target, "rb")                                              # only now open
+      ```
+    - better still, **use an allow-list** of permitted page names, so no raw paths are handled at all:
+      ```python
+      PAGES_OK = {"home", "about"}
+      if name not in PAGES_OK:
+          return not_found_404()
+      ```
+    - apply the check at the **common point** where a file is opened, so it covers *every* route;
+    - **keep secrets out of any served tree**: `flag.txt` lives in `/app/data`, outside the web root,
+      but the real protection is the path check — a secret must never depend on a path mistake failing
+      to reach it.
+
+    ## 4. In the report
+    - **Local File Inclusion / path traversal** (CWE-22): a request-derived parameter (`page`) was joined
+      to a directory and opened **without canonicalizing the resolved path and without re-checking it
+      against the web root**, so a `../` traversal reads files outside the root.
+    - Fix: canonicalization + containment on the resolved path *before* opening, or an **allow-list** of
+      pages; apply the check at the common point that opens files.
+    - Defence in depth: secrets outside served trees, least privilege for the process, no reflection of
+      file content beyond what is strictly needed.

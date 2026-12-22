@@ -1,0 +1,198 @@
+id: pe-capabilities
+kind: learn
+area: privesc
+level: difficile
+order: 53
+minutes: 6
+title: {it: "Capabilities di Linux", en: "Linux file capabilities"}
+summary:
+  it: "Le capabilities danno a un binario un pezzo dei poteri di root, senza bit SUID. Invisibili a find -perm -4000, si trovano con getcap."
+  en: "Capabilities give a binary one slice of root's powers, with no SUID bit. Invisible to find -perm -4000, they are found with getcap."
+
+slides:
+  - type: concept
+    title: {it: "Le capabilities", en: "Capabilities"}
+    text:
+      it: "Le capabilities spezzano i poteri di root in pezzi piccoli. Invece di dare tutto, un binario riceve solo il permesso che gli serve, per esempio aprire porte basse o cambiare uid. Più fini del SUID, ma un pezzo può bastare per diventare root."
+      en: "Capabilities split root's powers into small pieces. Instead of granting everything, a binary gets only the permission it needs, for example binding low ports or changing uid. Finer than SUID, yet one piece can be enough to become root."
+
+  - type: concept
+    title: {it: "Senza il bit SUID", en: "Without the SUID bit"}
+    text:
+      it: "setcap assegna una capability a un file. Il binario non ha il bit SUID: in ls -l i permessi sembrano normali e find / -perm -4000 non lo trova. Il potere è nascosto nei metadati del file, non nei bit dei permessi."
+      en: "setcap assigns a capability to a file. The binary has no SUID bit: in ls -l the permissions look normal and find / -perm -4000 will not find it. The power is hidden in the file metadata, not in the permission bits."
+
+  - type: code
+    title: {it: "Trovare le capabilities", en: "Finding capabilities"}
+    code: |
+      getcap -r / 2>/dev/null
+      /usr/bin/python3.11 cap_setuid=ep
+    caption:
+      it: "getcap -r / elenca i file con capability. Qui python3.11 ha cap_setuid: può cambiare uid e diventare root."
+      en: "getcap -r / lists files that carry capabilities. Here python3.11 has cap_setuid: it can change uid and become root."
+
+  - type: diagram
+    title: {it: "SUID contro capability", en: "SUID versus capability"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Bit SUID", en: "SUID bit"}
+        tone: warn
+        code: |
+          -rwsr-xr-x root
+        text: {it: "Visibile in ls -l. Lo trovi con find -perm -4000.", en: "Visible in ls -l. Found with find -perm -4000."}
+      right:
+        label: {it: "File capability", en: "File capability"}
+        tone: bad
+        code: |
+          cap_setuid=ep
+        text: {it: "Permessi normali in ls -l. Solo getcap la mostra.", en: "Normal permissions in ls -l. Only getcap shows it."}
+
+  - type: code
+    title: {it: "Da cap_setuid a root", en: "From cap_setuid to root"}
+    code: |
+      python3 -c 'import os;
+      os.setuid(0); os.system("sh")'
+    caption:
+      it: "Un solo comando (qui va a capo per spazio). Con cap_setuid, setuid(0) riesce e la shell parte come root."
+      en: "A single command (wrapped here for space). With cap_setuid, setuid(0) succeeds and the shell starts as root."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Perché find / -perm -4000 non trova un binario con cap_setuid?", en: "Why does find / -perm -4000 miss a binary with cap_setuid?"}
+    answer: {it: "Perché la capability non è il bit SUID. Vive nei metadati del file, non nei permessi. Serve getcap -r / per vederla.", en: "Because the capability is not the SUID bit. It lives in the file metadata, not the permissions. You need getcap -r / to see it."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Verifica le capabilities con getcap -r / e togli quelle inutili con setcap -r. Non dare cap_setuid a interpreti come python o perl: possono diventare root. Minimo privilegio anche qui."
+      en: "Audit capabilities with getcap -r / and drop the needless ones with setcap -r. Never give cap_setuid to interpreters like python or perl: they can become root. Least privilege here too."
+
+quiz:
+  - id: why-invisible
+    kind: identify
+    prompt: {it: "Un binario ha cap_setuid ma find / -perm -4000 non lo elenca. Perché?", en: "A binary has cap_setuid but find / -perm -4000 does not list it. Why?"}
+    options:
+      - {it: "La capability non è il SUID: sta nei metadati, non nei permessi", en: "A capability is not SUID: it sits in metadata, not permissions"}
+      - {it: "Il binario è stato cancellato", en: "The binary was deleted"}
+      - {it: "find non funziona da utente normale", en: "find does not work as a normal user"}
+      - {it: "La capability richiede anche il bit SUID", en: "The capability also requires the SUID bit"}
+    correct: 0
+    why: {it: "find -perm -4000 cerca solo il bit SUID nei permessi. Le capability stanno in un attributo esteso del file: le vede solo getcap.", en: "find -perm -4000 only searches the SUID bit in the permissions. Capabilities live in an extended file attribute: only getcap sees them."}
+    why_opt:
+      - {it: "Giusto: vive in un attributo del file, non nei bit che find controlla.", en: "Right: it lives in a file attribute, not the bits find checks."}
+      - {it: "No, il binario c'è ancora: ls lo mostra, ma senza s.", en: "No, the binary is still there: ls shows it, but without an s."}
+      - {it: "No, find gira bene: solo non guarda le capability.", en: "No, find works fine: it just does not look at capabilities."}
+      - {it: "No, le capability esistono proprio per evitare il SUID.", en: "No, capabilities exist precisely to avoid SUID."}
+
+  - id: cap-find
+    kind: command
+    prompt: {it: "Con quale comando elenchi i file che hanno capability?", en: "Which command lists files that carry capabilities?"}
+    options:
+      - {it: "getcap -r / 2>/dev/null", en: "getcap -r / 2>/dev/null"}
+      - {it: "find / -perm -4000", en: "find / -perm -4000"}
+      - {it: "ls -laR /", en: "ls -laR /"}
+      - {it: "capsh --print", en: "capsh --print"}
+    correct: 0
+    why: {it: "getcap -r / scorre il filesystem e mostra ogni file con capability. find -perm -4000 vede solo il SUID; capsh mostra le capability del processo corrente, non dei file.", en: "getcap -r / walks the filesystem and shows every file with capabilities. find -perm -4000 sees only SUID; capsh shows the current process's capabilities, not files'."}
+    why_opt:
+      - {it: "Giusto: elenca ricorsivamente i file con capability.", en: "Right: recursively lists files with capabilities."}
+      - {it: "Trova solo i binari SUID, non le capability.", en: "Finds only SUID binaries, not capabilities."}
+      - {it: "Elenca i file, ma non dice quali hanno capability.", en: "Lists files, but not which carry capabilities."}
+      - {it: "Mostra le capability della tua shell, non dei binari su disco.", en: "Shows your shell's capabilities, not binaries on disk."}
+
+  - id: read-getcap
+    kind: output
+    prompt: {it: "getcap mostra questa riga. Cosa puoi fare?", en: "getcap shows this line. What can you do?"}
+    output: |
+      /usr/bin/perl cap_setuid=ep
+    options:
+      - {it: "perl può fare setuid(0) e aprire una shell root", en: "perl can setuid(0) and open a root shell"}
+      - {it: "Nulla, serve anche il bit SUID", en: "Nothing, the SUID bit is also needed"}
+      - {it: "Solo leggere file di root", en: "Only read root-owned files"}
+      - {it: "perl può solo aprire porte basse", en: "perl can only bind low ports"}
+    correct: 0
+    why: {it: "cap_setuid permette a perl di cambiare uid a 0; da lì una shell parte come root. Non serve il SUID, la capability basta.", en: "cap_setuid lets perl change uid to 0; from there a shell starts as root. No SUID needed, the capability is enough."}
+    why_opt:
+      - {it: "Sì: cap_setuid consente setuid(0), poi una shell parte come root.", en: "Yes: cap_setuid allows setuid(0), then a shell starts as root."}
+      - {it: "No: la capability basta da sola, il SUID non serve.", en: "No: the capability alone is enough, no SUID needed."}
+      - {it: "Sottovaluti: con uid 0 fai molto più che leggere.", en: "Understated: with uid 0 you do far more than read."}
+      - {it: "No, quello sarebbe cap_net_bind_service, non cap_setuid.", en: "No, that would be cap_net_bind_service, not cap_setuid."}
+
+  - id: suid-vs-cap
+    kind: approach
+    prompt: {it: "Differenza chiave tra bit SUID e file capability?", en: "Key difference between the SUID bit and a file capability?"}
+    options:
+      - {it: "SUID dà tutti i poteri del proprietario, la capability uno", en: "SUID grants all the owner's powers; a capability grants one"}
+      - {it: "Sono la stessa cosa con nomi diversi", en: "They are the same thing with different names"}
+      - {it: "La capability è sempre più sicura del SUID", en: "A capability is always safer than SUID"}
+      - {it: "Il SUID è invisibile, la capability si vede in ls -l", en: "SUID is invisible, a capability shows in ls -l"}
+    correct: 0
+    why: {it: "Il SUID fa girare il programma come il proprietario (spesso root, tutti i poteri). La capability concede un solo potere, ma cap_setuid porta comunque a root.", en: "SUID runs the program as the owner (often root, all powers). A capability grants a single power, yet cap_setuid still leads to root."}
+    why_opt:
+      - {it: "Esatto: una porzione di root contro tutti i poteri del proprietario.", en: "Exactly: one slice of root versus all the owner's powers."}
+      - {it: "No: concedono privilegi con granularità diversa.", en: "No: they grant privileges at different granularity."}
+      - {it: "Non sempre: cap_setuid porta a root quanto un SUID root.", en: "Not always: cap_setuid reaches root just like SUID root."}
+      - {it: "Invertito: il SUID si vede in ls -l, la capability no.", en: "Reversed: SUID shows in ls -l, a capability does not."}
+
+  - id: which-cap
+    kind: identify
+    prompt: {it: "Quale capability su python porta più direttamente a root?", en: "Which capability on python leads most directly to root?"}
+    options:
+      - {it: "cap_setuid", en: "cap_setuid"}
+      - {it: "cap_net_bind_service", en: "cap_net_bind_service"}
+      - {it: "cap_net_raw", en: "cap_net_raw"}
+      - {it: "cap_chown", en: "cap_chown"}
+    correct: 0
+    why: {it: "cap_setuid lascia chiamare setuid(0) e diventare root subito. net_bind_service apre solo porte basse, net_raw serve ai pacchetti grezzi, chown cambia proprietari ma non dà una shell diretta.", en: "cap_setuid lets you call setuid(0) and become root at once. net_bind_service only binds low ports, net_raw is for raw packets, chown changes owners but gives no direct shell."}
+    why_opt:
+      - {it: "Permette setuid(0): diventi root con una riga.", en: "Allows setuid(0): you become root in one line."}
+      - {it: "Apre solo le porte sotto la 1024, non dà root.", en: "Only binds ports below 1024, gives no root."}
+      - {it: "Permette socket raw (sniffing), non una shell root.", en: "Allows raw sockets (sniffing), not a root shell."}
+      - {it: "Cambia proprietario dei file, ma non è root immediato.", en: "Changes file ownership, but is not instant root."}
+
+  - id: cap-defense
+    kind: approach
+    prompt: {it: "Come riduci il rischio delle capability?", en: "How do you reduce the risk from capabilities?"}
+    options:
+      - {it: "getcap -r / e togliere quelle inutili con setcap -r", en: "getcap -r / and drop the needless ones with setcap -r"}
+      - {it: "Dare cap_setuid a tutti gli interpreti", en: "Give cap_setuid to every interpreter"}
+      - {it: "Affidarsi solo a find -perm -4000", en: "Rely only on find -perm -4000"}
+      - {it: "Disattivare getcap", en: "Disable getcap"}
+    correct: 0
+    why: {it: "Verifica periodica con getcap e rimozione del superfluo, mai cap_setuid su python o perl. Affidarsi al solo controllo SUID lascia le capability invisibili.", en: "Periodic audit with getcap and removal of the needless, never cap_setuid on python or perl. Relying on the SUID check alone leaves capabilities invisible."}
+    why_opt:
+      - {it: "Audit più rimozione del superfluo: minimo privilegio.", en: "Audit plus removing the needless: least privilege."}
+      - {it: "Il contrario della difesa: regali root a chiunque.", en: "The opposite of defence: you hand root to anyone."}
+      - {it: "find -perm -4000 non vede le capability: punto cieco.", en: "find -perm -4000 misses capabilities: a blind spot."}
+      - {it: "Nascondere lo strumento non toglie la capability.", en: "Hiding the tool does not remove the capability."}
+
+concepts:
+  - id: pe.cap.what
+    name: {it: "Cosa sono le capabilities", en: "What capabilities are"}
+    desc: {it: "Spezzano i poteri di root in pezzi: un binario riceve solo il permesso che serve, non tutto root.", en: "They split root's powers into pieces: a binary gets only the permission it needs, not all of root."}
+    links: [pe.cap.setcap, pe.cap.vs_suid, privesc.linux.what]
+  - id: pe.cap.setcap
+    name: {it: "setcap senza SUID", en: "setcap without SUID"}
+    desc: {it: "setcap mette una capability sul file senza bit SUID: i permessi in ls -l restano normali.", en: "setcap puts a capability on the file with no SUID bit: the permissions in ls -l stay normal."}
+    links: [pe.cap.hidden, pe.cap.setuid]
+  - id: pe.cap.hidden
+    name: {it: "Invisibile a find -perm", en: "Invisible to find -perm"}
+    desc: {it: "Senza bit SUID, find / -perm -4000 non vede il binario: la capability sta nei metadati, non nei permessi.", en: "With no SUID bit, find / -perm -4000 misses the binary: the capability sits in metadata, not permissions."}
+    links: [pe.cap.find, privesc.linux.findsuid]
+  - id: pe.cap.find
+    name: {it: "Trovarle con getcap", en: "Finding them with getcap"}
+    desc: {it: "getcap -r / 2>/dev/null elenca ogni file con capability: l'unico modo per scoprirle sul filesystem.", en: "getcap -r / 2>/dev/null lists every file with capabilities: the only way to find them on the filesystem."}
+    links: [pe.cap.setuid]
+  - id: pe.cap.vs_suid
+    name: {it: "Capability contro SUID", en: "Capability versus SUID"}
+    desc: {it: "Il SUID dà tutti i poteri del proprietario, la capability uno solo. Più fine, ma cap_setuid porta a root.", en: "SUID grants all the owner's powers, a capability just one. Finer, but cap_setuid reaches root."}
+    links: [pe.cap.hidden]
+  - id: pe.cap.setuid
+    name: {it: "cap_setuid porta a root", en: "cap_setuid leads to root"}
+    desc: {it: "Un binario con cap_setuid può chiamare setuid(0) e lanciare una shell come root, senza alcun SUID.", en: "A binary with cap_setuid can call setuid(0) and launch a shell as root, with no SUID at all."}
+    links: [pe.cap.defense]
+  - id: pe.cap.defense
+    name: {it: "Difesa: audit dei cap", en: "Defence: audit caps"}
+    desc: {it: "Controlla con getcap, togli il superfluo con setcap -r, mai cap_setuid su python o perl. Minimo privilegio.", en: "Check with getcap, drop the needless with setcap -r, never cap_setuid on python or perl. Least privilege."}
+    links: []

@@ -1,0 +1,7 @@
+# Academy attacker shell
+export HISTSIZE=10000 HISTFILESIZE=20000 HISTCONTROL=ignoredups
+shopt -s histappend
+PS1='\[\e[1;32m\]attacker\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+alias ll='ls -lah --color=auto' ls='ls --color=auto' grep='grep --color=auto'
+myip() { ip -4 -o addr show | awk '$2!="lo"{print $2, $4}'; }
+if [ -z "$ACADEMY_MOTD_SHOWN" ] && [ -t 1 ]; then cat /etc/motd; export ACADEMY_MOTD_SHOWN=1; fi

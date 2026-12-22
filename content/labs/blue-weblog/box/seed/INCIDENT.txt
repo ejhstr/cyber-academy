@@ -1,0 +1,65 @@
+==================================================================
+  SOC - RICHIESTA DI INTERVENTO / INCIDENT RESPONSE REQUEST
+  Caso / Case: INC-2026-1308
+==================================================================
+
+IT
+--
+Host: web-shop (10.66.46.10) - web server del negozio online "Borin
+Forniture srl" (borin-forniture.example). L'IDS ha segnalato di notte un
+picco di errori 404 da un singolo IP, seguito da download anomali. Il
+server e' stato isolato e questa e' una COPIA FORENSE: analizzala, non
+modificarla. Nessun servizio e' attivo (solo sshd): niente web, niente
+PHP, niente database, niente cron. Le tracce lasciate sono REPERTI
+INERTI. Sei l'analista (utente 'analyst'): sei nel gruppo 'adm' (leggi
+i log e i reperti) e hai 'sudo'.
+
+HAI UN SOLO LOG: /var/log/incident/access.log  (access log del web
+server, formato combined di Apache/nginx). Nessun altro servizio e'
+stato preservato: tutta la storia e' qui dentro, va ricostruita a mano
+con i coreutils (grep, awk, sort, uniq, cut, wc).
+
+RISPONDI identificando gli IOC:
+  1. da quale indirizzo IP e' partito l'attacco?
+  2. quale TECNICA e' stata usata?
+  3. quale ENDPOINT / parametro e' stato abusato?
+  4. qual e' la PROVA che l'attacco e' riuscito (stato HTTP + dimensione)?
+
+Trova poi (il SOC ha gia' isolato il materiale in /var/evidence/):
+  - l'IP dell'attaccante confermato -> flag "attacker"
+    (sudo cat /var/evidence/attacker-ip.txt);
+  - il token della prova di esfiltrazione -> flag "exfil"
+    (sudo cat /var/evidence/exfil-proof.txt).
+
+Infine compila il REPORT: per ogni problema -> cosa, dove, perche' e'
+grave, COME SI RIMEDIA (validare/canonicalizzare i percorsi, WAF,
+rate-limit, allertare sui picchi di 4xx e sugli User-Agent anomali).
+
+Log: /var/log/incident/access.log      Nota SOC: /var/evidence/analysis.txt
+
+EN
+--
+Host web-shop (10.66.46.10) is the web server of the "Borin Forniture
+srl" online shop (borin-forniture.example). Overnight the IDS flagged a spike
+of 404 errors from a single IP, followed by anomalous downloads. The
+server was isolated and this is a FORENSIC COPY: analyse it, do not
+change it. Nothing is running (only sshd): no web, no PHP, no database,
+no cron. The traces left behind are INERT EVIDENCE. You are the analyst
+(user 'analyst'): group 'adm' (read logs and evidence) and 'sudo'.
+
+YOU HAVE ONE LOG: /var/log/incident/access.log  (the web server access
+log, Apache/nginx "combined" format). No other service was preserved:
+the whole story is in there and must be rebuilt by hand with coreutils
+(grep, awk, sort, uniq, cut, wc).
+
+Identify the IOCs (the attacker IP, the technique, the abused
+endpoint/parameter, and the proof the attack succeeded: HTTP status +
+byte size), then recover the confirmed attacker IP (flag "attacker",
+sudo cat /var/evidence/attacker-ip.txt) and the exfiltration-proof token
+(flag "exfil", sudo cat /var/evidence/exfil-proof.txt), and write the
+report: for each issue - what, where, why it matters, HOW TO FIX
+(validate/canonicalize paths, WAF, rate-limit, alert on 4xx spikes and
+anomalous User-Agents).
+
+Log: /var/log/incident/access.log      SOC note: /var/evidence/analysis.txt
+==================================================================

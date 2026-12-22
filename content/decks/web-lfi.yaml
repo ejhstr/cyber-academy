@@ -1,0 +1,148 @@
+id: web-lfi
+kind: learn
+area: web
+level: medio
+order: 64
+minutes: 5
+title: {it: "Local File Inclusion", en: "Local File Inclusion"}
+summary:
+  it: "Quando un parametro finisce in un percorso di file, con ../ puoi uscire dalla cartella prevista e leggere file che non dovresti, flag comprese."
+  en: "When a parameter ends up in a file path, with ../ you can escape the intended folder and read files you should not, flags included."
+
+slides:
+  - type: concept
+    title: {it: "Input dentro un percorso", en: "Input inside a path"}
+    text:
+      it: "L'app prende un parametro come ?page=home e lo incolla in un percorso per aprire un file. Se non controlla il valore, controlli tu il percorso."
+      en: "The app takes a parameter like ?page=home and glues it into a path to open a file. If it does not check the value, you control the path."
+
+  - type: diagram
+    title: {it: "La differenza", en: "The difference"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "Sicura", en: "Safe"}
+        tone: ok
+        code: |
+          pagine/{nome in whitelist}.html
+        text: {it: "Solo nomi previsti: il percorso resta dentro la cartella.", en: "Only expected names: the path stays inside the folder."}
+      right:
+        label: {it: "Vulnerabile", en: "Vulnerable"}
+        tone: bad
+        code: |
+          pagine/ + <input utente>
+        text: {it: "L'input entra nel percorso: con ../ si esce dalla cartella.", en: "Input enters the path: with ../ you leave the folder."}
+
+  - type: code
+    title: {it: "Risalire le cartelle", en: "Climbing the folders"}
+    code: |
+      GET /view?page=home
+      GET /view?page=../../../../etc/passwd
+    caption:
+      it: "Ogni ../ sale di una cartella: abbastanza ../ e sei alla radice del disco."
+      en: "Each ../ goes up one folder: enough of them and you are at the disk root."
+
+  - type: concept
+    title: {it: "Leggere cio che non dovresti", en: "Reading what you should not"}
+    text:
+      it: "Con il traversal leggi file di sistema (/etc/passwd), configurazioni con password o, in una sfida, la flag in un percorso fuori dalla cartella web."
+      en: "With traversal you read system files (/etc/passwd), configs with passwords or, in a challenge, the flag in a path outside the web folder."
+
+  - type: concept
+    title: {it: "LFI e RFI", en: "LFI and RFI"}
+    text:
+      it: "LFI include un file gia presente sul server. RFI (piu raro, se l'app lo permette) include un file da un URL remoto, cioe codice dell'attaccante."
+      en: "LFI includes a file already on the server. RFI (rarer, if the app allows it) includes a file from a remote URL, i.e. the attacker's code."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Quale sequenza nel parametro tradisce un tentativo di path traversal?", en: "Which sequence in the parameter betrays a path traversal attempt?"}
+    answer: {it: "../ ripetuto: serve a risalire le cartelle e uscire dal percorso previsto dall'app.", en: "Repeated ../ : it climbs folders and escapes the path the app intended."}
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Non mettere mai l'input nel percorso. Usa una whitelist di pagine ammesse, oppure solo il basename, e radici fissate. Filtrare ../ a mano non basta."
+      en: "Never put input in the path. Use a whitelist of allowed pages, or the basename only, with fixed roots. Filtering ../ by hand is not enough."
+
+quiz:
+  - id: dotdot
+    kind: identify
+    prompt: {it: "A cosa serve ../ in un payload di path traversal?", en: "What is ../ for in a path traversal payload?"}
+    options:
+      - {it: "Salire di una cartella nel percorso", en: "Go up one folder in the path"}
+      - {it: "Commentare il resto dell'URL", en: "Comment out the rest of the URL"}
+      - {it: "Cifrare il parametro", en: "Encrypt the parameter"}
+      - {it: "Aprire una seconda connessione", en: "Open a second connection"}
+    correct: 0
+    why: {it: "Ogni ../ risale di un livello: ripetuto porta fuori dalla cartella web verso file arbitrari.", en: "Each ../ goes up one level: repeated it leads out of the web folder toward arbitrary files."}
+
+  - id: read-passwd
+    kind: output
+    prompt: {it: "Cosa e appena successo?", en: "What just happened?"}
+    output: |
+      GET /view?page=../../../../etc/passwd
+      200 OK
+      root:x:0:0:root:/root:/bin/bash
+    options:
+      - {it: "Niente, pagina normale", en: "Nothing, a normal page"}
+      - {it: "Il traversal ha letto /etc/passwd del server", en: "The traversal read the server's /etc/passwd"}
+      - {it: "Il server e andato in errore", en: "The server crashed"}
+      - {it: "L'utente si e autenticato", en: "The user authenticated"}
+    correct: 1
+    why: {it: "La risposta 200 restituisce il contenuto di /etc/passwd: l'input e uscito dalla cartella e ha letto un file di sistema.", en: "The 200 response returns the content of /etc/passwd: the input left the folder and read a system file."}
+
+  - id: flag
+    kind: command
+    prompt: {it: "La flag e in data/flag, fuori dalla cartella pagine. Quale valore provi?", en: "The flag is at data/flag, outside the pages folder. Which value do you try?"}
+    options:
+      - {it: "?page=../../data/flag", en: "?page=../../data/flag"}
+      - {it: "?page=flag", en: "?page=flag"}
+      - {it: "?page=home", en: "?page=home"}
+      - {it: "?page=SELECT flag", en: "?page=SELECT flag"}
+    correct: 0
+    why: {it: "Devi risalire con ../ fino alla cartella che contiene data, poi scendere in data/flag. flag da solo resta dentro pagine.", en: "You must climb with ../ to the folder holding data, then descend into data/flag. flag alone stays inside pages."}
+
+  - id: lfi-rfi
+    kind: approach
+    prompt: {it: "Qual e la differenza tra LFI e RFI?", en: "What is the difference between LFI and RFI?"}
+    options:
+      - {it: "LFI include file locali, RFI un file da URL remoto", en: "LFI includes local files, RFI a file from a remote URL"}
+      - {it: "Sono la stessa cosa", en: "They are the same thing"}
+      - {it: "LFI riguarda solo le immagini", en: "LFI is only about images"}
+      - {it: "RFI funziona solo in HTTPS", en: "RFI only works over HTTPS"}
+    correct: 0
+    why: {it: "LFI apre un file gia sul server; RFI, se permesso, tira un file da un URL remoto: puo portare a esecuzione di codice dell'attaccante.", en: "LFI opens a file already on the server; RFI, if allowed, pulls a file from a remote URL: it can lead to running the attacker's code."}
+
+  - id: defense
+    kind: approach
+    prompt: {it: "Difesa piu solida contro LFI/path traversal?", en: "Strongest defence against LFI/path traversal?"}
+    options:
+      - {it: "Whitelist di pagine ammesse, mai l'input nel percorso", en: "Whitelist of allowed pages, never input in the path"}
+      - {it: "Rimuovere ../ dalla stringa una volta", en: "Strip ../ from the string once"}
+      - {it: "Nascondere i messaggi di errore", en: "Hide error messages"}
+      - {it: "Usare HTTPS", en: "Use HTTPS"}
+    correct: 0
+    why: {it: "Una whitelist lega l'input a una lista chiusa di file leciti. Togliere ../ una volta si aggira (....//); gli errori e HTTPS non c'entrano.", en: "A whitelist ties input to a closed list of legitimate files. Stripping ../ once is bypassable (....//); errors and HTTPS are irrelevant."}
+
+concepts:
+  - id: webx.lfi.what
+    name: {it: "Input nel percorso file", en: "Input in the file path"}
+    desc: {it: "L'app costruisce un percorso concatenando l'input: chi controlla l'input controlla quale file si apre.", en: "The app builds a path by concatenating input: whoever controls the input controls which file is opened."}
+    links: [webx.lfi.traversal, webx.lfi.defense]
+  - id: webx.lfi.traversal
+    name: {it: "Path traversal con ../", en: "Path traversal with ../"}
+    desc: {it: "Ripetere ../ risale le cartelle ed esce dalla radice prevista verso file arbitrari.", en: "Repeating ../ climbs folders and leaves the intended root toward arbitrary files."}
+    links: [webx.lfi.read, web.traversal.payload]
+  - id: webx.lfi.read
+    name: {it: "Leggere file sensibili", en: "Reading sensitive files"}
+    desc: {it: "Il traversal legge /etc/passwd, configurazioni con credenziali o la flag fuori dalla cartella web.", en: "Traversal reads /etc/passwd, configs with credentials or the flag outside the web folder."}
+    links: [web.traversal.what]
+  - id: webx.lfi.vsrfi
+    name: {it: "LFI contro RFI", en: "LFI versus RFI"}
+    desc: {it: "LFI include file locali; RFI, se permesso, un file da URL remoto, verso l'esecuzione di codice.", en: "LFI includes local files; RFI, if allowed, a file from a remote URL, toward code execution."}
+    links: []
+  - id: webx.lfi.defense
+    name: {it: "Difesa: whitelist", en: "Defence: whitelist"}
+    desc: {it: "Non mettere l'input nel percorso: usare una whitelist o il solo basename con radici fissate.", en: "Keep input out of the path: use a whitelist or the basename only with fixed roots."}
+    links: [web.traversal.defense]

@@ -1,0 +1,106 @@
+# Lab w03-idor: customer portal at http://10.66.23.10/, test account given (mrossi).
+questions:
+  - id: j-w03-01
+    lab: w03-idor
+    domain: "1.0"
+    prompt: What value does the HTTP Server header of 10.66.23.10 report?
+    answers: ["re:portale(/1\\.4)?"]
+    show: Portale/1.4
+    placeholder: header value
+    why: >-
+      curl -i http://10.66.23.10/ shows Server Portale/1.4.
+    refs: [lab:w03-idor, deck:http-headers]
+
+  - id: j-w03-02
+    lab: w03-idor
+    domain: "4.0"
+    prompt: What is the name of the session cookie set after login?
+    answers: ["sid"]
+    show: sid
+    placeholder: cookie name
+    why: >-
+      The login answers with Set-Cookie sid=...; HttpOnly. The token is random and mapped
+      to the user on the server: authentication is fine here.
+    refs: [deck:http-headers, concept:web.headers.cookie]
+
+  - id: j-w03-03
+    lab: w03-idor
+    domain: "4.0"
+    prompt: Which parameter of the invoice page selects the invoice to show?
+    answers: ["id", "re:\\?id=?"]
+    show: id
+    placeholder: parameter
+    why: >-
+      /fattura?id=5101 opens an invoice; the server never checks that it belongs to you.
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-w03-04
+    lab: w03-idor
+    domain: "4.0"
+    prompt: Which invoice number belongs to another customer and holds the access code?
+    answers: ["5100", "#5100"]
+    show: "5100"
+    placeholder: number
+    why: >-
+      mrossi owns 5101 and 5102. Trying the numbers around them (ffuf or Burp Intruder on
+      id) finds 5100, a confidential contract.
+    refs: [lab:w03-idor, deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-w03-05
+    lab: w03-idor
+    domain: "4.0"
+    prompt: Who is the customer on that invoice?
+    answers: ["re:comune di arzano.*"]
+    show: Comune di Arzano - Settore IT
+    placeholder: customer
+    why: >-
+      Invoice 5100 is made out to Comune di Arzano - Settore IT: data of a customer you
+      should never see.
+    refs: [lab:w03-idor]
+
+  - id: j-w03-06
+    lab: w03-idor
+    domain: "4.0"
+    prompt: What is this access control flaw called? Give the acronym.
+    answers: ["idor", "bola", "re:insecure direct object reference"]
+    show: IDOR
+    placeholder: acronym
+    why: >-
+      Insecure Direct Object Reference: the object id comes from the client and ownership
+      is never checked (CWE-639).
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-w03-07
+    lab: w03-idor
+    domain: "4.0"
+    prompt: Which unlinked path opens the administration panel?
+    answers: ["re:/?admin/?"]
+    show: /admin
+    placeholder: /path
+    why: >-
+      A directory scan finds /admin; any logged-in customer can open it because there is
+      no role check.
+    refs: [deck:web-pentest, concept:web.pentest.recon]
+
+  - id: j-w03-08
+    lab: w03-idor
+    domain: "4.0"
+    prompt: Which page linked from the admin panel exposes the admin token?
+    answers: ["re:/?admin/export/?"]
+    show: /admin/export
+    placeholder: /path
+    why: >-
+      /admin/export, the full export, carries the admin-only token, again with no role
+      check.
+    refs: [lab:w03-idor]
+
+  - id: j-w03-09
+    lab: w03-idor
+    domain: "4.0"
+    prompt: Besides mrossi, which customer account does the admin panel list?
+    answers: ["lbianchi", "luca bianchi"]
+    show: lbianchi
+    placeholder: username
+    why: >-
+      The panel lists every account: mrossi and lbianchi (Luca Bianchi).
+    refs: [lab:w03-idor]

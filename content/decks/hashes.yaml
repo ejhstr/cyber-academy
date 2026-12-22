@@ -1,0 +1,145 @@
+id: hashes
+kind: learn
+area: linux
+level: facile
+order: 6
+minutes: 4
+title: {it: "Hash e password", en: "Hashes and passwords"}
+summary:
+  it: "Riconoscere un hash dalla sua forma, perché si craccano e come si conservano le password in modo sicuro."
+  en: "Recognise a hash by its shape, why they get cracked, and how to store passwords safely."
+
+slides:
+  - type: concept
+    title: {it: "Cos'è un hash", en: "What a hash is"}
+    text:
+      it: "Una funzione a senso unico: dalla password ottieni l'hash, ma non il contrario. Si 'cracca' indovinando e ri-hashando."
+      en: "A one-way function: from the password you get the hash, but not back. You 'crack' it by guessing and re-hashing."
+
+  - type: diagram
+    title: {it: "Veloce contro lento", en: "Fast vs slow"}
+    diagram:
+      style: compare
+      left:
+        label: {it: "MD5 / SHA-1", en: "MD5 / SHA-1"}
+        tone: bad
+        text: {it: "Velocissimi: miliardi di tentativi al secondo. Pessimi per le password.", en: "Very fast: billions of guesses per second. Terrible for passwords."}
+      right:
+        label: {it: "bcrypt / argon2", en: "bcrypt / argon2"}
+        tone: ok
+        text: {it: "Lenti e salati di proposito: il cracking diventa costoso.", en: "Slow and salted on purpose: cracking becomes expensive."}
+
+  - type: concept
+    title: {it: "Riconoscerli dalla forma", en: "Recognise them by shape"}
+    text:
+      it: "MD5 = 32 cifre esadecimali · SHA-1 = 40 · SHA-256 = 64 · bcrypt inizia con `$2b$` · sha512crypt con `$6$`."
+      en: "MD5 = 32 hex digits · SHA-1 = 40 · SHA-256 = 64 · bcrypt starts with `$2b$` · sha512crypt with `$6$`."
+
+  - type: code
+    title: {it: "Craccare con un dizionario", en: "Cracking with a wordlist"}
+    code: |
+      john --wordlist=rockyou.txt hashes.txt
+      hashcat -m 0 hashes.txt rockyou.txt  # MD5
+    caption:
+      it: "Si provano milioni di parole note: se la password è debole, cade in fretta."
+      en: "Millions of known words are tried: if the password is weak, it falls fast."
+
+  - type: concept
+    title: {it: "Il sale (salt)", en: "The salt"}
+    text:
+      it: "Un valore casuale aggiunto a ogni password: due password uguali danno hash diversi e le rainbow table precalcolate diventano inutili."
+      en: "A random value added to each password: two identical passwords get different hashes, and precomputed rainbow tables become useless."
+
+  - type: concept
+    title: {it: "La difesa", en: "The defence"}
+    text:
+      it: "Conserva le password con bcrypt o argon2 e un sale per utente. Mai MD5/SHA-1 per le password."
+      en: "Store passwords with bcrypt or argon2 and a per-user salt. Never MD5/SHA-1 for passwords."
+
+  - type: recall
+    title: {it: "Ripeti a mente", en: "Recall"}
+    prompt: {it: "Un hash che inizia con `$2b$` è prodotto da quale algoritmo?", en: "A hash starting with `$2b$` comes from which algorithm?"}
+    answer: {it: "bcrypt: lento e salato, pensato per le password.", en: "bcrypt: slow and salted, made for passwords."}
+
+quiz:
+  - id: md5
+    kind: identify
+    prompt: {it: "Un hash di 32 cifre esadecimali è tipicamente di quale algoritmo?", en: "A 32 hex-digit hash is typically from which algorithm?"}
+    output: |
+      0911054d8ad47cc256400031197f3e97
+    options:
+      - {it: "SHA-256", en: "SHA-256"}
+      - {it: "MD5", en: "MD5"}
+      - {it: "bcrypt", en: "bcrypt"}
+      - {it: "SHA-1", en: "SHA-1"}
+      - {it: "argon2", en: "argon2"}
+    correct: 1
+    why: {it: "32 esadecimali = 128 bit = MD5. SHA-1 ne ha 40, SHA-256 ne ha 64, bcrypt/argon2 hanno un formato con `$`.", en: "32 hex = 128 bits = MD5. SHA-1 has 40, SHA-256 has 64, bcrypt/argon2 use a `$`-prefixed format."}
+
+  - id: crypt
+    kind: identify
+    prompt: {it: "In /etc/shadow trovi un hash che inizia con `$6$`. Di cosa si tratta?", en: "In /etc/shadow you find a hash starting with `$6$`. What is it?"}
+    output: |
+      root:$6$abc123$Yd9f...:19000:0:99999:7:::
+    options:
+      - {it: "MD5 crypt", en: "MD5 crypt"}
+      - {it: "bcrypt", en: "bcrypt"}
+      - {it: "sha512crypt", en: "sha512crypt"}
+      - {it: "SHA-1 puro", en: "plain SHA-1"}
+      - {it: "Testo in chiaro", en: "Plaintext"}
+    correct: 2
+    why: {it: "Il prefisso `$6$` indica sha512crypt (il `$1$` è MD5 crypt, `$2b$` è bcrypt). È il formato tipico di /etc/shadow moderno.", en: "The `$6$` prefix means sha512crypt (`$1$` is MD5 crypt, `$2b$` is bcrypt). It's the typical format in a modern /etc/shadow."}
+
+  - id: storage
+    kind: approach
+    prompt: {it: "Come dovrebbe conservare le password un'applicazione?", en: "How should an app store passwords?"}
+    options:
+      - {it: "In chiaro, ma in un database protetto", en: "Plaintext, but in a protected database"}
+      - {it: "MD5 per velocità", en: "MD5 for speed"}
+      - {it: "SHA-1 senza sale", en: "SHA-1 without salt"}
+      - {it: "Cifrate con una chiave fissa", en: "Encrypted with a fixed key"}
+      - {it: "bcrypt o argon2 con sale per utente", en: "bcrypt or argon2 with a per-user salt"}
+    correct: 4
+    why: {it: "Servono funzioni lente e salate (bcrypt/argon2): rendono il cracking massivo troppo costoso. Gli hash veloci e il testo in chiaro cadono subito.", en: "You want slow, salted functions (bcrypt/argon2): they make mass cracking too expensive. Fast hashes and plaintext fall immediately."}
+
+  - id: salt
+    kind: identify
+    prompt: {it: "A cosa serve il sale (salt)?", en: "What is a salt for?"}
+    options:
+      - {it: "A vanificare le rainbow table e distinguere password uguali", en: "To defeat rainbow tables and make equal passwords differ"}
+      - {it: "A cifrare la password in modo reversibile", en: "To encrypt the password reversibly"}
+      - {it: "A rendere l'hash più corto", en: "To make the hash shorter"}
+      - {it: "A velocizzare il login", en: "To speed up login"}
+      - {it: "A nascondere il nome utente", en: "To hide the username"}
+    correct: 0
+    why: {it: "Un sale casuale per utente fa sì che due password identiche abbiano hash diversi e vanifica le tabelle precalcolate.", en: "A random per-user salt makes two identical passwords hash differently and defeats precomputed tables."}
+
+  - id: crack
+    kind: command
+    prompt: {it: "Quale comando prova a craccare una lista di hash con un dizionario?", en: "Which command tries to crack a list of hashes with a wordlist?"}
+    options:
+      - {it: "cat hashes.txt", en: "cat hashes.txt"}
+      - {it: "md5sum hashes.txt", en: "md5sum hashes.txt"}
+      - {it: "ssh hashes.txt", en: "ssh hashes.txt"}
+      - {it: "john --wordlist=rockyou.txt hashes.txt", en: "john --wordlist=rockyou.txt hashes.txt"}
+      - {it: "grep root hashes.txt", en: "grep root hashes.txt"}
+    correct: 3
+    why: {it: "`john` (o `hashcat`) prende gli hash e prova le parole del dizionario, ri-hashandole e confrontandole. `md5sum` calcola un hash, non lo cracca.", en: "`john` (or `hashcat`) takes the hashes and tries the wordlist, re-hashing and comparing. `md5sum` computes a hash, it doesn't crack one."}
+
+concepts:
+  - id: linux.hash.what
+    name: {it: "Cos'e' un hash", en: "What a hash is"}
+    desc: {it: "Una funzione a senso unico: dalla password all'hash si', ma non il contrario.", en: "A one-way function: from password to hash yes, but not back."}
+    links: [linux.hash.fast, linux.hash.salt, linux.hash.crack]
+  - id: linux.hash.fast
+    name: {it: "Veloce contro lento", en: "Fast versus slow"}
+    desc: {it: "MD5 e SHA sono veloci (un male per le password); bcrypt e argon2 sono lenti apposta.", en: "MD5 and SHA are fast (bad for passwords); bcrypt and argon2 are slow on purpose."}
+    links: []
+  - id: linux.hash.salt
+    name: {it: "Il sale (salt)", en: "The salt"}
+    desc: {it: "Un valore casuale aggiunto all'hash rende inutili le rainbow table e distingue password uguali.", en: "A random value added to the hash defeats rainbow tables and tells identical passwords apart."}
+    links: []
+  - id: linux.hash.crack
+    name: {it: "Craccare offline", en: "Cracking offline"}
+    desc: {it: "Con un dizionario si prova a indovinare: la difesa e' hash lento, salt e password robuste.", en: "With a wordlist one tries to guess: the defense is a slow hash, a salt and strong passwords."}
+    links: [web.pentest.hashes]

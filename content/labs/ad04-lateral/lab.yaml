@@ -1,0 +1,191 @@
+id: ad04-lateral
+path: ad
+area: ad
+level: difficile
+score: 7
+order: 4
+tags: [ad, active-directory, movimento-laterale, lateral-movement, loot, riuso-password]
+guides: [metodo, password]
+cwes: [522, 200]
+title: {it: "AD · Movimento laterale", en: "AD · Lateral movement"}
+summary:
+  it: "Un solo accesso non basta. Parti dalla postazione di uno sviluppatore, saccheggia le sue credenziali di automazione e rimbalza fino al server di infrastruttura."
+  en: "One foothold is never enough. Start from a developer's workstation, loot their automation credentials and bounce to the infrastructure server."
+lesson:
+  it: |
+    ## Movimento laterale
+
+    Raramente il primo accesso ti mette dove vuoi arrivare. Il **movimento laterale** e' l'arte di
+    usare cio' che trovi su una macchina per raggiungerne un'altra, piu' interna o piu' preziosa.
+
+    Il motore e' quasi sempre lo stesso: **credenziali riutilizzate o lasciate in giro**. Una
+    postazione di sviluppo e' una miniera: cronologia della shell (`~/.bash_history`), file di
+    configurazione (`~/.ssh/`, `~/.aws/`, `~/.ansible/`), inventari di automazione, token. Gli
+    strumenti di automazione (Ansible, script di deploy) devono spesso **contenere** la password
+    dell'account che usano per collegarsi agli altri server.
+
+    Il metodo:
+    1. **Recon nel dominio**: chi sono gli account privilegiati? quali gruppi contano
+       (`Infra-Admins`, `Domain Admins`)? Questo ti dice *dove* vuoi arrivare.
+    2. **Foothold**: entra sulla macchina che puoi.
+    3. **Loot**: cerca credenziali (config, cronologia, chiavi, inventari).
+    4. **Pivot**: usa la nuova credenziale per la macchina successiva. Ripeti.
+
+    Difesa: account separati e non riutilizzati, segreti in un vault (non nei file), account di
+    servizio gestiti (gMSA), e principio del minimo privilegio su chi puo' raggiungere cosa.
+  en: |
+    ## Lateral movement
+
+    The first foothold rarely lands you where you want to be. **Lateral movement** is the art of
+    using what you find on one machine to reach another, deeper or more valuable one.
+
+    The engine is almost always the same: **reused or left-lying credentials**. A development
+    workstation is a mine: shell history (`~/.bash_history`), config files (`~/.ssh/`, `~/.aws/`,
+    `~/.ansible/`), automation inventories, tokens. Automation tools (Ansible, deploy scripts) often
+    have to **contain** the password of the account they use to connect to other servers.
+
+    The method:
+    1. **Domain recon**: who are the privileged accounts? which groups matter (`Infra-Admins`,
+       `Domain Admins`)? This tells you *where* you want to go.
+    2. **Foothold**: get onto the machine you can.
+    3. **Loot**: hunt for credentials (configs, history, keys, inventories).
+    4. **Pivot**: use the new credential for the next machine. Repeat.
+
+    Defense: separate, non-reused accounts, secrets in a vault (not in files), managed service
+    accounts (gMSA), and least privilege over who can reach what.
+briefing:
+  it: |
+    **Incarico.** Hai compromesso la postazione di uno sviluppatore di *Verix* e ne hai le
+    credenziali di dominio:
+
+    - utente: `dgreco`
+    - password: `Dev-2026-Greco!`
+    - dominio: **verix.local** — domain controller **dc1** a **10.66.104.10**
+
+    Sulla rete **corp 10.66.104.0/24** ci sono la sua postazione **wks01** (10.66.104.20, SSH) e un
+    server di infrastruttura **srv-core** (10.66.104.30, SSH) che `dgreco` **non** puo' raggiungere
+    direttamente.
+
+    **Obiettivo.** Due traguardi: prima l'accesso a **wks01** (flag in `/home/dgreco/user.txt`),
+    poi, muovendoti lateralmente, l'accesso a **srv-core** (flag in `/home/adm_infra/user.txt`).
+
+    > Comincia capendo chi comanda l'infrastruttura. Poi guarda bene cosa tiene lo sviluppatore
+    > nella sua home per automatizzare i deploy.
+  en: |
+    **Engagement.** You have compromised a *Verix* developer's workstation and have their domain
+    credentials:
+
+    - user: `dgreco`
+    - password: `Dev-2026-Greco!`
+    - domain: **verix.local** — domain controller **dc1** at **10.66.104.10**
+
+    On the **corp 10.66.104.0/24** network there are their workstation **wks01** (10.66.104.20, SSH)
+    and an infrastructure server **srv-core** (10.66.104.30, SSH) that `dgreco` **cannot** reach
+    directly.
+
+    **Objective.** Two milestones: first access to **wks01** (flag in `/home/dgreco/user.txt`),
+    then, by moving laterally, access to **srv-core** (flag in `/home/adm_infra/user.txt`).
+
+    > Start by working out who runs the infrastructure. Then look closely at what the developer
+    > keeps in their home directory to automate deployments.
+networks:
+  - {name: corp, subnet: 10.66.104.0/24, attacker: true}
+hosts:
+  - {name: dc, build: dc, hostname: dc1, ips: {corp: 10.66.104.10}, mem_mb: 640, cpus: 1}
+  - {name: wks, build: wks, hostname: wks01, ips: {corp: 10.66.104.20}, mem_mb: 64, cpus: 0.5}
+  - {name: core, build: core, hostname: srv-core, ips: {corp: 10.66.104.30}, mem_mb: 64, cpus: 0.5}
+flags:
+  - {id: foothold, title: {it: "Accesso a wks01", en: "Foothold on wks01"}, points: 70, host: wks, path: /home/dgreco/user.txt, owner: "dgreco:dgreco", mode: "0600"}
+  - {id: lateral, title: {it: "Movimento laterale a srv-core", en: "Lateral movement to srv-core"}, points: 90, host: core, path: /home/adm_infra/user.txt, owner: "adm_infra:adm_infra", mode: "0600"}
+questions:
+  - id: priv-group
+    points: 15
+    prompt: {it: "Qual e' il gruppo di dominio che contiene l'account privilegiato dell'infrastruttura?", en: "Which domain group holds the privileged infrastructure account?"}
+    answers: ["Infra-Admins", "re:(?i)infra.?admins?"]
+    placeholder: "nome gruppo"
+  - id: loot-file
+    points: 15
+    prompt: {it: "In quale file sulla postazione hai trovato la password di adm_infra? (nome del file)", en: "In which file on the workstation did you find adm_infra's password? (file name)"}
+    answers: ["infra.yml", "re:(?i)infra\\.ya?ml", "re:(?i)\\.ansible"]
+    placeholder: "nomefile.yml"
+solution:
+  it: |
+    Parti dalla macchina d'attacco sulla rete **corp** (10.66.104.0/24), con le credenziali di
+    `dgreco`.
+
+    ## 1. Recon nel dominio: chi e' il bersaglio?
+    ```
+    nxc smb 10.66.104.10 -u dgreco -p 'Dev-2026-Greco!' --users
+    nxc ldap 10.66.104.10 -u dgreco -p 'Dev-2026-Greco!' --groups Infra-Admins
+    ```
+    C'e' un account **adm_infra** nel gruppo **Infra-Admins**: e' lui che amministra `srv-core`.
+    E' il bersaglio del movimento laterale.
+
+    ## 2. Foothold su wks01 (flag 1)
+    La password di dominio di `dgreco` e' riutilizzata per l'account locale della sua postazione:
+    ```
+    nxc ssh 10.66.104.20 -u dgreco -p 'Dev-2026-Greco!' -x 'cat /home/dgreco/user.txt'
+    # oppure: ssh dgreco@10.66.104.20
+    ```
+
+    ## 3. Loot: le credenziali di automazione
+    Nella home di `dgreco` c'e' un inventario Ansible per i deploy notturni:
+    ```
+    ssh dgreco@10.66.104.20
+    cat ~/.ansible/infra.yml
+    ```
+    Contiene, in chiaro, la credenziale usata per collegarsi a `srv-core`:
+    `adm_infra` / `Infra-C0re-2026`.
+
+    ## 4. Movimento laterale su srv-core (flag 2)
+    ```
+    nxc ssh 10.66.104.30 -u adm_infra -p 'Infra-C0re-2026' -x 'cat /home/adm_infra/user.txt'
+    # oppure: ssh adm_infra@10.66.104.30
+    ```
+
+    ## Perche' e' grave / come si corregge
+    - **Credenziali di automazione in chiaro** nella home dello sviluppatore (CWE-522): chi
+      compromette la postazione ottiene subito l'infrastruttura. *Fix:* segreti in un vault
+      (ansible-vault, HashiCorp Vault), mai in file di inventario in chiaro.
+    - **Stesso account potente** per piu' server. *Fix:* account separati, minimo privilegio, chiavi
+      dedicate e revocabili.
+  en: |
+    Start from the attacker box on the **corp** network (10.66.104.0/24), with `dgreco`'s
+    credentials.
+
+    ## 1. Domain recon: who is the target?
+    ```
+    nxc smb 10.66.104.10 -u dgreco -p 'Dev-2026-Greco!' --users
+    nxc ldap 10.66.104.10 -u dgreco -p 'Dev-2026-Greco!' --groups Infra-Admins
+    ```
+    There is an **adm_infra** account in the **Infra-Admins** group: it administers `srv-core`.
+    That is the lateral-movement target.
+
+    ## 2. Foothold on wks01 (flag 1)
+    `dgreco`'s domain password is reused for the local account on their workstation:
+    ```
+    nxc ssh 10.66.104.20 -u dgreco -p 'Dev-2026-Greco!' -x 'cat /home/dgreco/user.txt'
+    # or: ssh dgreco@10.66.104.20
+    ```
+
+    ## 3. Loot: the automation credentials
+    In `dgreco`'s home there is an Ansible inventory for the nightly deployments:
+    ```
+    ssh dgreco@10.66.104.20
+    cat ~/.ansible/infra.yml
+    ```
+    It holds, in cleartext, the credential used to connect to `srv-core`:
+    `adm_infra` / `Infra-C0re-2026`.
+
+    ## 4. Lateral movement to srv-core (flag 2)
+    ```
+    nxc ssh 10.66.104.30 -u adm_infra -p 'Infra-C0re-2026' -x 'cat /home/adm_infra/user.txt'
+    # or: ssh adm_infra@10.66.104.30
+    ```
+
+    ## Why it matters / how to fix
+    - **Cleartext automation credentials** in the developer's home (CWE-522): whoever compromises the
+      workstation immediately owns the infrastructure. *Fix:* secrets in a vault (ansible-vault,
+      HashiCorp Vault), never in plaintext inventory files.
+    - **One powerful account** for several servers. *Fix:* separate accounts, least privilege,
+      dedicated revocable keys.

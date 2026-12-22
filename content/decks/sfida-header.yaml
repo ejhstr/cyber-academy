@@ -1,0 +1,161 @@
+id: sfida-header
+kind: challenge
+area: web
+level: medio
+order: 35
+minutes: 6
+title: {it: "Sfida · Audit degli header", en: "Challenge · Header audit"}
+summary:
+  it: "Ti mostrano le risposte HTTP di un portale in produzione: trova cosa manca o è configurato male prima che lo trovi un attaccante."
+  en: "You're shown the HTTP responses of a live portal: find what's missing or misconfigured before an attacker does."
+
+slides:
+  - type: scenario
+    title: {it: "L'audit", en: "The audit"}
+    text:
+      it: "La Ditta Verardi ti chiede un controllo rapido del portale clienti. Non devi attaccare nulla: leggi solo le risposte del server e segnala i problemi."
+      en: "Ditta Verardi asks you for a quick check of its customer portal. You attack nothing: you only read the server's responses and report the problems."
+
+  - type: concept
+    title: {it: "Cosa cerchi", en: "What you look for"}
+    text:
+      it: "Cookie senza flag, header di protezione assenti, versioni esposte, CORS troppo aperto. Per ogni riga chiediti: cosa permette a chi attacca?"
+      en: "Cookies without flags, missing protection headers, exposed versions, CORS too open. For every line ask yourself: what does it let an attacker do?"
+
+quiz:
+  - id: cookie
+    kind: output
+    prompt: {it: "È il cookie di sessione del portale, servito in HTTPS. Cosa manca?", en: "It's the portal's session cookie, served over HTTPS. What's missing?"}
+    output: |
+      HTTP/1.1 200 OK
+      Set-Cookie: session=7f3a9c41e2b8d06a; Path=/
+    options:
+      - {it: "Niente, è completo", en: "Nothing, it's complete"}
+      - {it: "La versione del server", en: "The server version"}
+      - {it: "I flag HttpOnly, Secure e SameSite", en: "The HttpOnly, Secure and SameSite flags"}
+      - {it: "Un commento HTML", en: "An HTML comment"}
+      - {it: "Il nome dell'utente in chiaro", en: "The username in clear"}
+    correct: 2
+    why: {it: "Senza HttpOnly uno script può leggerlo, senza Secure può viaggiare in HTTP, senza SameSite parte anche dalle richieste di altri siti. Tre protezioni gratuite mancanti.", en: "Without HttpOnly a script can read it, without Secure it can travel over HTTP, without SameSite it's sent on other sites' requests too. Three free protections missing."}
+    why_opt:
+      - {it: "Mancano proprio le protezioni del cookie.", en: "The cookie's protections are exactly what's missing."}
+      - {it: "Mostrare la versione sarebbe un problema in più.", en: "Showing the version would be one more problem."}
+      - {it: "Giusto: un cookie nudo è esposto a XSS, HTTP e CSRF.", en: "Correct: a bare cookie is exposed to XSS, HTTP and CSRF."}
+      - {it: "I commenti HTML non c'entrano con i cookie.", en: "HTML comments have nothing to do with cookies."}
+      - {it: "Il nome utente in chiaro peggiorerebbe le cose.", en: "A username in clear would make it worse."}
+
+  - id: banner
+    kind: output
+    prompt: {it: "Cosa regalano a un attaccante questi due header?", en: "What do these two headers hand an attacker?"}
+    output: |
+      Server: nginx/1.14.0
+      X-Powered-By: PHP/7.1.3
+    options:
+      - {it: "Nulla di utile", en: "Nothing useful"}
+      - {it: "Le versioni esatte, da confrontare con le vulnerabilità note", en: "Exact versions to match against known vulnerabilities"}
+      - {it: "La password dell'amministratore", en: "The admin password"}
+      - {it: "Il codice sorgente del sito", en: "The site's source code"}
+      - {it: "L'elenco degli utenti", en: "The user list"}
+    correct: 1
+    why: {it: "Versione esatta significa ricerca immediata delle vulnerabilità note. PHP 7.1 non riceve aggiornamenti di sicurezza dal 2019: va aggiornato, e gli header vanno tolti.", en: "An exact version means an instant lookup of known vulnerabilities. PHP 7.1 has had no security updates since 2019: it needs upgrading, and the headers removing."}
+    why_opt:
+      - {it: "Sono proprio il primo passo della ricognizione.", en: "They're exactly the first step of reconnaissance."}
+      - {it: "Giusto: versioni esatte, e PHP 7.1 è fuori supporto.", en: "Correct: exact versions, and PHP 7.1 is out of support."}
+      - {it: "Gli header non contengono password.", en: "Headers don't carry passwords."}
+      - {it: "Il sorgente non passa negli header.", en: "Source code doesn't travel in headers."}
+      - {it: "Gli utenti non compaiono qui.", en: "Users don't appear here."}
+
+  - id: plain-http
+    kind: output
+    prompt: {it: "Il portale risponde in HTTP semplice, senza redirect. Cosa consigli?", en: "The portal answers over plain HTTP, with no redirect. What do you recommend?"}
+    output: |
+      $ curl -sI http://portale.verardi.example
+      HTTP/1.1 200 OK
+    options:
+      - {it: "Va bene così, è più veloce", en: "It's fine, it's faster"}
+      - {it: "Disattivare HTTPS per coerenza", en: "Turn HTTPS off for consistency"}
+      - {it: "Spostarlo sulla porta 8080", en: "Move it to port 8080"}
+      - {it: "Aggiungere un CAPTCHA", en: "Add a CAPTCHA"}
+      - {it: "Redirect a HTTPS e header Strict-Transport-Security", en: "Redirect to HTTPS plus Strict-Transport-Security"}
+    correct: 4
+    why: {it: "In HTTP le credenziali viaggiano in chiaro. Si reindirizza tutto a HTTPS (301) e si aggiunge HSTS, così il browser non tornerà più in HTTP.", en: "Over HTTP credentials travel in clear. Redirect everything to HTTPS (301) and add HSTS, so the browser never goes back to HTTP."}
+    why_opt:
+      - {it: "La velocità non vale credenziali in chiaro.", en: "Speed isn't worth cleartext credentials."}
+      - {it: "È l'opposto di ciò che serve.", en: "That's the opposite of what's needed."}
+      - {it: "Cambiare porta non cifra nulla.", en: "Changing port encrypts nothing."}
+      - {it: "Un CAPTCHA non protegge il canale.", en: "A CAPTCHA doesn't protect the channel."}
+      - {it: "Giusto: redirect più HSTS chiudono il canale in chiaro.", en: "Correct: redirect plus HSTS shut the cleartext channel."}
+
+  - id: cors
+    kind: output
+    prompt: {it: "Mandi una richiesta con l'Origin di un sito qualsiasi e la risposta è questa. Qual è il problema?", en: "You send a request with any site's Origin and this is the response. What's the problem?"}
+    output: |
+      Origin: https://bad.test
+      Access-Control-Allow-Origin: https://bad.test
+      Access-Control-Allow-Credentials: true
+    options:
+      - {it: "Nessuno: CORS è attivo", en: "None: CORS is on"}
+      - {it: "Il sito è offline", en: "The site is offline"}
+      - {it: "Il browser blocca tutto comunque", en: "The browser blocks it all anyway"}
+      - {it: "Qualsiasi sito può leggere i dati dell'utente loggato", en: "Any site can read the logged-in user's data"}
+      - {it: "I cookie sono cifrati", en: "The cookies are encrypted"}
+    correct: 3
+    why: {it: "Il server rimanda indietro qualunque Origin e accetta le credenziali: una pagina malevola può chiamare il portale col cookie della vittima e leggerne le risposte. Serve una lista di origini fidate.", en: "The server echoes any Origin and accepts credentials: a malicious page can call the portal with the victim's cookie and read the responses. It needs a list of trusted origins."}
+    why_opt:
+      - {it: "CORS è attivo, ma configurato per fidarsi di tutti.", en: "CORS is on, but set up to trust everyone."}
+      - {it: "Il server risponde: non è offline.", en: "The server answers: it isn't offline."}
+      - {it: "Il browser si fida di questi header: per lui la lettura è autorizzata.", en: "The browser trusts these headers: to it, reading is authorised."}
+      - {it: "Giusto: origine riflessa più credenziali, dati leggibili da chiunque.", en: "Correct: reflected origin plus credentials, data readable by anyone."}
+      - {it: "La cifratura dei cookie non c'entra qui.", en: "Cookie encryption isn't the issue here."}
+
+  - id: framing
+    kind: approach
+    prompt: {it: "La pagina di login non ha né X-Frame-Options né una CSP con frame-ancestors. Quale attacco resta possibile?", en: "The login page has neither X-Frame-Options nor a CSP with frame-ancestors. Which attack stays possible?"}
+    options:
+      - {it: "Clickjacking", en: "Clickjacking"}
+      - {it: "SQL injection", en: "SQL injection"}
+      - {it: "Brute force su SSH", en: "SSH brute force"}
+      - {it: "Path traversal", en: "Path traversal"}
+      - {it: "Avvelenamento DNS", en: "DNS poisoning"}
+    correct: 0
+    why: {it: "Senza quei due header la pagina può finire in un iframe nascosto su un sito altrui: la vittima crede di cliccare lì e invece agisce sul portale.", en: "Without those two headers the page can be put in a hidden iframe on another site: the victim thinks they click there but act on the portal instead."}
+    why_opt:
+      - {it: "Giusto: senza protezione dai frame, il clickjacking è possibile.", en: "Correct: with no framing protection, clickjacking is possible."}
+      - {it: "La SQLi dipende dalle query, non da questi header.", en: "SQLi depends on queries, not on these headers."}
+      - {it: "SSH è un altro servizio: questi header riguardano il browser.", en: "SSH is another service: these headers concern the browser."}
+      - {it: "Il traversal riguarda i percorsi dei file.", en: "Traversal is about file paths."}
+      - {it: "Il DNS non c'entra con le cornici della pagina.", en: "DNS has nothing to do with page framing."}
+
+  - id: weak-csp
+    kind: output
+    prompt: {it: "C'è una CSP. Quanto protegge dall'XSS?", en: "There's a CSP. How much does it protect against XSS?"}
+    output: |
+      Content-Security-Policy: script-src *
+    options:
+      - {it: "Del tutto: qualsiasi CSP basta", en: "Fully: any CSP will do"}
+      - {it: "Del tutto: blocca ogni script", en: "Fully: it blocks every script"}
+      - {it: "Poco: script-src * accetta script da qualunque dominio", en: "Barely: script-src * accepts scripts from any domain"}
+      - {it: "Per niente, ma solo perché manca HTTPS", en: "Not at all, but only because HTTPS is missing"}
+      - {it: "Solo su mobile", en: "Only on mobile"}
+    correct: 2
+    why: {it: "Blocca gli script inline, ma accetta qualunque file di script esterno: a chi attacca basta ospitarne uno altrove. Va ristretta a 'self' e a domini precisi.", en: "It blocks inline scripts but accepts any external script file: an attacker just hosts one elsewhere. Restrict it to 'self' and specific domains."}
+    why_opt:
+      - {it: "Una CSP vale quanto le sue regole: questa è troppo larga.", en: "A CSP is only as good as its rules: this one is too broad."}
+      - {it: "L'asterisco permette script esterni da qualsiasi parte.", en: "The asterisk allows external scripts from anywhere."}
+      - {it: "Giusto: protezione minima, va ristretta.", en: "Correct: minimal protection, it must be narrowed."}
+      - {it: "HTTPS non c'entra: il problema è la regola.", en: "HTTPS isn't it: the rule is the problem."}
+      - {it: "La CSP funziona allo stesso modo su ogni dispositivo.", en: "CSP works the same on every device."}
+
+concepts:
+  - id: web.hdraudit.method
+    name: {it: "Leggere gli header", en: "Reading the headers"}
+    desc: {it: "Un audit confronta gli header di risposta con una checklist: cio' che manca e' il rischio.", en: "An audit compares the response headers against a checklist: what is missing is the risk."}
+    links: [web.hdraudit.cors, web.headers.cookie]
+  - id: web.hdraudit.cors
+    name: {it: "CORS troppo aperto", en: "Over-permissive CORS"}
+    desc: {it: "Una policy CORS che accetta qualsiasi origine con credenziali espone i dati ad altri siti.", en: "A CORS policy that accepts any origin with credentials exposes data to other sites."}
+    links: []
+  - id: web.hdraudit.weakcsp
+    name: {it: "CSP debole", en: "Weak CSP"}
+    desc: {it: "Una CSP con unsafe-inline o * vanifica la protezione: va resa restrittiva.", en: "A CSP with unsafe-inline or * defeats its own protection: it must be made strict."}
+    links: [web.headers.csp]

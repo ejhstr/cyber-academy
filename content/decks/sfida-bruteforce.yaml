@@ -1,0 +1,140 @@
+id: sfida-bruteforce
+kind: challenge
+area: blue
+level: difficile
+order: 63
+minutes: 7
+title: {it: "Sfida: triage del brute force", en: "Challenge: brute-force triage"}
+summary:
+  it: "Un auth.log di SSH pieno di tentativi. Trova chi attacca davvero, se e entrato e con quale account, senza farti ingannare dai numeri."
+  en: "An SSH auth.log full of attempts. Find who really attacks, whether they got in and with which account, without being fooled by the numbers."
+
+slides:
+  - type: scenario
+    title: {it: "Il log", en: "The log"}
+    text:
+      it: "Il server della Verardi ha un auth.log rumoroso. Molti IP provano password; devi dire chi e la vera minaccia e se c'e stata una compromissione."
+      en: "Verardi's server has a noisy auth.log. Many IPs try passwords; you must say who is the real threat and whether a compromise happened."
+
+  - type: concept
+    title: {it: "Leggere le righe giuste", en: "Reading the right lines"}
+    text:
+      it: "Failed password = tentativo fallito. Accepted password = accesso riuscito. Invalid user = l'account non esiste. La chiave e l'Accepted, non il numero di tentativi."
+      en: "Failed password = failed attempt. Accepted password = successful login. Invalid user = the account does not exist. The key is the Accepted, not the attempt count."
+
+quiz:
+  - id: who-got-in
+    kind: output
+    prompt: {it: "Due IP martellano SSH. Quale host e compromesso?", en: "Two IPs hammer SSH. Which host is compromised?"}
+    output: |
+      203.0.113.90  200 fail, 1 ok (backup)
+      198.51.100.50 300 fail, 0 ok
+    options:
+      - {it: "203.0.113.90: ha un Accepted, quindi e entrato", en: "203.0.113.90: it has an Accepted, so it got in"}
+      - {it: "198.51.100.50: ha piu tentativi", en: "198.51.100.50: it has more attempts"}
+      - {it: "Entrambi, hanno tanti fallimenti", en: "Both, they have many failures"}
+      - {it: "Nessuno: sono solo tentativi", en: "Neither: just attempts"}
+    correct: 0
+    why: {it: "Conta l'accesso riuscito, non il numero di tentativi. 198.51.100.50 ha piu rumore ma 0 Accepted; 203.0.113.90 ne ha 1: lui e entrato.", en: "What counts is the successful login, not the attempt count. 198.51.100.50 is noisier but has 0 Accepted; 203.0.113.90 has 1: it got in."}
+    why_opt:
+      - {it: "Giusto: l'Accepted segna l'ingresso.", en: "Right: the Accepted marks the entry."}
+      - {it: "Piu tentativi, ma zero riusciti.", en: "More attempts, but zero succeeded."}
+      - {it: "Solo uno ha un Accepted.", en: "Only one has an Accepted."}
+      - {it: "Uno e entrato: non sono solo tentativi.", en: "One got in: not just attempts."}
+
+  - id: which-user
+    kind: output
+    prompt: {it: "Quale account e stato compromesso?", en: "Which account was compromised?"}
+    output: |
+      Failed password for backup 203.0.113.90
+      Failed password for backup 203.0.113.90
+      Accepted password for backup 203.0.113.90
+    options:
+      - {it: "backup", en: "backup"}
+      - {it: "root", en: "root"}
+      - {it: "203.0.113.90", en: "203.0.113.90"}
+      - {it: "Nessuno in particolare", en: "No one in particular"}
+    correct: 0
+    why: {it: "L'Accepted password e per l'utente backup: e quell'account a cadere. 203.0.113.90 e l'IP di origine, non un utente.", en: "The Accepted password is for user backup: that account falls. 203.0.113.90 is the source IP, not a user."}
+
+  - id: invalid
+    kind: output
+    prompt: {it: "Cosa dicono queste righe sull'account oracle?", en: "What do these lines say about the oracle account?"}
+    output: |
+      Invalid user oracle 203.0.113.90
+      Failed password for invalid user
+      oracle 203.0.113.90
+    options:
+      - {it: "L'account oracle non esiste sul sistema", en: "The oracle account does not exist on the system"}
+      - {it: "oracle e stato compromesso", en: "oracle was compromised"}
+      - {it: "oracle e un amministratore", en: "oracle is an administrator"}
+      - {it: "La password di oracle e scaduta", en: "The oracle password expired"}
+    correct: 0
+    why: {it: "Invalid user significa che l'account non c'e: l'attaccante tira a indovinare nomi. Nessun rischio diretto su oracle, ma e spam da notare.", en: "Invalid user means the account is absent: the attacker is guessing names. No direct risk on oracle, but it is noise worth noting."}
+
+  - id: targeted
+    kind: output
+    prompt: {it: "Quale account e sotto attacco MIRATO, non solo spam di nomi?", en: "Which account is under a TARGETED attack, not just name spam?"}
+    output: |
+      Failed password for backup (x200)
+      Invalid user test, admin, oracle (x1)
+    options:
+      - {it: "backup: un account reale colpito a ripetizione", en: "backup: a real account hit over and over"}
+      - {it: "test: compare una volta", en: "test: it shows once"}
+      - {it: "admin: e sempre il bersaglio", en: "admin: it is always the target"}
+      - {it: "oracle: ha piu tentativi", en: "oracle: it has more attempts"}
+    correct: 0
+    why: {it: "backup e un account esistente (niente Invalid user) martellato 200 volte: attacco mirato. Gli altri sono singoli nomi inventati.", en: "backup is an existing account (no Invalid user) hammered 200 times: a targeted attack. The others are single made-up names."}
+    why_opt:
+      - {it: "Giusto: account reale, molti tentativi.", en: "Right: real account, many attempts."}
+      - {it: "test appare una volta ed e inesistente.", en: "test shows once and does not exist."}
+      - {it: "admin qui compare una sola volta.", en: "admin appears only once here."}
+      - {it: "oracle e Invalid user, non mirato.", en: "oracle is Invalid user, not targeted."}
+
+  - id: response
+    kind: approach
+    prompt: {it: "backup e caduto via password SSH. Risposta piu efficace?", en: "backup fell via SSH password. Most effective response?"}
+    options:
+      - {it: "Reimposta backup, passa a sole chiavi e attiva fail2ban", en: "Reset backup, switch to keys only and enable fail2ban"}
+      - {it: "Allunga la password di backup", en: "Make the backup password longer"}
+      - {it: "Sposta SSH sulla porta 2222", en: "Move SSH to port 2222"}
+      - {it: "Blocca solo quell'IP e basta", en: "Block just that one IP and nothing else"}
+    correct: 0
+    why: {it: "Si reimposta l'account caduto, si tolgono le password SSH (solo chiavi) e si frena il brute force con fail2ban. Cambiare porta o allungare la password non chiude la classe del problema.", en: "Reset the fallen account, remove SSH passwords (keys only) and throttle brute force with fail2ban. Changing port or lengthening the password does not close the problem class."}
+
+  - id: why-keys
+    kind: approach
+    prompt: {it: "Perche l'autenticazione a sole chiavi ferma questo attacco?", en: "Why does key-only authentication stop this attack?"}
+    options:
+      - {it: "Senza password da indovinare, il brute force non ha bersaglio", en: "With no password to guess, brute force has no target"}
+      - {it: "Rende SSH piu veloce", en: "It makes SSH faster"}
+      - {it: "Nasconde il server dalla rete", en: "It hides the server from the network"}
+      - {it: "Cifra il traffico, che prima era in chiaro", en: "It encrypts traffic that was cleartext before"}
+    correct: 0
+    why: {it: "Il brute force prova password: se l'accesso richiede una chiave privata, non c'e nulla da indovinare. SSH era gia cifrato.", en: "Brute force tries passwords: if login needs a private key, there is nothing to guess. SSH was already encrypted."}
+
+concepts:
+  - id: bluex.bf.pattern
+    name: {it: "Il pattern del brute force", en: "The brute-force pattern"}
+    desc: {it: "Molti Failed password dallo stesso IP sullo stesso account sono la firma di un attacco a forza bruta.", en: "Many Failed password from the same IP on the same account are the signature of a brute-force attack."}
+    links: [bluex.bf.source, bluex.bf.success]
+  - id: bluex.bf.source
+    name: {it: "L'IP attaccante", en: "The attacking IP"}
+    desc: {it: "Il vero attaccante non e chi ha piu tentativi, ma chi ottiene un Accepted: il rumore inganna.", en: "The real attacker is not the one with most attempts, but the one who gets an Accepted: the noise misleads."}
+    links: [bluex.bf.success]
+  - id: bluex.bf.success
+    name: {it: "Accesso riuscito", en: "Successful login"}
+    desc: {it: "Accepted password dopo tanti Failed segna la compromissione: da li l'account e perso.", en: "Accepted password after many Failed marks the compromise: from there the account is lost."}
+    links: [bluex.bf.user]
+  - id: bluex.bf.invalid
+    name: {it: "Invalid user", en: "Invalid user"}
+    desc: {it: "Invalid user indica un account inesistente: l'attaccante indovina nomi, rumore da distinguere.", en: "Invalid user flags a non-existent account: the attacker guesses names, noise to tell apart."}
+    links: [bluex.bf.pattern]
+  - id: bluex.bf.user
+    name: {it: "L'utente colpito", en: "The targeted user"}
+    desc: {it: "Un account reale martellato (nessun Invalid user) e il bersaglio mirato da proteggere subito.", en: "A real account hammered (no Invalid user) is the targeted victim to protect at once."}
+    links: [bluex.bf.response]
+  - id: bluex.bf.response
+    name: {it: "Risposta", en: "Response"}
+    desc: {it: "Reimpostare l'account caduto, passare a sole chiavi SSH e frenare con fail2ban.", en: "Reset the fallen account, switch to SSH keys only and throttle with fail2ban."}
+    links: [blue.harden.ssh, blue.iract.triage, blue.logs.bruteforce, rt.spray.detect]
