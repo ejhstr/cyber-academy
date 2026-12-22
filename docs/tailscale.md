@@ -64,21 +64,22 @@ reach it. The only way in from outside the computer is a device on your tailnet.
 
 ## If your own devices are refused
 
-The academy runs as your user and asks the Tailscale daemon who is behind each address. If the daemon
-will not answer your user, every Tailscale device is refused, because it fails closed on purpose. Let
-your user query it:
+The page says that the academy "answers only its owner". Run `tailscale status` on the server: it lists
+every device with its owner. Then check that:
 
-```bash
-sudo tailscale set --operator=$USER
-```
+- the device is signed in with the same Tailscale account as the server;
+- neither of the two has a tag. A tagged device belongs to nobody, so it is refused, and when the
+  server is the tagged one, every other device is refused. If you need tags, use
+  `ACADEMY_TAILSCALE=all`.
 
-Then run `academy restart`.
+When the Tailscale daemon does not answer, the academy refuses every Tailscale device on purpose, and
+`academy logs` says so.
 
 ## One warning: do not use userspace networking
 
-If you run `tailscaled` in *userspace networking* mode, every connection from the tailnet looks to the
-academy as if it came from your own user on the computer. That defeats the per-device check and lets
-the whole tailnet in. The normal daemon install from step 1, the one with a `tailscale0` network
+If your own user runs `tailscaled` in *userspace networking* mode, every connection from the tailnet
+looks to the academy as if that user had made it on the computer. That defeats the per-device check and
+lets the whole tailnet in. The normal daemon install from step 1, the one with a `tailscale0` network
 interface, does not have this problem. [SECURITY.md](../SECURITY.md) lists this point and the other
 things to keep in mind.
 
