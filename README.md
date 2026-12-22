@@ -75,6 +75,8 @@ ACADEMY_TAILSCALE=1 ./deploy/install.sh
 
 The installer keeps these choices: the next time you run it, or `make install`, you need not repeat them.
 
+[docs/tailscale.md](docs/tailscale.md) walks through Tailscale from scratch: installing it on the server and on your phone, finding the address, and who it lets in.
+
 The installer prints any one-time step it cannot do itself, for example:
 
 ```bash
