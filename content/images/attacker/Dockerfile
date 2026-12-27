@@ -30,6 +30,10 @@ RUN install-tools.sh \
 # later additions, in a layer of their own: adding a tool does not download everything again
 RUN install-tools.sh krb5-user bloodyad gpp-decrypt sshpass proxychains4
 
+# Kali marks nmap with rights this box does not have (cap_net_admin), and Linux refuses to start a
+# program that asks for them. Root needs no mark to scan.
+RUN getcap -r /usr 2>/dev/null | cut -d' ' -f1 | xargs -r -n1 setcap -r
+
 COPY tmux.conf /etc/tmux.conf
 COPY bashrc /etc/academy.bashrc
 COPY motd /etc/motd

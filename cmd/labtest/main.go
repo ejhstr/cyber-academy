@@ -1,7 +1,8 @@
 // Command labtest proves the labs still build and run after a change to a base image, a Dockerfile
 // or the engine. For each lab it starts the real engine, waits for every container to come up and
-// checks that the flags were planted, then tears the lab down. It does NOT attack the labs: the
-// exploit paths of the trickiest ones are checked separately by scripts/smoke.sh.
+// checks that the flags were planted, then tears the lab down. Once per run it also checks that the
+// tools of the attacker box start. It does NOT attack the labs: the exploit paths of the trickiest
+// ones are checked separately by scripts/smoke.sh.
 //
 //	go run ./cmd/labtest                  every lab
 //	go run ./cmd/labtest w0 rt pe         only labs whose id starts with one of these
@@ -18,6 +19,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -81,7 +83,7 @@ func run(want []string, rebuild, keep bool) error {
 	}()
 
 	var failed, skipped []string
-	tested := 0
+	tested, toolsChecked := 0, false
 	for _, l := range m.Labs() {
 		if !wanted(l.ID, want) {
 			continue
@@ -97,6 +99,13 @@ func run(want []string, rebuild, keep bool) error {
 			fmt.Printf("FAIL %-20s %v\n", l.ID, err)
 		} else {
 			fmt.Printf("ok   %-20s %3.0fs  %d host(s), %d flag(s)\n", l.ID, time.Since(start).Seconds(), len(l.Hosts), len(l.Flags))
+		}
+		if !toolsChecked { // the attacker box is the same for every lab
+			toolsChecked = true
+			if err := checkTools(ctx, dk, m.AttackerBox()); err != nil {
+				failed = append(failed, "attacker box")
+				fmt.Printf("FAIL %-20s %v\n", "attacker box", err)
+			}
 		}
 		last := keep && l.ID == lastWanted(m.Labs(), want)
 		if !last {
@@ -140,6 +149,24 @@ func check(ctx context.Context, m *labs.Manager, l *labs.Lab) error {
 		if st.Flags[f.ID] == "" {
 			return fmt.Errorf("flag %q was not planted", f.ID)
 		}
+	}
+	return nil
+}
+
+// tools are the programs the lessons use. One can be installed and still not start, for example when
+// its file asks for a right the attacker box does not have.
+var tools = []string{"curl", "dig", "enum4linux-ng", "ffuf", "ftp", "gdb", "gobuster", "hydra", "impacket-secretsdump",
+	"john", "kinit", "ldapsearch", "masscan", "nc", "netexec", "nikto", "nmap", "proxychains4", "python3", "rpcclient",
+	"smbclient", "socat", "sqlmap", "ssh", "sshpass", "tcpdump", "tshark", "wfuzz", "whatweb"}
+
+func checkTools(ctx context.Context, dk *docker.Client, box string) error {
+	script := `for t in "$@"; do timeout 30 sh -c '"$0" --version' "$t" >/dev/null 2>&1 </dev/null; case $? in 126|127) echo "$t";; esac; done`
+	out, _, err := dk.Run(ctx, box, append([]string{"sh", "-c", script, "sh"}, tools...), nil)
+	if err != nil {
+		return err
+	}
+	if broken := strings.Fields(out); len(broken) > 0 {
+		return fmt.Errorf("these tools do not start: %v", broken)
 	}
 	return nil
 }
