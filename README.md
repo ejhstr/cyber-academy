@@ -1,213 +1,208 @@
-# Cyber Academy
+<p align="center"><img src="docs/images/logo.svg" width="80" height="80" alt=""></p>
 
-A self-hosted, single-user cybersecurity academy. Realism first: the labs are real services in
-isolated Docker networks, with defenses that react and logs you can analyse. Around them sit a
-TikTok-style flashcard trainer, a concept map, step-by-step guides, certification practice and a
-vulnerability news feed that refreshes itself. It was built to run on an old 4 GB laptop.
+<h1 align="center">Cyber Academy</h1>
 
-> 🇮🇹 Interfaccia e contenuti in italiano e inglese. 🇬🇧 Interface and content in Italian and English.
-> The in-lab machines belong to fictional Italian companies, so some of their pages and files are in Italian.
+<p align="center">
+  A free cybersecurity academy that runs on your own computer, in your browser.<br>
+  56 hands-on labs, certification practice and vulnerability news, in English and Italian.
+</p>
 
-> ⚠️ For education only, on the bundled labs or on systems you are authorised to test. The lessons,
-> labs and questions were written with the help of an AI and have not been reviewed by a certified
-> expert — see [LEGAL.md](LEGAL.md).
+<p align="center">
+  <a href="https://github.com/ejhstr/cyber-academy/actions/workflows/ci.yml"><img src="https://github.com/ejhstr/cyber-academy/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/ejhstr/cyber-academy/releases/latest"><img src="https://img.shields.io/github/v/release/ejhstr/cyber-academy?label=release&color=00854a" alt="Latest release"></a>
+  <a href="#licence"><img src="https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY--SA%204.0-1f6fc5" alt="Licence: MIT and CC BY-SA 4.0"></a>
+</p>
 
-## A look
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#is-it-safe-to-run">Is it safe to run?</a> ·
+  <a href="docs/manual.md">Manual</a> ·
+  <a href="README.it.md">Italiano</a>
+</p>
 
-| Home | Certifications |
-|---|---|
-| ![Home](docs/screenshots/home.png) | ![Certifications](docs/screenshots/certs.png) |
+<p align="center">
+  <img src="docs/images/lab.gif" width="820" alt="The first lab: start it, scan the server with nmap in the browser terminal, answer two questions.">
+</p>
 
-| Flash micro-lessons | Vulnerability news |
-|---|---|
-| ![Flash](docs/screenshots/flash.png) | ![News](docs/screenshots/news.png) |
+Each lab is a small network of machines running in Docker: an online shop with a SQL injection, a
+server somebody broke into, a company domain to explore. You work on it from a Kali terminal in the
+browser, answer questions and collect flags. There is no account to create and nothing to pay, and it
+was built to run on an old laptop with 4 GB of memory.
 
-## What's inside
+> [!NOTE]
+> An AI wrote the code, the labs, the lessons and the questions, and no certified expert has reviewed
+> them. See [how it was made](#how-it-was-made).
 
-- **56 labs** as real containers on internal Docker networks with no internet access. You work from
-  a persistent **attacker box** (Kali, tmux) through a **browser terminal** that also works on a
-  phone or tablet. One lab runs at a time; it pauses itself after 60 minutes idle (RAM freed,
-  filesystem kept) and you can reset it anytime.
-- **A school, not a game**: paths → labs → exams, over 5 levels (Base → Esperto). Each lab has a
-  1–10 difficulty, and you earn points and ranks (Recluta → Elite). Progress is shown honestly,
-  without trophies or confetti. **Hints stay hidden** until you spend points to unlock one; hardcore
-  mode removes them. Give up on a lab and it reveals a full walkthrough.
-- **Placement test** (54 questions + a hands-on lab) that measures your level per area and marks the
-  modules you already know as passed.
-- **Flash** — 50 swipeable decks of micro-lessons and quick challenges, phone-first, worth a modest
-  number of ranking points.
-- **Maps** — finishing a Flash deck lights up the concepts it covers on a concept map, so you can
-  see what you have learned and what connects to what.
-- **Guides** — 9 longer reference pages (methodology, nmap, Linux, web recon, passwords, privilege
-  escalation, SQL injection, writing a report…).
-- **Vulnerability news** — CVEs from NVD, active-exploitation flags from CISA KEV, GitHub advisories
-  and public exploits, refreshed every 6 h. Each one gets a plain-language explanation built from
-  148 bilingual CWE cards, the CVSS vector put into words, and its real-world status (exploited /
-  public exploit / patch available).
-- **Certification practice** (`content/exams/`) — original questions mapped to the public objectives
-  of well-known exams: CompTIA Security+ (272), CySA+ (255), PenTest+ (270), ISC2 CC (300) and the
-  hands-on eJPT (177, answered on the academy's own labs). Practice by domain with an explanation
-  after every answer, or take a full exam-style simulation: domain-weighted, a clock that keeps
-  running, flag-for-review and a per-domain report. Questions and options are shuffled every attempt.
-  Test content is English only, like the real exams. No real exam item is reproduced.
-- **Lightweight and private**: one Go binary (~25 MB RAM idle) with SQLite and an embedded Svelte UI.
-  It listens only on `localhost` by default — never on the LAN. There is no login: it answers only
-  programs run by your own user and, if you opt in with `ACADEMY_TAILSCALE=1` (see Install), your own
-  devices over Tailscale. [SECURITY.md](SECURITY.md) says what it protects you from, and what not.
-
-## Requirements
-
-- Linux with **Docker** (your user in the `docker` group). Keep Docker and the kernel up to date: they
-  are what holds the labs in. Note that whoever is in the `docker` group can become root.
-- To build: **Go ≥ 1.26** (it fetches the exact version in `go.mod` by itself), **Node ≥ 20.19**, and
-  a **C compiler** (`gcc` — for the SQLite driver).
-- About **9 GB** of disk for the Docker images (the attacker box is ~3 GB, lab images are small),
-  and ~1 GB of free RAM while a lab runs. `make check` verifies the build tools before building.
+> [!WARNING]
+> Use what you learn only on these labs, or on systems you are authorised to test.
 
 ## Install
 
-```bash
-make build                                  # checks the tools, builds the UI and the binary
-./deploy/install.sh                         # installs ~/.local/bin/academy + a systemd --user service
-# or, to also reach it over Tailscale from your own devices:
-ACADEMY_TAILSCALE=1 ./deploy/install.sh
-```
+| You need | |
+|---|---|
+| Computer | A 64-bit PC (x86-64) with Linux, in a version from 2022 or later |
+| Memory | 4 GB, with about 1 GB free while a lab runs |
+| Disk | About 6 GB for the first lab, 10 GB if you open them all |
+| Software | Docker 20.10 or later |
 
-The installer keeps these choices: the next time you run it, or `make install`, you need not repeat them.
+Tested on Ubuntu 22.04 and 24.04, Debian 12 and 13, and Kali. On Windows or macOS, use a virtual machine
+with Linux. WSL 2 is untested.
 
-[docs/tailscale.md](docs/tailscale.md) walks through Tailscale from scratch: installing it on the server and on your phone, finding the address, and who it lets in.
-
-The installer prints any one-time step it cannot do itself, for example:
-
-```bash
-sudo usermod -aG docker $USER        # lets the academy manage lab containers
-sudo loginctl enable-linger $USER    # starts the service at boot, before you log in
-```
-
-Then open <http://localhost:8787> (and, if you opted into Tailscale, `http://<tailscale-ip>:8787`
-from your other devices). The interface opens in your browser's language; you can switch it in Settings. The first lab start
-builds the attacker image (~10–20 min, once) — run `make attacker` to do it ahead of time.
-
-## Daily use
+**1. Install Docker**, if you do not have it. On Ubuntu, Linux Mint, Kali and Debian 13:
 
 ```bash
-academy status     # service, docker, RAM, active lab, rank
-academy start      # start the service
-academy stop       # pause the active lab, then stop the service
-academy logs       # follow the log
-academy url        # print the local + Tailscale URLs
-academy restore F  # put a backup in the place of the database
-academy version    # print the version
+sudo apt update
+sudo apt install docker.io docker-buildx
+sudo usermod -aG docker $USER
 ```
 
-What you keep in the attacker box (`/root`) survives updates, and so does anything a lab managed to
-plant there. For a clean one, with no lab running:
+On Debian 12 leave out `docker-buildx`: it has no such package and does not need it. For any other
+system, follow [Docker's guide](https://docs.docker.com/engine/install/), then run the last command.
+
+**2. Download the academy and install it:**
 
 ```bash
-docker rm -f academy-attacker && docker volume rm academy-attacker-home
+wget https://github.com/ejhstr/cyber-academy/releases/latest/download/cyber-academy-linux-x86_64.tar.gz
+tar xzf cyber-academy-linux-x86_64.tar.gz
+./cyber-academy/deploy/install.sh
 ```
 
-## Updating
+The installer does not need `sudo`. It sets up a small service for your user, and tells you if something
+is missing.
+
+**3. Open <http://localhost:8787>** and start the first lab, *Orientation: first contact*. The first
+start takes 10 to 20 minutes, because it builds the Kali box you work from. That happens once: later
+starts take seconds, or a few minutes for a lab you have never opened.
+
+To use it from your phone, see [docs/tailscale.md](docs/tailscale.md). Updates, backups, settings and
+uninstalling are in the [manual](docs/manual.md).
+
+<details>
+<summary><b>Build it from source instead</b></summary>
+<br>
+
+Besides Docker you need Go 1.26 or later, Node 20.19 or later and a C compiler (`gcc`). `make check` tells
+you which one is missing.
 
 ```bash
-git pull
-make install       # rebuilds and restarts the service
+git clone https://github.com/ejhstr/cyber-academy.git
+cd cyber-academy
+make install
 ```
 
-Lab and attacker images are rebuilt automatically the next time you start a lab whose files changed,
-so an update reaches the labs too. Your progress is kept.
+</details>
 
-## Backups and restore
+## What's inside
 
-Your progress (not the news, which re-downloads) is backed up to
-`~/.local/share/academy/backups/` once a day, and on demand from Settings. The 14 most recent are
-kept. To go back to one:
+### 56 labs on 9 lines
 
-```bash
-academy restore ~/.local/share/academy/backups/academy-YYYYMMDD.db
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lines-dark.png">
+  <img src="docs/images/lines-light.png" alt="The course as a metro map: placement test, 9 foundation labs, then six lines (web, Linux privilege escalation, Active Directory, blue team, red team, binary exploitation) that meet again at the elite exam.">
+</picture>
 
-It stops the service for a moment and keeps the database it replaces, so you can undo it. Do not copy
-the file over `academy.db` by hand: SQLite would mix it with the last changes of the old one.
+Every dot is a lab. The placement test (54 questions and a hands-on lab) shows you where to start, and
+marks as passed what you already know. After the foundations you choose your line. The last stop is a
+full pentest of a fictional company, with a report to write.
 
-## Uninstall
+<details>
+<summary><b>What each line covers</b></summary>
+<br>
 
-```bash
-systemctl --user disable --now academy.service
-rm ~/.config/systemd/user/academy.service ~/.local/bin/academy
-docker ps -aqf label=academy=1 | xargs -r docker rm -f
-docker network ls -qf label=academy=1 | xargs -r docker network rm
-docker images -qf 'reference=academy*/*' | sort -u | xargs -r docker rmi -f
-docker volume rm academy-attacker-home # deletes the files you kept in the attacker box
-rm -rf ~/.local/share/academy          # deletes your progress too
-```
+| Line | Labs | From | To |
+|---|---|---|---|
+| **Foundations** | first contact, shell and permissions, network reconnaissance, service enumeration, web basics, passwords and hashes, layered encodings, data hidden in files, final exam | basic | easy |
+| **Web Pentest** | SQL injection, IDOR, CORS, command injection, SSRF, file upload, SSTI, stored XSS, file inclusion, XXE, JWT, insecure deserialization, and three flaws taken from the news (GeoServer, an MCP bridge, the Vite dev server) | easy | hard |
+| **Linux Privilege Escalation** | sudo and capabilities, cron jobs, PATH hijacking, GTFOBins, LD_PRELOAD, wildcards with tar, a writable `/etc/passwd`, file capabilities | easy | medium |
+| **Active Directory** (simulated with Samba) | first foothold, password spraying, secrets in SMB shares, lateral movement, final exam | medium | expert |
+| **Blue Team** | hardening audit, phishing triage, SSH brute force, a compromised server, threat hunting, a Drupal incident, access-log analysis | easy | medium |
+| **Red Team Operations** | enumeration and first access, password spraying, an exposed SSH key, pivoting across two networks, from recon to code execution | easy | medium |
+| **Binary Exploitation** | stack overflow, overwriting a variable, format strings, integer overflow, ROP | easy | hard |
+| **Elite exam** | a whole company, from the outside to its production database | expert | expert |
 
-## Configuration (environment variables)
+</details>
 
-| Variable | Default | |
-|---|---|---|
-| `ACADEMY_PORT` | `8787` | HTTP port |
-| `ACADEMY_DATA` | `~/.local/share/academy` | database + daily backups |
-| `ACADEMY_CONTENT` | `./content` | labs, lessons, questions, CWE cards |
-| `ACADEMY_IDLE_MINUTES` | `60` | auto-pause timeout |
-| `ACADEMY_NEWS_HOURS` | `6` | news refresh interval; `0` = only when you ask for it |
-| `ACADEMY_TAILSCALE` | off | `1` = also answer your own devices over Tailscale; `all` = every device in your tailnet |
+One lab runs at a time. It pauses itself after an hour without activity and keeps your work, and you can
+reset it whenever you like. Hints cost points. If you give up, you get the full walkthrough.
 
-## Testing
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lab-dark.png">
+  <img src="docs/images/lab-light.png" alt="A blue team lab: the line with its seven stations, the difficulty, the lesson and the flags to find.">
+</picture>
 
-```bash
-make test                      # go vet + unit tests, and all content (labs, questions) loads
-go run ./cmd/labtest           # build, start and flag-check every lab (its own containers)
-go run ./cmd/labtest w0 rt     # only some labs; -rebuild forces a fresh build
-bash scripts/smoke.sh          # build the trickiest labs and run their documented exploit
-```
+Seven labs are on the defending side. In this one you get the access log of a web server that was
+attacked, and you find out who did it, how, and what they took.
 
-## Writing a lab
+### Short lessons for your phone
 
-A lab is a folder `content/labs/<id>/` with a `lab.yaml` plus Dockerfiles. See
-`content/labs/f00-orientamento` for a complete, commented example. The key fields:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phones-dark.png">
+  <img src="docs/images/phones-light.png" alt="Three phone screens in Italian: a card on SQL injection, the concept map with 110 of 254 concepts unlocked, and a lab terminal.">
+</picture>
 
-```yaml
-id: my-lab
-level: medio          # base | facile | medio | difficile | esperto
-score: 5              # 1-10
-networks:
-  - {name: dmz, subnet: 10.66.42.0/24, attacker: true}   # subnets must be unique per lab
-hosts:
-  - {name: web, build: web, ips: {dmz: 10.66.42.10}, mem_mb: 96}
-flags:                # random value planted at start, regenerated on reset
-  - {id: user, points: 30, host: web, path: /home/bob/user.txt, owner: "bob:bob", mode: "0600"}
-questions: [...]
-hints: [...]          # ordered, each with a point cost
-solution: {it: "...", en: "..."}   # walkthrough, shown only after finishing or giving up
-```
+The 50 Flash decks explain one topic each in a few cards, with a quick test at the end. A finished deck
+lights up its concepts on a map, so you can see what you know and what it connects to. The lab terminal
+works on a phone too.
 
-Unknown keys are refused, so a typo does not go unnoticed. For made-up companies use reserved names
-(`something.example`) and documentation addresses (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/map-dark.png">
+  <img src="docs/images/map-light.png" alt="The concept map of the web area, with the learned concepts lit in green and the others locked.">
+</picture>
 
-Base images are pinned by digest (`scripts/pin-base-images.sh` updates them). Lessons, guides and
-Flash decks are plain YAML read at startup — add one and restart, no rebuild.
+### Certification practice
 
-## Layout
+<img src="docs/images/exam.png" alt="A Security+ practice question about MFA fatigue, answered wrongly: the right option, the reason and the exam objective are shown.">
 
-```
-cmd/academy         CLI + server entry point
-cmd/labtest         builds and starts every lab to check it still works
-internal/docker     minimal Docker Engine API client (unix socket)
-internal/labs       lab specs, lifecycle, flags, scoring, exams, idle watcher
-internal/news       feeds, CVSS explainer, CWE cards, queries
-internal/placement  the placement test
-internal/server     JSON API, WebSocket terminal, host guard
-web/                Svelte UI (embedded in the binary)
-content/            paths.yaml, labs/, decks/, guides/, exams/, cwe/, placement.yaml, images/attacker
-```
+The 1,274 original questions follow the public objectives of five exams: CompTIA Security+ (272),
+CySA+ (255) and PenTest+ (270), ISC2 CC (300), and eJPT (177, answered on the academy's own labs).
+You can practise one topic at a time, with an explanation after every answer, or take a timed simulation
+that ends with a report for each domain. No question is copied from a real exam. This part is in English
+only, like the exams.
 
-## Licence and legal
+### Vulnerability news
 
-- Code: [MIT](LICENSE).
-- Lessons, labs and questions (`content/`): [CC BY-SA 4.0](content/LICENSE.md).
-- Bundled software and fonts: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
-- Use, trademarks and the terms of the vulnerability feeds: [LEGAL.md](LEGAL.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cve-dark.png">
+  <img src="docs/images/cve-light.png" alt="A Drupal vulnerability: actively exploited, public exploit, fix available, with the flaw explained in plain words and a related lab.">
+</picture>
+
+New CVEs arrive every six hours. For each one you see what the flaw is in plain words, how to prevent it,
+whether attackers are already using it and whether there is a fix. When the academy has a lab on the same
+kind of flaw, there is a link to it.
+
+There are also 9 longer guides, on topics such as nmap, web reconnaissance and how to write a report.
+
+## Is it safe to run?
+
+- The labs sit on closed Docker networks. They cannot reach the internet, your computer or your home network.
+- The academy answers only on your own computer, unless you turn on Tailscale for your other devices.
+- There is no account and no tracking. It goes online to download the vulnerability news and to build the labs.
+- To start labs it needs the `docker` group, which is as powerful as root. Keep Docker and your system up to date.
+
+[SECURITY.md](SECURITY.md) says in detail what is protected and what is not.
+
+## How it was made
+
+An AI, [Claude Code](https://claude.com/claude-code), wrote the code, the labs, the lessons and the
+questions, directed by one person. [AI-DECLARATION.md](AI-DECLARATION.md) says who did what.
+
+- Automatic tests run on every change. Once a week GitHub builds and starts every lab and checks that its flags are in place.
+- The labs were tested by solving them.
+- No certified expert has reviewed the lessons and the questions. If one disagrees with an official source, trust the source and please [report the mistake](https://github.com/ejhstr/cyber-academy/issues/new/choose).
+
+## Documentation
+
+- [Manual](docs/manual.md): everyday commands, updates, backups, settings, problems, uninstalling
+- [Tailscale](docs/tailscale.md): open the academy from your phone or another computer
+- [Contributing](CONTRIBUTING.md): tests, how to write a lab, how the project is laid out
+- [Security](SECURITY.md) and [legal notice](LEGAL.md)
+
+## Licence
+
+- Code: [MIT](LICENSE)
+- Lessons, labs and questions (`content/`): [CC BY-SA 4.0](content/LICENSE.md)
+- Bundled software and fonts: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)
 
 Not affiliated with, sponsored or endorsed by CompTIA, INE, ISC2 or any other certification body.
 This product uses the NVD API but is not endorsed or certified by the NVD.

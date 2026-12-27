@@ -16,7 +16,7 @@ All companies, people, domains and addresses in the labs are fictional.
 
 ## How the content was made
 
-Lessons, labs, solutions and exam questions were written with the help of an AI (Claude, by Anthropic).
+Lessons, labs, solutions and exam questions were written by an AI (Claude, by Anthropic).
 The labs are tested by solving them, but the text has not been reviewed by a certified expert.
 If something disagrees with an official source, trust the official source and please report the mistake.
 

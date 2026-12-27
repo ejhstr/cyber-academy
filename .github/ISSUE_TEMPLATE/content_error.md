@@ -5,7 +5,7 @@ title: "[Content]: "
 labels: [content]
 ---
 
-> The lessons, labs and questions were written with the help of an AI and have not been reviewed by
+> The lessons, labs and questions were written by an AI and have not been reviewed by
 > a certified expert, so mistakes are expected. Thanks for helping fix them!
 
 **Which item?**

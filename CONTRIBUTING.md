@@ -21,6 +21,20 @@ This runs `make check` (which verifies the build tools), builds the Svelte UI in
 compiles the `academy` binary into `bin/`. The UI is embedded in the binary, so it is always built
 first.
 
+## Project layout
+
+```
+cmd/academy         command line and server
+cmd/labtest         builds and starts every lab to check it still works
+internal/docker     minimal client for the Docker Engine API (unix socket)
+internal/labs       lab format, lifecycle, flags, scoring, exams, idle watcher
+internal/news       feeds, CVSS explainer, CWE cards, queries
+internal/placement  the placement test
+internal/server     JSON API, WebSocket terminal, access control
+web/                Svelte interface (embedded in the binary)
+content/            paths.yaml, labs/, decks/, guides/, exams/, cwe/, placement.yaml, images/attacker
+```
+
 ## Tests
 
 ```bash
@@ -43,16 +57,34 @@ clone, because images built there replace those of your own academy.
 ## Adding a lab
 
 A lab is a folder `content/labs/<id>/` with a `lab.yaml` and its Dockerfiles. Start from the fully
-commented example in [`content/labs/f00-orientamento`](content/labs/f00-orientamento), and see the
-**"Writing a lab"** section of the [README](README.md#writing-a-lab) for the field reference. A new
-lab should:
+commented example in [`content/labs/f00-orientamento`](content/labs/f00-orientamento). The key fields:
+
+```yaml
+id: my-lab
+level: medio          # base | facile | medio | difficile | esperto
+score: 5              # 1-10
+networks:
+  - {name: dmz, subnet: 10.66.42.0/24, attacker: true}   # subnets must be unique per lab
+hosts:
+  - {name: web, build: web, ips: {dmz: 10.66.42.10}, mem_mb: 96}
+flags:                # random value planted at start, regenerated on reset
+  - {id: user, points: 30, host: web, path: /home/bob/user.txt, owner: "bob:bob", mode: "0600"}
+questions: [...]
+hints: [...]          # ordered, each with a point cost
+solution: {it: "...", en: "..."}   # walkthrough, shown only after finishing or giving up
+```
+
+Unknown keys are refused, so a typo does not go unnoticed. A new lab should:
 
 - plant its flag(s) and pass `go run ./cmd/labtest <id>`;
-- use reserved names (`something.example`) and documentation addresses for made-up companies;
-- include a `solution:` walkthrough (shown only after the learner finishes or gives up).
+- use reserved names (`something.example`) and documentation addresses (`192.0.2.0/24`,
+  `198.51.100.0/24`, `203.0.113.0/24`) for made-up companies;
+- include a `solution:` walkthrough;
+- be named in the lists of [README.md](README.md) and [README.it.md](README.it.md).
 
 Base images are **pinned by digest** — run `scripts/pin-base-images.sh` to update the pins instead
-of editing digests by hand.
+of editing digests by hand. Lessons, guides and Flash decks are plain YAML read at startup: add one and
+restart, there is nothing to build.
 
 ## Content language
 
@@ -72,7 +104,7 @@ By contributing, you agree to license your contribution under these same terms.
 
 ## A note on the teaching content
 
-The lessons, labs and questions were written **with the help of an AI** and have **not been reviewed
+The lessons, labs and questions were written **by an AI** and have **not been reviewed
 by a certified expert**. Mistakes are expected, and corrections are among the most useful
 contributions you can make. If you spot a wrong, misleading or mistranslated item, please open a
 **Content error** issue with the lab / exam id and what is wrong.

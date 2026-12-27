@@ -106,7 +106,7 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 
 		if !s.clientAllowed(r) {
-			http.Error(w, "The academy answers only its owner: the same user on this computer and, over Tailscale, the same person's devices. See ACADEMY_TAILSCALE in the README.", http.StatusForbidden)
+			http.Error(w, "The academy answers only its owner: the same user on this computer and, over Tailscale, the same person's devices. See docs/tailscale.md.", http.StatusForbidden)
 			return
 		}
 		host, port := r.Host, ""

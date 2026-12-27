@@ -8,7 +8,7 @@ forwarding.
 
 ## What you need
 
-- The academy installed on the computer that will run it (the "server"). See the [README](../README.md).
+- The academy installed on the computer that will run it (the "server"). See the [README](../README.md#install).
 - A free [Tailscale](https://tailscale.com) account. The same account goes on every device you want to use.
 
 ## Set it up
@@ -26,16 +26,15 @@ forwarding.
    store or <https://tailscale.com/download>, and sign in with the same account. They now share a
    private network with the server.
 
-3. **Reinstall the academy with Tailscale turned on:**
+3. **Run the installer again with Tailscale turned on,** from the folder of the academy:
 
    ```bash
    ACADEMY_TAILSCALE=1 ./deploy/install.sh
    ```
 
-   or, if it is already installed, `ACADEMY_TAILSCALE=1 make install`. The installer remembers the
-   choice, so you do not repeat it next time. The academy now also listens on the server's Tailscale
-   address. It picks the address up on its own as soon as Tailscale is running, so the order of steps
-   1 and 3 does not matter.
+   The installer remembers the choice, so you do not repeat it next time. The academy now also listens
+   on the server's Tailscale address. It picks the address up on its own as soon as Tailscale is
+   running, so the order of steps 1 and 3 does not matter.
 
 4. **Find the address:**
 
@@ -57,7 +56,7 @@ forwarding.
   address.
 - `ACADEMY_TAILSCALE=all` admits every device on your tailnet. Use it only if you trust everyone who
   is on it.
-- To go back to localhost only, reinstall with `ACADEMY_TAILSCALE=0`.
+- To go back to localhost only, run the installer with `ACADEMY_TAILSCALE=0`.
 
 The academy never listens on `0.0.0.0`, so nobody on your home network or the wider internet can
 reach it. The only way in from outside the computer is a device on your tailnet.
