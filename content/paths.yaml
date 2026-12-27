@@ -27,7 +27,7 @@
   order: 3
   icon: arrow-up
   area: privesc
-  levels: "Medio → Difficile"
+  levels: "Facile → Medio"
   status: available
   title: {it: "Privilege Escalation Linux", en: "Linux Privilege Escalation"}
   summary: {it: "Da utente a root: sudo, SUID, cron, capability, servizi, kernel.", en: "From user to root: sudo, SUID, cron, capabilities, services, kernel."}
@@ -43,7 +43,7 @@
   order: 5
   icon: shield
   area: blue
-  levels: "Facile → Difficile"
+  levels: "Facile → Medio"
   status: available
   title: {it: "Blue Team", en: "Blue Team"}
   summary: {it: "Analisi dei log, incident response e threat hunting sulle tracce lasciate dagli attacchi.", en: "Log analysis, incident response and threat hunting on the traces left by attacks."}

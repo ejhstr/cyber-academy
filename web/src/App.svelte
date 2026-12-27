@@ -154,8 +154,8 @@
 
   .legend { margin-top: 28px; padding: 0 10px; }
   .legend h2 { font-size: 0.75rem; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
-  .legend ul { list-style: none; padding: 0; display: grid; gap: 1px; }
-  .legend a { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--ink-2); font-size: 0.875rem; min-width: 0; }
+  .legend ul { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  .legend a { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--ink-2); font-size: 0.875rem; font-stretch: 84%; min-width: 0; }
   .legend a:hover { color: var(--ink); text-decoration: none; }
   .legend a.on { color: var(--ink); font-weight: 650; }
 

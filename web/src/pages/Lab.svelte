@@ -166,7 +166,7 @@
 
 {#if d}
   <div class="lab" data-line={d.lab.path}>
-    <Band chip={path?.order ?? ''} code={stationCode(d.lab.id)} title={stationName(d.lab)}
+    <Band chip={path?.order ?? ''} code={stationCode(d.lab)} title={stationName(d.lab)}
       side={path ? t('line.name', { name: tr(path.title) }) : ''} sideHref={path ? '#/paths/' + path.id : ''} />
 
     <div class="page">
@@ -204,7 +204,7 @@
             <dd><span class="dot" class:on={status === 'running'} class:warn={status === 'paused'}></span>{t('status.' + status)}</dd></div>
           <div><dt>{t('labs.difficulty')}</dt><dd><Level level={d.lab.level} score={d.lab.score} /></dd></div>
           <div><dt>{t('lab.progress')}</dt><dd class="num">{Math.max(d.earned, 0)} / {d.lab.max} {t('common.pts')}</dd></div>
-          <div><dt>{t('lab.resources')}</dt><dd class="num">{d.lab.hosts} {t('labs.hosts')} · ~{d.lab.memory_mb} MB</dd></div>
+          <div><dt>{t('lab.resources')}</dt><dd class="num">{d.lab.hosts} {t(d.lab.hosts === 1 ? 'labs.host' : 'labs.hosts')} · ~{d.lab.memory_mb} MB</dd></div>
         </dl>
       </div>
       <p class="tiny faint idle num">{t('lab.resets')}: {d.state.resets} · {t('lab.idle', { n: app.status?.idle_minutes ?? 60 })}</p>

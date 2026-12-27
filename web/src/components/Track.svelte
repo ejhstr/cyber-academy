@@ -31,7 +31,7 @@
   })
 
   function label(l) {
-    return `${stationCode(l.id)} ${stationName(l)}${labDone(l) ? ', ' + t('track.done') : ''}`
+    return `${stationCode(l)} ${stationName(l)}${labDone(l) ? ', ' + t('track.done') : ''}`
   }
 </script>
 
@@ -48,7 +48,7 @@
               aria-label={size === 's' ? label(l) : undefined} title={size === 's' ? label(l) : undefined}>
               <span class="stop" aria-hidden="true"></span>
               {#if size === 'l'}
-                <span class="code">{stationCode(l.id)}</span>
+                <span class="code">{stationCode(l)}</span>
                 <span class="name">{stationName(l)}</span>
                 {#if l.id === current}<span class="here-l">{t('track.here')}</span>{/if}
                 {#if labDone(l)}<span class="vh">, {t('track.done')}</span>{/if}

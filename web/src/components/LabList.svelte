@@ -23,7 +23,7 @@
     <a class="row lab" href="#/labs/{lab.id}" data-line={lab.path}>
       <span class="c-id">
         {#if line}<span class="chip s">{lineOf(lab.path)?.order ?? ''}</span>{/if}
-        <span class="code">{stationCode(lab.id)}</span>
+        <span class="code">{stationCode(lab)}</span>
       </span>
       <span class="c-main">
         <span class="title">

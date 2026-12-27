@@ -252,7 +252,7 @@ input[type='search']::-webkit-search-cancel-button { filter: grayscale(1); }
 .warnc { color: var(--warn); }
 .badc { color: var(--danger); }
 .empty { color: var(--ink-3); padding: 20px 0; margin: 0; }
-.back { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; margin-bottom: 14px; }
+.back { padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; margin-bottom: 14px; }
 .back:hover { color: var(--ink); text-decoration: none; }
 
 /* signage voice: Archivo narrowed, for line names, codes and labels */

@@ -76,7 +76,7 @@
       <div class="next-b">
         <span class="chip l">{nextLine?.order ?? ''}</span>
         <div class="grow">
-          <h3 class="next-t"><span class="code">{stationCode(next.id)}</span>{stationName(next)}</h3>
+          <h3 class="next-t"><span class="code">{stationCode(next)}</span>{stationName(next)}</h3>
           <p class="muted">{tr(next.summary)}</p>
           <div class="next-facts small">
             {#if nextLine}<span>{t('line.name', { name: tr(nextLine.title) })}</span>{/if}
@@ -136,7 +136,7 @@
         <ul class="acts">
           {#each progress.recent.slice(0, 7) as a}
             <li><span class="grow">{t('act.' + a.kind)}</span>
-              {#if a.lab_id}<a class="code" href="#/labs/{a.lab_id}">{stationCode(a.lab_id)}</a>{/if}
+              {#if a.lab_id}<a class="code" href="#/labs/{a.lab_id}">{stationCode(labs.find((l) => l.id === a.lab_id) ?? a.lab_id)}</a>{/if}
               <span class="small faint nowrap">{ago(a.at)}</span></li>
           {/each}
         </ul>

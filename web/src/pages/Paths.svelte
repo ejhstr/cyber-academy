@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { api } from '../lib/api.js'
   import { t, tr } from '../lib/i18n.svelte.js'
-  import { lineAttr } from '../lib/lines.js'
+  import { lineAttr, levelRange } from '../lib/lines.js'
   import Band from '../components/Band.svelte'
   import Track from '../components/Track.svelte'
   import LabList from '../components/LabList.svelte'
@@ -37,12 +37,12 @@
 {#if id}
   {#if current}
     <div data-line={lineAttr(current)}>
-      <Band chip={current.order} title={tr(current.title)} side={current.levels} />
+      <Band chip={current.order} title={tr(current.title)} side={levelRange(current)} />
       <div class="page">
         <div class="intro">
           <p class="lead">{tr(current.summary)}</p>
           <p class="small faint num">
-            {#if current.status === 'available'}{current.labs} {t('paths.labs')} · {Math.max(current.earned, 0)} / {current.max} {t('common.pts')}
+            {#if current.status === 'available'}{current.labs} {t(current.labs === 1 ? 'paths.lab' : 'paths.labs')} · {Math.max(current.earned, 0)} / {current.max} {t('common.pts')}
             {:else}{t('paths.soon')}{/if}
           </p>
         </div>
@@ -70,12 +70,12 @@
           <div class="ln">
             <div class="ln-h">
               <h2><a href="#/paths/{p.id}">{tr(p.title)}</a></h2>
-              <span class="small faint">{p.levels}</span>
+              <span class="small faint">{levelRange(p)}</span>
             </div>
             <p class="muted">{tr(p.summary)}</p>
             <div class="ln-t">
               <Track labs={byLine[p.id] || []} size="s" />
-              <span class="small faint num">{p.labs} {t('paths.labs')} · {Math.max(p.earned, 0)} / {p.max} {t('common.pts')}</span>
+              <span class="small faint num">{p.labs} {t(p.labs === 1 ? 'paths.lab' : 'paths.labs')} · {Math.max(p.earned, 0)} / {p.max} {t('common.pts')}</span>
             </div>
           </div>
         </li>
@@ -90,7 +90,7 @@
             <li data-line="soon">
               <span class="chip l soon">{p.order}</span>
               <div class="ln">
-                <div class="ln-h"><h3><a href="#/paths/{p.id}">{tr(p.title)}</a></h3><span class="small faint">{p.levels}</span></div>
+                <div class="ln-h"><h3><a href="#/paths/{p.id}">{tr(p.title)}</a></h3><span class="small faint">{levelRange(p)}</span></div>
                 <p class="muted small">{tr(p.summary)}</p>
               </div>
             </li>
