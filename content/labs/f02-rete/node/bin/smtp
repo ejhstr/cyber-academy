@@ -1,0 +1,2 @@
+#!/bin/sh
+printf "220 posta.lumen.local ESMTP Postfix (Debian/GNU)\r\n"; sleep 5

@@ -1,0 +1,2 @@
+#!/bin/sh
+printf "+OK Dovecot ready.\r\n"; sleep 5

@@ -1,0 +1,2 @@
+#!/bin/sh
+printf "LegacyMon agent 0.9 - status OK - %s\n" "$(cat /srv/flag 2>/dev/null)"

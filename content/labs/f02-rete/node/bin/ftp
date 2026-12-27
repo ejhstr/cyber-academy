@@ -1,0 +1,2 @@
+#!/bin/sh
+printf "220 NAS FTP server ready\r\n"; sleep 5

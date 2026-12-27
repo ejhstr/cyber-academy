@@ -1,0 +1,2 @@
+#!/bin/sh
+printf 'AcademyBanner v1.0 - flag: %s\n' "$(cat /srv/banner/flag 2>/dev/null)"
