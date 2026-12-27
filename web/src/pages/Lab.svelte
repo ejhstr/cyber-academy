@@ -211,7 +211,7 @@
 
       {#if err}<p class="notice bad small gap">{err}</p>{/if}
       {#if app.status && !app.status.docker}
-        <p class="notice warn small gap">{t('set.docker.fix')} <code>sudo usermod -aG docker $USER</code></p>
+        <p class="notice warn small gap">{t('set.docker.fix')} <code>./deploy/install.sh</code></p>
       {/if}
       {#if op}
         <div class="op gap" class:bad={op.error} role="status">

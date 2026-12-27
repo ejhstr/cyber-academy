@@ -14,6 +14,9 @@ plain "$ROOT"; plain "$HOME"
 case "$HOME" in *\ *) echo "your home folder has a space in its name: run the server by hand with: $ROOT/bin/academy serve"; exit 1;; esac
 
 [ -x "$ROOT/bin/academy" ] || { echo "build first: make build"; exit 1; }
+"$ROOT/bin/academy" version >/dev/null 2>&1 || {
+  echo "bin/academy does not run on this computer: the ready-made one needs a 64-bit PC (x86-64) and a Linux from 2022 or later."
+  echo "Download the source code and build it here: make build"; exit 1; }
 command -v systemctl >/dev/null || { echo "systemd not found: run the server by hand with: $ROOT/bin/academy serve"; exit 1; }
 mkdir -p "$BIN" "$UNIT_DIR"
 install -m 0755 "$ROOT/bin/academy" "$BIN/academy"
@@ -66,7 +69,20 @@ echo "  or run this script again after moving it"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "! add $BIN to your PATH (e.g. in ~/.bashrc): export PATH=\"\$HOME/.local/bin:\$PATH\"";; esac
 
 need=()
-command -v docker >/dev/null || need+=("install Docker first: https://docs.docker.com/engine/install/")
+if ! command -v docker >/dev/null; then
+  need+=("install Docker first: https://docs.docker.com/engine/install/")
+else
+  # the docker.io package of Ubuntu comes without the part that builds images
+  DOCKER_BUILDKIT=1 docker build --help >/dev/null 2>&1 || need+=("sudo apt install docker-buildx   # your Docker cannot build the labs without it")
+  [ -S /var/run/docker.sock ] || need+=("sudo systemctl enable --now docker   # Docker is installed but not running")
+fi
+# small systems do not have `sg`: there the service gets the docker group only when the computer starts again
+if [ "$in_docker" = yes ] && [ ! -x /usr/bin/sg ]; then
+  gid="$(getent group docker | cut -d: -f3)"
+  pid="$(systemctl --user show -p MainPID --value academy.service)"
+  grep -qE "^Groups:.*[[:space:]]$gid([[:space:]]|\$)" "/proc/$pid/status" 2>/dev/null ||
+    need+=("restart the computer   # until then the academy cannot use Docker")
+fi
 [ "$in_docker" = yes ] || need+=("sudo usermod -aG docker $USER   # lets the academy start lab containers (this group is as powerful as root)")
 [ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" = "yes" ] || need+=("sudo loginctl enable-linger $USER   # starts the service at boot, before you log in")
 if [ ${#need[@]} -gt 0 ]; then

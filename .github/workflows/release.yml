@@ -1,0 +1,62 @@
+name: Release
+
+# A version tag (v0.1.0) builds the ready-made package and puts it in a DRAFT release: nobody sees it
+# until somebody has checked it and pressed "Publish release".
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions: {}
+
+# Actions are pinned to a commit: a tag can be moved to other code, a commit cannot.
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the proof that the package was built here, from this code
+      attestations: write # store that proof
+    env:
+      # SQLite (go-sqlite3) is C code, so the build and tests need CGO. gcc is preinstalled.
+      CGO_ENABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # only the last step needs the token, and it gets its own
+
+      # No caches here: what people download is built only from this code and the locked packages.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Build the package
+        run: make package
+
+      - name: Test
+        run: make test
+
+      - name: Sign the package
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/cyber-academy-linux-x86_64.tar.gz
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes \
+            --title "Cyber Academy ${TAG#v}" \
+            dist/cyber-academy-linux-x86_64.tar.gz dist/cyber-academy-linux-x86_64.tar.gz.sha256

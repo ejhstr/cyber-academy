@@ -168,7 +168,7 @@
       <div><dt>{t('home.remote')}</dt><dd class="mono small">{st?.tailscale_ip ? `http://${st.tailscale_ip}:${st.port}` : '–'}</dd></div>
     </dl>
     {#if st && !st.docker}
-      <p class="notice warn small" style="margin-top:12px">{t('set.docker.fix')} <code>sudo usermod -aG docker $USER</code></p>
+      <p class="notice warn small" style="margin-top:12px">{t('set.docker.fix')} <code>./deploy/install.sh</code></p>
     {/if}
   </section>
 </div>

@@ -7,7 +7,7 @@ VERSION ?= $(shell (git describe --tags --always --dirty 2>/dev/null || echo dev
 # when no C compiler is installed.
 export CGO_ENABLED = 1
 
-.PHONY: all check ui build install test attacker clean
+.PHONY: all check ui build install test attacker package clean
 all: build
 
 check:
@@ -37,5 +37,9 @@ test:
 attacker:
 	docker build -t academy/attacker:latest content/images/attacker
 
+# the ready-made download of a release: dist/cyber-academy-linux-x86_64.tar.gz
+package: build
+	./scripts/package.sh
+
 clean:
-	rm -rf bin web/dist/assets web/dist/index.html
+	rm -rf bin dist web/dist/assets web/dist/index.html

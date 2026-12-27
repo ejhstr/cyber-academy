@@ -127,7 +127,7 @@ func serve(cfg config.Config) error {
 	defer stop()
 
 	if err := dk.Ping(ctx); err != nil {
-		log.Printf("WARNING: Docker not reachable (%v). Labs will not start until your user is in the 'docker' group.", err)
+		log.Printf("WARNING: Docker not reachable (%v). Labs will not start: run deploy/install.sh again, it lists what is missing.", err)
 	} else {
 		lm.ReconcileOnBoot(ctx)
 	}

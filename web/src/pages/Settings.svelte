@@ -76,7 +76,7 @@
       <dd class="mono small">http://localhost:{st?.port}{#if st?.tailscale_ip}<br />http://{st.tailscale_ip}:{st.port}{/if}</dd>
     </dl>
     {#if st && !st.docker}
-      <p class="notice warn small" style="margin-top:12px">{t('set.docker.fix')}<br /><code>sudo usermod -aG docker $USER</code></p>
+      <p class="notice warn small" style="margin-top:12px">{t('set.docker.fix')}<br /><code>./deploy/install.sh</code></p>
     {/if}
   </section>
 
