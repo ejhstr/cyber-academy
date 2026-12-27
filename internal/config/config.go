@@ -4,6 +4,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -33,6 +34,23 @@ func Load() Config {
 		NewsEvery:     time.Duration(envInt("ACADEMY_NEWS_HOURS", 6)) * time.Hour,
 		TailscaleBind: all || envBool("ACADEMY_TAILSCALE", false),
 		TailscaleAll:  all,
+	}
+}
+
+var serviceEnv = regexp.MustCompile(`(?m)^Environment="(ACADEMY_[A-Z_]+)=(.*)"$`)
+
+// FromService takes the settings of the installed service from its unit file, where deploy/install.sh
+// writes them: a terminal does not have them, and a command would look for the academy on the default
+// port or in the default folder. What the environment says wins. Call it before Load.
+func FromService(unitFile string) {
+	b, err := os.ReadFile(unitFile)
+	if err != nil {
+		return // not installed
+	}
+	for _, m := range serviceEnv.FindAllStringSubmatch(string(b), -1) {
+		if _, set := os.LookupEnv(m[1]); !set {
+			os.Setenv(m[1], m[2])
+		}
 	}
 }
 

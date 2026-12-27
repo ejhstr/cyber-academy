@@ -48,6 +48,9 @@ func main() {
 	if len(os.Args) > 1 {
 		cmd = os.Args[1]
 	}
+	if home, err := os.UserHomeDir(); err == nil && cmd != "serve" { // the server gets them from systemd
+		config.FromService(filepath.Join(home, ".config", "systemd", "user", unit))
+	}
 	cfg := config.Load()
 	cfg.Version = version
 	switch cmd {
