@@ -150,7 +150,9 @@ var hostless = map[string]string{
 // NetworkCreate makes a network. One with the same name but weaker isolation, left by an older
 // version, is replaced: the containers that were on it must then be connected again.
 func (c *Client) NetworkCreate(ctx context.Context, n NetworkSpec) error {
-	body := map[string]any{"Name": n.Name, "Driver": "bridge", "Internal": n.Internal, "Labels": n.Labels}
+	// CheckDuplicate: before version 25 Docker looks for a network with the same name only when asked,
+	// and otherwise fails because the addresses are taken. Newer ones always look, and ignore it.
+	body := map[string]any{"Name": n.Name, "CheckDuplicate": true, "Driver": "bridge", "Internal": n.Internal, "Labels": n.Labels}
 	if n.Subnet != "" {
 		body["IPAM"] = map[string]any{"Config": []map[string]string{{"Subnet": n.Subnet}}}
 	}
