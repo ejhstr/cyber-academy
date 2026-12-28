@@ -13,7 +13,8 @@ permissions: {}
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: from 26.04 on, its programs start only on recent processors.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write # create the draft release

@@ -10,6 +10,10 @@ file -b bin/academy | grep -q 'x86-64' || { echo "bin/academy is not for x86-64"
 # The program uses the C library of the computer it runs on: refuse one too new for Ubuntu 22.04 and Debian 12.
 need=$(objdump -T bin/academy | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 1)
 [ "$(printf '%s\nGLIBC_2.35\n' "$need" | sort -V | tail -n 1)" = GLIBC_2.35 ] || { echo "bin/academy needs $need: build it on an older system" >&2; exit 1; }
+# Some new systems (Ubuntu 26.04 on GitHub) make programs that only recent processors can run: refuse those too.
+if readelf -n bin/academy | grep 'x86-64-v[2-9]' >&2; then
+  echo "bin/academy does not run on older processors: build it on an older system" >&2; exit 1
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
