@@ -368,6 +368,7 @@ type ContainerInfo struct {
 		Status  string
 		Running bool
 	}
+	Config          struct{ Labels map[string]string } // those of the image too
 	HostConfig      struct{ CapAdd, CapDrop []string }
 	NetworkSettings struct {
 		Networks map[string]struct{ IPAddress string }

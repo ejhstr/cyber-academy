@@ -29,12 +29,14 @@ type fakeDocker struct {
 	exit     map[string]int    // container -> exit code of the commands run in it
 	stuck    map[string]bool   // containers that do not stop
 	src      string            // fingerprint of every image, so that nothing is built
+	built    string            // file with the fingerprint of the attacker image, see fakeBuild
 	stdout   int               // bytes printed by every command
 	disk     string            // folder of the daemon
 }
 
 type fakeBox struct {
 	running bool
+	src     string // fingerprint of its image
 	labels  map[string]string
 	capAdd  []string
 	capDrop []string
@@ -79,7 +81,8 @@ func (f *fakeDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case kind == "info":
 		reply(200, map[string]string{"DockerRootDir": f.disk})
 	case kind == "images" && r.Method == "GET":
-		reply(200, map[string]any{"Id": "sha256:img", "Config": map[string]any{"Labels": map[string]string{LabelSrc: f.src}}})
+		src := f.image(r.URL.Path)
+		reply(200, map[string]any{"Id": "sha256:" + src, "Config": map[string]any{"Labels": map[string]string{LabelSrc: src}}})
 	case kind == "networks" && name == "create":
 		reply(201, map[string]string{"Id": "net"})
 	case kind == "networks" && action != "":
@@ -91,11 +94,12 @@ func (f *fakeDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(200, map[string]string{"Id": "0000000000000000"}) // this computer has no such bridge
 	case kind == "containers" && name == "create":
 		var in struct {
+			Image      string
 			Labels     map[string]string
 			HostConfig struct{ CapAdd, CapDrop []string }
 		}
 		_ = json.NewDecoder(r.Body).Decode(&in)
-		f.boxes[r.URL.Query().Get("name")] = &fakeBox{labels: in.Labels, capAdd: in.HostConfig.CapAdd, capDrop: in.HostConfig.CapDrop}
+		f.boxes[r.URL.Query().Get("name")] = &fakeBox{src: f.image(in.Image), labels: in.Labels, capAdd: in.HostConfig.CapAdd, capDrop: in.HostConfig.CapDrop}
 		reply(201, map[string]string{"Id": "c"})
 	case kind == "containers" && name == "json":
 		list := []map[string]any{}
@@ -112,7 +116,8 @@ func (f *fakeDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(204, nil)
 	case kind == "containers" && action == "json":
 		b := f.boxes[name]
-		reply(200, map[string]any{"Id": name, "Image": "sha256:img", "State": map[string]any{"Running": b.running},
+		reply(200, map[string]any{"Id": name, "Image": "sha256:" + b.src, "State": map[string]any{"Running": b.running},
+			"Config":     map[string]any{"Labels": map[string]string{LabelSrc: b.src}}, // it has the labels of its image
 			"HostConfig": map[string]any{"CapAdd": b.capAdd, "CapDrop": b.capDrop}})
 	case kind == "containers" && action == "exec":
 		id := fmt.Sprintf("e%d", len(f.execs))
@@ -130,6 +135,32 @@ func (f *fakeDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		reply(200, nil)
 	}
+}
+
+// image returns the fingerprint of an image, which here is its ID too.
+func (f *fakeDocker) image(name string) string {
+	if b, err := os.ReadFile(f.built); err == nil && strings.Contains(name, "attacker") {
+		return string(b)
+	}
+	return f.src
+}
+
+// fakeBuild puts a docker command in the PATH. It runs the script, and if that goes well the image of
+// the attacker box has the fingerprint given to the build. Before, it has the one of an older version.
+func (f *fakeDocker) fakeBuild(t *testing.T, script string) {
+	t.Helper()
+	bin := t.TempDir()
+	f.built = filepath.Join(bin, "fingerprint")
+	write(t, f.built, "old")
+	write(t, filepath.Join(bin, "docker"), `#!/bin/sh
+case "$*" in *`+AttackerImage+`*) ;; *) exit 0;; esac
+`+script+`
+for a; do case "$a" in `+LabelSrc+`=*) printf %s "${a#*=}" > `+f.built+`;; esac; done
+`)
+	if err := os.Chmod(filepath.Join(bin, "docker"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
 }
 
 // stream answers a command like the daemon does and prints f.stdout bytes.
@@ -350,12 +381,128 @@ func TestOldAttackerBoxIsReplaced(t *testing.T) {
 	m, f := testEngine(t, "")
 	write(t, filepath.Join(m.contentDir, "images", "attacker", "Dockerfile"), "FROM scratch\n")
 	f.src, _ = hashDir(filepath.Join(m.contentDir, "images", "attacker"))
-	f.boxes["academy-attacker"] = &fakeBox{capAdd: []string{"CAP_NET_ADMIN"}}
+	f.boxes["academy-attacker"] = &fakeBox{src: f.src, capAdd: []string{"CAP_NET_ADMIN"}}
 	if err := m.EnsureAttacker(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	if b := f.boxes["academy-attacker"]; b == nil || !b.running || len(b.capAdd) > 0 {
 		t.Errorf("attacker box: %+v", b)
+	}
+}
+
+// An update that changes the attacker box reaches one that is on too, when a lab starts. If the new
+// image cannot be built, or there is nothing new, the box and its terminals stay.
+func TestUpdateReachesABoxThatIsOn(t *testing.T) {
+	defer func(d time.Duration) { attackerUpdate = d }(attackerUpdate)
+	for _, c := range []struct {
+		name, build string
+		limit       time.Duration
+		old, want   bool // is the box from before the update, must it be replaced
+	}{
+		{"updated", "", time.Minute, true, true},
+		{"no network", "exit 1", time.Minute, true, false},
+		{"too slow", "exec sleep 30", 300 * time.Millisecond, true, false},
+		{"nothing new", "exit 1", time.Minute, false, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			attackerUpdate = c.limit
+			m, f := testEngine(t, "")
+			f.fakeBuild(t, c.build)
+			dir := filepath.Join(m.contentDir, "images", "attacker")
+			write(t, filepath.Join(dir, "Dockerfile"), "FROM scratch\n")
+			if !c.old {
+				src, _ := hashDir(dir)
+				write(t, f.built, src)
+			}
+			box := &fakeBox{running: true, src: f.image(AttackerImage)}
+			f.boxes["academy-attacker"] = box
+			begin := time.Now()
+			if err := m.Start("t-a", false, true); err != nil {
+				t.Fatal(err)
+			}
+			if msg := wait(m); msg != "" {
+				t.Fatal(msg)
+			}
+			if d := time.Since(begin); d > 20*time.Second {
+				t.Errorf("the lab started after %v", d)
+			}
+			if got := f.boxes["academy-attacker"] != box; got != c.want {
+				t.Errorf("replaced: %v, want %v", got, c.want)
+			}
+			if stopped := slices.Contains(f.calls, "POST /containers/academy-attacker/stop"); stopped != c.want {
+				t.Errorf("its terminals were closed: %v, want %v", stopped, c.want)
+			}
+			if !f.running("academy-attacker") || !f.attached["academy-t-a-lan academy-attacker"] {
+				t.Error("the attacker box does not work in the lab")
+			}
+			box1, img := slices.Index(f.calls, "DELETE /containers/academy-attacker"), slices.Index(f.calls, "DELETE /images/sha256:old")
+			if c.want && (box1 < 0 || img < box1) || !c.want && img >= 0 {
+				t.Errorf("the old box goes at call %d, its image at %d", box1, img)
+			}
+		})
+	}
+}
+
+// Building the new image can take 20 minutes. Meanwhile the old box works, and whoever comes back to a
+// terminal finds their programs: opening one never replaces the box.
+func TestTerminalsWorkDuringAnUpdate(t *testing.T) {
+	m, f := testEngine(t, "")
+	dir := t.TempDir()
+	f.fakeBuild(t, "touch "+dir+"/begun; for i in $(seq 500); do [ -e "+dir+"/go ] && break; sleep 0.02; done")
+	write(t, filepath.Join(m.contentDir, "images", "attacker", "Dockerfile"), "FROM scratch\n")
+	box := &fakeBox{running: true, src: "old"}
+	f.boxes["academy-attacker"] = box
+	terminal := func(when string) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		if err := m.EnsureAttacker(ctx); err != nil {
+			t.Errorf("%s: %v", when, err)
+		}
+		if f.mu.Lock(); f.boxes["academy-attacker"] != box || !box.running {
+			t.Errorf("%s: the box was replaced", when)
+		}
+		f.mu.Unlock()
+	}
+	terminal("before a lab")
+	if err := m.Start("t-a", false, true); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; ; i++ {
+		if _, err := os.Stat(filepath.Join(dir, "begun")); err == nil {
+			break
+		} else if i == 500 {
+			t.Fatal("the new image is not being built")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	terminal("during the build")
+	write(t, filepath.Join(dir, "go"), "")
+	if msg := wait(m); msg != "" {
+		t.Fatal(msg)
+	}
+	if f.boxes["academy-attacker"] == box {
+		t.Error("the old box is still there")
+	}
+}
+
+// The tester builds every image from scratch, but the attacker box only once: it takes 20 minutes.
+func TestTesterBuildsTheAttackerBoxOnce(t *testing.T) {
+	m, f := testEngine(t, "")
+	log := filepath.Join(t.TempDir(), "builds")
+	f.fakeBuild(t, "echo build >> "+log)
+	write(t, filepath.Join(m.contentDir, "images", "attacker", "Dockerfile"), "FROM scratch\n")
+	m.Isolate("--no-cache")
+	for _, id := range []string{"t-a", "t-b"} {
+		if err := m.Start(id, true, true); err != nil {
+			t.Fatal(err)
+		}
+		if msg := wait(m); msg != "" {
+			t.Fatal(msg)
+		}
+	}
+	if b, _ := os.ReadFile(log); string(b) != "build\n" {
+		t.Errorf("builds of the attacker box for two labs: %q", b)
 	}
 }
 
