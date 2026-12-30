@@ -29,6 +29,7 @@ RUN install-tools.sh \
 
 # later additions, in a layer of their own: adding a tool does not download everything again
 RUN install-tools.sh krb5-user bloodyad gpp-decrypt sshpass proxychains4
+RUN install-tools.sh xxd libimage-exiftool-perl
 
 # Kali marks nmap with rights this box does not have (cap_net_admin), and Linux refuses to start a
 # program that asks for them. Root needs no mark to scan.

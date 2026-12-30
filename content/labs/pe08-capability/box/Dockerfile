@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  # the low-privilege login user: no sudo, no special groups
  && useradd -m -s /bin/bash utente && echo 'utente:utente' | chpasswd \
  && sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config \
+ # getcap/setcap live in /usr/sbin, outside a normal user's PATH: add it so `getcap -r /` works as taught
+ && printf '%s\n' '# getcap/setcap live in /usr/sbin' 'PATH="$PATH:/usr/sbin:/sbin"' > /etc/profile.d/10-sbin-path.sh \
  # placeholder flags; the platform plants the real values at start/reset (same path/owner/mode)
  && printf '%s\n' 'FLAG-PLACEHOLDER (sostituita dalla piattaforma)' > /home/utente/user.txt \
  && chown utente:utente /home/utente/user.txt && chmod 0600 /home/utente/user.txt \

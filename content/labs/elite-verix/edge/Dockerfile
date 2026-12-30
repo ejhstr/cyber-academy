@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Entry weakness: a deploy SSH private key is left world-readable under /backup/ on the
 # public site. Retrieving it gives a foothold as 'deploy', whose notes point inward.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 openssh-server ca-certificates \
+ && apt-get install -y --no-install-recommends python3 iproute2 openssh-server ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /run/sshd \
  && ssh-keygen -A \
