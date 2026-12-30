@@ -249,7 +249,7 @@ solution:
     La ricognizione e' rumore; il **successo** e' il contrasto. Guarda cosa, tra le richieste
     dell'attaccante, ha restituito **200**:
     ```
-    grep '198.51.100.23' /var/log/incident/access.log | awk '{print $9, $10, $7}' | sort -rn | head
+    grep '198.51.100.23' /var/log/incident/access.log | awk '$9=="200"{print $10, $7}' | sort -rn | head
     grep 'file=\.\./' /var/log/incident/access.log | grep ' 200 '
     ```
     Si vede la **tecnica**: il parametro `file=` dell'endpoint **`/download`** viene abusato con
@@ -343,7 +343,7 @@ solution:
     Recon is noise; **success** is the contrast. Look at what, among the attacker's requests, returned
     **200**:
     ```
-    grep '198.51.100.23' /var/log/incident/access.log | awk '{print $9, $10, $7}' | sort -rn | head
+    grep '198.51.100.23' /var/log/incident/access.log | awk '$9=="200"{print $10, $7}' | sort -rn | head
     grep 'file=\.\./' /var/log/incident/access.log | grep ' 200 '
     ```
     The **technique** is visible: the `file=` parameter of the **`/download`** endpoint is abused with

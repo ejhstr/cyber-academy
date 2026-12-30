@@ -37,7 +37,9 @@ lesson:
 
     ## Altri strumenti utili
     - `file` dice il tipo di file.
-    - `exiftool report.bin` legge i metadati in modo ordinato (campo per campo).
+    - `exiftool` legge i metadati dei **formati veri** (foto JPEG, PNG, PDF…), campo per campo; questo
+      `report.bin` è un formato inventato, così `exiftool report.bin` risponde "Unknown file type": qui
+      usa `strings` e `xxd`.
     - `xxd report.bin | less` mostra i byte in esadecimale accanto al testo.
 
     **Lezione:** "binario" non vuol dire "sicuro". I dati sensibili lasciati nei metadati
@@ -68,7 +70,9 @@ lesson:
 
     ## Other handy tools
     - `file` tells the file type.
-    - `exiftool report.bin` reads the metadata neatly (field by field).
+    - `exiftool` reads the metadata of **real formats** (JPEG photos, PNG, PDF…), field by field; this
+      `report.bin` is a made-up format, so `exiftool report.bin` answers "Unknown file type": here use
+      `strings` and `xxd`.
     - `xxd report.bin | less` shows the bytes in hex next to the text.
 
     **Lesson:** "binary" does not mean "safe". Sensitive data left in a file's metadata
@@ -138,11 +142,13 @@ solution:
     riga giusta. Esce qualcosa come `Commento: ACADEMY{...}`: la flag era in una
     sezione di **metadati/commento** del file, invisibile aprendolo normalmente.
 
-    In alternativa, per leggere i metadati in modo ordinato:
+    In alternativa, scorri tutti i byte leggibili:
     ```
-    exiftool report.bin        # legge i campi dei metadati
+    xxd report.bin | less      # byte in esadecimale accanto al testo
     strings report.bin         # tutte le stringhe, poi cerca a occhio
     ```
+    (`exiftool` qui non aiuta: legge i metadati solo dei formati veri, come le foto o i PDF, mentre
+    `report.bin` è un formato inventato e risponde "Unknown file type".)
 
     **Lezione:** i dati lasciati nei metadati o nei commenti di un file restano
     leggibili. Prima di condividere un file, ripulisci sempre i suoi metadati.
@@ -170,11 +176,13 @@ solution:
     right line. You get something like `Commento: ACADEMY{...}`: the flag was in a
     **metadata/comment** section of the file, invisible when opening it normally.
 
-    Alternatively, to read the metadata neatly:
+    Alternatively, scan all the readable bytes:
     ```
-    exiftool report.bin        # reads the metadata fields
+    xxd report.bin | less      # bytes in hex next to the text
     strings report.bin         # all strings, then scan by eye
     ```
+    (`exiftool` does not help here: it reads metadata only from real formats, like photos or PDFs, while
+    `report.bin` is a made-up format and answers "Unknown file type".)
 
     **Lesson:** data left in a file's metadata or comments stays readable. Before
     sharing a file, always strip its metadata.

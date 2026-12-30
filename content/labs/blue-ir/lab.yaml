@@ -19,11 +19,11 @@ lesson:
 
     ## Dove si guarda, su Linux
     - **Chi e come**: i log di autenticazione (`/var/log/auth.log`) e del web server
-      (`/var/log/nginx/access.log`). Un IP che compare in centinaia di errori e poi in un accesso riuscito
+      (`/var/log/nginx/access.log`). Un IP che compare in molti errori e poi in un accesso riuscito
       è il primo indizio. Nel web, una raffica di `404` (qualcuno cerca cartelle) seguita da richieste
       ripetute a un singolo file `.php` è il segno di una **webshell**.
       ```
-      grep -Ei "accepted|failed" /var/log/auth.log | awk '{print $NF,$0}' | sort | uniq -c
+      grep -Ei "accepted|failed" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c
       awk '$9=="404"{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
       ```
     - **Cosa è rimasto (persistenza)**: gli attaccanti lasciano modi per rientrare. I posti classici:
@@ -50,11 +50,11 @@ lesson:
 
     ## Where to look, on Linux
     - **Who and how**: the authentication logs (`/var/log/auth.log`) and the web server logs
-      (`/var/log/nginx/access.log`). An IP that appears in hundreds of errors and then in a successful login
+      (`/var/log/nginx/access.log`). An IP that appears in many errors and then in a successful login
       is the first clue. On the web, a burst of `404`s (someone searching for folders) followed by repeated
       requests to a single `.php` file is the sign of a **webshell**.
       ```
-      grep -Ei "accepted|failed" /var/log/auth.log | awk '{print $NF,$0}' | sort | uniq -c
+      grep -Ei "accepted|failed" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c
       awk '$9=="404"{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
       ```
     - **What was left behind (persistence)**: attackers leave ways to get back in. The classic spots:
@@ -135,7 +135,7 @@ findings:
     title: {it: "Chiave SSH non autorizzata in authorized_keys di root", en: "Unauthorized SSH key in root's authorized_keys"}
     keywords: ["ssh|chiave|key", "authorized_keys|rimuov|revoc|rotaz|ruota|permitrootlogin|root login"]
 hints:
-  - {cost: 3, text: {it: "Parti dai log. `grep -i accepted /var/log/auth.log` ti dà gli accessi riusciti; conta gli IP con più errori con `grep -i failed ... | awk '{print $NF}' | sort | uniq -c`.", en: "Start from the logs. `grep -i accepted /var/log/auth.log` gives successful logins; count the IPs with the most errors with `grep -i failed ... | awk '{print $NF}' | sort | uniq -c`."}}
+  - {cost: 3, text: {it: "Parti dai log. `grep -i accepted /var/log/auth.log` ti dà gli accessi riusciti; conta gli IP con più errori con `grep -i failed ... | awk '{print $(NF-3)}' | sort | uniq -c`.", en: "Start from the logs. `grep -i accepted /var/log/auth.log` gives successful logins; count the IPs with the most errors with `grep -i failed ... | awk '{print $(NF-3)}' | sort | uniq -c`."}}
   - {cost: 5, text: {it: "Nel log del web, una raffica di 404 e poi richieste ripetute a `/uploads/img0x9.php` sono la webshell. Nel web root `ls -la /var/www/html/uploads`.", en: "In the web log, a burst of 404s and then repeated requests to `/uploads/img0x9.php` is the webshell. In the web root `ls -la /var/www/html/uploads`."}}
   - {cost: 6, text: {it: "Persistenza: `awk -F: '$3==0{print $1}' /etc/passwd`, `cat /etc/cron.d/*`, `sudo cat /root/.ssh/authorized_keys`. La bash history dell'account aggiunto (`sudo cat /home/backupsvc/.bash_history`) rivela dove ha nascosto i dati.", en: "Persistence: `awk -F: '$3==0{print $1}' /etc/passwd`, `cat /etc/cron.d/*`, `sudo cat /root/.ssh/authorized_keys`. The added account's bash history (`sudo cat /home/backupsvc/.bash_history`) reveals where it hid the data."}}
 solution:
@@ -154,9 +154,9 @@ solution:
     ## 2. Chi e come (i log)
     ```
     grep -i "accepted" /var/log/auth.log
-    grep -i "failed"   /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    grep -i "failed"   /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
     ```
-    Centinaia di tentativi falliti da **10.66.66.66** (brute force SSH andato a vuoto), e più tardi un
+    Una raffica di tentativi falliti da **10.66.66.66** (brute force SSH andato a vuoto), e più tardi un
     **accesso riuscito dell'account `backupsvc` dallo stesso IP** — un account che non dovrebbe esistere.
     Nel log del web:
     ```
@@ -216,9 +216,9 @@ solution:
     ## 2. Who and how (the logs)
     ```
     grep -i "accepted" /var/log/auth.log
-    grep -i "failed"   /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    grep -i "failed"   /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
     ```
-    Hundreds of failed attempts from **10.66.66.66** (a failed SSH brute force), and later a **successful
+    A burst of failed attempts from **10.66.66.66** (a failed SSH brute force), and later a **successful
     login by the `backupsvc` account from the same IP** — an account that should not exist. In the web log:
     ```
     awk '$9=="404"{print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn   # folder hunting

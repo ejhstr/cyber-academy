@@ -9,7 +9,7 @@
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      openssh-server gcc libc6-dev binutils python3 \
+      openssh-server gcc libc6-dev binutils file python3 \
  && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd \
  # the low-privilege login user: no sudo, no special groups
  && useradd -m -s /bin/bash utente && echo 'utente:utente' | chpasswd \

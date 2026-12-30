@@ -170,7 +170,7 @@ findings:
     title: {it: "Dati sensibili preparati e in parte esfiltrati", en: "Sensitive data staged and partly exfiltrated"}
     keywords: ['esfiltr|exfil|staging|stage|/var/tmp|sys-cache|.stage|archivio|archive|shop-db|shadow|database|loot', 'rimuov|elimin|ruota|rotazion|rotate|cambi|reset|credenzial|segreti|secret|dlp|egress|valuta|assess|scope|perimetro|notific|gdpr|monitor']
 hints:
-  - {cost: 3, text: {it: "Parti dai log. In `/var/log/auth.log` cerca chi è entrato dall'esterno: `grep -Ei 'accepted|failed' /var/log/auth.log`, e conta gli IP con più errori (`grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn`). Per il beacon, guarda il traffico in USCITA in `/var/log/proxy/access.log`.", en: "Start from the logs. In `/var/log/auth.log` look for who logged in from outside: `grep -Ei 'accepted|failed' /var/log/auth.log`, and count the IPs with the most failures (`grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn`). For the beacon, look at OUTBOUND traffic in `/var/log/proxy/access.log`."}}
+  - {cost: 3, text: {it: "Parti dai log. In `/var/log/auth.log` cerca chi è entrato dall'esterno: `grep -Ei 'accepted|failed' /var/log/auth.log`, e conta gli IP con più errori (`grep -i failed /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn`). Per il beacon, guarda il traffico in USCITA in `/var/log/proxy/access.log`.", en: "Start from the logs. In `/var/log/auth.log` look for who logged in from outside: `grep -Ei 'accepted|failed' /var/log/auth.log`, and count the IPs with the most failures (`grep -i failed /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn`). For the beacon, look at OUTBOUND traffic in `/var/log/proxy/access.log`."}}
   - {cost: 5, text: {it: "Nel log del proxy isola il traffico esterno e guarda i tempi: `grep cdn-sync-telemetry /var/log/proxy/access.log`. Le chiamate arrivano a intervalli regolari (ogni 5 minuti) = beacon C2 verso `cdn-sync-telemetry.example`. Ora trova COSA le genera: non è cron. Controlla le unità lasciate come reperto: `ls -la /etc/systemd/system/ | grep -i sync` e lo script in `/usr/local/sbin/`.", en: "In the proxy log, isolate the external traffic and look at the times: `grep cdn-sync-telemetry /var/log/proxy/access.log`. The calls come at regular intervals (every 5 minutes) = a C2 beacon to `cdn-sync-telemetry.example`. Now find WHAT generates them: it's not cron. Check the units left as evidence: `ls -la /etc/systemd/system/ | grep -i sync` and the script in `/usr/local/sbin/`."}}
   - {cost: 6, text: {it: "L'impianto `/usr/local/sbin/sync-telemetry` legge `/etc/sync-telemetry/agent.conf` (il C2) e `agent.key`: `sudo cat /etc/sync-telemetry/agent.key` è la flag `beacon`. La history dell'account forzato racconta il resto: `sudo cat /home/svc-deploy/.bash_history` porta alla cartella di staging `/var/tmp/.sys-cache/.stage/` — leggi il file con `sudo cat /var/tmp/.sys-cache/.stage/stage.dat` per la flag `exfil`.", en: "The implant `/usr/local/sbin/sync-telemetry` reads `/etc/sync-telemetry/agent.conf` (the C2) and `agent.key`: `sudo cat /etc/sync-telemetry/agent.key` is the `beacon` flag. The brute-forced account's history tells the rest: `sudo cat /home/svc-deploy/.bash_history` leads to the staging folder `/var/tmp/.sys-cache/.stage/` — read it with `sudo cat /var/tmp/.sys-cache/.stage/stage.dat` for the `exfil` flag."}}
 solution:
@@ -187,7 +187,7 @@ solution:
 
     ## 2. Accesso iniziale — chi e come (`auth.log`)
     ```
-    grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    grep -i failed /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
     grep -i accepted /var/log/auth.log
     ```
     Una raffica di `Failed password for svc-deploy` da **203.0.113.47**, poi un
@@ -261,7 +261,7 @@ solution:
 
     ## 2. Initial access — who and how (`auth.log`)
     ```
-    grep -i failed /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn
+    grep -i failed /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn
     grep -i accepted /var/log/auth.log
     ```
     A burst of `Failed password for svc-deploy` from **203.0.113.47**, then an
