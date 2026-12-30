@@ -50,8 +50,15 @@ git pull
 make install
 ```
 
-A lab whose files changed is built again the next time you start it. The same goes for the attacker box,
-which can take 10 to 20 minutes.
+A lab whose files changed is built again the next time you start it. The attacker box is built again when it
+starts after being off, which can take 10 to 20 minutes. If you had it on during the update, restart the
+computer, or stop the lab you are using and turn the box off:
+
+```bash
+docker stop academy-attacker
+```
+
+The next lab you start turns it on again, with the files you kept in its `/root` folder.
 
 ## Backups
 
