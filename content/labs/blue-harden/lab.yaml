@@ -245,7 +245,8 @@ solution:
       e owner del servizio; meglio ancora **spostare il segreto fuori** dalla config (variabili d'ambiente,
       secret manager/vault) e **ruotarlo** perché è stato esposto.
     - **SSH insicuro** `/etc/ssh/sshd_config` (hardening). *Fix:* `PermitRootLogin no`,
-      `PasswordAuthentication no` (**sole chiavi**), MFA dove possibile; poi `systemctl reload ssh`.
+      `PasswordAuthentication no` (**sole chiavi**), MFA dove possibile; poi `sudo service ssh reload`
+      (su un server vero anche `sudo systemctl reload ssh`).
     - **Privilegi eccessivi** (CWE-266). *Fix:* togli `svc-backup` dal gruppo `sudo`
       (`sudo gpasswd -d svc-backup sudo` / `sudo deluser svc-backup sudo`), applica il **minimo privilegio**;
       rimuovi il SUID non necessario `sudo chmod u-s /usr/bin/find` e verifica l'intera *baseline* dei SUID.
@@ -318,7 +319,8 @@ solution:
       and service ownership; better still **move the secret out** of the config (environment variables, a
       secret manager/vault) and **rotate it**, since it was exposed.
     - **Insecure SSH** `/etc/ssh/sshd_config` (hardening). *Fix:* `PermitRootLogin no`,
-      `PasswordAuthentication no` (**keys only**), MFA where possible; then `systemctl reload ssh`.
+      `PasswordAuthentication no` (**keys only**), MFA where possible; then `sudo service ssh reload`
+      (on a real server also `sudo systemctl reload ssh`).
     - **Excess privilege** (CWE-266). *Fix:* remove `svc-backup` from the `sudo` group
       (`sudo gpasswd -d svc-backup sudo` / `sudo deluser svc-backup sudo`), apply **least privilege**;
       clear the unnecessary SUID with `sudo chmod u-s /usr/bin/find` and review the whole SUID *baseline*.
