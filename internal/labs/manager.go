@@ -565,7 +565,44 @@ func (m *Manager) attackerRunning() bool {
 	return err == nil && info.State.Running
 }
 
-// EnsureAttacker creates/starts the persistent attacker container.
+func (m *Manager) attackerDir() string { return filepath.Join(m.contentDir, "images", "attacker") }
+
+// buildAttacker brings the image of the attacker box up to date, see ensureBuilt.
+func (m *Manager) buildAttacker(ctx context.Context) (string, error) {
+	return m.ensureBuilt(ctx, AttackerImage, m.attackerDir(),
+		"building attacker image (first time and after some updates, may take 10-20 min)", false)
+}
+
+// attackerUpdate is the time to build a new image while the old attacker box is on. It is less than a
+// start has, so that a slow network does not stop a lab that could work with the old box.
+var attackerUpdate = 30 * time.Minute
+
+// retireAttacker turns off an attacker box made before an update changed its image, and EnsureAttacker
+// replaces it. Only the start of a lab does this: whoever comes back to a terminal must find their
+// programs. The old box works while the new image is built, and stays if that fails.
+func (m *Manager) retireAttacker(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, attackerUpdate)
+	defer cancel()
+	src, err := hashDir(m.attackerDir())
+	if err != nil {
+		return err
+	}
+	box, err := m.dk.ContainerInspect(ctx, m.AttackerBox())
+	if err != nil || !box.State.Running || box.Config.Labels[LabelSrc] == src {
+		return nil // nothing to replace, or EnsureAttacker sees to it
+	}
+	if _, err := m.buildAttacker(ctx); err != nil {
+		return err
+	}
+	img, err := m.dk.ImageInspect(ctx, AttackerImage)
+	if err != nil || img.Config.Labels[LabelSrc] != src {
+		return err
+	}
+	m.stage("replacing the attacker box: open terminals close")
+	return m.dk.ContainerStop(ctx, box.Id, 3)
+}
+
+// EnsureAttacker creates/starts the persistent attacker container. One that is on stays as it is.
 func (m *Manager) EnsureAttacker(ctx context.Context) error {
 	select { // one at a time: two terminals opened together must not build the image twice
 	case m.attacker <- struct{}{}:
@@ -594,11 +631,11 @@ func (m *Manager) EnsureAttacker(ctx context.Context) error {
 	if exists && box.State.Running {
 		return m.dk.NetworkConnect(ctx, HomeNet, m.AttackerBox(), ip) // in case the network was replaced
 	}
-	old, err := m.ensureBuilt(ctx, AttackerImage, filepath.Join(m.contentDir, "images", "attacker"),
-		"building attacker image (first time and after some updates, may take 10-20 min)", false)
+	old, err := m.buildAttacker(ctx)
 	if err != nil {
 		return err
 	}
+	unused := []string{old}
 	if exists {
 		// made from an older image, or by a version that gave it more rights: replace it.
 		// /root is a volume, so notes and loot survive.
@@ -609,6 +646,9 @@ func (m *Manager) EnsureAttacker(ctx context.Context) error {
 				return err
 			}
 			exists = false
+			if img.Id != box.Image {
+				unused = append(unused, box.Image)
+			}
 		}
 	}
 	if exists {
@@ -637,8 +677,10 @@ func (m *Manager) EnsureAttacker(ctx context.Context) error {
 			return fmt.Errorf("create attacker: %w", err)
 		}
 	}
-	if old != "" {
-		_ = m.dk.ImageRemove(ctx, old)
+	for _, id := range unused {
+		if id != "" {
+			_ = m.dk.ImageRemove(ctx, id)
+		}
 	}
 	return m.dk.ContainerStart(ctx, m.AttackerBox())
 }
@@ -694,6 +736,9 @@ func (m *Manager) start(ctx context.Context, l *Lab) error {
 		return errDiskLow
 	}
 	m.stopStrays(ctx)
+	if err := m.retireAttacker(ctx); err != nil {
+		m.logf("! the attacker box stays as it is: %v", err)
+	}
 	if err := m.EnsureAttacker(ctx); err != nil {
 		return err
 	}

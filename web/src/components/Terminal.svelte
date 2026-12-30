@@ -1,8 +1,9 @@
 <script>
-  import { onMount, onDestroy } from 'svelte'
+  import { onMount, onDestroy, untrack } from 'svelte'
   import { Terminal } from '@xterm/xterm'
   import { FitAddon } from '@xterm/addon-fit'
   import '@xterm/xterm/css/xterm.css'
+  import { app } from '../lib/app.svelte.js'
   import { t as tUI, tEn } from '../lib/i18n.svelte.js'
   import Icon from './Icon.svelte'
 
@@ -131,6 +132,12 @@
   function onVisible() {
     if (document.visibilityState === 'visible' && status === 'closed' && term) connect()
   }
+
+  // the start of a lab can replace the attacker box, and that closes this terminal: reconnect after it
+  let started = $derived(app.status?.op?.done && app.status.op.kind !== 'stop' ? app.status.op.started : '')
+  $effect(() => {
+    if (started) untrack(() => { if (status === 'closed') connect() })
+  })
 
   function scrollPage(n) {
     term?.scrollPages(n)
